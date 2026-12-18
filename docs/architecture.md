@@ -220,7 +220,7 @@ OpenRouter is the **only** external integration: `POST https://openrouter.ai/api
 | `security_event` | Older than 90 days | DELETE |
 | `turn` / `profile` of expired sessions | Kept until DP-3 is decided (test data only) | Purge rule required before the pilot (P4) |
 
-Each run logs one summary line (counts only) and writes an `audit_log` row (`purge_run`). `make purge` runs it on demand; a time-travel test covers it (SEC-33). The Data Architect (YAA-25) gives `app_admin` exactly the UPDATE/DELETE rights the job needs on these tables and nothing on `audit_log`.
+Each run logs one summary line (counts only) and writes an `audit_log` row (`purge_run`). `make purge` runs it on demand; a time-travel test covers it (SEC-33). The Data Architect (YAA-25) gives `app_admin` exactly the UPDATE/DELETE rights the job needs on these tables, and no UPDATE, DELETE or TRUNCATE on `audit_log` (INSERT/SELECT only, ADR-0008).
 
 ## 8. Deployment view
 
