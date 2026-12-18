@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Career discovery test</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F5FB; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #17172B; display: flex; flex-direction: column; overflow: hidden">
+
+<sc-if value="{{showHeader}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 20px 8px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button onClick="{{back}}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #DCDAE8; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17172B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<div style="font-size: 13px; font-weight: 600; color: #5B5B72">{{partLabel}}</div>
+</div>
+<div style="height: 6px; background: #E4E2EF; border-radius: 3px; overflow: hidden"><div style="height: 6px; width: {{progress}}%; background: #4F46E5; border-radius: 3px"></div></div>
+</div>
+</sc-if>
+
+<div style="flex: 1; overflow-y: auto; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 20px">
+
+<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 18px; padding-top: 36px">
+<svg width="96" height="96" viewBox="0 0 96 96" fill="none" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#EEF0FF"></circle><circle cx="48" cy="48" r="30" stroke="#4F46E5" stroke-width="3"></circle><path d="M48 24l7 24-7 24-7-24z" fill="#4F46E5"></path><path d="M48 48l7 0-7 24-7-24z" fill="#F2A93B"></path><circle cx="48" cy="48" r="4" fill="#FFFFFF"></circle></svg>
+<div style="font-size: 13px; font-weight: 600; color: #4F46E5">Career discovery test</div>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 700">Find directions that fit you</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #5B5B72">For students who have finished Class 12 and college students. Answer quick questions about what you enjoy, and in about 15 minutes you'll see 2–3 career directions and what to do next.</p>
+<div style="display: flex; flex-direction: column; gap: 12px; padding-top: 4px">
+<div style="display: flex; gap: 12px; align-items: center; font-size: 15px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>No marks, no right or wrong answers</div>
+<div style="display: flex; gap: 12px; align-items: center; font-size: 15px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>Questions change based on your answers</div>
+<div style="display: flex; gap: 12px; align-items: center; font-size: 15px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>Your answers stay private</div>
+</div>
+<button onClick="{{loadSample}}" style="font: inherit; font-size: 14px; font-weight: 600; color: #4F46E5; background: none; border: none; padding: 12px 0; text-align: left; cursor: pointer; text-decoration: underline">See a sample result</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isAbout}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25">First, a little about you</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 15px; font-weight: 600">Where are you now?</div>
+<sc-for list="{{classChips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 12px 14px; min-height: 48px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer; text-align: left">{{c.label}}</button></sc-for>
+</div>
+<sc-if value="{{showGroup}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 15px; font-weight: 600">{{groupQuestion}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{groupChips}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 15px; font-weight: 600">What do you need to decide next?</div>
+<sc-for list="{{decisionChips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 12px 14px; min-height: 48px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer; text-align: left">{{c.label}}</button></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 15px; font-weight: 600">Do you have a career in mind?</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ideaChips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for>
+</div>
+<sc-if value="{{showIdeaInput}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px; padding-top: 4px">
+<label for="idea" style="font-size: 13px; color: #5B5B72">Which career?</label>
+<input id="idea" value="{{ideaText}}" onChange="{{onIdea}}" placeholder="Doctor, designer, teacher…" style="font: inherit; font-size: 15px; height: 46px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #DCDAE8; background: #FFFFFF; color: #17172B">
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isInterest}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px; padding-top: 8px">
+<div style="font-size: 13px; color: #5B5B72">Activity {{itemNum}} of 30</div>
+<div style="background: #FFFFFF; border-radius: 20px; border: 1px solid #E4E2EF; padding: 28px 24px; display: flex; flex-direction: column; gap: 12px; min-height: 200px; justify-content: center">
+<div style="font-size: 15px; color: #5B5B72">Would you enjoy doing this?</div>
+<div style="font-size: 26px; font-weight: 700; line-height: 1.25">{{itemText}}</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{answerChips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="font: inherit; font-size: 16px; font-weight: 600; min-height: 56px; border-radius: 14px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5B5B72; text-align: center">Go with your first feeling.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isTie}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<span style="align-self: flex-start; background: #FFF1DB; color: #7A4A00; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px">Quick tie-breaker</span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">Two of your interests are very close. Which would you rather do?</h2>
+<sc-for list="{{tiePairs}}" as="p" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 13px; font-weight: 600; color: #5B5B72">Choice {{p.num}}</div>
+<sc-for list="{{p.opts}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" style="font: inherit; font-size: 15px; font-weight: 500; padding: 12px 14px; min-height: 52px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer; text-align: left">{{c.label}}</button></sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isConf}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">How confident do you feel in these?</h2>
+<p style="margin: 0; font-size: 14px; color: #5B5B72">This helps us understand you. It's not a grade.</p>
+</div>
+<sc-for list="{{confRows}}" as="r" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 15px; font-weight: 600">{{r.label}}</div>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{r.chips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="font: inherit; flex: 1; font-size: 12px; font-weight: 500; padding: 6px 2px; min-height: 44px; border-radius: 10px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isValues}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">What matters most to you in a future job?</h2>
+<p style="margin: 0; font-size: 14px; color: #5B5B72">Pick 3. {{valCount}} of 3 picked.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{valueChips}}" as="c" hint-placeholder-count="10"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isWork}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">How do you like to work?</h2>
+<p style="margin: 0; font-size: 14px; color: #5B5B72">Pick the side that sounds more like you.</p>
+</div>
+<sc-for list="{{workRows}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; gap: 8px">
+<sc-for list="{{r.chips}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" style="font: inherit; flex: 1; font-size: 14px; font-weight: 500; padding: 10px 8px; min-height: 56px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isFollowup}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px; padding-top: 8px">
+<span style="align-self: flex-start; background: #FFF1DB; color: #7A4A00; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px">Quick follow-up</span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">You enjoyed the science and puzzle activities, but said you're not confident in Maths.</h2>
+<p style="margin: 0; font-size: 16px; color: #5B5B72">Is it Maths you dislike, or the marks you get?</p>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{followChips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="font: inherit; font-size: 15px; font-weight: 600; min-height: 56px; padding: 0 16px; border-radius: 14px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer; text-align: left">{{c.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isBlockers}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">How much do you agree?</h2>
+<p style="margin: 0; font-size: 14px; color: #5B5B72">This helps us give you the right kind of help.</p>
+</div>
+<sc-for list="{{blkRows}}" as="r" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border: 1px solid #E4E2EF; border-radius: 14px; padding: 14px">
+<div style="font-size: 15px; font-weight: 500; line-height: 1.4">{{r.label}}</div>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{r.chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="font: inherit; flex: 1; font-size: 13px; font-weight: 500; min-height: 44px; border-radius: 10px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isFamily}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px; padding-top: 8px">
+<span style="align-self: flex-start; background: #EEF0FF; color: #3730A3; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px">Only you can see this</span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">What would your family like you to choose?</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{famChips}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="font: inherit; font-size: 15px; font-weight: 500; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer; text-align: left">{{c.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isStage}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">{{stageTitle}}</h2>
+<sc-if value="{{isCourse}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">What marks did you get in Class 12?</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{marksChips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">Which entrance exams will you write? Pick any.</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{examChips}}" as="c" hint-placeholder-count="7"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">How much can your family spend on fees each year?</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{feeChips}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">Are you willing to study in another city?</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{cityChips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+</div>
+</sc-if>
+<sc-if value="{{isSpec}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">Which year are you in?</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{yearChips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">Which kind of work in your field appeals most?</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{workKindChips}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">Have you done an internship or a project outside class?</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{internChips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+</div>
+</sc-if>
+<sc-if value="{{isMasters}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">Why are you thinking about a master's? Pick any.</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{mwhyChips}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">Can you fund 2 more years of study?</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{fundChips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">Which exams are you considering? Pick any.</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{mexamChips}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+</div>
+</sc-if>
+<sc-if value="{{isJob}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">What kind of company do you want to join? Pick any.</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{companyChips}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">Have you done an internship?</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{internChips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; font-weight: 600">Where do you want to work?</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{placeChips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.pick}}" style="font: inherit; font-size: 14px; font-weight: 500; padding: 10px 14px; min-height: 44px; border-radius: 12px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isResults}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25">Directions that fit you right now</h2>
+<div style="background: #FFFFFF; border: 1px solid #E4E2EF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 13px; font-weight: 600; color: #5B5B72">What you enjoy most</div>
+<sc-for list="{{topTypes}}" as="t" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 15px"><span style="font-weight: 700">{{t.name}}</span><span style="color: #5B5B72; font-size: 13px">{{t.desc}}</span></div>
+<div style="height: 8px; background: #E4E2EF; border-radius: 4px; overflow: hidden"><div style="height: 8px; width: {{t.pct}}%; background: #4F46E5; border-radius: 4px"></div></div>
+<div style="font-size: 12px; color: #5B5B72">You liked: {{t.liked}}</div>
+</div>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E4E2EF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; font-weight: 600; color: #5B5B72">How you like to work</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{workTags}}" as="w" hint-placeholder-count="5"><span style="background: #EEF0FF; color: #3730A3; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px">{{w.label}}</span></sc-for></div>
+</div>
+<sc-if value="{{hasMasterNote}}" hint-placeholder-val="{{ false }}"><div style="background: #FFF1DB; color: #7A4A00; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5"><span style="font-weight: 700">Master's or job?</span> {{masterNote}}</div></sc-if>
+<sc-if value="{{isFlat}}" hint-placeholder-val="{{ false }}"><div style="background: #FFF1DB; color: #7A4A00; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5">Your answers were spread out. That's normal when you haven't tried many things yet. The missions in your next steps will help you find out more.</div></sc-if>
+<sc-if value="{{hasIdea}}" hint-placeholder-val="{{ false }}"><div style="background: #EEF0FF; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; color: #3730A3"><span style="font-weight: 700">You mentioned {{ideaText}}.</span> {{ideaFit}}</div></sc-if>
+<sc-for list="{{clusters}}" as="cl" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border: 1px solid #E4E2EF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 28px; height: 28px; border-radius: 14px; background: #4F46E5; color: #FFFFFF; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{cl.num}}</span><span style="font-size: 17px; font-weight: 700">{{cl.name}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{cl.careers}}" as="c" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{c.name}}</span><span style="font-size: 13px; color: #5B5B72">{{c.detailLabel}}: {{c.detail}}</span></div></sc-for>
+</div>
+<div style="border-top: 1px solid #E4E2EF; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5">
+<div><span style="font-weight: 600">{{cl.pathLabel}}:</span> {{cl.path}}</div>
+<sc-if value="{{cl.showExams}}" hint-placeholder-val="{{ false }}"><div><span style="font-weight: 600">Exams:</span> {{cl.exams}}</div></sc-if>
+<sc-if value="{{cl.showExtra}}" hint-placeholder-val="{{ false }}"><div><span style="font-weight: 600">{{cl.extraLabel}}:</span> {{cl.extra}}</div></sc-if>
+<sc-if value="{{cl.showLow}}" hint-placeholder-val="{{ false }}"><div><span style="font-weight: 600">Low-cost route:</span> {{cl.low}}</div></sc-if>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{hasBlocks}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 17px; font-weight: 700">What might be holding you back</div>
+<sc-for list="{{blocks}}" as="b" hint-placeholder-count="3"><div style="background: #FFFFFF; border: 1px solid #E4E2EF; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; font-weight: 700">{{b.title}}</span><span style="font-size: 13px; color: #5B5B72; line-height: 1.5">{{b.fix}}</span></div></sc-for>
+</div>
+</sc-if>
+<p style="margin: 0; font-size: 13px; color: #5B5B72; line-height: 1.5">These are directions, not decisions. Interests change as you grow.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isSteps}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25">Your next 3 steps</h2>
+<p style="margin: 0; font-size: 14px; color: #5B5B72">Try these this month. Tap one when it's done.</p>
+</div>
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="3">
+<button onClick="{{st.toggle}}" style="font: inherit; display: flex; gap: 12px; align-items: flex-start; text-align: left; background: #FFFFFF; border: 1.5px solid {{st.bd}}; border-radius: 14px; padding: 14px; cursor: pointer; color: #17172B">
+<sc-if value="{{st.done}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#4F46E5"></rect><path d="M7 12l3 3 7-7" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+<sc-if value="{{st.notDone}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#B9B6CC" stroke-width="2"></rect></svg></sc-if>
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600; line-height: 1.4">{{st.title}}</span><span style="font-size: 13px; color: #5B5B72; line-height: 1.5">{{st.why}}</span></span>
+</button>
+</sc-for>
+<div style="background: #EEF0FF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 15px; font-weight: 700; color: #3730A3">Talk it over</div>
+<div style="font-size: 14px; color: #3730A3; line-height: 1.5">Show these results to your college career cell or a career counsellor. They can help you plan your next step.</div>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5B5B72; line-height: 1.5">Interests change as you grow. Take this test again next year.</p>
+</div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{showFooter}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 12px 20px 24px; border-top: 1px solid #E4E2EF; background: #F6F5FB; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 13px; color: #B42318">{{err}}</div></sc-if>
+<button onClick="{{next}}" style="font: inherit; font-size: 16px; font-weight: 600; height: 52px; border-radius: 14px; border: none; background: #4F46E5; color: #FFFFFF; cursor: pointer">{{nextLabel}}</button>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startAt":{"editor":"enum","options":["welcome","about","interest","followup","results","steps"],"default":"welcome"},"$preview":{"width":390,"height":844}}'>
+const TYPES = {
+  R: { name: 'Doer', desc: 'building and fixing things' },
+  I: { name: 'Thinker', desc: 'figuring out how things work' },
+  A: { name: 'Creator', desc: 'making and designing things' },
+  S: { name: 'Helper', desc: 'helping and teaching people' },
+  E: { name: 'Leader', desc: 'leading and convincing people' },
+  C: { name: 'Organiser', desc: 'keeping things in order' }
+};
+const ITEMS = [
+  ['R', 'Repair a broken fan or mixer'], ['I', 'Do experiments in a science lab'], ['A', 'Draw, paint or design posters'], ['S', 'Teach a topic to your juniors'], ['E', 'Start and run a small business'], ['C', 'Keep the accounts of a shop'],
+  ['R', 'Build or put together furniture'], ['I', 'Find out why a disease spreads'], ['A', 'Write stories or poems'], ['S', 'Help people who are sick or injured'], ['E', 'Lead a team or a college club'], ['C', 'Arrange files and records neatly'],
+  ['R', 'Work with machines in a workshop or factory'], ['I', 'Solve maths puzzles'], ['A', 'Act in a play or short film'], ['S', "Listen to a friend's problem and help them"], ['E', 'Convince people to buy something'], ['C', 'Check a document for mistakes'],
+  ['R', 'Grow plants or work on a farm'], ['I', 'Study how stars and planets move'], ['A', 'Play music or sing'], ['S', 'Volunteer for a community service activity'], ['E', 'Speak in front of a large group'], ['C', 'Plan a timetable or schedule'],
+  ['R', 'Drive or look after vehicles'], ['I', "Find out why a computer program isn't working"], ['A', 'Take photos or edit videos'], ['S', 'Look after young children'], ['E', 'Organise a college fest or event'], ['C', 'Enter data into a spreadsheet']
+];
+const CAREERS = [
+  ['Mechanical engineer', 'RIE', 'eng', 'B.E. or B.Tech', ['money', 'secure'], 'CAD drawing, problem solving'],
+  ['Electrician', 'RCI', 'eng', 'ITI course, 2 years', ['secure', 'outdoor'], 'wiring, safety rules'],
+  ['Software developer', 'ICR', 'eng', 'B.Tech or B.Sc Computer Science', ['money', 'learn'], 'coding, debugging'],
+  ['Data analyst', 'ICE', 'eng', 'B.Sc or B.Tech plus data skills', ['money', 'learn'], 'Excel, SQL, statistics'],
+  ['Doctor', 'ISR', 'health', 'MBBS, 5.5 years', ['help', 'respect'], 'biology, patient care'],
+  ['Lab technician', 'IRC', 'health', 'Diploma or B.Sc in lab technology', ['secure', 'help'], 'lab methods, accuracy'],
+  ['Physiotherapist', 'SIR', 'health', 'BPT, 4.5 years', ['help'], 'anatomy, exercise therapy'],
+  ['Nutritionist', 'ISA', 'health', 'B.Sc Nutrition', ['help', 'time'], 'nutrition science, counselling'],
+  ['Nurse', 'SIR', 'health', 'B.Sc Nursing', ['help', 'secure'], 'patient care, first aid'],
+  ['Clinical research associate', 'ICS', 'health', 'Life sciences degree plus a clinical research course', ['learn', 'secure'], 'research methods, documentation'],
+  ['Public health worker', 'SIE', 'health', 'Any science degree, then an MPH', ['help', 'family'], 'community health, data collection'],
+  ['UI designer', 'AIE', 'design', 'B.Des or a design course', ['creative', 'money'], 'Figma, user research'],
+  ['Animator', 'ARI', 'design', 'B.Sc Animation or B.Des', ['creative'], 'drawing, animation software'],
+  ['Architect', 'AIR', 'design', 'B.Arch, 5 years', ['creative', 'respect'], 'drawing, design software'],
+  ['Journalist', 'AES', 'design', 'BA Journalism', ['creative', 'learn'], 'writing, interviewing'],
+  ['Chartered accountant', 'CEI', 'biz', 'B.Com plus CA', ['money', 'respect'], 'accounting, tax'],
+  ['Entrepreneur', 'ESA', 'biz', 'Any degree plus experience', ['boss', 'money'], 'selling, managing money'],
+  ['Marketing manager', 'EAS', 'biz', 'BBA, then MBA', ['money', 'creative'], 'communication, digital marketing'],
+  ['Business analyst', 'ICE', 'biz', 'BBA or any degree plus analytics', ['money', 'learn'], 'Excel, SQL, presenting'],
+  ['HR executive', 'SEC', 'biz', 'BBA or MBA in HR', ['help', 'secure'], 'communication, organising'],
+  ['Bank officer', 'CES', 'biz', 'Any degree plus bank exams', ['secure', 'family'], 'numbers, customer service'],
+  ['School teacher', 'SAE', 'edu', 'A degree plus B.Ed', ['help', 'secure', 'time'], 'explaining clearly, patience'],
+  ['Psychologist', 'SIA', 'edu', 'BA or B.Sc Psychology, then MA', ['help', 'learn'], 'listening, research methods'],
+  ['Social worker', 'SEA', 'edu', 'BSW, then MSW', ['help', 'family'], 'community work, communication'],
+  ['Lawyer', 'EIS', 'law', '5-year LLB', ['respect', 'money'], 'reading closely, arguing a case'],
+  ['Civil servant (IAS)', 'ESC', 'law', 'Any degree plus UPSC exam', ['respect', 'secure', 'help'], 'general knowledge, decision making'],
+  ['Agricultural scientist', 'IRC', 'agri', 'B.Sc Agriculture', ['outdoor', 'learn'], 'field research, biology'],
+  ['Environmental scientist', 'IRA', 'agri', 'B.Sc Environmental Science', ['outdoor', 'learn'], 'field surveys, data analysis'],
+  ['Forest officer', 'RIS', 'agri', 'B.Sc Forestry', ['outdoor', 'secure'], 'field work, leadership']
+];
+const CLUSTERS = {
+  eng: { name: 'Engineering and technology', course: 'B.E. or B.Tech, B.Sc Computer Science, polytechnic diploma', exams: 'TNEA (by marks), JEE', low: 'Government polytechnic or ITI, then join engineering in the second year', spec: 'Software, data science, electronics or mechanical design', intern: 'Coding or data projects, factory or plant internships', masters: 'M.Tech, M.Sc Computer Science, MS abroad', mexams: 'GATE, GRE', roles: 'Junior developer, data analyst, graduate engineer trainee', skills: 'Coding, problem solving, Excel and SQL' },
+  health: { name: 'Health and life science', course: 'MBBS, B.Sc Nursing, BPT, allied health courses', exams: 'NEET for MBBS; most allied health courses by marks', low: 'Government nursing and paramedical colleges', spec: 'Biotechnology, microbiology, nutrition, clinical research', intern: 'Hospital, lab or NGO health projects', masters: 'M.Sc Biotechnology or Nutrition, MPH, MPT', mexams: 'CUET-PG, university entrance tests', roles: 'Lab analyst, clinical research associate, dietitian assistant', skills: 'Lab methods, data recording, patient communication' },
+  design: { name: 'Design and media', course: 'B.Des, B.Arch, B.Sc Visual Communication, BA Journalism', exams: 'Design entrance tests, NATA for architecture', low: 'B.Sc Visual Communication at a government arts college', spec: 'UI and UX, animation, visual communication, media', intern: 'Design studio, ad agency or media house', masters: 'M.Des, MA Mass Communication', mexams: 'CEED, institute entrance tests', roles: 'Junior UI designer, content creator, graphic designer', skills: 'Figma, Adobe tools, a design portfolio' },
+  biz: { name: 'Business and finance', course: 'B.Com, BBA, CA Foundation', exams: 'CA Foundation, CUET for central universities', low: 'B.Com at a government arts college, with CA alongside', spec: 'Finance, marketing, HR, business analytics', intern: 'Finance, sales or marketing at a company or startup', masters: 'MBA, M.Com, CA', mexams: 'CAT, CMAT, TANCET', roles: 'Business analyst, sales executive, accounts associate', skills: 'Excel, communication, basic finance' },
+  edu: { name: 'Teaching and helping people', course: 'BA, B.Sc, BSW, Psychology', exams: 'Mostly by marks; CUET for central universities', low: 'Government arts and science colleges', spec: 'Psychology, social work, education, languages', intern: 'NGO, school or counselling centre', masters: 'MA Psychology, MSW, B.Ed', mexams: 'CUET-PG, university entrance tests', roles: 'Teaching assistant, NGO programme associate, HR assistant', skills: 'Communication, empathy, planning sessions' },
+  law: { name: 'Law and public service', course: '5-year LLB; any degree for civil services', exams: 'CLAT for national law universities', low: 'Government law colleges', spec: 'Law, public policy, political science', intern: 'Law firm, legal aid clinic, policy research group', masters: 'LLM, MA Public Policy', mexams: 'CLAT-PG, UPSC', roles: 'Legal associate, policy research assistant', skills: 'Reading and writing, research, debate' },
+  agri: { name: 'Agriculture and environment', course: 'B.Sc Agriculture, Forestry, Environmental Science', exams: 'Mostly by marks', low: 'Government agricultural colleges', spec: 'Agriculture, environmental science, food technology', intern: 'Farm, research station or environmental NGO', masters: 'M.Sc Agriculture or Environmental Science', mexams: 'University entrance tests', roles: 'Field officer, quality analyst, environmental assistant', skills: 'Field work, data collection, report writing' }
+};
+const UG_ONLY = ['Doctor', 'Nurse', 'Physiotherapist', 'Architect', 'Electrician'];
+const STAGES = [['after12', 'Just finished Class 12'], ['college', 'In college, 1st to 3rd year'], ['final', 'In the final year of college'], ['grad', 'Graduated, looking for a job']];
+const STAGE_DECISION = { after12: 'course', college: 'spec', final: 'masters', grad: 'job' };
+const GROUPS12 = ['Maths and Science', 'Biology and Science', 'Commerce', 'Arts or Humanities', 'Vocational'];
+const DEGREES = ['Engineering or technology', 'Science', 'Commerce or management', 'Arts or humanities', 'Health or medicine', 'Other'];
+const DECISIONS = [['course', 'Which degree course and college'], ['spec', 'Which specialisation or electives'], ['masters', "A master's or a job"], ['job', 'Which job role and company']];
+const IDEAS = [['one', 'Yes, one'], ['some', 'A few ideas'], ['none', 'No idea yet']];
+const SUBJECTS = [['maths', 'Maths and numbers'], ['science', 'Science'], ['lang', 'Writing and speaking English'], ['comp', 'Computers and coding'], ['art', 'Design or creative work'], ['biz', 'Business and money'], ['people', 'Talking to new people']];
+const LEVELS = ['Not at all', 'A little', 'Quite', 'Very'];
+const VALUES = [['money', 'Good salary'], ['secure', 'Job security'], ['help', 'Helping people'], ['creative', 'Being creative'], ['boss', 'Being my own boss'], ['family', 'Staying near family'], ['respect', 'Respect in society'], ['learn', 'Learning new things'], ['outdoor', 'Working outdoors or travelling'], ['time', 'Time for life outside work']];
+const WORK = [['team', 'Working alone', 'Working in a team'], ['plan', 'Clear plan and steps', 'Flexible, figure it out'], ['with', 'With people', 'With things or data'], ['pace', 'Steady pace', 'Fast-changing work'], ['lead', 'Leading others', 'Supporting others']];
+const BLOCKERS = [
+  ['b1', 'I know what kind of work I enjoy.', 'low', 'Not sure what you enjoy', 'The steps in your plan will help you find out.'],
+  ['b2', 'I know about many different jobs and what they involve.', 'low', 'Knowing only a few jobs', 'Each direction includes careers you may not have heard of. Explore them.'],
+  ['b3', 'I know what skills employers want for the work I like.', 'low', 'Not sure what employers want', 'Your directions now show the skills each kind of work asks for.'],
+  ['b4', 'My family and I agree about my future plans.', 'disagree', 'Your family sees it differently', 'Share these results at home. Some careers mix what you and your family want.'],
+  ['b5', 'Money could stop me from studying or doing what I want.', 'agree', 'Worried about money', 'Look for government colleges, scholarships and paid internships in your directions.'],
+  ['b6', 'I feel a lot of pressure about choosing.', 'agree', 'Feeling pressure', 'You can change direction later. Talk to someone you trust.'],
+  ['b7', 'There is one perfect career for me and I must find it.', 'agree', 'Looking for one perfect career', 'Most people have several careers that suit them, and change over time.']
+];
+const AGREE = [['agree', 'Agree'], ['not', 'Not sure'], ['disagree', 'Disagree']];
+const FOLLOW = [['dislike', "I don't enjoy it"], ['marks', 'I enjoy it, but my marks are low'], ['both', 'Both']];
+const FAMILY = ['Engineering or IT', 'Medicine', 'A government job', 'A master\'s degree', 'Something else', 'They let me choose'];
+const MARKS = ['Below 50%', '50–70%', '70–85%', 'Above 85%'];
+const EXAMS = ['JEE', 'NEET', 'CUET', 'CLAT', 'NATA', 'None', 'Not sure'];
+const FEES = ['Under ₹25,000', '₹25,000 to 1 lakh', '₹1 to 3 lakh', 'Over ₹3 lakh', 'Not sure'];
+const CITY = ['Yes', 'Only nearby', 'No'];
+const YEARS = ['1st year', '2nd year', '3rd year'];
+const WORKKIND = ['Research and lab work', 'Building or coding', 'Design and creative', 'Teaching or training', 'Business and management', 'Not sure'];
+const INTERN = ['Yes', 'No', 'Planning one'];
+const MWHY = ['I love the subject', 'Better salary', 'To study abroad', "I'm not sure what job to do", 'My family expects it'];
+const FUND = ['Yes', 'With a loan or scholarship', 'No', 'Not sure'];
+const MEXAMS = ['GATE', 'CAT', 'GRE', 'CUET-PG', 'TANCET', 'UPSC', 'None'];
+const COMPANY = ['Product company', 'IT services', 'Startup', 'Government or PSU', 'Bank or finance', 'Not sure'];
+const PLACE = ['Near home', 'Any big city', 'Anywhere, including abroad'];
+const ORDER = ['R', 'I', 'A', 'S', 'E', 'C'];
+const PART = { about: 'Part 1 of 5 · About you', interest: 'Part 2 of 5 · Interests', tie: 'Part 2 of 5 · Interests', conf: 'Part 3 of 5 · Skills, values, work style', values: 'Part 3 of 5 · Skills, values, work style', work: 'Part 3 of 5 · Skills, values, work style', followup: 'Part 3 of 5 · Skills, values, work style', blockers: "Part 4 of 5 · What's blocking you", family: "Part 4 of 5 · What's blocking you", stage: 'Part 5 of 5 · Your next decision', results: 'Your results', steps: 'Your results' };
+const PROG = { welcome: 0, about: 8, tie: 47, conf: 52, values: 57, work: 62, followup: 65, blockers: 70, family: 74, stage: 85, results: 100, steps: 100 };
+const STAGE_TITLE = { course: 'Choosing a course and college', spec: 'Choosing your specialisation', masters: "A master's or a job?", job: 'Finding your first job' };
+
+class Component extends DCLogic {
+  fresh() {
+    return { screen: 'welcome', stage: '', group: '', decision: '', idea: '', ideaText: '', idx: 0, ans: {}, tie: {}, conf: {}, vals: [], work: {}, mathsWhy: '', blk: {}, fam: '', marks: '', exams: [], fees: '', city: '', year: '', workKind: '', intern: '', mwhy: [], fund: '', mexams: [], company: [], place: '', done: {}, hist: [], err: '' };
+  }
+  demo(screen) {
+    const pattern = { R: [0, 1, 0, 1, 0], I: [2, 2, 1, 2, 2], A: [2, 1, 0, 2, 2], S: [2, 2, 2, 1, 1], E: [0, 1, 0, 0, 1], C: [1, 0, 1, 0, 0] };
+    const seen = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+    const ans = {};
+    ITEMS.forEach((it, i) => { ans[i] = pattern[it[0]][seen[it[0]]]; seen[it[0]] += 1; });
+    const d = Object.assign(this.fresh(), {
+      screen, stage: 'final', group: 'Science', decision: 'masters', idea: 'some', ideaText: 'Psychologist', idx: 29, ans, tie: { 0: 'I', 1: 'S' },
+      conf: { maths: 1, science: 3, lang: 2, comp: 2, art: 2, biz: 1, people: 2 }, vals: ['help', 'secure', 'learn'],
+      work: { team: 1, plan: 0, with: 0, pace: 0, lead: 1 }, mathsWhy: 'marks',
+      blk: { b1: 'agree', b2: 'not', b3: 'disagree', b4: 'disagree', b5: 'agree', b6: 'agree', b7: 'disagree' }, fam: 'A government job',
+      mwhy: ['I love the subject', 'To study abroad'], fund: 'With a loan or scholarship', mexams: ['GRE', 'CUET-PG'],
+      hist: ['welcome', 'about', 'interest', 'tie', 'conf', 'values', 'work', 'followup', 'blockers', 'family', 'stage']
+    });
+    if (screen === 'about') { d.hist = ['welcome']; }
+    if (screen === 'interest') { d.idx = 7; d.hist = ['welcome', 'about']; }
+    if (screen === 'followup') { d.hist = ['welcome', 'about', 'interest', 'tie', 'conf', 'values', 'work']; }
+    if (screen === 'steps') { d.hist = d.hist.concat(['results']); }
+    return d;
+  }
+  base() {
+    const s = this.props.startAt ?? 'welcome';
+    return s === 'welcome' ? this.fresh() : this.demo(s);
+  }
+  S() { return Object.assign({}, this.base(), this.state || {}); }
+  set(p) { this.setState(Object.assign({}, this.S(), p)); }
+  baseScores(s) {
+    const sc = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+    ITEMS.forEach((it, i) => { sc[it[0]] += s.ans[i] ?? 0; });
+    return sc;
+  }
+  tied(s) {
+    const b = this.baseScores(s);
+    const o = ORDER.slice().sort((x, y) => b[y] - b[x]);
+    if (b[o[0]] - b[o[1]] <= 1) return [o[0], o[1]];
+    if (b[o[1]] - b[o[2]] <= 1) return [o[1], o[2]];
+    return null;
+  }
+  totals(s) {
+    const t = this.baseScores(s);
+    Object.keys(s.tie).forEach((k) => { const ty = s.tie[k]; if (t[ty] !== undefined) t[ty] += 1; });
+    return t;
+  }
+  code(s) {
+    const t = this.totals(s);
+    return ORDER.slice().sort((x, y) => t[y] - t[x]).slice(0, 3);
+  }
+  needMaths(s) {
+    return this.totals(s).I >= 7 && s.conf.maths !== undefined && s.conf.maths <= 1;
+  }
+  check(s) {
+    const sc = s.screen;
+    if (sc === 'about' && (!s.stage || !s.group || !s.decision || !s.idea)) return 'Answer all four questions to continue.';
+    if (sc === 'tie' && (s.tie[0] === undefined || s.tie[1] === undefined)) return 'Pick one option in each choice.';
+    if (sc === 'conf' && SUBJECTS.some((x) => s.conf[x[0]] === undefined)) return 'Rate every skill to continue.';
+    if (sc === 'values' && s.vals.length < 3) return 'Pick 3 things to continue.';
+    if (sc === 'work' && WORK.some((w) => s.work[w[0]] === undefined)) return 'Pick one side in every row to continue.';
+    if (sc === 'blockers' && BLOCKERS.some((x) => !s.blk[x[0]])) return 'Answer every statement to continue.';
+    if (sc === 'stage') {
+      if (s.decision === 'course' && (!s.marks || !s.fees)) return 'Add your marks and fees to continue.';
+      if (s.decision === 'spec' && !s.workKind) return 'Pick the kind of work that appeals to you.';
+      if (s.decision === 'masters' && (!s.mwhy.length || !s.fund)) return 'Answer the first two questions to continue.';
+      if (s.decision === 'job' && !s.company.length) return 'Pick at least one kind of company.';
+    }
+    return '';
+  }
+  go(to, from) {
+    const s = this.S();
+    this.set({ screen: to, hist: s.hist.concat([from || s.screen]), err: '' });
+  }
+  next() {
+    const s = this.S();
+    const sc = s.screen;
+    const err = this.check(s);
+    if (err) { this.set({ err }); return; }
+    if (sc === 'steps') { this.setState(this.fresh()); return; }
+    if (sc === 'about') { this.set({ screen: 'interest', idx: 0, hist: s.hist.concat(['about']), err: '' }); return; }
+    let to = 'about';
+    if (sc === 'tie') to = 'conf';
+    if (sc === 'conf') to = 'values';
+    if (sc === 'values') to = 'work';
+    if (sc === 'work') to = this.needMaths(s) ? 'followup' : 'blockers';
+    if (sc === 'blockers') to = s.blk.b4 === 'disagree' ? 'family' : 'stage';
+    if (sc === 'stage') to = 'results';
+    if (sc === 'results') to = 'steps';
+    this.go(to);
+  }
+  back() {
+    const s = this.S();
+    if (s.screen === 'interest' && s.idx > 0) { this.set({ idx: s.idx - 1, err: '' }); return; }
+    if (!s.hist.length) return;
+    const prev = s.hist[s.hist.length - 1];
+    const p = { screen: prev, hist: s.hist.slice(0, -1), err: '' };
+    if (prev === 'interest') p.idx = 29;
+    this.set(p);
+  }
+  answer(v) {
+    const s = this.S();
+    const ans = Object.assign({}, s.ans, { [s.idx]: v });
+    if (s.idx < 29) { this.set({ ans, idx: s.idx + 1 }); return; }
+    const to = this.tied(Object.assign({}, s, { ans })) ? 'tie' : 'conf';
+    this.set({ ans, tie: {}, screen: to, hist: s.hist.concat(['interest']), err: '' });
+  }
+  renderVals() {
+    const self = this;
+    const s = this.S();
+    const sc = s.screen;
+    const dec = s.decision;
+    const chip = (label, on) => ({ label, bg: on ? '#4F46E5' : '#FFFFFF', fg: on ? '#FFFFFF' : '#17172B', bd: on ? '#4F46E5' : '#DCDAE8' });
+    const single = (opts, key) => opts.map((o) => Object.assign(chip(o, s[key] === o), { pick: () => self.set({ [key]: o, err: '' }) }));
+    const multi = (opts, key, max) => opts.map((o) => Object.assign(chip(o, s[key].includes(o)), {
+      pick: () => {
+        const a = self.S()[key];
+        if (a.includes(o)) { self.set({ [key]: a.filter((x) => x !== o), err: '' }); return; }
+        if (max && a.length >= max) { self.set({ err: 'You can pick ' + max + '. Tap one to remove it first.' }); return; }
+        self.set({ [key]: a.concat([o]), err: '' });
+      }
+    }));
+
+    const classChips = STAGES.map((c) => Object.assign(chip(c[1], s.stage === c[0]), { pick: () => self.set({ stage: c[0], decision: STAGE_DECISION[c[0]], group: self.S().stage === c[0] ? self.S().group : '', err: '' }) }));
+    const groupChips = single(s.stage === 'after12' ? GROUPS12 : DEGREES, 'group');
+    const decisionChips = DECISIONS.map((d) => Object.assign(chip(d[1], dec === d[0]), { pick: () => self.set({ decision: d[0], err: '' }) }));
+    const ideaChips = IDEAS.map((d) => Object.assign(chip(d[1], s.idea === d[0]), { pick: () => self.set({ idea: d[0], err: '' }) }));
+
+    const item = ITEMS[Math.min(s.idx, 29)];
+    const answerChips = [[2, 'Like it'], [1, 'Not sure'], [0, "Don't like it"]].map((a) => Object.assign(chip(a[1], s.ans[s.idx] === a[0]), { pick: () => self.answer(a[0]) }));
+
+    const t = this.tied(s);
+    let tiePairs = [];
+    if (t) {
+      const A = ITEMS.filter((x) => x[0] === t[0]);
+      const B = ITEMS.filter((x) => x[0] === t[1]);
+      tiePairs = [0, 1].map((k) => ({
+        num: k + 1,
+        opts: [[A[k], t[0]], [B[k], t[1]]].map((o) => Object.assign(chip(o[0][1], s.tie[k] === o[1]), { pick: () => self.set({ tie: Object.assign({}, self.S().tie, { [k]: o[1] }), err: '' }) }))
+      }));
+    }
+
+    const confRows = SUBJECTS.map((sub) => ({
+      label: sub[1],
+      chips: LEVELS.map((l, i) => Object.assign(chip(l, s.conf[sub[0]] === i), { pick: () => self.set({ conf: Object.assign({}, self.S().conf, { [sub[0]]: i }), err: '' }) }))
+    }));
+    const valueChips = VALUES.map((v) => Object.assign(chip(v[1], s.vals.includes(v[0])), {
+      pick: () => {
+        const a = self.S().vals;
+        if (a.includes(v[0])) { self.set({ vals: a.filter((x) => x !== v[0]), err: '' }); return; }
+        if (a.length >= 3) { self.set({ err: 'You can pick 3. Tap one to remove it first.' }); return; }
+        self.set({ vals: a.concat([v[0]]), err: '' });
+      }
+    }));
+    const workRows = WORK.map((w) => ({
+      chips: [1, 2].map((i) => Object.assign(chip(w[i], s.work[w[0]] === i - 1), { pick: () => self.set({ work: Object.assign({}, self.S().work, { [w[0]]: i - 1 }), err: '' }) }))
+    }));
+    const workTags = WORK.filter((w) => s.work[w[0]] !== undefined).map((w) => ({ label: w[1 + s.work[w[0]]] }));
+    const followChips = FOLLOW.map((f) => Object.assign(chip(f[1], s.mathsWhy === f[0]), { pick: () => { self.set({ mathsWhy: f[0] }); self.go('blockers', 'followup'); } }));
+    const blkRows = BLOCKERS.map((b) => ({
+      label: b[1],
+      chips: AGREE.map((a) => Object.assign(chip(a[1], s.blk[b[0]] === a[0]), { pick: () => self.set({ blk: Object.assign({}, self.S().blk, { [b[0]]: a[0] }), err: '' }) }))
+    }));
+    const famChips = FAMILY.map((f) => Object.assign(chip(f, s.fam === f), { pick: () => { self.set({ fam: f }); self.go('stage', 'family'); } }));
+
+    const tot = this.totals(s);
+    const code = this.code(s);
+    const likes = Object.keys(s.ans).filter((k) => s.ans[k] === 2).length;
+    const topTypes = code.map((ty) => {
+      const liked = ITEMS.map((it, i) => [it, i]).filter((x) => x[0][0] === ty && s.ans[x[1]] === 2).slice(0, 2).map((x) => x[0][1].charAt(0).toLowerCase() + x[0][1].slice(1));
+      return { name: TYPES[ty].name, desc: TYPES[ty].desc, pct: Math.min(100, Math.round(tot[ty] / 10 * 100)), liked: liked.length ? liked.join(' and ') : 'some of these activities' };
+    });
+    const scored = CAREERS.map((c) => {
+      let v = 0;
+      c[1].split('').forEach((L, p) => { const r = code.indexOf(L); if (r >= 0) v += [3, 2, 1][r] * (p === 0 ? 1 : 0.5); });
+      v += c[4].filter((x) => s.vals.includes(x)).length * 0.5;
+      return { name: c[0], cl: c[2], study: c[3], skills: c[5], score: v };
+    });
+    const pool = dec === 'course' ? scored : scored.filter((c) => !UG_ONLY.includes(c.name));
+    const clScore = Object.keys(CLUSTERS).map((k) => {
+      const list = pool.filter((c) => c.cl === k).sort((a, b) => b.score - a.score);
+      return { key: k, list, score: list.slice(0, 3).reduce((a, c) => a + c.score, 0) };
+    }).sort((a, b) => b.score - a.score);
+    const count = clScore[2].score >= clScore[0].score * 0.75 ? 3 : 2;
+    const pathLabels = { course: 'Courses', spec: 'Specialise in', masters: "Master's options", job: 'Entry roles to apply for' };
+    const clusters = clScore.slice(0, count).map((c, i) => {
+      const m = CLUSTERS[c.key];
+      const top = c.list.slice(0, 3);
+      const path = dec === 'course' ? m.course : (dec === 'spec' ? m.spec : (dec === 'masters' ? m.masters : m.roles));
+      return {
+        num: i + 1, name: m.name, pathLabel: pathLabels[dec] || 'Courses', path,
+        careers: top.map((x) => ({ name: x.name, detailLabel: dec === 'course' ? 'Study' : 'Build', detail: dec === 'course' ? x.study : x.skills })),
+        showExams: dec === 'course' || dec === 'masters', exams: dec === 'masters' ? m.mexams : m.exams,
+        showExtra: dec === 'spec' || dec === 'job', extraLabel: dec === 'spec' ? 'Internship ideas' : 'Skills employers ask for', extra: dec === 'spec' ? m.intern : m.skills,
+        showLow: dec === 'course' && s.blk.b5 === 'agree', low: m.low
+      };
+    });
+    const blocks = [];
+    BLOCKERS.forEach((b) => {
+      const v = s.blk[b[0]];
+      const hit = b[2] === 'low' ? (v === 'disagree' || v === 'not') : v === b[2];
+      if (hit) blocks.push({ title: b[3], fix: b[4] });
+    });
+    if (s.mathsWhy === 'marks' || s.mathsWhy === 'both') blocks.push({ title: 'Maths confidence', fix: 'You enjoy puzzle-type thinking but your Maths marks are low. Short daily practice builds confidence, and many Thinker careers stay open to you.' });
+    if (dec === 'masters' && s.mwhy.includes('My family expects it')) blocks.push({ title: 'Choosing because of family', fix: "Check that the master's also fits what you enjoy. Use your results to talk it through." });
+    let masterNote = '';
+    if (dec === 'masters') {
+      if (s.fund === 'No') masterNote = "Funding 2 more years looks hard. Many people work first and do a master's later, with savings or employer support.";
+      else if (s.mwhy.includes("I'm not sure what job to do") && !s.mwhy.includes('I love the subject')) masterNote = "A master's only to delay a job choice can be costly. Try an internship or a job first, then decide.";
+      else masterNote = "A master's makes sense for you if you pick one linked to your top direction below.";
+    }
+    let ideaFit = '';
+    const hasIdea = (s.idea === 'one' || s.idea === 'some') && s.ideaText.trim().length > 0;
+    if (hasIdea) {
+      const q = s.ideaText.trim().toLowerCase();
+      const found = scored.find((c) => c.name.toLowerCase().includes(q) || q.includes(c.name.toLowerCase()));
+      const shown = clScore.slice(0, count).map((c) => c.key);
+      if (!found) ideaFit = "It isn't in our career list yet. Your college career cell can help you explore it.";
+      else if (shown.includes(found.cl)) ideaFit = 'It fits your interests well. You will find it in your directions below.';
+      else ideaFit = 'It partly fits your interests. Keep it in mind, and also look at the directions below.';
+    }
+    const c0 = clusters[0];
+    const c1 = clusters[1];
+    const firstCareer = c0.careers[0].name.toLowerCase();
+    const s1 = {
+      course: ['Watch a day-in-the-life video of a ' + firstCareer, 'Seeing a real day helps you know if you would enjoy it.'],
+      spec: ['Do a small project in ' + c0.name.toLowerCase(), 'A project shows you, and later employers, what you can do.'],
+      masters: ["Talk to 2 people who did a master's in " + c0.name.toLowerCase(), 'Ask what it led to and whether they would do it again.'],
+      job: ['Read 5 job ads for a ' + firstCareer, 'Note the skills they ask for and which ones you already have.']
+    }[dec] || ['Watch a day-in-the-life video of a ' + firstCareer, 'Seeing a real day helps you know if you would enjoy it.'];
+    const done = s.done;
+    const stepList = [
+      ['s1', s1[0], s1[1]],
+      ['s2', 'Talk to someone who works in ' + c1.name.toLowerCase(), 'Ask what they do all day and how they got there.'],
+      s.blk.b4 === 'disagree' ? ['s3', 'Show these results to your family and talk them through', 'Use your directions to find a path you all feel good about.'] : ['s3', dec === 'course' ? 'Ask a counsellor about courses in ' + c0.name.toLowerCase() : 'Visit your college career or placement cell with these results', 'They can help you plan your next step.']
+    ];
+    const steps = stepList.map((x) => ({ title: x[1], why: x[2], done: !!done[x[0]], notDone: !done[x[0]], bd: done[x[0]] ? '#4F46E5' : '#E4E2EF', toggle: () => self.set({ done: Object.assign({}, self.S().done, { [x[0]]: !self.S().done[x[0]] }) }) }));
+
+    const footerScreens = ['welcome', 'about', 'tie', 'conf', 'values', 'work', 'blockers', 'stage', 'results', 'steps'];
+    const labels = { welcome: "Let's start", stage: 'See my results', results: 'See my next steps', steps: 'Start again' };
+    let progress = PROG[sc] ?? 0;
+    if (sc === 'interest') progress = Math.round(12 + (s.idx / 30) * 33);
+
+    return {
+      showHeader: sc !== 'welcome', partLabel: PART[sc] || '', progress, back: () => self.back(),
+      isWelcome: sc === 'welcome', isAbout: sc === 'about', isInterest: sc === 'interest', isTie: sc === 'tie', isConf: sc === 'conf', isValues: sc === 'values', isWork: sc === 'work', isFollowup: sc === 'followup', isBlockers: sc === 'blockers', isFamily: sc === 'family', isStage: sc === 'stage', isResults: sc === 'results', isSteps: sc === 'steps',
+      loadSample: () => self.setState(self.demo('results')),
+      classChips, showGroup: !!s.stage, groupQuestion: s.stage === 'after12' ? 'Which group did you study in Class 12?' : 'What is your degree in?', groupChips,
+      decisionChips, ideaChips, showIdeaInput: s.idea === 'one' || s.idea === 'some', ideaText: s.ideaText, onIdea: (e) => self.set({ ideaText: e.target.value }),
+      itemNum: Math.min(s.idx, 29) + 1, itemText: item[1], answerChips, tiePairs,
+      confRows, valueChips, valCount: s.vals.length, workRows, workTags, followChips, blkRows, famChips,
+      stageTitle: STAGE_TITLE[dec] || 'Your next decision',
+      isCourse: dec === 'course', isSpec: dec === 'spec', isMasters: dec === 'masters', isJob: dec === 'job',
+      marksChips: single(MARKS, 'marks'), examChips: multi(EXAMS, 'exams'), feeChips: single(FEES, 'fees'), cityChips: single(CITY, 'city'),
+      yearChips: single(YEARS, 'year'), workKindChips: single(WORKKIND, 'workKind'), internChips: single(INTERN, 'intern'),
+      mwhyChips: multi(MWHY, 'mwhy'), fundChips: single(FUND, 'fund'), mexamChips: multi(MEXAMS, 'mexams'),
+      companyChips: multi(COMPANY, 'company'), placeChips: single(PLACE, 'place'),
+      topTypes, isFlat: likes >= 25 || likes <= 5, hasIdea, ideaFit, clusters, blocks, hasBlocks: blocks.length > 0, steps,
+      hasMasterNote: dec === 'masters', masterNote,
+      showFooter: footerScreens.includes(sc), nextLabel: labels[sc] || 'Continue', next: () => self.next(), err: s.err, hasErr: !!s.err
+    };
+  }
+}
+</script>
+</body>
+</html>
