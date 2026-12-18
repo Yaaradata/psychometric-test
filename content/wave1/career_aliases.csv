@@ -1,0 +1,6 @@
+alias_id,alias_text,maps_to_career_ids,note,status,ai_drafted,facts_approval,source_url_opened,checked_on,checked_by
+AL_YOUTUBER,YouTuber,CA_VIDEO_EDITOR|CA_DIGITAL_MARKETER|CA_JOURNALIST,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
+AL_ENTREPRENEUR,Entrepreneur / business owner,CA_BUSINESS_ANALYST|CA_MARKETING_EXEC|CA_SALES_EXEC,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
+AL_ACTOR,Actor,CA_VIDEO_EDITOR|CA_ANIMATOR|CA_JOURNALIST,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
+AL_CONTENT_CREATOR,Social media content creator,CA_DIGITAL_MARKETER|CA_VIDEO_EDITOR|CA_GRAPHIC_DESIGNER,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
+AL_IAS,IAS / IPS officer,CA_CIVIL_SERVICES,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
