@@ -1,0 +1,47 @@
+name: db
+
+on:
+  pull_request:
+    paths: ["db/**", ".github/workflows/db.yml"]
+  push:
+    branches: [main]
+    paths: ["db/**", ".github/workflows/db.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Throwaway CI-only database; not a real credential.
+          POSTGRES_PASSWORD: ci-throwaway
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:ci-throwaway@localhost:5432/postgres
+    defaults:
+      run:
+        working-directory: db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: Migrate up, down, up on a scratch database
+        run: |
+          psql "$TEST_DATABASE_URL" -c 'CREATE DATABASE ci_scratch'
+          export DATABASE_URL="${TEST_DATABASE_URL%/postgres}/ci_scratch"
+          alembic -c alembic.ini upgrade head
+          alembic -c alembic.ini downgrade base
+          alembic -c alembic.ini upgrade head
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f seed/dev_seed.sql
+      - name: Schema tests
+        run: python -m pytest -v
