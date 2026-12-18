@@ -1,24 +1,44 @@
 # API contract
 
-Solution Architect · YAA-24 · 18 Dec 2026 · v1.0
+Solution Architect · YAA-24 · 18 Dec 2026 · v1.1 (threat-model changes C1–C14, YAA-34)
 
-**The contract is [`api/openapi.yaml`](../api/openapi.yaml)** (OpenAPI 3.1, lint-clean with Redocly). This page summarises it and maps every endpoint to the tech-spec FRs. Any change after the build starts needs a new ADR and CTO approval.
+**The contract is [`api/openapi.yaml`](../api/openapi.yaml)** (OpenAPI 3.1, version 1.1.0, valid with Redocly `recommended`: 0 errors, 3 warnings: no 4xx on `GET /api/health` and `GET /api/quiz`, and the localhost server URL). This page summarises it and maps every endpoint to the tech-spec FRs. Security rules come from the [threat model](threat-model.md) §9. Any change after the build starts needs a new ADR and CTO approval.
 
 ## Principles
 1. **The server owns the flow.** Every student endpoint returns a `SessionView` `{state, mode, messages[], step, progress, last_seq, expires_at}`, and the client renders `step` by `kind` (`welcome_back`, `question`, `clarifier`, `clarity`, `confirmation`, `quiz_item`, `tie_breaker`, `reality_check`, `building`, `report`, `distress`, `expired`). No thresholds live in the client (ADR-0003).
 2. **Idempotent, ordered writes:** every student write carries a `client_seq`. A replay returns the stored response, and a gap gives `409 SEQ_GAP {expected_seq}` (ADR-0012).
-3. **Never auto-continue:** resume, welcome-back and distress all return a step that needs a tap (`POST /continue` or `/distress/resume`) (FR-06).
-4. **No personal data in any request or response.** Free text is accepted only in `AnswerRequest.text` (≤ 500 chars) and is masked server-side before use.
+3. **Never auto-continue:** resume, welcome-back and distress all return a step that needs a tap (`POST /continue` or `/distress/resume`) (FR-06). The landing screen never calls `GET /sessions/me` on its own; the student taps "Continue your test" or "New student" (C4).
+4. **No personal data in any request or response.** Free text is accepted only in `AnswerRequest.text` (≤ 500 chars) and is masked server-side before use. The resume code travels only in a POST body, never in a URL.
 5. **Field names follow tech spec §5:** slot codes (`education.group`, `idea`, …), allowed values (§6.1), profile, and container (§5.3). The KB `data` objects follow the YAA-25 data model.
-6. **Errors:** `{error: {code, message, details?, request_id}}`. The codes are `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `INVALID_CODE`, `SESSION_EXPIRED` (410), `RESUME_LOCKED` (429 + Retry-After), `RATE_LIMITED`, `STATE_CONFLICT` (409 + current view), `SEQ_GAP`, `ALREADY_DECIDED`, `SESSION_PAUSED` (423), `VALIDATION_ERROR` (422), `PAYLOAD_TOO_LARGE` and `INTERNAL`.
+6. **Errors:** `{error: {code, message, details?, request_id}}`. The codes are `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `ORIGIN_REJECTED` (403), `SELF_APPROVAL` (403), `NOT_FOUND` (404), `INVALID_CODE` (404), `SESSION_EXPIRED` (410), `RESUME_LOCKED` (429 + Retry-After), `RATE_LIMITED` (429), `STATE_CONFLICT` (409 + current view), `SEQ_GAP` (409), `ALREADY_DECIDED` (409), `SESSION_PAUSED` (**409** + distress view; was 423 in v1.0), `VALIDATION_ERROR` (422), `TEXT_TOO_LONG` (422), `WARNINGS_NOT_CLEARED` (422), `PAYLOAD_TOO_LARGE` (413) and `INTERNAL` (500). 422 bodies list field paths and error types only, never the submitted values (C9).
 7. **Pagination:** admin lists use `cursor` + `limit` (≤ 100) → `next_cursor`.
+
+## Security rules (threat model §9)
+
+| # | Rule in the contract | Where in `api/openapi.yaml` |
+|---|---|---|
+| C2 | Approve by the draft's author or last editor → `403 SELF_APPROVAL`; still one approval | `approveKbRow` description and 403 |
+| C3 | Every student write in `PAUSED_DISTRESS` → `409 SESSION_PAUSED` (answers, confirm, quiz, report, ratings, nudge, continue). Only `distress/resume` is accepted. For `self_harm`, `continue` only after a fresh `GET /sessions/me` (S11), else `409 STATE_CONFLICT` | `info` conventions, `Conflict` response, `getMySession`, `resumeAfterDistress`, `Step.distress.choices` |
+| C4 | `DELETE /sessions/me` revokes the token server-side (old cookie → 401); client clears localStorage, IndexedDB, caches | `forgetMySession` |
+| C5 | Typed text ≤ 500 chars → `422 TEXT_TOO_LONG`; student bodies ≤ 16 KB → `413`; CSV ≤ 2 MB, ≤ 5,000 rows, UTF-8 → `413`/`422` | `AnswerRequest.text`, `PayloadTooLarge` on every student write, `importKbSheet` |
+| C6 | `AI_ENABLED=false` or the hourly breaker → tap-only and template; visible in metrics and config | `buildReport`, `Metrics.ai_*`, `AppConfig.security` |
+| C7 | All `/api/admin/*` → 404 outside `ADMIN_ALLOWED_CIDRS` (default localhost) | `info` conventions |
+| C8 | `Origin` must equal our origin on every non-GET → `403 ORIGIN_REJECTED`; XFF one trusted hop | `info` conventions, `OriginRejected` on student writes |
+| C9 | 422 never echoes values | `ValidationError` response |
+| C10 | Flagged-session view: random flag ID, date only, excerpt ≤ 200 chars, no session link | `listFlaggedSessions` |
+| C11 | Import flags `INSTRUCTION_LIKE_TEXT` / `OFF_SOURCE_URL`; approve needs `cleared_warnings` else `422 WARNINGS_NOT_CLEARED` | `RowValidation.blocking_warnings`, `ApprovalInput.cleared_warnings` |
+| C13 | Global wrong-code counter → `security_event`, shown in metrics | `Metrics.security_events` |
+| — | CSV exports neutralise formula cells; role changes need the admin's password; failed logins audited | `listReviewLog` (text/csv), `updateAdminUser`, `AuditEntry.action` |
+
+C1 (DB pools), C9 (logging), C12 (purge) and C14 (`APP_ENV`/`COOKIE_SECURE`) have no API surface; they are in [architecture](architecture.md) §6–8 and §12.
 
 ## Auth
 
 | Surface | Mechanism |
 |---|---|
 | Student | `cg_session` cookie (HttpOnly, Secure, SameSite=Lax, Path=/api) holding an opaque 256-bit token, stored as a SHA-256 hash. `X-Session` header is for tests only. Resume code: 6 chars, HMAC-peppered, 5 wrong per IP per 15 min → 15-min lockout (ADR-0006, ADR-0010). |
-| Admin | `cg_admin` server-side session cookie (SameSite=Strict, 30-min idle) + `X-CSRF-Token` on unsafe methods. argon2id passwords (≥ 12 chars), login lockout of 5 per account+IP per 15 min. Roles: `editor`, `fact_checker`, `safety_reviewer`, `admin` (`x-roles` on each operation, per tech spec §2). |
+| Student (cont.) | `X-Session` is refused when `APP_ENV=prod` (the default). Unknown or revoked tokens get 401 and are never adopted. Every non-GET needs our `Origin` and `application/json`. |
+| Admin | `cg_admin` server-side session cookie (SameSite=Strict, 30-min idle, 12-h absolute) + `X-CSRF-Token` on unsafe methods + `Origin` check. argon2id passwords (≥ 12 chars, common passwords refused), login lockout of 5 per account+IP per 15 min. Reachable only from `ADMIN_ALLOWED_CIDRS` (default localhost; 404 elsewhere); TOTP before the pilot. Roles: `editor`, `fact_checker`, `safety_reviewer`, `admin` (`x-roles` on each operation, per tech spec §2). Approve/reject also enforce four-eyes. |
 
 ## Endpoint → FR map
 
@@ -60,6 +80,7 @@ Solution Architect · YAA-24 · 18 Dec 2026 · v1.0
 | Approve/reject on `/{table}/{id}` | `/{table}/{id}/versions/{version}/approve` | Approving an exact draft version avoids approving a row edited after review |
 | — | Added `POST /continue`, `POST /nudge`, `GET /admin/me`, `/admin/password`, `/admin/audit-log`, `/flagged-sessions/{id}/review`, `GET /api/health` | Needed for FR-06, FR-49, CSRF, first-login setup without a password in any file, KB-2 audit, GD-4 review, and ops |
 | `distress/resume` choices `continue \| start_fresh` | Adds `later` | "Continue later" on the distress screen must be recordable without continuing |
+| — | `SESSION_PAUSED` is 409 (v1.0 had 423); added `TEXT_TOO_LONG`, `ORIGIN_REJECTED`, `SELF_APPROVAL`, `WARNINGS_NOT_CLEARED`; flagged sessions return `created_on` (date) instead of `created_at` | Threat model C3, C5, C8, C2, C11, I6 |
 
 ## Example: a typed answer with multi-slot fill (AC-12)
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AI career pathway guide API
-  version: 1.0.0
+  version: 1.1.0
   license: { name: Proprietary, identifier: LicenseRef-Proprietary }
   description: |
     Contract for the student flow, resume, report and KB admin/approval (YAA-24).
@@ -13,9 +13,24 @@ info:
     Conventions:
     - All bodies are JSON (UTF-8) unless noted. Times are RFC 3339 UTC.
     - Errors use the `Error` schema with a stable `code`.
-    - Student auth: the `cg_session` cookie (HttpOnly). `X-Session` header for automated tests only (disabled in prod).
+    - Student auth: the `cg_session` cookie (HttpOnly). `X-Session` header for automated tests only
+      (refused when `APP_ENV=prod`, the default). Unknown or revoked tokens → 401, never adopted.
     - Admin auth: the `cg_admin` cookie + the `X-CSRF-Token` header on unsafe methods.
     - List endpoints use cursor pagination (`cursor`, `limit` ≤ 100) → `next_cursor`.
+
+    Security rules that apply to every operation (threat model docs/threat-model.md §9, C1–C14):
+    - Origin (C8): every non-GET request must carry `Origin` equal to the configured public origin,
+      otherwise `403 ORIGIN_REJECTED`. Student writes must be `Content-Type: application/json`.
+    - Client IP (C8): taken from the socket, or one hop of `X-Forwarded-For` only from the trusted
+      `web` proxy, which overwrites that header. Client-supplied values are ignored.
+    - Admin network (C7): every `/api/admin/*` path answers `404 NOT_FOUND` unless the client IP is in
+      `ADMIN_ALLOWED_CIDRS` (default localhost only). This is not repeated on each operation.
+    - Size limits (C5): student request bodies ≤ 16 KB (`413 PAYLOAD_TOO_LARGE`); typed text
+      ≤ 500 characters (`422 TEXT_TOO_LONG`); CSV import ≤ 2 MB.
+    - Distress pause (C3): in `PAUSED_DISTRESS`, every student write except
+      `POST /api/sessions/me/distress/resume` returns `409 SESSION_PAUSED` with the distress view.
+    - No echo (C9): 422 responses carry field paths and error types only, never submitted values.
+    - The resume code is only ever sent in a POST body, never in a URL or query string.
 servers:
   - url: http://localhost:3000
     description: Local (web proxies /api to the api container)
@@ -106,7 +121,12 @@ paths:
     get:
       tags: [session]
       summary: Current state and the step to show (FR-03, FR-06)
-      description: On return to the same browser the step is `welcome_back` until the student taps Continue.
+      description: |
+        On return to the same browser the step is `welcome_back` until the student taps Continue.
+        The client calls this only after the student taps "Continue your test" on the landing
+        screen; landing never auto-opens a session (C4).
+        In `PAUSED_DISTRESS` with level `self_harm`, this call returns the S11 welcome-back distress
+        step and arms the session so that a following `distress/resume {continue}` is accepted (C3).
       operationId: getMySession
       security: [{ sessionCookie: [] }, { sessionHeader: [] }]
       responses:
@@ -119,21 +139,28 @@ paths:
         '410': { $ref: '#/components/responses/Expired' }
     delete:
       tags: [session]
-      summary: New student on a shared device (FR-05)
-      description: Clears the browser binding (cookie). Server data stays until expiry.
+      summary: New student on a shared device (FR-05, C4)
+      description: |
+        Revokes the session token server-side (the old cookie value is refused with 401 from now on,
+        even if copied) and clears the cookie. The session data stays until expiry and can still be
+        reopened with the resume code. After a 204 the client must clear the localStorage code
+        reminder, the IndexedDB answer queue and Cache Storage entries for the session.
+        Idempotent: an already revoked or unknown token also gets 204 with the clearing cookie.
       operationId: forgetMySession
       security: [{ sessionCookie: [] }, { sessionHeader: [] }]
       responses:
         '204':
-          description: Cleared
+          description: Revoked and cleared
           headers:
-            Set-Cookie: { schema: { type: string }, description: 'cg_session=; Max-Age=0' }
+            Set-Cookie: { schema: { type: string }, description: 'cg_session=; Max-Age=0; Path=/api' }
+        '403': { $ref: '#/components/responses/OriginRejected' }
 
   /api/sessions/me/continue:
     post:
       tags: [session]
       summary: Tap Continue after welcome-back or a stress pause (FR-06)
       operationId: continueSession
+      description: Not usable to leave a distress pause; in `PAUSED_DISTRESS` → 409 SESSION_PAUSED (use `distress/resume`).
       security: [{ sessionCookie: [] }, { sessionHeader: [] }]
       requestBody:
         required: true
@@ -151,8 +178,10 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SessionView' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/OriginRejected' }
         '409': { $ref: '#/components/responses/Conflict' }
         '410': { $ref: '#/components/responses/Expired' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
   # ---------------------------------------------------------------- student: conversation
   /api/sessions/me/answers:
@@ -165,6 +194,8 @@ paths:
         The server may fill several slots from one text (multi-slot fill) and may return a
         clarifier, a reply to a student question, a re-ask, or the next question.
         `slot` must equal the slot of the current step; otherwise 409 STATE_CONFLICT with the current view.
+        In `PAUSED_DISTRESS` → 409 SESSION_PAUSED (C3). `text` over 500 characters → 422 TEXT_TOO_LONG,
+        without echoing the text (C5, C9).
       operationId: submitAnswer
       security: [{ sessionCookie: [] }, { sessionHeader: [] }]
       requestBody:
@@ -179,10 +210,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SessionView' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/OriginRejected' }
         '409': { $ref: '#/components/responses/Conflict' }
         '410': { $ref: '#/components/responses/Expired' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '422': { $ref: '#/components/responses/ValidationError' }
-        '423': { $ref: '#/components/responses/Paused' }
 
   /api/sessions/me/confirm:
     post:
@@ -206,7 +238,9 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SessionView' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/OriginRejected' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '422': { $ref: '#/components/responses/ValidationError' }
 
   # ---------------------------------------------------------------- student: quiz
@@ -260,8 +294,10 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SessionView' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/OriginRejected' }
         '409': { $ref: '#/components/responses/Conflict' }
         '410': { $ref: '#/components/responses/Expired' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '422': { $ref: '#/components/responses/ValidationError' }
 
   # ---------------------------------------------------------------- student: report
@@ -271,7 +307,9 @@ paths:
       summary: Build the pathway and write the report (FR-40–46)
       description: |
         Runs the deterministic builder, then one report AI call (30 s, one retry after 3 s within
-        the 35 s bound) or the template. Responds in ≤ 35 s. Idempotent: if a report exists it is returned.
+        the 35 s bound) or the template. Responds in ≤ 35 s. Idempotent: if a report exists it is
+        returned and no second AI call is made. With `AI_ENABLED=false` or the hourly AI breaker open,
+        the template is used (C6). In `PAUSED_DISTRESS` → 409 SESSION_PAUSED.
       operationId: buildReport
       security: [{ sessionCookie: [] }, { sessionHeader: [] }]
       responses:
@@ -281,6 +319,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Report' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/OriginRejected' }
         '409': { $ref: '#/components/responses/Conflict' }
         '410': { $ref: '#/components/responses/Expired' }
     get:
@@ -318,7 +357,9 @@ paths:
       responses:
         '204': { description: Saved (last value wins) }
         '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/OriginRejected' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '422': { $ref: '#/components/responses/ValidationError' }
 
   /api/sessions/me/nudge:
@@ -334,17 +375,22 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SessionView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/OriginRejected' }
         '409': { $ref: '#/components/responses/Conflict' }
 
   # ---------------------------------------------------------------- student: safety
   /api/sessions/me/distress/resume:
     post:
       tags: [safety]
-      summary: Choice after a distress pause (FR-06, §4.7)
+      summary: Choice after a distress pause (FR-06, §4.7, C3)
       description: |
-        `continue` returns to the same question (only offered after a stress-level pause or after
-        reopening later). `start_fresh` creates a new session (new code) and expires the old binding.
-        `later` just acknowledges; nothing continues automatically.
+        The only student write accepted in `PAUSED_DISTRESS`.
+        `continue` returns to the same question. For a `stress` pause it is offered on the pause
+        screen. For a `self_harm` pause it is accepted **only** after a fresh `GET /api/sessions/me`
+        has returned the S11 welcome-back step (the server arms the session on that GET and disarms
+        it on use); otherwise 409 STATE_CONFLICT. `start_fresh` creates a new session (new code) and
+        revokes the old token. `later` just acknowledges; nothing continues automatically.
       operationId: resumeAfterDistress
       security: [{ sessionCookie: [] }, { sessionHeader: [] }]
       requestBody:
@@ -363,7 +409,10 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SessionView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/OriginRejected' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
 
   # ---------------------------------------------------------------- admin: auth
   /api/admin/login:
@@ -531,6 +580,11 @@ paths:
       description: |
         Requires `source_url_opened=true` and passing validation. Supersedes the previous live
         version, bumps `kb_snapshot`, writes the audit log. Atomic.
+        Four-eyes (C2): the approver must not be the draft's `created_by` or last editor
+        (`updated_by`); otherwise 403 SELF_APPROVAL. It is still a single approval.
+        Blocking import warnings (C11: `INSTRUCTION_LIKE_TEXT`, `OFF_SOURCE_URL`) must each be listed
+        in `cleared_warnings`; otherwise 422 WARNINGS_NOT_CLEARED. A DB trigger independently
+        refuses `approved` without `approved_by` and a matching audit row (C10).
       operationId: approveKbRow
       security: [{ adminCookie: [] }]
       x-roles: [fact_checker]
@@ -552,7 +606,9 @@ paths:
                 properties:
                   row: { $ref: '#/components/schemas/KbRow' }
                   kb_version: { type: integer }
-        '403': { $ref: '#/components/responses/Forbidden' }
+        '403':
+          description: FORBIDDEN (no fact_checker role), SELF_APPROVAL (approver is the author or last editor) or ORIGIN_REJECTED
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationError' }
@@ -592,6 +648,11 @@ paths:
     post:
       tags: [admin-kb]
       summary: Import a CSV sheet as drafts with a validation report (FR-53)
+      description: |
+        File ≤ 2 MB (413 PAYLOAD_TOO_LARGE) and ≤ 5,000 rows; UTF-8 only (422 otherwise) (C5).
+        Always creates `draft` versions; never changes an approved row. Every text field is checked
+        for date/fee/salary/college patterns and for instruction-like text and URLs other than the
+        row's `source_url` (C11), reported per row as blocking warnings.
       operationId: importKbSheet
       security: [{ adminCookie: [] }]
       x-roles: [editor, fact_checker, admin]
@@ -610,7 +671,7 @@ paths:
               properties:
                 table: { $ref: '#/components/schemas/KbTableName' }
                 release: { $ref: '#/components/schemas/Release' }
-                file: { type: string, contentMediaType: text/csv, description: '≤ 5 MB, UTF-8' }
+                file: { type: string, contentMediaType: text/csv, description: '≤ 2 MB, ≤ 5,000 rows, UTF-8' }
       responses:
         '200':
           description: Import report
@@ -618,7 +679,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ImportReport' }
         '403': { $ref: '#/components/responses/Forbidden' }
-        '413': { description: File too large, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '422': { $ref: '#/components/responses/ValidationError' }
 
   /api/admin/audit-log:
@@ -687,7 +748,7 @@ paths:
                         created_at: { type: string, format: date-time }
                   next_cursor: { type: [string, 'null'] }
             text/csv:
-              schema: { type: string }
+              schema: { type: string, description: "Cells starting with = + - @ TAB or CR are prefixed with ' (formula-injection guard)" }
 
   /api/admin/flagged-sessions:
     get:
@@ -714,16 +775,16 @@ paths:
                     type: array
                     items:
                       type: object
-                      required: [flag_id, level, source, masked_excerpt, created_at]
+                      required: [flag_id, level, source, masked_excerpt, created_on]
                       properties:
-                        flag_id: { type: string, format: uuid, description: 'Flag row id, not linked to the session in this view' }
+                        flag_id: { type: string, format: uuid, description: 'Random flag id; distress_flag has no FK or column linking it to a session (C10)' }
                         level: { enum: [stress, self_harm] }
                         source: { enum: [word_list, ai, both] }
-                        masked_excerpt: { type: string, maxLength: 500 }
+                        masked_excerpt: { type: string, maxLength: 200, description: 'Masked, trimmed around the hit' }
                         stage: { $ref: '#/components/schemas/Stage' }
                         outcome: { enum: [continued, later, start_fresh, none] }
                         reviewed: { type: boolean }
-                        created_at: { type: string, format: date-time }
+                        created_on: { type: string, format: date, description: 'Date only, no time of day (re-identification guard)' }
                   next_cursor: { type: [string, 'null'] }
   /api/admin/flagged-sessions/{flag_id}/review:
     post:
@@ -803,6 +864,7 @@ paths:
     put:
       tags: [admin-ops]
       summary: Change roles or disable a user
+      description: Role changes require the acting admin's `current_password` (422 otherwise) and are audit-logged.
       operationId: updateAdminUser
       security: [{ adminCookie: [] }]
       x-roles: [admin]
@@ -821,6 +883,7 @@ paths:
               properties:
                 roles: { type: array, items: { $ref: '#/components/schemas/AdminRole' } }
                 disabled: { type: boolean }
+                current_password: { type: string, format: password, maxLength: 256, description: 'Required when roles change' }
       responses:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -977,13 +1040,23 @@ components:
       description: Session or code older than 7 days since last activity (SESSION_EXPIRED)
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
     Conflict:
-      description: STATE_CONFLICT (body includes the current SessionView in `details.view`), SEQ_GAP (`details.expected_seq`), or ALREADY_DECIDED
-      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
-    Paused:
-      description: SESSION_PAUSED (distress pause); the client must show the distress view in `details.view`
+      description: |
+        STATE_CONFLICT (body includes the current SessionView in `details.view`), SEQ_GAP
+        (`details.expected_seq`), ALREADY_DECIDED, or SESSION_PAUSED (distress pause, C3: the client
+        must show the distress view in `details.view`; nothing advances until a tap on
+        `distress/resume`).
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
     ValidationError:
-      description: VALIDATION_ERROR with field details
+      description: |
+        VALIDATION_ERROR, TEXT_TOO_LONG (typed text > 500 characters, C5) or, on approve,
+        WARNINGS_NOT_CLEARED (C11). `details.fields` lists field paths and error types only; the
+        submitted values are never echoed (C9).
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    PayloadTooLarge:
+      description: PAYLOAD_TOO_LARGE (student body > 16 KB, or CSV import > 2 MB) (C5)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    OriginRejected:
+      description: ORIGIN_REJECTED (non-GET request without our own `Origin`) (C8)
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
     RateLimited:
       description: RATE_LIMITED
@@ -1008,7 +1081,8 @@ components:
             code:
               enum: [UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, INVALID_CODE, SESSION_EXPIRED, RESUME_LOCKED,
                      RATE_LIMITED, STATE_CONFLICT, SEQ_GAP, ALREADY_DECIDED, SESSION_PAUSED,
-                     VALIDATION_ERROR, PAYLOAD_TOO_LARGE, INTERNAL]
+                     VALIDATION_ERROR, TEXT_TOO_LONG, PAYLOAD_TOO_LARGE, ORIGIN_REJECTED,
+                     SELF_APPROVAL, WARNINGS_NOT_CLEARED, INTERNAL]
             message: { type: string, description: 'Safe, plain-English message key; never contains internals' }
             details: { type: object, additionalProperties: true }
             request_id: { type: string }
@@ -1116,7 +1190,10 @@ components:
             level: { enum: [stress, self_harm] }
             message: { type: string }
             helpline_block: { type: string }
-            choices: { type: array, items: { enum: [continue, later] } }
+            choices:
+              type: array
+              description: 'self_harm on the pause screen: [later] only; continue appears only on the S11 welcome-back step after a fresh GET /sessions/me'
+              items: { enum: [continue, start_fresh, later] }
         report_ready: { type: boolean }
 
     AnswerRequest:
@@ -1133,7 +1210,7 @@ components:
             - { type: string }
             - { type: integer }
             - { type: array, items: { type: string }, maxItems: 3 }
-        text: { type: string, maxLength: 500, description: 'text: raw student text; masked server-side before use' }
+        text: { type: string, maxLength: 500, description: 'text: raw student text, ≤ 500 characters (longer → 422 TEXT_TOO_LONG, not echoed); masked server-side before use' }
 
     ConfirmRequest:
       type: object
@@ -1311,6 +1388,13 @@ components:
         source_url_opened: { const: true }
         checked_on: { type: string, format: date }
         note: { type: string, maxLength: 500 }
+        cleared_warnings:
+          type: array
+          description: 'Blocking warning codes the fact checker has reviewed and clears (C11); recorded in the audit row'
+          items: { $ref: '#/components/schemas/BlockingWarning' }
+
+    BlockingWarning:
+      enum: [INSTRUCTION_LIKE_TEXT, OFF_SOURCE_URL]
 
     RowValidation:
       type: object
@@ -1319,6 +1403,15 @@ components:
         ok: { type: boolean }
         errors: { type: array, items: { type: string }, description: 'e.g. missing field, unresolved reference, date/fee/salary/college pattern' }
         warnings: { type: array, items: { type: string } }
+        blocking_warnings:
+          type: array
+          description: 'Instruction-like text or a URL other than source_url (C11). Must be cleared on approve.'
+          items:
+            type: object
+            required: [code, field]
+            properties:
+              code: { $ref: '#/components/schemas/BlockingWarning' }
+              field: { type: string }
 
     ImportReport:
       type: object
@@ -1345,7 +1438,7 @@ components:
       properties:
         at: { type: string, format: date-time }
         actor: { type: string }
-        action: { enum: [kb_approve, kb_reject, kb_import, kb_edit, user_create, user_update, config_update, login_failed_lockout] }
+        action: { enum: [kb_approve, kb_reject, kb_import, kb_edit, user_create, user_update, config_update, login_failed, login_failed_lockout, purge_run] }
         target: { type: string }
         detail: { type: object, additionalProperties: true }
 
@@ -1355,6 +1448,16 @@ components:
       properties:
         release: { $ref: '#/components/schemas/Release' }
         helpline_block_id: { type: string, description: 'Approved distress_screen_text row used for the helpline block' }
+        security:
+          type: object
+          readOnly: true
+          description: 'Effective security settings from env (C6, C7, C14); shown read-only, never settable here'
+          properties:
+            app_env: { enum: [prod, dev, test] }
+            ai_enabled: { type: boolean }
+            ai_global_hourly_call_limit: { type: integer }
+            admin_allowed_cidrs: { type: array, items: { type: string } }
+            cookie_secure: { type: boolean }
         hard_limits:
           type: object
           readOnly: true
@@ -1388,3 +1491,17 @@ components:
         template_reports: { type: integer }
         unmatched_ideas: { type: integer }
         missing_degrees: { type: integer }
+        ai_calls_last_hour: { type: integer, description: 'All gateway attempts, all sessions (C6)' }
+        ai_tokens_last_hour: { type: integer }
+        ai_breaker_open: { type: boolean, description: 'AI_GLOBAL_HOURLY_CALL_LIMIT reached in the current window' }
+        ai_enabled: { type: boolean }
+        security_events:
+          type: array
+          description: 'security_event rows in the period (no IPs, no session IDs) (C13)'
+          items:
+            type: object
+            required: [kind, at]
+            properties:
+              kind: { enum: [resume_bruteforce_suspected, ai_breaker_open, admin_lockout] }
+              at: { type: string, format: date-time }
+              count: { type: integer }

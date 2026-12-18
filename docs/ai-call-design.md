@@ -36,6 +36,15 @@ The task names four jobs. Jobs 2 and 3 run in **one** `understand` call, because
 3. No `word` call for: the contradiction clarifier (fixed 2-button template), the confirmation round, tap-only slots, the quiz, tie-breakers or the reality check.
 4. Expected use: about 4–7 `word` + 6–10 `understand` ≈ 12–16 calls. The cap of 20 is reached only with many retries or many typed re-asks.
 
+**Global circuit breaker and kill switch (threat model D5, C6).** These sit in front of the per-session budget and protect the no-spend-cap account (B-4) from denial of wallet. They degrade quality; they never block a student.
+
+| Control | Env | Behaviour |
+|---|---|---|
+| Kill switch | `AI_ENABLED` (default `true`) | `false` → the gateway makes no calls at all. New and running sessions switch to `tap_only` (reason `ai_disabled`); reports use the template. |
+| Hourly breaker | `AI_GLOBAL_HOURLY_CALL_LIMIT` (default `2000`) | Counts every gateway HTTP attempt (all jobs, all sessions) in a fixed 1-hour window in the `rate_limit` table (bucket `ai_global`). At the limit the gateway refuses new calls (`ai_call.status = skipped_breaker`): sessions go `tap_only` (reason `breaker`) and reports use the template, until the window rolls over. A `security_event` (`ai_breaker_open`) is written once per window. |
+
+Both are checked **before** the per-session reservation, so a refused call does not use the student's budget. The admin dashboard shows AI calls and tokens per hour and whether the breaker is open (`GET /api/admin/metrics`).
+
 ## 3. Request envelope (every call)
 
 ```json
@@ -66,6 +75,7 @@ The task names four jobs. Jobs 2 and 3 run in **one** `understand` call, because
 
 ## 4. Validation pipeline (code, after every response)
 
+0. **Provider check (threat model I8, C6):** read the provider that served the response (OpenRouter's `provider` field) and store it in `ai_call.provider_used`. If it is missing or not in `OPENROUTER_PROVIDER_ALLOWLIST`, the response is discarded unread, the row gets `status = rejected_provider`, and the attempt is treated as a failure (normal retry/fallback rules).
 1. **Parse** the JSON → **schema** (Pydantic model mirroring `schema.json`; extra keys rejected).
 2. **Job checks** (below).
 3. **Guardrails** on every string shown to the student: the `banned_phrases` KB list (case- and space-insensitive); the no-number check (no dates, `₹`/`Rs`/`INR`, `%`, digits adjacent to marks/rank/cut-off/salary/fee/lakh/crore); no URLs; no HTML or markdown links; and a word or length budget.
@@ -223,11 +233,11 @@ prompts/
 | `job` | `word` / `understand` / `report` |
 | `slot` | For word and understand |
 | `attempt` | 1 or 2 |
-| `model_requested`, `model_used`, `provider_used` | From the OpenRouter response |
+| `model_requested`, `model_used`, `provider_used` | From the OpenRouter response. `provider_used` is always recorded (the threat model's `ai_call.provider`); a value outside the allow-list → `rejected_provider` |
 | `prompt_version`, `prompt_sha`, `masker_version` | |
-| `input_masked` (JSONB), `input_sha` | Purged after 30 days; the sha is kept |
-| `output` (JSONB) | Validated or raw-invalid output (masked by construction) |
-| `status` | `ok` / `timeout` / `error` / `invalid` / `skipped_budget` |
+| `input_masked` (JSONB), `input_sha` | Nulled by the purge job after 30 days; the sha and metrics columns are kept |
+| `output` (JSONB) | Validated or raw-invalid output (masked by construction). Nulled after 30 days with `input_masked` |
+| `status` | `ok` / `timeout` / `error` / `invalid` / `rejected_provider` / `skipped_budget` / `skipped_breaker` / `skipped_disabled` |
 | `http_status`, `error_code`, `validation_errors[]` | |
 | `latency_ms`, `tokens_in`, `tokens_out`, `cost_usd` (if returned) | |
 | `fallback` | `none` / `standard_wording` / `unclear` / `tap_only` / `template` / `i_dont_know` |
