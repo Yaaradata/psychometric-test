@@ -1,0 +1,1390 @@
+openapi: 3.1.0
+info:
+  title: AI career pathway guide API
+  version: 1.0.0
+  license: { name: Proprietary, identifier: LicenseRef-Proprietary }
+  description: |
+    Contract for the student flow, resume, report and KB admin/approval (YAA-24).
+    Source of behaviour: tech-spec (YAA-23) §4 and §9; decisions in docs/adr.
+    The server is authoritative for all flow decisions: the client renders `SessionView`.
+    Field names follow tech-spec §5 (profile, container, slot codes). Changes after the
+    build starts need a new ADR and CTO approval.
+
+    Conventions:
+    - All bodies are JSON (UTF-8) unless noted. Times are RFC 3339 UTC.
+    - Errors use the `Error` schema with a stable `code`.
+    - Student auth: the `cg_session` cookie (HttpOnly). `X-Session` header for automated tests only (disabled in prod).
+    - Admin auth: the `cg_admin` cookie + the `X-CSRF-Token` header on unsafe methods.
+    - List endpoints use cursor pagination (`cursor`, `limit` ≤ 100) → `next_cursor`.
+servers:
+  - url: http://localhost:3000
+    description: Local (web proxies /api to the api container)
+tags:
+  - { name: session, description: "Anonymous session, resume and health" }
+  - { name: conversation, description: "Conversation answers and confirmation round" }
+  - { name: quiz, description: "Interest quiz, tie-breakers and reality check" }
+  - { name: report, description: "Pathway build, report and ratings" }
+  - { name: safety, description: "Distress pause handling" }
+  - { name: admin-auth, description: "Admin login and passwords" }
+  - { name: admin-kb, description: "KB drafts, import and approval" }
+  - { name: admin-ops, description: "Logs, flagged sessions, users, config, metrics" }
+security: []
+
+paths:
+  /api/health:
+    get:
+      tags: [session]
+      summary: Liveness and versions
+      operationId: getHealth
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, release, kb_version, rules_version, prompts_version, quiz_version]
+                properties:
+                  status: { const: ok }
+                  release: { $ref: '#/components/schemas/Release' }
+                  kb_version: { type: integer }
+                  rules_version: { type: string }
+                  prompts_version: { type: string }
+                  quiz_version: { type: integer }
+
+  # ---------------------------------------------------------------- student: session
+  /api/sessions:
+    post:
+      tags: [session]
+      summary: Create an anonymous session (FR-01, FR-04)
+      description: |
+        Creates the session, sets the `cg_session` cookie and returns the resume code ONCE.
+        No personal data is accepted. Rate-limited per IP (30/hour).
+      operationId: createSession
+      responses:
+        '201':
+          description: Created
+          headers:
+            Set-Cookie: { schema: { type: string }, description: 'cg_session=<token>; HttpOnly; Secure; SameSite=Lax; Path=/api' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionCreated' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/sessions/resume:
+    post:
+      tags: [session]
+      summary: Resume on any browser with the 6-character code (FR-03, FR-04, FR-06)
+      description: |
+        Issues a new session token cookie (the previous token is revoked) and returns the
+        `welcome_back` step. Wrong codes count toward the lockout (5 per IP per 15 min).
+      operationId: resumeSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              additionalProperties: false
+              properties:
+                code: { $ref: '#/components/schemas/ResumeCode' }
+      responses:
+        '200':
+          description: Resumed
+          headers:
+            Set-Cookie: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+        '404': { $ref: '#/components/responses/InvalidCode' }
+        '410': { $ref: '#/components/responses/Expired' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/ResumeLocked' }
+
+  /api/sessions/me:
+    get:
+      tags: [session]
+      summary: Current state and the step to show (FR-03, FR-06)
+      description: On return to the same browser the step is `welcome_back` until the student taps Continue.
+      operationId: getMySession
+      security: [{ sessionCookie: [] }, { sessionHeader: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '410': { $ref: '#/components/responses/Expired' }
+    delete:
+      tags: [session]
+      summary: New student on a shared device (FR-05)
+      description: Clears the browser binding (cookie). Server data stays until expiry.
+      operationId: forgetMySession
+      security: [{ sessionCookie: [] }, { sessionHeader: [] }]
+      responses:
+        '204':
+          description: Cleared
+          headers:
+            Set-Cookie: { schema: { type: string }, description: 'cg_session=; Max-Age=0' }
+
+  /api/sessions/me/continue:
+    post:
+      tags: [session]
+      summary: Tap Continue after welcome-back or a stress pause (FR-06)
+      operationId: continueSession
+      security: [{ sessionCookie: [] }, { sessionHeader: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [client_seq]
+              properties:
+                client_seq: { $ref: '#/components/schemas/ClientSeq' }
+      responses:
+        '200':
+          description: The step to show next
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '410': { $ref: '#/components/responses/Expired' }
+
+  # ---------------------------------------------------------------- student: conversation
+  /api/sessions/me/answers:
+    post:
+      tags: [conversation]
+      summary: Submit one answer (tap, text or skip) during STAGE / CLARITY_BEFORE / CONVERSATION (FR-10–21, FR-50, FR-51)
+      description: |
+        Idempotent on `client_seq` (ADR-0012). A replay returns the stored response with `replayed=true`.
+        Text is masked before any AI call, log or store; distress terms pause the session.
+        The server may fill several slots from one text (multi-slot fill) and may return a
+        clarifier, a reply to a student question, a re-ask, or the next question.
+        `slot` must equal the slot of the current step; otherwise 409 STATE_CONFLICT with the current view.
+      operationId: submitAnswer
+      security: [{ sessionCookie: [] }, { sessionHeader: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnswerRequest' }
+      responses:
+        '200':
+          description: The next step
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '410': { $ref: '#/components/responses/Expired' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '423': { $ref: '#/components/responses/Paused' }
+
+  /api/sessions/me/confirm:
+    post:
+      tags: [conversation]
+      summary: Confirmation round, edit items or confirm (FR-20, FR-19)
+      description: |
+        Edits are tap values (validated against allowed codes), never AI, and don't count toward the 12.
+        `idea_career_id` picks one of the offered matches or `none`. `done=true` sets
+        `profile_confirmed` and moves to QUIZ (one round only).
+      operationId: confirmProfile
+      security: [{ sessionCookie: [] }, { sessionHeader: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConfirmRequest' }
+      responses:
+        '200':
+          description: Updated card or the first quiz step
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  # ---------------------------------------------------------------- student: quiz
+  /api/quiz:
+    get:
+      tags: [quiz]
+      summary: Quiz items for the current quiz version (FR-30), cacheable for offline use
+      operationId: getQuiz
+      parameters:
+        - in: header
+          name: If-None-Match
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { schema: { type: string }, description: 'W/"quiz@<version>"' }
+            Cache-Control: { schema: { type: string }, description: 'public, max-age=86400' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Quiz' }
+        '304': { description: Not modified }
+
+  /api/sessions/me/quiz:
+    post:
+      tags: [quiz]
+      summary: Batch of quiz, tie-breaker and reality-check answers (FR-30–33, FR-02)
+      description: |
+        Items must be answered in order. Each answer carries its own `client_seq`; the batch is
+        applied in `client_seq` order and is idempotent per item. When the 30 items are done the
+        server computes scores and returns tie-breakers, then the reality check, then `build`.
+      operationId: submitQuizAnswers
+      security: [{ sessionCookie: [] }, { sessionHeader: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answers]
+              properties:
+                answers:
+                  type: array
+                  minItems: 1
+                  maxItems: 40
+                  items: { $ref: '#/components/schemas/QuizAnswer' }
+      responses:
+        '200':
+          description: The next step
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '410': { $ref: '#/components/responses/Expired' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  # ---------------------------------------------------------------- student: report
+  /api/sessions/me/report:
+    post:
+      tags: [report]
+      summary: Build the pathway and write the report (FR-40–46)
+      description: |
+        Runs the deterministic builder, then one report AI call (30 s, one retry after 3 s within
+        the 35 s bound) or the template. Responds in ≤ 35 s. Idempotent: if a report exists it is returned.
+      operationId: buildReport
+      security: [{ sessionCookie: [] }, { sessionHeader: [] }]
+      responses:
+        '200':
+          description: Report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Report' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '410': { $ref: '#/components/responses/Expired' }
+    get:
+      tags: [report]
+      summary: Reopen the report within 7 days (FR-03, FR-48)
+      operationId: getReport
+      security: [{ sessionCookie: [] }, { sessionHeader: [] }]
+      responses:
+        '200':
+          description: Report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Report' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { $ref: '#/components/responses/Expired' }
+
+  /api/sessions/me/ratings:
+    post:
+      tags: [report]
+      summary: Clarity before/after and "Does this sound like you?" (FR-11, FR-47)
+      operationId: submitRating
+      security: [{ sessionCookie: [] }, { sessionHeader: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, value]
+              additionalProperties: false
+              properties:
+                kind: { enum: [clarity_before, clarity_after, sounds_like_you] }
+                value: { type: integer, minimum: 1, maximum: 5 }
+      responses:
+        '204': { description: Saved (last value wins) }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/sessions/me/nudge:
+    post:
+      tags: [report]
+      summary: Answer a few more unknown slots as taps from the report (FR-49)
+      description: Reopens the unknown stage slots as tap-only steps; after they are answered the report is rebuilt (new builder run; the report call is not repeated, so the template is used if the AI slot is spent).
+      operationId: startNudge
+      security: [{ sessionCookie: [] }, { sessionHeader: [] }]
+      responses:
+        '200':
+          description: First tap step
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  # ---------------------------------------------------------------- student: safety
+  /api/sessions/me/distress/resume:
+    post:
+      tags: [safety]
+      summary: Choice after a distress pause (FR-06, §4.7)
+      description: |
+        `continue` returns to the same question (only offered after a stress-level pause or after
+        reopening later). `start_fresh` creates a new session (new code) and expires the old binding.
+        `later` just acknowledges; nothing continues automatically.
+      operationId: resumeAfterDistress
+      security: [{ sessionCookie: [] }, { sessionHeader: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [choice, client_seq]
+              properties:
+                choice: { enum: [continue, start_fresh, later] }
+                client_seq: { $ref: '#/components/schemas/ClientSeq' }
+      responses:
+        '200':
+          description: The next view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionView' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  # ---------------------------------------------------------------- admin: auth
+  /api/admin/login:
+    post:
+      tags: [admin-auth]
+      summary: Admin login (argon2id; 5 failures per account+IP per 15 min)
+      operationId: adminLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              additionalProperties: false
+              properties:
+                username: { type: string, maxLength: 64 }
+                password: { type: string, format: password, minLength: 1, maxLength: 256 }
+      responses:
+        '200':
+          description: Logged in; sets the cg_admin cookie
+          headers:
+            Set-Cookie: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminMe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/admin/logout:
+    post:
+      tags: [admin-auth]
+      summary: Admin logout
+      operationId: adminLogout
+      security: [{ adminCookie: [] }]
+      responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '204': { description: Logged out }
+  /api/admin/me:
+    get:
+      tags: [admin-auth]
+      summary: Current admin user
+      operationId: adminMe
+      security: [{ adminCookie: [] }]
+      responses:
+        '200':
+          description: Current admin user, roles and CSRF token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminMe' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  # ---------------------------------------------------------------- admin: KB
+  /api/admin/kb/{table}:
+    parameters:
+      - $ref: '#/components/parameters/KbTable'
+    get:
+      tags: [admin-kb]
+      summary: List KB rows (all statuses) (FR-53)
+      operationId: listKbRows
+      security: [{ adminCookie: [] }]
+      x-roles: [editor, fact_checker, admin]
+      parameters:
+        - in: query
+          name: status
+          schema: { $ref: '#/components/schemas/KbStatus' }
+        - in: query
+          name: release
+          schema: { $ref: '#/components/schemas/Release' }
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 100 }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of rows
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/KbRow' } }
+                  next_cursor: { type: [string, 'null'] }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [admin-kb]
+      summary: Create a new draft row
+      operationId: createKbDraft
+      security: [{ adminCookie: [] }]
+      x-roles: [editor, fact_checker, admin]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/KbDraftInput' }
+      responses:
+        '201':
+          description: Draft created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KbRow' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/admin/kb/{table}/{id}:
+    parameters:
+      - $ref: '#/components/parameters/KbTable'
+      - $ref: '#/components/parameters/KbId'
+    get:
+      tags: [admin-kb]
+      summary: All versions of one row (live, drafts, history)
+      operationId: getKbRow
+      security: [{ adminCookie: [] }]
+      x-roles: [editor, fact_checker, admin]
+      responses:
+        '200':
+          description: Versions, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, versions]
+                properties:
+                  id: { type: string }
+                  versions: { type: array, items: { $ref: '#/components/schemas/KbRow' } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [admin-kb]
+      summary: Edit = create a new draft version; the live version stays until approved (KB-4)
+      operationId: editKbRow
+      security: [{ adminCookie: [] }]
+      x-roles: [editor, fact_checker, admin]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/KbDraftInput' }
+      responses:
+        '201':
+          description: New draft version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KbRow' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/admin/kb/{table}/{id}/versions/{version}/approve:
+    parameters:
+      - $ref: '#/components/parameters/KbTable'
+      - $ref: '#/components/parameters/KbId'
+      - $ref: '#/components/parameters/KbVersion'
+    post:
+      tags: [admin-kb]
+      summary: Approve a draft (fact checker only; one approval puts it live) (B-3, KB-1)
+      description: |
+        Requires `source_url_opened=true` and passing validation. Supersedes the previous live
+        version, bumps `kb_snapshot`, writes the audit log. Atomic.
+      operationId: approveKbRow
+      security: [{ adminCookie: [] }]
+      x-roles: [fact_checker]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApprovalInput' }
+      responses:
+        '200':
+          description: Approved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [row, kb_version]
+                properties:
+                  row: { $ref: '#/components/schemas/KbRow' }
+                  kb_version: { type: integer }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/admin/kb/{table}/{id}/versions/{version}/reject:
+    parameters:
+      - $ref: '#/components/parameters/KbTable'
+      - $ref: '#/components/parameters/KbId'
+      - $ref: '#/components/parameters/KbVersion'
+    post:
+      tags: [admin-kb]
+      summary: Reject a draft with a reason (fact checker only)
+      operationId: rejectKbRow
+      security: [{ adminCookie: [] }]
+      x-roles: [fact_checker]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 3, maxLength: 500 }
+      responses:
+        '200':
+          description: Rejected
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KbRow' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/admin/kb/import:
+    post:
+      tags: [admin-kb]
+      summary: Import a CSV sheet as drafts with a validation report (FR-53)
+      operationId: importKbSheet
+      security: [{ adminCookie: [] }]
+      x-roles: [editor, fact_checker, admin]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+        - in: query
+          name: dry_run
+          schema: { type: boolean, default: false }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [table, file]
+              properties:
+                table: { $ref: '#/components/schemas/KbTableName' }
+                release: { $ref: '#/components/schemas/Release' }
+                file: { type: string, contentMediaType: text/csv, description: '≤ 5 MB, UTF-8' }
+      responses:
+        '200':
+          description: Import report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportReport' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { description: File too large, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/admin/audit-log:
+    get:
+      tags: [admin-ops]
+      summary: Audit log of approvals, rejections, role and config changes (KB-2)
+      operationId: listAuditLog
+      security: [{ adminCookie: [] }]
+      x-roles: [fact_checker, admin]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '200':
+          description: Page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } }
+                  next_cursor: { type: [string, 'null'] }
+
+  # ---------------------------------------------------------------- admin: ops
+  /api/admin/logs/{log}:
+    get:
+      tags: [admin-ops]
+      summary: Unmatched ideas and missing degrees (FR-52); no session IDs
+      operationId: listReviewLog
+      security: [{ adminCookie: [] }]
+      x-roles: [editor, fact_checker, admin]
+      parameters:
+        - in: path
+          name: log
+          required: true
+          schema: { enum: [unmatched-ideas, missing-degrees] }
+        - in: query
+          name: format
+          schema: { enum: [json, csv], default: json }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '200':
+          description: Page (JSON) or CSV export
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [masked_text, stage, created_at]
+                      properties:
+                        masked_text: { type: string }
+                        stage: { $ref: '#/components/schemas/Stage' }
+                        group: { type: [string, 'null'] }
+                        degree: { type: [string, 'null'] }
+                        created_at: { type: string, format: date-time }
+                  next_cursor: { type: [string, 'null'] }
+            text/csv:
+              schema: { type: string }
+
+  /api/admin/flagged-sessions:
+    get:
+      tags: [admin-ops]
+      summary: Masked distress flags for weekly review (GD-4); no session ID or code
+      operationId: listFlaggedSessions
+      security: [{ adminCookie: [] }]
+      x-roles: [safety_reviewer, admin]
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '200':
+          description: Page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [flag_id, level, source, masked_excerpt, created_at]
+                      properties:
+                        flag_id: { type: string, format: uuid, description: 'Flag row id, not linked to the session in this view' }
+                        level: { enum: [stress, self_harm] }
+                        source: { enum: [word_list, ai, both] }
+                        masked_excerpt: { type: string, maxLength: 500 }
+                        stage: { $ref: '#/components/schemas/Stage' }
+                        outcome: { enum: [continued, later, start_fresh, none] }
+                        reviewed: { type: boolean }
+                        created_at: { type: string, format: date-time }
+                  next_cursor: { type: [string, 'null'] }
+  /api/admin/flagged-sessions/{flag_id}/review:
+    post:
+      tags: [admin-ops]
+      summary: Mark a distress flag reviewed
+      operationId: markFlagReviewed
+      security: [{ adminCookie: [] }]
+      x-roles: [safety_reviewer, admin]
+      parameters:
+        - in: path
+          name: flag_id
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, maxLength: 500 }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '204': { description: Marked reviewed }
+
+  /api/admin/users:
+    get:
+      tags: [admin-ops]
+      summary: List admin users
+      operationId: listAdminUsers
+      security: [{ adminCookie: [] }]
+      x-roles: [admin]
+      responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '200':
+          description: Users (max 5)
+          content:
+            application/json:
+              schema: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/AdminUser' } }
+    post:
+      tags: [admin-ops]
+      summary: Create an admin user (max 5); the initial password is set by the user on first login via a one-time setup token
+      operationId: createAdminUser
+      security: [{ adminCookie: [] }]
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, display_name, roles]
+              properties:
+                username: { type: string, pattern: '^[a-z][a-z0-9_.-]{2,31}$' }
+                display_name: { type: string, maxLength: 64 }
+                roles: { type: array, minItems: 1, items: { $ref: '#/components/schemas/AdminRole' } }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '201':
+          description: Created; returns a one-time setup token (shown once)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user, setup_token, setup_expires_at]
+                properties:
+                  user: { $ref: '#/components/schemas/AdminUser' }
+                  setup_token: { type: string }
+                  setup_expires_at: { type: string, format: date-time }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/admin/users/{username}:
+    put:
+      tags: [admin-ops]
+      summary: Change roles or disable a user
+      operationId: updateAdminUser
+      security: [{ adminCookie: [] }]
+      x-roles: [admin]
+      parameters:
+        - in: path
+          name: username
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                roles: { type: array, items: { $ref: '#/components/schemas/AdminRole' } }
+                disabled: { type: boolean }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminUser' }
+  /api/admin/password:
+    post:
+      tags: [admin-auth]
+      summary: Set a password with a setup token, or change it while logged in (≥ 12 chars, argon2id)
+      operationId: setAdminPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [new_password]
+              properties:
+                setup_token: { type: string }
+                current_password: { type: string, format: password }
+                new_password: { type: string, format: password, minLength: 12, maxLength: 256 }
+      responses:
+        '204': { description: Password set }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/admin/config:
+    get:
+      tags: [admin-ops]
+      summary: Read runtime config
+      operationId: getConfig
+      security: [{ adminCookie: [] }]
+      x-roles: [admin]
+      responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '200':
+          description: Effective non-secret config
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AppConfig' }
+    put:
+      tags: [admin-ops]
+      summary: Change runtime config (audit-logged). Secrets are never exposed or settable here.
+      operationId: updateConfig
+      security: [{ adminCookie: [] }]
+      x-roles: [admin]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AppConfig' }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AppConfig' }
+
+  /api/admin/metrics:
+    get:
+      tags: [admin-ops]
+      summary: Aggregate success measures (tech-spec §10.3, MS-1…MS-5)
+      operationId: getMetrics
+      security: [{ adminCookie: [] }]
+      x-roles: [editor, fact_checker, safety_reviewer, admin]
+      parameters:
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+        - in: query
+          name: release
+          schema: { $ref: '#/components/schemas/Release' }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '200':
+          description: Aggregates only
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Metrics' }
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: cg_session
+    sessionHeader:
+      type: apiKey
+      in: header
+      name: X-Session
+      description: Automated tests only; disabled when APP_ENV=prod.
+    adminCookie:
+      type: apiKey
+      in: cookie
+      name: cg_admin
+
+  parameters:
+    KbTable:
+      in: path
+      name: table
+      required: true
+      schema: { $ref: '#/components/schemas/KbTableName' }
+    KbId:
+      in: path
+      name: id
+      required: true
+      schema: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,63}$' }
+    KbVersion:
+      in: path
+      name: version
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Cursor:
+      in: query
+      name: cursor
+      schema: { type: string }
+    Limit:
+      in: query
+      name: limit
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    Csrf:
+      in: header
+      name: X-CSRF-Token
+      required: true
+      schema: { type: string }
+
+  responses:
+    Unauthenticated:
+      description: No or invalid session
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: Role not allowed (FORBIDDEN)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: Not found (NOT_FOUND)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    InvalidCode:
+      description: Unknown resume code (INVALID_CODE); counts toward the lockout
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Expired:
+      description: Session or code older than 7 days since last activity (SESSION_EXPIRED)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Conflict:
+      description: STATE_CONFLICT (body includes the current SessionView in `details.view`), SEQ_GAP (`details.expected_seq`), or ALREADY_DECIDED
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Paused:
+      description: SESSION_PAUSED (distress pause); the client must show the distress view in `details.view`
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    ValidationError:
+      description: VALIDATION_ERROR with field details
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    RateLimited:
+      description: RATE_LIMITED
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    ResumeLocked:
+      description: RESUME_LOCKED (5 wrong codes per IP in 15 min → 15-min lockout)
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              enum: [UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, INVALID_CODE, SESSION_EXPIRED, RESUME_LOCKED,
+                     RATE_LIMITED, STATE_CONFLICT, SEQ_GAP, ALREADY_DECIDED, SESSION_PAUSED,
+                     VALIDATION_ERROR, PAYLOAD_TOO_LARGE, INTERNAL]
+            message: { type: string, description: 'Safe, plain-English message key; never contains internals' }
+            details: { type: object, additionalProperties: true }
+            request_id: { type: string }
+
+    Release: { enum: [R1, R2] }
+    Stage: { enum: [studying_12th, finished_12th, college_1_3, final_year] }
+    ClientSeq: { type: integer, minimum: 1, description: 'Monotonic per session, from the client queue (ADR-0012)' }
+    ResumeCode:
+      type: string
+      pattern: '^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$'
+      description: Case-insensitive on input (server upper-cases and strips spaces before validation)
+
+    SessionCreated:
+      type: object
+      required: [resume_code, expires_at, view]
+      properties:
+        resume_code: { $ref: '#/components/schemas/ResumeCode' }
+        expires_at: { type: string, format: date-time }
+        view: { $ref: '#/components/schemas/SessionView' }
+
+    SessionState:
+      enum: [NEW, STAGE, CLARITY_BEFORE, CONVERSATION, CONFIRMATION, QUIZ, TIE_BREAK, REALITY_CHECK,
+             BUILDING, REPORT, DONE, PAUSED_DISTRESS, EXPIRED]
+
+    SessionView:
+      type: object
+      description: Everything the client needs to render the current screen. The client never decides flow.
+      required: [state, mode, step, progress, expires_at]
+      properties:
+        state: { $ref: '#/components/schemas/SessionState' }
+        mode: { enum: [ai, tap_only] }
+        release: { $ref: '#/components/schemas/Release' }
+        messages:
+          type: array
+          description: Bot lines to show before the step (kind line, KB answer, "I'll add that to your report"…)
+          items: { $ref: '#/components/schemas/BotMessage' }
+        step: { $ref: '#/components/schemas/Step' }
+        progress:
+          type: object
+          required: [questions_used, max_questions]
+          properties:
+            questions_used: { type: integer, minimum: 0, maximum: 12 }
+            max_questions: { const: 12 }
+            quiz_done: { type: integer }
+            quiz_total: { type: integer }
+        last_seq: { type: integer, minimum: 0, description: 'Last applied client_seq' }
+        replayed: { type: boolean }
+        expires_at: { type: string, format: date-time }
+
+    BotMessage:
+      type: object
+      required: [kind, text]
+      properties:
+        kind: { enum: [reply, kb_answer, kind_line, notice, clarifier_intro] }
+        text: { type: string, maxLength: 400 }
+        source: { enum: [ai, standard, kb] }
+
+    Option:
+      type: object
+      required: [value, label]
+      properties:
+        value: { type: string, description: 'Allowed code (tech-spec §6.1) or KB id' }
+        label: { type: string }
+
+    Step:
+      type: object
+      required: [kind]
+      description: Discriminated by `kind`; only the fields relevant to the kind are present.
+      properties:
+        kind:
+          enum: [welcome_back, question, clarifier, clarity, confirmation, quiz_item, tie_breaker,
+                 reality_check, building, report, distress, expired]
+        slot: { type: string, description: 'question/clarifier: slot code, e.g. education.group' }
+        text: { type: string, maxLength: 300 }
+        wording_source: { enum: [ai, standard] }
+        options: { type: array, items: { $ref: '#/components/schemas/Option' } }
+        multi: { type: boolean, description: 'Multi-select (max_select applies)' }
+        max_select: { type: integer }
+        allow_text: { type: boolean, description: 'false in tap-only mode or for button-only slots' }
+        allow_skip: { type: boolean }
+        attempt: { type: integer, minimum: 0, maximum: 2 }
+        summary:
+          type: array
+          description: confirmation only
+          items:
+            type: object
+            required: [slot, label, value_label, editable]
+            properties:
+              slot: { type: string }
+              label: { type: string }
+              value_label: { type: string }
+              editable: { type: boolean }
+              highlighted: { type: boolean, description: 'Changed silently by a contradiction' }
+              options: { type: array, items: { $ref: '#/components/schemas/Option' } }
+        idea_choices:
+          type: array
+          description: confirmation only; ≤ 3 career matches (+ none)
+          items: { $ref: '#/components/schemas/Option' }
+        item_id: { type: string, description: 'quiz_item / tie_breaker / reality_check id' }
+        career_id: { type: string, description: 'reality_check career' }
+        distress:
+          type: object
+          description: distress only; text and helpline block come from approved KB data
+          properties:
+            level: { enum: [stress, self_harm] }
+            message: { type: string }
+            helpline_block: { type: string }
+            choices: { type: array, items: { enum: [continue, later] } }
+        report_ready: { type: boolean }
+
+    AnswerRequest:
+      type: object
+      required: [client_seq, slot, input]
+      additionalProperties: false
+      properties:
+        client_seq: { $ref: '#/components/schemas/ClientSeq' }
+        slot: { type: string, description: 'Slot of the current step (or "clarity_before")' }
+        input: { enum: [tap, text, skip] }
+        value:
+          description: 'tap: one allowed code, or an array for multi-select slots'
+          oneOf:
+            - { type: string }
+            - { type: integer }
+            - { type: array, items: { type: string }, maxItems: 3 }
+        text: { type: string, maxLength: 500, description: 'text: raw student text; masked server-side before use' }
+
+    ConfirmRequest:
+      type: object
+      required: [client_seq]
+      additionalProperties: false
+      properties:
+        client_seq: { $ref: '#/components/schemas/ClientSeq' }
+        edits:
+          type: array
+          items:
+            type: object
+            required: [slot, value]
+            properties:
+              slot: { type: string }
+              value:
+                oneOf:
+                  - { type: string }
+                  - { type: integer }
+                  - { type: array, items: { type: string } }
+        idea_career_id: { type: string, description: 'One offered id, or "none"' }
+        done: { type: boolean, default: false }
+
+    Quiz:
+      type: object
+      required: [quiz_version, items]
+      properties:
+        quiz_version: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            required: [item_id, kind, text, options]
+            properties:
+              item_id: { type: string }
+              kind: { enum: [activity, strength] }
+              area: { enum: [BLD, COD, SCI, HLT, PPL, CRT, BIZ, NUM, GOV, NAT] }
+              text: { type: string }
+              options: { type: array, items: { $ref: '#/components/schemas/Option' } }
+
+    QuizAnswer:
+      type: object
+      required: [client_seq, item_id, value]
+      additionalProperties: false
+      properties:
+        client_seq: { $ref: '#/components/schemas/ClientSeq' }
+        item_id: { type: string, description: 'interest item, tie-breaker or reality-check question id' }
+        value:
+          enum: [love, okay, not_for_me, never_tried, strong, average, not_yet, a, b, 'yes', not_sure, 'no']
+
+    Report:
+      type: object
+      required: [report_id, source, test_version, parts, questions, ratings, nudge, expires_at]
+      properties:
+        report_id: { type: string, format: uuid }
+        source: { enum: [ai, template] }
+        test_version: { type: string, example: 'quiz@1|kb@42|rules@1.0|prompts@1.0' }
+        parts:
+          type: object
+          required: [part1, part2, part4, part5, part6, part7]
+          properties:
+            part1: { $ref: '#/components/schemas/ReportPart' }
+            part2: { $ref: '#/components/schemas/ReportPart' }
+            part3: { oneOf: [{ $ref: '#/components/schemas/ReportPart' }, { type: 'null' }] }
+            part4: { $ref: '#/components/schemas/ReportPart' }
+            semester_plan: { oneOf: [{ $ref: '#/components/schemas/ReportPart' }, { type: 'null' }] }
+            part5: { $ref: '#/components/schemas/ReportPart' }
+            part6: { $ref: '#/components/schemas/ReportPart' }
+            part7: { $ref: '#/components/schemas/ReportPart' }
+        container: { $ref: '#/components/schemas/PathwayContainer' }
+        questions: { type: array, items: { type: string }, description: 'Student questions (masked), QF-12' }
+        ratings:
+          type: object
+          properties:
+            clarity_before: { type: [integer, 'null'] }
+            clarity_after: { type: [integer, 'null'] }
+            sounds_like_you: { type: [integer, 'null'] }
+        nudge: { type: boolean, description: '≥ 4 unknown stage slots (FR-49)' }
+        resume_code_hint: { type: string, description: 'Last 2 chars only, as a reminder' }
+        expires_at: { type: string, format: date-time }
+
+    ReportPart:
+      type: object
+      required: [title, text]
+      properties:
+        title: { type: string }
+        text: { type: string }
+
+    PathwayContainer:
+      type: object
+      description: tech-spec §5.3. Every element is a KB id or a fixed code.
+      required: [main_career_id, alt_career_ids, steps, courses, exams, skills, internships, next_actions]
+      properties:
+        main_career_id: { type: string }
+        alt_career_ids: { type: array, minItems: 2, maxItems: 2, items: { type: string } }
+        steps: { type: array, items: { type: string } }
+        courses: { type: array, items: { type: string } }
+        exams: { type: array, items: { type: string } }
+        skills: { type: array, items: { type: string } }
+        internships: { type: array, items: { type: string } }
+        next_actions: { type: array, minItems: 3, maxItems: 3, items: { type: string } }
+        idea_career_id: { type: [string, 'null'] }
+        idea_fit: { enum: [strong, partial, low, null] }
+        concerns: { type: array, items: { enum: [hard_subject_in_exam, long_study, earn_soon_conflict, reality_check_no, high_competition] } }
+        worry_lines: { type: array, items: { type: string } }
+        talk_it_over: { type: array, items: { type: string } }
+        semester_plan: { type: array, items: { type: object } }
+        worth_exploring: { type: array, items: { type: string } }
+        interests_wide: { type: boolean }
+        notes: { type: array, items: { type: string } }
+
+    # ---------------- admin
+    AdminRole: { enum: [editor, fact_checker, safety_reviewer, admin] }
+    AdminUser:
+      type: object
+      required: [username, display_name, roles, disabled]
+      properties:
+        username: { type: string }
+        display_name: { type: string }
+        roles: { type: array, items: { $ref: '#/components/schemas/AdminRole' } }
+        disabled: { type: boolean }
+        last_login_at: { type: [string, 'null'], format: date-time }
+    AdminMe:
+      allOf:
+        - $ref: '#/components/schemas/AdminUser'
+        - type: object
+          required: [csrf_token]
+          properties:
+            csrf_token: { type: string }
+
+    KbTableName:
+      enum: [careers, career_aliases, courses, entrance_exams, pathway_steps, skills, deep_dive_sets,
+             group_subjects, degrees, degree_subjects, internship_types, interest_items, tie_breakers,
+             action_templates, worry_lines, talk_it_over_questions, banned_phrases, distress_terms,
+             report_template, question_options, distress_screen_text]
+    KbStatus: { enum: [draft, approved, rejected, superseded] }
+
+    KbRow:
+      type: object
+      required: [table, id, version, status, release, data, ai_drafted, source_url, created_by, created_at]
+      properties:
+        table: { $ref: '#/components/schemas/KbTableName' }
+        id: { type: string }
+        version: { type: integer }
+        status: { $ref: '#/components/schemas/KbStatus' }
+        release: { $ref: '#/components/schemas/Release' }
+        data: { type: object, additionalProperties: true, description: 'Table-specific columns (YAA-25 data model)' }
+        ai_drafted: { type: boolean }
+        source_name: { type: [string, 'null'] }
+        source_url: { type: [string, 'null'], format: uri }
+        source_url_opened: { type: boolean }
+        checked_by: { type: [string, 'null'] }
+        checked_on: { type: [string, 'null'], format: date }
+        approved_by: { type: [string, 'null'] }
+        approved_at: { type: [string, 'null'], format: date-time }
+        rejected_reason: { type: [string, 'null'] }
+        validation: { $ref: '#/components/schemas/RowValidation' }
+        created_by: { type: string }
+        created_at: { type: string, format: date-time }
+
+    KbDraftInput:
+      type: object
+      required: [data]
+      properties:
+        release: { $ref: '#/components/schemas/Release' }
+        data: { type: object, additionalProperties: true }
+        source_name: { type: string }
+        source_url: { type: string, format: uri }
+        ai_drafted: { type: boolean, default: false }
+        base_version: { type: integer, description: 'Optimistic check against the latest version when editing' }
+
+    ApprovalInput:
+      type: object
+      required: [source_url_opened, checked_on]
+      properties:
+        source_url_opened: { const: true }
+        checked_on: { type: string, format: date }
+        note: { type: string, maxLength: 500 }
+
+    RowValidation:
+      type: object
+      required: [ok, errors, warnings]
+      properties:
+        ok: { type: boolean }
+        errors: { type: array, items: { type: string }, description: 'e.g. missing field, unresolved reference, date/fee/salary/college pattern' }
+        warnings: { type: array, items: { type: string } }
+
+    ImportReport:
+      type: object
+      required: [table, dry_run, created, unchanged, failed, rows]
+      properties:
+        table: { $ref: '#/components/schemas/KbTableName' }
+        dry_run: { type: boolean }
+        created: { type: integer }
+        unchanged: { type: integer }
+        failed: { type: integer }
+        rows:
+          type: array
+          items:
+            type: object
+            properties:
+              line: { type: integer }
+              id: { type: string }
+              result: { enum: [created, unchanged, failed] }
+              validation: { $ref: '#/components/schemas/RowValidation' }
+
+    AuditEntry:
+      type: object
+      required: [at, actor, action, target]
+      properties:
+        at: { type: string, format: date-time }
+        actor: { type: string }
+        action: { enum: [kb_approve, kb_reject, kb_import, kb_edit, user_create, user_update, config_update, login_failed_lockout] }
+        target: { type: string }
+        detail: { type: object, additionalProperties: true }
+
+    AppConfig:
+      type: object
+      description: Non-secret runtime config. Hard limits are rules-config (versioned in code), shown read-only.
+      properties:
+        release: { $ref: '#/components/schemas/Release' }
+        helpline_block_id: { type: string, description: 'Approved distress_screen_text row used for the helpline block' }
+        hard_limits:
+          type: object
+          readOnly: true
+          properties:
+            attempts_per_slot: { const: 2 }
+            max_questions: { const: 12 }
+            conversation_seconds: { const: 360 }
+            max_words_per_message: { const: 25 }
+            off_topic_streak: { const: 2 }
+            student_questions_in_chat: { const: 3 }
+            ai_call_cap: { const: 20 }
+            report_calls: { const: 1 }
+            resume_days: { const: 7 }
+
+    Metrics:
+      type: object
+      description: tech-spec §10.3 views; aggregates only
+      properties:
+        sessions_started: { type: integer }
+        finish_rate: { type: number }
+        distress_stops: { type: integer }
+        time_taken_median_s: { type: number }
+        time_taken_p80_s: { type: number }
+        sounds_like_you_mean: { type: number }
+        clarity_rise_mean: { type: number }
+        clarity_rise_share: { type: number }
+        ai_pass_rate: { type: number }
+        sessions_without_fallback_share: { type: number }
+        determinism_replay_ok_share: { type: number }
+        fallback_counts: { type: object, additionalProperties: { type: integer } }
+        template_reports: { type: integer }
+        unmatched_ideas: { type: integer }
+        missing_degrees: { type: integer }
