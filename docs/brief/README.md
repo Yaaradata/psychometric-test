@@ -9,5 +9,4 @@ Copies of the private claude.ai documents the brief refers to, so agents can rea
 | framework.md | India-first career test framework, questions and database (Tamil Nadu) |
 | prototype/Main.dc.html | "Career discovery test prototype" design canvas, main artboard (HTML) |
 | prototype/canvas.json | Canvas layout index for the prototype |
-
 | career_test_schema.sql | PostgreSQL 16 schema + sample seed rows for the prototype |
