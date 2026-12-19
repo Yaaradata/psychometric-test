@@ -11,6 +11,7 @@ console.log('== 1. Personas: run twice, same report');
 const R={};
 for(const k of Object.keys(PERSONAS)){const a=personaRun(k),b=personaRun(k);R[k]=a.report;line(a.report.hash===b.report.hash&&text(a.report)===text(b.report),k+' twice -> identical (fingerprint '+a.report.hash+')')}
 
+{const BASE={divya:'65028e2a',arjun:'f2b4887a',meena:'5ce3cb57',karthik:'4fffe8b3',sneha:'4bde44f9'};for(const k of Object.keys(BASE))line(R[k].hash===BASE[k],k+' fingerprint '+R[k].hash+' equals the draft 3 baseline '+BASE[k]+' (changes only if the data or the rules change)')}
 console.log('\n== 2. Changing one answer changes the report');
 const CH={divya:{ans:{C2:'Commerce'}},arjun:{ans:{C2:'Arts'}},meena:{ans:{C3:'I want to be a lawyer'}},karthik:{ans:{C2:'Commerce'}},sneha:{ans:{C5:'2'}}};
 for(const k of Object.keys(PERSONAS)){const x=personaRun(k,CH[k]).report;const same=x.hash===R[k].hash;

@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// Static scan of prototype/index.html against the YaaraLabs design-system rules (no browser needed).
+const fs=require('fs'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
+const css=html.match(/<style>([\s\S]*?)<\/style>/)[1];
+const strip=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b);return i<0?s:s.slice(0,i)+s.slice(j+b.length)};
+let rest=strip(strip(html,'/*KB_DATA:BEGIN*/','/*KB_DATA:END*/'),'/*ASSETS:BEGIN*/','/*ASSETS:END*/');   // data and the supplied SVG files are not style code
+rest=rest.replace(/<link rel="icon"[^>]*>/,'');
+const ALLOWED=['#FBF9FD','#FFFFFF','#F4EDFB','#E3DCEB','#1A0F24','#4A3D58','#7A6F88','#9333EA'].map(x=>x.toLowerCase());
+const hexes=[...new Set((rest.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g)||[]).filter(x=>!/^#[0-9a-f]{3}$/i.test(x)||true))].filter(x=>!/^#(main|col|body|hdr|dock|why|jump|layout|off|toc|notice|how|who|get|trust|part|chk|r2|offl|brk|mbtn|whybtn|startbtn|codebtn|homelink|newbtn|lockupslot|markslot|wordslot|selfchk)/i.test(x));
+const colourHex=hexes.filter(x=>/^#[0-9a-fA-F]{6}$/.test(x));
+line(colourHex.every(x=>ALLOWED.includes(x.toLowerCase())),'colours: only the 8 design-system hex values appear in the style sheet and the script (found '+colourHex.join(', ')+')');
+line(!/rgba?\(|hsla?\(/.test(css+rest.replace(/getComputedStyle[^;]*/g,'')),'colours: no rgb(), rgba() or hsl() values in the style sheet or script');
+const cssNoVar=css.replace(/var\(--[a-z0-9-]+\)/g,'var()');
+line(!/(?:color|background|border[a-z-]*|fill|stroke|outline[a-z-]*)\s*:[^;{}]*\b(red|green|blue|black|white|gray|grey|yellow|orange|pink|purple|lime|teal|navy|maroon|silver|gold|brown|cyan|magenta)\b/i.test(cssNoVar),'colours: no named colours (only tokens)');
+line(!/box-shadow|text-shadow|drop-shadow|filter\s*:|backdrop-filter/.test(css),'no shadows or filters');
+line(!/gradient\s*\(/.test(css+rest),'no gradients');
+line(!/border-left\s*:/.test(css),'no left-border accent cards');
+const radii=[...new Set([...css.matchAll(/border-radius\s*:\s*([^;}]+)/g)].map(m=>m[1].trim()))];
+line(radii.every(r=>['0','3px','4px','12px','999px','50%'].includes(r)),'shape: border radii are only 0 (square), 4px chips, 12px tiles, pills, signal-line ends and nodes (found '+radii.join(', ')+')');
+const fonts=[...new Set([...css.matchAll(/font-family\s*:\s*([^;}]+)/g)].map(m=>m[1].trim()))];
+line(fonts.every(f=>/^(inherit|var\(--(serif|sans|mono)\))$/.test(f)),'fonts: font-family only through the 3 tokens (found '+fonts.join(' | ')+')');
+line(/--serif:"Instrument Serif",Georgia,serif/.test(css)&&/--sans:"Hanken Grotesk",Arial,sans-serif/.test(css)&&/--mono:"JetBrains Mono",Menlo,monospace/.test(css),'fonts: Instrument Serif, Hanken Grotesk and JetBrains Mono, with Georgia, Arial and Menlo fallbacks');
+line(/fonts\.googleapis\.com\/css2\?family=Hanken\+Grotesk[^"]*Instrument\+Serif[^"]*JetBrains\+Mono/.test(html),'fonts: the three families are loaded from Google Fonts');
+const sp=[...css.matchAll(/(?:^|[;{\s])(padding|margin|gap|row-gap|column-gap)(?:-(?:top|right|bottom|left))?\s*:\s*([^;}]+)/g)].map(m=>m[2].trim());
+const badSp=sp.map(v=>v.replace(/\s*!important/,'')).filter(v=>v.split(/\s+/).some(t=>/^-?\d/.test(t)&&!/^(0|auto)$/.test(t)&&!/^(8|16|24|32|48|64|96)px$/.test(t)&&!/^16mm$/.test(t)));
+line(badSp.length===0,'spacing: padding, margin and gap use only 8, 16, 24, 32, 48, 64, 96 px or the tokens'+(badSp.length?' (found '+badSp.slice(0,4).join(' | ')+')':''));
+const sizes=[...new Set([...css.matchAll(/font-size\s*:\s*([^;}]+)/g)].map(m=>m[1].trim()))];console.log('INFO font sizes in the style sheet: '+sizes.join(', '));
+const src=rest.replace(/<style>[\s\S]*?<\/style>/,'');
+line(!/\p{Extended_Pictographic}/u.test(src+css),'no emoji in the page source');
+line(!/[✎★✓✔✗❌⭐]/.test(src+css),'no ✎ or ★ (Edit and Top area are words)');
+const copy=src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/transform:none/g,'');
+line(!/\b(unlock|empower\w*|leverage\w*|journey\w*|seamless\w*|cutting-edge|game-changing)\b/i.test(copy)&&!/\btransform(s|ed|ing|ation)?\b/i.test(copy.replace(/text-transform/g,'')),'words: none of unlock, empower, transform, leverage, journey, seamless, cutting-edge, game-changing');
+line(!/id="phone"|#phone|390px|844px/.test(html),'layout: no phone frame (#phone) and no fixed 390 x 844 size');
+line(/@media \(min-width:640px\)/.test(css)&&/@media \(min-width:1024px\)/.test(css),'layout: breakpoints at 640px and 1024px');
+line(/max-width:calc\(1200px \+ 2 \* var\(--margin\)\)/.test(css),'layout: content up to 1200px wide');
+line(/--margin:var\(--s2\)/.test(css)&&/--margin:var\(--s4\)/.test(css)&&/--margin:var\(--s6\)/.test(css),'layout: side margins 16, 32, 48 px');
+line(/--gutter:var\(--s3\)/.test(css)&&/--section:var\(--s12\)/.test(css)&&/--section:var\(--s6\)/.test(css),'layout: gutters 16 and 24 px, section padding 96 px desktop and 48 px mobile');
+line(/--fs-display:64px/.test(css)&&/--fs-display:40px/.test(css)&&/--fs-head:40px/.test(css)&&/--fs-head:30px/.test(css)&&/--fs-lead:20px/.test(css)&&/--fs-lead:18px/.test(css)&&/--fs-body:17px/.test(css)&&/--fs-body:16px/.test(css),'type scale: display 64/40, headline 40/30, lead 20/18, body 17/16');
+line(/\.kicker\{font:500 13px[^}]*letter-spacing:\.2em;text-transform:uppercase;color:var\(--purple\)/.test(css),'type: kicker 13px, all caps, 0.2em spacing, purple');
+line(/\.label\{font:400 13px\/1\.4 var\(--mono\)/.test(css),'type: label 13px mono');
+console.log(bad?bad+' FAILURE(S)':'All style checks pass');process.exit(bad?1:0);

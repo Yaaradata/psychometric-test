@@ -1,139 +1,240 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vazhi career guide (student flow)</title>
+<title>Vazhi career guide | YaaraLabs</title>
+<!--FAVICON--><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCI+PHBhdGggZD0iTTIyIDEyTDUwIDU0IiBmaWxsPSJub25lIiBzdHJva2U9IiNFMjM4OUYiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PC9wYXRoPjxwYXRoIGQ9Ik03OCAxMkw1MCA1NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMkE5RkQ4IiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjwvcGF0aD48cGF0aCBkPSJNNTAgNTRWOTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzkzMzNFQSIgc3Ryb2tlLXdpZHRoPSIxMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+PGNpcmNsZSBjeD0iNTAiIGN5PSI1NCIgcj0iMTEiIGZpbGw9IiM5MzMzRUEiPjwvY2lyY2xlPjwvc3ZnPg==">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#17172B;--mut:#5B5B72;--bg:#F6F5FB;--card:#fff;--pri:#4F46E5;--pri2:#EEF0FF;--acc:#F2A93B;--line:#DCDAE8;--line2:#E4E2EF;--warn:#FFF1DB;--warnink:#7A4A00;--bad:#FDE8E4;--ok:#E3F4EA}
+/* YaaraLabs design system tokens. Only these colours are used in this style sheet. */
+:root{--paper:#FBF9FD;--white:#FFFFFF;--lav:#F4EDFB;--hair:#E3DCEB;--ink:#1A0F24;--body:#4A3D58;--muted:#7A6F88;--purple:#9333EA;
+--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;--s8:64px;--s12:96px;
+--margin:var(--s2);--gutter:var(--s2);--section:var(--s6);
+--serif:"Instrument Serif",Georgia,serif;--sans:"Hanken Grotesk",Arial,sans-serif;--mono:"JetBrains Mono",Menlo,monospace;
+--fs-body:16px;--fs-lead:18px;--fs-head:30px;--fs-display:40px}
+@media (min-width:640px){:root{--margin:var(--s4)}}
+@media (min-width:1024px){:root{--margin:var(--s6);--gutter:var(--s3);--section:var(--s12);--fs-body:17px;--fs-lead:20px;--fs-head:40px;--fs-display:64px}}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#2b2d3a}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
-#shell{display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:16px;flex-wrap:wrap}
-#jump{width:260px;background:#fff;border-radius:14px;padding:12px;font-size:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
-#jump h2{font-size:12px;margin:10px 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-#jump button.g{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;font-size:14px}
-#jump button.g:hover{background:var(--pri2)}
-#jump label{display:block;font-size:13px;margin:4px 0}
-#mbtn{display:none;position:fixed;right:10px;bottom:10px;z-index:9;border:0;border-radius:99px;background:#fff;padding:8px 14px;font-weight:600;box-shadow:0 2px 10px #0006}
-#phone{width:390px;max-width:100%;height:844px;max-height:calc(100vh - 32px);background:var(--bg);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 40px #0008;position:relative}
-#phone.wide{width:760px}
-.top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line2);font-weight:700}
-.top .tag{font-size:11px;background:var(--warn);color:var(--warnink);padding:2px 8px;border-radius:99px;letter-spacing:.06em}
-.top .sp{flex:1}
-.top button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;min-height:36px}
-#hdr{padding:10px 20px 4px}
-#hdr .r{display:flex;align-items:center;gap:12px}
-#hdr .back{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
-#hdr .lab{font-size:13px;font-weight:600;color:var(--mut);flex:1}
-#hdr .code{font-size:12px;color:var(--mut);background:#fff;border:1px solid var(--line2);border-radius:8px;padding:2px 8px}
-.pbar{height:6px;background:var(--line2);border-radius:3px;overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--pri);border-radius:3px;transition:width .3s}
-#off{display:none;background:#333;color:#fff;font-size:13px;padding:6px 14px;text-align:center}
-body.offline #off{display:block}
-#body{flex:1;overflow:auto;padding:12px 20px 24px}
-#foot{padding:10px 20px;border-top:1px solid var(--line2);background:#fff}
-#foot:empty{display:none}
-.bub{max-width:88%;padding:10px 14px;border-radius:18px;margin:8px 0;animation:in .2s}
-.bot{background:#fff;border:1px solid var(--line2);border-top-left-radius:4px}
-.me{background:var(--pri);color:#fff;margin-left:auto;border-top-right-radius:4px}
-@keyframes in{from{opacity:0;transform:translateY(6px)}}
-.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
-.opt{min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:500;font-size:15px;text-align:left}
-.opt:hover:not(:disabled){border-color:var(--pri)}
-.opt.sel{background:var(--pri);border-color:var(--pri);color:#fff}
-.opt.skip{color:var(--mut);background:transparent;border-style:dashed}
-.opt:disabled{opacity:.6;cursor:default}
-.stack{display:grid;gap:10px}.stack .opt{min-height:56px;font-size:17px;font-weight:600;text-align:center;border-radius:14px}
-.big{display:block;width:100%;min-height:50px;margin:8px 0;border-radius:14px;border:0;background:var(--pri);color:#fff;font-weight:700;padding:10px}
-.big.alt{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
-.big:disabled{opacity:.45;cursor:default}
-.card{background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:14px 16px;margin:12px 0}
-.card h3{margin:0 0 6px;font-size:16px}
-.note{background:var(--warn);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--warnink);margin:8px 0}
-.note.bad{background:var(--bad);color:#7a2315}.note.ok{background:var(--ok);color:#14502c}
-.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--pri2);color:var(--pri);font-weight:700}
-.pill.r2{background:#ECE4F7;color:#5a3a8a}.pill.w{background:var(--warn);color:var(--warnink)}.pill.g{background:var(--ok);color:#14502c}
-.row{display:flex;gap:8px;align-items:center}.sp{flex:1}
-input[type=text]{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:6px 14px;font:inherit;background:#fff}
-h1{font-size:28px;line-height:1.2;margin:8px 0}h2.s{font-size:18px;margin:16px 0 4px}
-.badge{display:inline-block;background:var(--warn);color:var(--warnink);font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px}
-.sc{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}.sc b{width:140px;font-weight:600}.sc .bar{flex:1}
-.bar{height:10px;background:var(--line2);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
-ol.steps{padding-left:22px;margin:4px 0}ol.steps li{margin:4px 0}
-.tabs{display:flex;gap:6px;overflow:auto;padding-bottom:6px}.tabs .opt{white-space:nowrap;min-height:40px;font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line2);padding:6px 4px;text-align:left;vertical-align:top}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--body);font:400 var(--fs-body)/1.55 var(--sans);overflow-wrap:anywhere}
+img,svg{max-width:100%}
+h1,h2,h3,p,ul,ol{margin:0}
+a{color:var(--purple);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:0}
+:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.skiplink{position:absolute;left:var(--s2);top:-100px;background:var(--white);color:var(--ink);padding:var(--s1) var(--s2);border:2px solid var(--purple);z-index:20}
+.skiplink:focus{top:var(--s1)}
+.wrap{width:100%;max-width:calc(1200px + 2 * var(--margin));margin:0 auto;padding:0 var(--margin)}
+/* type */
+.display{font:400 var(--fs-display)/1.05 var(--serif);color:var(--ink);letter-spacing:-.01em}
+.headline{font:400 var(--fs-head)/1.1 var(--serif);color:var(--ink)}
+.display em,.headline em{font-style:italic;color:var(--purple)}
+.lead{font-size:var(--fs-lead);line-height:1.5;color:var(--body)}
+.kicker{font:500 13px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--purple)}
+.label{font:400 13px/1.4 var(--mono);color:var(--body)}
+.caption{font-size:14px;line-height:1.5;color:var(--body)}
+.muted{color:var(--body)}
+.num{font-family:var(--serif);color:var(--ink)}
+strong,b{color:var(--ink);font-weight:600}
+/* header and footer */
+.site{background:var(--paper);border-bottom:1px solid var(--hair)}
+.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:var(--s8)}
+.brand{display:inline-flex;align-items:center;min-height:48px;color:var(--ink)}
+.brand svg{height:var(--s4);width:auto;display:block}
+.brand .lockup{display:none}
+@media (min-width:640px){.brand .lockup{display:block}.brand .mk{display:none}}
+.nav{display:flex;gap:var(--s1);align-items:center}
+.nav .code{display:none}
+@media (min-width:640px){.nav .code{display:inline-flex}}
+.foot{border-top:1px solid var(--hair);margin-top:var(--section);padding:var(--s4) 0}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);align-items:center;justify-content:space-between}
+.foot svg{height:var(--s4);width:auto;display:block}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s3);border:2px solid var(--purple);background:var(--purple);color:var(--white);font:600 16px/1.2 var(--sans);text-decoration:none;border-radius:0;text-align:center}
+.btn.secondary{background:transparent;border-color:var(--ink);color:var(--ink)}
+.btn.block{display:flex;width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.link{background:transparent;border-color:transparent;color:var(--purple);padding:0 var(--s1);text-decoration:underline}
+.row{display:flex;gap:var(--s1);align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.stack-s>*+*{margin-top:var(--s1)}.stack>*+*{margin-top:var(--s2)}.stack-l>*+*{margin-top:var(--s3)}
+/* answer options */
+.opts{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.opt{min-height:48px;padding:var(--s1) var(--s2);border:2px solid var(--hair);background:var(--white);color:var(--ink);border-radius:4px;text-align:left;font-weight:500}
+.opt:hover:not(:disabled){border-color:var(--purple)}
+.opt.sel{border-color:var(--purple);background:var(--lav)}
+.opt.skip{border-style:dashed;color:var(--body);background:transparent}
+.opt:disabled{cursor:default}
+.opts.stackv{display:grid}.opts.stackv .opt{text-align:center;font-size:18px;min-height:var(--s8)}
 .cap{display:block}.cap::first-letter{text-transform:uppercase}
-.dates{display:block;font-size:12px;color:var(--mut)}
-.lnote{font-size:13px;color:var(--mut)}
-.brk{border-top:2px dashed var(--line);margin:14px 0 4px;text-align:center;font-size:11px;color:var(--mut)}
-body.nobrk .brk{display:none}
-.toast{position:absolute;left:14px;right:14px;bottom:80px;background:#222;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;z-index:5}
-.dots{display:flex;gap:6px;margin:14px 0}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);animation:p 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes p{50%{background:var(--pri)}}
-/* demo mode (default): hide reviewer controls; show the "How it decided" panel */
-#why{display:none;width:360px;max-width:100%;background:#fff;border-radius:14px;padding:12px 14px;font-size:13px;max-height:calc(100vh - 32px);overflow:auto;position:sticky;top:12px}
-#why h2{font-size:15px;margin:0 0 4px}#why h3{font-size:13px;margin:12px 0 4px;color:var(--pri)}
-#why table{font-size:12px}#why .bar{height:7px}
-body.demo #jump,body.demo .rv,body.demo .top .tag{display:none!important}
-body.demo #why{display:block}body.nowhy #why{display:none!important}
+/* surfaces */
+.card{background:var(--white);border:1px solid var(--hair);padding:var(--s3)}
+.tile{background:var(--lav);border-radius:12px;padding:var(--s3)}
+.note{background:var(--lav);border-radius:12px;padding:var(--s2);color:var(--ink);font-size:var(--fs-body)}
+.pill{display:inline-block;border:1px solid var(--purple);color:var(--purple);border-radius:999px;padding:0 var(--s2);font:500 14px/28px var(--sans);background:transparent}
+.meter{height:var(--s1);background:var(--hair)}.meter i{display:block;height:100%;background:var(--purple)}
+input[type=text]{min-height:48px;width:100%;border:2px solid var(--hair);background:var(--white);padding:0 var(--s2);border-radius:4px;color:var(--ink)}
+input[type=text]:focus{border-color:var(--purple)}
+/* pages */
+main{display:block;min-height:60vh}main:focus{outline:none}
+.layout{display:grid;gap:var(--s6);padding-top:var(--s4);grid-template-columns:minmax(0,1fr)}
+.l-chat #col,.l-card #col,.l-narrow #col{width:100%;margin:0 auto}
+.l-chat #col{max-width:680px}.l-card #col{max-width:640px;background:var(--white);border:1px solid var(--hair);padding:var(--s3)}.l-narrow #col{max-width:560px}
+.l-report #col{max-width:760px;margin:0 auto;width:100%}.l-admin #col{width:100%}
+.l-home{display:block;padding-top:0}
+#hdr:not(:empty){margin-bottom:var(--s3)}
+#hdr .r{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+#hdr .lab{flex:1 1 200px;min-width:0}
+#hdr .meter{margin-top:var(--s2)}
+#dock{background:var(--paper)}
+.l-chat #dock{position:sticky;bottom:0;border-top:1px solid var(--hair);padding:var(--s2) 0;margin-top:var(--s3)}
+@media (max-width:639px){.l-chat #dock{position:fixed;left:0;right:0;bottom:0;padding:var(--s2);max-height:55vh;overflow:auto;z-index:5}.l-chat #col{padding-bottom:var(--s12)}.l-chat #dock:empty{display:none}}
+#dock:empty{display:none}
+.bub{max-width:100%;padding:var(--s2);margin:var(--s2) 0}
+.bot{background:var(--white);border:1px solid var(--hair);color:var(--ink);max-width:560px}
+.me{background:var(--lav);border-radius:12px;margin-left:auto;width:fit-content;color:var(--ink)}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s1)}
+/* scores */
+.sc{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 40px;gap:var(--s2);align-items:center;margin:var(--s1) 0}
+.sc b{font-weight:500;color:var(--ink)}.sc .tag{display:block;font-size:14px;color:var(--purple);font-weight:500}
+.bar{height:var(--s1);background:var(--hair)}.bar i{display:block;height:100%;background:var(--body)}.sc.top .bar i{background:var(--purple)}
+.sc span.v{font:500 16px var(--mono);color:var(--ink);text-align:right}
+@media (max-width:639px){.sc{grid-template-columns:minmax(0,1fr) 40px}.sc .bar{grid-column:1/-1;order:3}}
+/* home */
+.hero{display:grid;gap:var(--s6);padding-top:var(--s6);padding-bottom:var(--section);align-items:center}
+.lineend{max-width:400px}.lineend svg{width:100%;height:auto;display:block}.motifwrap{width:100%;max-width:480px}.motifwrap svg{width:100%;height:auto;display:block}
+@media (min-width:1024px){.hero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s8)}}
+section.band{padding:var(--section) 0;border-top:1px solid var(--hair)}
+section.band>.wrap>*+*{margin-top:var(--s4)}
+.steps3{display:grid;gap:var(--s4);counter-reset:step}
+.steps3 .st{position:relative;padding-left:var(--s6)}
+.steps3 .st::before{content:"";position:absolute;left:11px;top:var(--s4);bottom:calc(-1 * var(--s4));width:3px;background:var(--purple);border-radius:3px}
+.steps3 .st:last-child::before{display:none}
+.node{position:absolute;left:0;top:var(--s1);width:25px;height:25px;border:3px solid var(--purple);border-radius:50%;background:var(--paper)}
+.node.filled{background:var(--purple)}
+@media (min-width:1024px){.steps3{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s6)}.steps3 .st{padding:var(--s6) 0 0}.steps3 .st::before{left:25px;right:calc(-1 * var(--s6));top:11px;bottom:auto;width:auto;height:3px}.steps3 .node{left:0;top:0}}
+.who{display:grid;gap:var(--s2)}
+@media (min-width:640px){.who{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.who{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.parts{display:grid;gap:var(--s2)}
+@media (min-width:640px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.parts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.trust{display:grid;gap:var(--s3)}
+@media (min-width:1024px){.trust{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}}
+/* report */
+.l-report{gap:var(--s4)}
+.toc{display:none}
+@media (min-width:1024px){.l-report{grid-template-columns:200px minmax(0,1fr)}.toc{display:block;position:sticky;top:var(--s3);align-self:start}.toc ol{list-style:none;padding:0}.toc a{display:flex;align-items:center;min-height:48px;color:var(--body);text-decoration:none;border-bottom:1px solid var(--hair)}.toc a:hover{color:var(--purple)}}
+.rep h2{font:400 var(--fs-head)/1.1 var(--serif);color:var(--ink);margin-top:var(--s6)}
+.rep h2 .label{display:block;margin-bottom:var(--s1)}
+.rep section{scroll-margin-top:var(--s3)}
+.rep .partbody>*+*{margin-top:var(--s2)}
+.path{list-style:none;padding:0;margin:var(--s2) 0;position:relative}
+.path li{position:relative;padding:0 0 var(--s3) var(--s6)}
+.path li::before{content:"";position:absolute;left:11px;top:var(--s3);bottom:0;width:3px;background:var(--purple);border-radius:3px}
+.path li:last-child::before{display:none}
+.path li .node{top:2px}
+.path b{display:block}
+.dates{display:block;font-size:14px;color:var(--body)}
+.kv{width:100%;border-collapse:collapse}.kv th,.kv td{text-align:left;padding:var(--s1) var(--s1) var(--s1) 0;border-bottom:1px solid var(--hair);vertical-align:top}.kv th{font:400 13px/1.4 var(--mono);color:var(--body);width:35%}
+.plist{padding-left:var(--s3)}.plist li+li{margin-top:var(--s1)}
+/* rail and drawer */
+#why{display:none}
+body.demo #why{display:block;position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--white);border-top:2px solid var(--ink);padding:var(--s3) var(--margin);z-index:9}
+body.demo #why:not(.open){display:none}
+#why h2{font:400 24px/1.2 var(--serif);color:var(--ink)}#why h3{font:500 13px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--purple);margin:var(--s3) 0 var(--s1)}
+#why .kv th{width:40%}#why .bar{height:var(--s1)}
+#why .close{display:inline-flex}
+#whybtn{display:none}
+body.demo #whybtn{display:inline-flex;position:fixed;right:var(--s2);bottom:var(--s2);z-index:8}
+body.demo.l-chat-page #whybtn{display:none}
+.whyinline{display:none}body.demo .whyinline{display:inline-flex}
+body.nowhy #why,body.nowhy #whybtn{display:none!important}
+@media (min-width:1200px){body.demo.rail-chat #layout{grid-template-columns:minmax(0,680px) 360px;justify-content:center}body.demo.rail-chat #col{margin:0}}
+@media (min-width:1200px){body.demo.rail-chat #why{position:sticky;top:var(--s3);left:auto;right:auto;bottom:auto;max-height:calc(100vh - var(--s6));border:1px solid var(--hair);display:block;z-index:1;align-self:start}body.demo.rail-chat #why .close,body.demo.rail-chat .whyinline{display:none!important}}
+@media (min-width:1280px){body.demo.rail-report .l-report{grid-template-columns:200px minmax(0,1fr) 360px}body.demo.rail-report #why{position:sticky;top:var(--s3);left:auto;right:auto;bottom:auto;max-height:calc(100vh - var(--s6));border:1px solid var(--hair);display:block;z-index:1;align-self:start}body.demo.rail-report #why .close,body.demo.rail-report #whybtn{display:none!important}}
+/* reviewer menu (reviewer mode only) */
+#jump{display:none}
+body:not(.demo) #jump{display:block;position:fixed;left:0;top:0;bottom:0;width:280px;max-width:90vw;overflow:auto;background:var(--white);border-right:2px solid var(--ink);padding:var(--s2);z-index:12}
+body:not(.demo) #jump:not(.open){display:none}
+#jump h2{font:500 13px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--purple);margin:var(--s3) 0 var(--s1)}
+#jump button.g{display:block;width:100%;text-align:left;border:0;background:transparent;min-height:48px;padding:0 var(--s1);color:var(--ink);border-bottom:1px solid var(--hair)}
+#jump label{display:flex;gap:var(--s1);align-items:center;min-height:48px}
+#mbtn{display:none}body:not(.demo) #mbtn{display:inline-flex;position:fixed;left:var(--s2);bottom:var(--s2);z-index:13}
+body.demo .rv{display:none!important}
 body:not(.demo) .dm{display:none!important}
-@media (max-width:1180px){body.demo #why{display:none}}
-@media (max-width:760px){#jump{display:none;position:fixed;z-index:8;inset:10px;width:auto;max-height:none}#jump.open{display:block}body:not(.demo) #mbtn{display:block}#shell{padding:0}#phone{border-radius:0;max-height:100vh;height:100vh}}
-@media print{body{background:#fff}#jump,#mbtn,.top,#foot,#hdr,#off,.noprint,.brk,#why{display:none!important}#shell{display:block;padding:0}#phone{height:auto;max-height:none;box-shadow:none;width:100%;border-radius:0;background:#fff}#body{overflow:visible;padding:0}.card{break-inside:avoid}}
+#off{display:none;background:var(--ink);color:var(--white);padding:var(--s1) var(--margin);text-align:center;font-size:14px}body.offline #off{display:block}
+.toast{position:fixed;left:var(--s2);right:var(--s2);bottom:var(--s12);max-width:560px;margin:0 auto;background:var(--ink);color:var(--white);padding:var(--s2);z-index:30}
+/* KB team screen */
+.tbl{width:100%;border-collapse:collapse}.tbl th{font:400 13px/1.4 var(--mono);text-align:left;color:var(--body);border-bottom:2px solid var(--ink);padding:var(--s1)}.tbl td{padding:var(--s2) var(--s1);border-bottom:1px solid var(--hair);vertical-align:top}
+@media (max-width:767px){.tbl thead{display:none}.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}.tbl tr{background:var(--white);border:1px solid var(--hair);padding:var(--s2);margin-bottom:var(--s2)}.tbl td{border:0;padding:var(--s1) 0}.tbl td::before{content:attr(data-label);display:block;font:400 13px/1.4 var(--mono);color:var(--body)}}
+.tabs{display:flex;gap:var(--s1);flex-wrap:wrap}
+.dots{display:flex;gap:var(--s1)}.dots i{width:var(--s2);height:var(--s2);border:2px solid var(--purple);border-radius:50%}
+@media print{
+ @page{size:A4;margin:16mm}
+ body{background:#FFFFFF;color:var(--ink);font-size:11pt}
+ .site,.foot,.toc,#why,#whybtn,#jump,#mbtn,#hdr,#dock,#off,.noprint,.skiplink,.rv,.btn,.opts,.toast{display:none!important}
+ .layout{display:block!important;padding:0}#col{max-width:none!important;border:0!important;padding:0!important}
+ .rep h2{margin-top:var(--s3);break-after:avoid}.rep section{break-inside:avoid-page}.path li,.card,.tile,.sc{break-inside:avoid}
+ .node,.bar i,.meter i,.path li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .tile,.note{border:1px solid var(--hair);background:#FFFFFF}
+}
 </style></head><body class="demo">
-<div id="shell">
+<a class="skiplink" href="#main">Skip to content</a>
+<div id="off" role="status">You are offline. Your answers are saved on this device and will be sent later.</div>
+<header class="site"><div class="wrap"><a class="brand" href="#" id="homelink" aria-label="YaaraLabs, home"><span class="lockup" id="lockupslot"></span><span class="mk" id="markslot"></span></a>
+<nav class="nav" aria-label="Main"><button class="btn secondary code" id="codebtn" type="button">I have a code</button><button class="btn" id="startbtn" type="button">Start</button></nav></div></header>
 <nav id="jump" aria-label="Reviewer menu: jump to a screen">
-<strong>Reviewer menu</strong><div style="color:var(--mut);font-size:12px">Made-up data only. Not part of the student app. Alt+Shift+R switches demo mode on and off.</div>
-<h2>Student flow (S1–S11)</h2>
-<button class="g" data-go="welcome">S1 · Landing</button>
-<button class="g" data-go="chat">S3 · Chat, stage 1 (filled in)</button>
-<button class="g" data-go="chat2">S3 · Chat, stage 2 (filled in)</button>
-<button class="g" data-go="chat3">S3 · Chat, college sample (R2)</button>
-<button class="g" data-go="chat4">S3 · Chat, final-year sample (R2)</button>
-<button class="g" data-go="tap">S3 · Chat, buttons only</button>
-<button class="g" data-go="confirm">S4 · Confirmation round</button>
-<button class="g" data-go="quiz">S5 · Interest quiz (30 taps)</button>
-<button class="g" data-go="quizend">S5 · Quiz, last items → tie-breaker</button>
-<button class="g" data-go="tb">S6 · Tie-breaker (normal)</button>
-<button class="g" data-go="tbflat">S6 · Tie-breakers (flat, 3 taps)</button>
-<button class="g" data-go="rc">S7 · Reality check</button>
-<button class="g" data-go="build">S8 · Building</button>
-<h2>Personas (full run, then report)</h2>
-<button class="g" data-go="p:divya">Divya · 12th, Maths–Biology</button>
-<button class="g" data-go="p:arjun">Arjun · finished 12th, Commerce</button>
-<button class="g" data-go="p:meena">Meena · 12th, Arts</button>
-<button class="g" data-go="p:karthik">Karthik · finished 12th, Vocational</button>
-<button class="g" data-go="p:sneha">Sneha · 12th, Maths–CS</button>
-<h2>S9 · Release 2 sample reports</h2>
-<button class="g" data-go="rep:priya">Priya · stage 3</button>
-<button class="g" data-go="rep:karthi">Karthi · stage 4</button>
-<button class="g" data-go="print:priya">Print / save as PDF view</button>
-<h2>Support (S2, S10, S11, errors)</h2>
-<button class="g" data-go="resume">S2 · Enter resume code</button>
-<button class="g" data-go="showcode">S2 · Your code (after pause)</button>
-<button class="g" data-go="welcomeback">S11 · Welcome back</button>
-<button class="g" data-go="dis1">S10 · Distress: stress</button>
-<button class="g" data-go="dis2">S10 · Distress: self-harm hints</button>
-<button class="g" data-go="err:ai">Error · AI slow → buttons</button>
-<button class="g" data-go="err:cap">Error · AI call cap → buttons</button>
-<button class="g" data-go="err:report">Error · report fallback</button>
-<button class="g" data-go="err:expired">Error · 7 days passed</button>
-<button class="g" data-go="err:net">Error · server not reachable</button>
-<h2>Team (A1–A6)</h2>
-<button class="g" data-go="kb">A2/A4 · KB approve queue</button>
+<strong>Reviewer menu</strong><div class="caption">Made-up data only. Not part of the student site. Alt+Shift+R switches demo mode on and off.</div>
+<h2>Student flow</h2>
+<button class="g" data-go="welcome">Home</button>
+<button class="g" data-go="chat">Chat, stage 1 (filled in)</button>
+<button class="g" data-go="chat2">Chat, stage 2 (filled in)</button>
+<button class="g" data-go="chat3">Chat, college sample (R2)</button>
+<button class="g" data-go="chat4">Chat, final-year sample (R2)</button>
+<button class="g" data-go="tap">Chat, buttons only</button>
+<button class="g" data-go="confirm">Check your answers</button>
+<button class="g" data-go="quiz">Interest quiz (30 taps)</button>
+<button class="g" data-go="quizend">Quiz, last items to tie-breaker</button>
+<button class="g" data-go="tb">Tie-breaker (normal)</button>
+<button class="g" data-go="tbflat">Tie-breakers (flat, 3 taps)</button>
+<button class="g" data-go="rc">Reality check</button>
+<button class="g" data-go="build">Building</button>
+<h2>Personas (full run)</h2>
+<button class="g" data-go="p:divya">Divya, 12th Maths–Biology</button>
+<button class="g" data-go="p:arjun">Arjun, finished 12th Commerce</button>
+<button class="g" data-go="p:meena">Meena, 12th Arts</button>
+<button class="g" data-go="p:karthik">Karthik, finished 12th Vocational</button>
+<button class="g" data-go="p:sneha">Sneha, 12th Maths–CS</button>
+<h2>Release 2 samples</h2>
+<button class="g" data-go="rep:priya">Priya, stage 3</button>
+<button class="g" data-go="rep:karthi">Karthi, stage 4</button>
+<button class="g" data-go="print:priya">Print view</button>
+<h2>Support</h2>
+<button class="g" data-go="resume">Enter resume code</button>
+<button class="g" data-go="showcode">Your code (after pause)</button>
+<button class="g" data-go="welcomeback">Welcome back</button>
+<button class="g" data-go="dis1">Distress: stress</button>
+<button class="g" data-go="dis2">Distress: self-harm hints</button>
+<button class="g" data-go="err:ai">Error: AI slow</button>
+<button class="g" data-go="err:cap">Error: AI call cap</button>
+<button class="g" data-go="err:report">Error: report fallback</button>
+<button class="g" data-go="err:expired">Error: 7 days passed</button>
+<button class="g" data-go="err:net">Error: server not reachable</button>
+<h2>Team</h2>
+<button class="g" data-go="kb">KB approve queue</button>
 <h2>Settings</h2>
-<label><input type="checkbox" id="r2"> Release 2 on: show stages 3–4 on the first question</label>
-<label><input type="checkbox" id="offl"> Pretend the phone is offline</label>
+<label><input type="checkbox" id="r2"> Release 2 on: show stages 3 and 4</label>
+<label><input type="checkbox" id="offl"> Pretend the device is offline</label>
 <label><input type="checkbox" id="brk" checked> Show "phone screen" markers in reports</label>
-<button class="g" id="selfchk">Run self-check (personas, twice, distress)</button>
-<pre id="chk" style="font-size:11px;white-space:pre-wrap;margin:4px 0"></pre>
+<button class="g" id="selfchk">Run self-check</button>
+<pre id="chk" class="caption" style="white-space:pre-wrap"></pre>
 </nav>
-<main id="phone">
-<div class="top"><span>Vazhi</span><span class="tag">PROTOTYPE</span><span class="sp"></span><button id="newbtn">New student</button></div>
-<div id="off" role="status">You are offline. Your answers are saved on this phone and will be sent later.</div>
-<div id="hdr"></div><div id="body" aria-live="polite"></div><div id="foot"></div>
-</main>
-<aside id="why" aria-label="How it decided"></aside>
-</div>
-<button id="mbtn" aria-label="Reviewer menu">Menu</button>
+<button class="btn secondary" id="mbtn" type="button">Menu</button>
+<main id="main" tabindex="-1"><div id="layout" class="layout"><div id="col"><div id="hdr"></div><div id="body" aria-live="polite"></div><div id="dock"></div></div><aside id="why" aria-label="How it decided"></aside></div></main>
+<button class="btn secondary" id="whybtn" type="button" aria-expanded="false">How it decided</button>
+<footer class="foot"><div class="wrap"><span id="wordslot"></span><span class="caption">No name or phone needed</span><span class="row"><button class="btn secondary" id="newbtn" type="button">New student</button><a class="btn link" href="https://yaaralabs.ai">yaaralabs.ai</a></span></div></footer>
 <script>
 /* =====================================================================================
    BLOCK 1 · CONFIG (one place for decisions that are not ours to make)
@@ -782,62 +883,86 @@ function personaInput(key,over={}){const P=PERSONAS[key],ans=Object.assign({},P.
   return p}
 function personaRun(key,over){return Engine.run(personaInput(key,over))}
 /*PERSONAS:END*/
+/*ASSETS:BEGIN*/
+// Inline SVG files, byte for byte as supplied (prototype/assets). Never redraw or recolour them.
+const SVG={"lockup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 369.5 100\" width=\"739\" height=\"200\"><g><path d=\"M24 10L40.1 31.4C47.3 41 45.8 48.4 50 54\" fill=\"none\" stroke=\"#E2389F\" stroke-width=\"5.2\" stroke-linecap=\"round\"></path><path d=\"M15.2 10L34.5 35.6C41.7 45.2 45.8 48.4 50 54\" fill=\"none\" stroke=\"#E2389F\" stroke-width=\"4.0\" stroke-linecap=\"round\" stroke-opacity=\"0.62\"></path><path d=\"M6.5 10L28.9 39.8C36.1 49.4 45.8 48.4 50 54\" fill=\"none\" stroke=\"#E2389F\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-opacity=\"0.36\"></path><path d=\"M76 10L59.9 31.4C52.7 41 54.2 48.4 50 54\" fill=\"none\" stroke=\"#2A9FD8\" stroke-width=\"5.2\" stroke-linecap=\"round\"></path><path d=\"M84.8 10L65.5 35.6C58.3 45.2 54.2 48.4 50 54\" fill=\"none\" stroke=\"#2A9FD8\" stroke-width=\"4.0\" stroke-linecap=\"round\" stroke-opacity=\"0.62\"></path><path d=\"M93.5 10L71.1 39.8C63.9 49.4 54.2 48.4 50 54\" fill=\"none\" stroke=\"#2A9FD8\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-opacity=\"0.36\"></path><path d=\"M50 54V92\" fill=\"none\" stroke=\"#9333EA\" stroke-width=\"7\" stroke-linecap=\"round\"></path><circle cx=\"50\" cy=\"54\" r=\"8.5\" fill=\"#9333EA\"></circle></g><path fill=\"#1A0F24\" d=\"M134.568 63.9V54.686L126.204 40.202H130.692L136.438 50.742L142.286 40.202H146.74L138.512 54.686V63.9Z M154.152 63.9 163.536 40.202H166.528L175.878 63.9H171.594L165.03199999999998 45.94799999999999L158.47 63.9ZM160.0 58.936 161.224 55.434H168.80599999999998L170.09799999999998 58.936Z M183.426 63.9 192.81 40.202H195.802L205.152 63.9H200.868L194.30599999999998 45.94799999999999L187.744 63.9ZM189.274 58.936 190.498 55.434H198.07999999999998L199.37199999999999 58.936Z M214.73999999999998 63.9V40.202H222.322Q225.144 40.202 226.912 41.035Q228.68 41.867999999999995 229.513 43.397999999999996Q230.346 44.928 230.346 47.001999999999995Q230.346 50.164 228.527 51.915Q226.708 53.666 223.34199999999998 53.937999999999995Q222.662 53.937999999999995 221.88 53.937999999999995Q221.09799999999998 53.937999999999995 220.486 53.937999999999995H218.684V63.9ZM227.728 63.9 221.70999999999998 53.495999999999995 225.756 53.019999999999996 232.284 63.9ZM218.684 50.47H221.914Q223.206 50.47 224.209 50.164Q225.212 49.858 225.807 49.11Q226.402 48.361999999999995 226.402 47.036Q226.402 45.709999999999994 225.807 44.995999999999995Q225.212 44.282 224.192 43.992999999999995Q223.172 43.70399999999999 221.914 43.70399999999999H218.684Z M240.138 63.9 249.52200000000002 40.202H252.514L261.86400000000003 63.9H257.58000000000004L251.018 45.94799999999999L244.45600000000002 63.9ZM245.98600000000002 58.936 247.21 55.434H254.792L256.084 58.936Z\"></path><path fill=\"#4A3D58\" d=\"M271.724 63.9V40.202H274.716V61.214H285.324V63.9Z M293.246 63.9 302.29 40.202H304.67L313.714 63.9H310.45L303.514 44.486L296.544 63.9ZM298.278 58.324 299.196 55.638H307.764L308.75 58.324Z M323.812 63.9V40.202H331.394Q334.76000000000005 40.202 336.68100000000004 41.766Q338.60200000000003 43.33 338.60200000000003 46.117999999999995Q338.60200000000003 47.885999999999996 337.82000000000005 49.211999999999996Q337.038 50.538 335.61 51.217999999999996Q337.684 51.796 338.755 53.32599999999999Q339.826 54.855999999999995 339.826 57.202Q339.826 60.397999999999996 337.837 62.149Q335.848 63.9 332.21000000000004 63.9ZM326.80400000000003 61.146H332.00600000000003Q336.86800000000005 61.146 336.86800000000005 57.065999999999995Q336.86800000000005 55.128 335.76300000000003 54.057Q334.658 52.986 332.65200000000004 52.986H326.80400000000003ZM326.80400000000003 50.3H331.87000000000006Q333.57000000000005 50.3 334.607 49.297Q335.644 48.294 335.644 46.56Q335.644 44.86 334.52200000000005 43.908Q333.40000000000003 42.955999999999996 331.394 42.955999999999996H326.80400000000003Z M358.288 64.274Q354.718 64.274 352.44000000000005 62.403999999999996Q350.16200000000003 60.534 349.652 57.44L352.576 56.726Q352.95 59.105999999999995 354.531 60.346999999999994Q356.112 61.588 358.39 61.588Q359.716 61.588 360.77 61.078Q361.824 60.568 362.43600000000004 59.632999999999996Q363.048 58.698 363.048 57.507999999999996Q363.048 56.25 362.368 55.434Q361.688 54.617999999999995 360.481 54.006Q359.274 53.394 357.676 52.782Q355.704 52.034 354.225 51.15Q352.74600000000004 50.266 351.93000000000006 49.025Q351.11400000000003 47.784 351.11400000000003 45.982Q351.11400000000003 44.17999999999999 351.99800000000005 42.785999999999994Q352.882 41.391999999999996 354.48 40.592999999999996Q356.07800000000003 39.794 358.18600000000004 39.794Q360.43 39.794 362.164 40.81399999999999Q363.898 41.833999999999996 364.952 43.839999999999996L362.572 45.30199999999999Q361.79 43.908 360.668 43.177Q359.546 42.446 358.084 42.446Q356.928 42.446 356.02700000000004 42.888Q355.12600000000003 43.33 354.616 44.111999999999995Q354.106 44.894 354.106 45.914Q354.106 47.001999999999995 354.718 47.766999999999996Q355.33000000000004 48.532 356.486 49.11Q357.642 49.687999999999995 359.274 50.3Q361.348 51.081999999999994 362.84400000000005 52.0Q364.34000000000003 52.918 365.173 54.193Q366.00600000000003 55.467999999999996 366.00600000000003 57.338Q366.00600000000003 59.344 365.02 60.908Q364.034 62.472 362.3 63.373000000000005Q360.56600000000003 64.274 358.288 64.274Z\"></path></svg>", "wordmark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 247.5 48\" width=\"495\" height=\"96\"><path fill=\"#1A0F24\" d=\"M10.568000000000001 36.0V26.786L2.204 12.302H6.692L12.438 22.842L18.286 12.302H22.740000000000002L14.512 26.786V36.0Z M30.152 36.0 39.536 12.302H42.528000000000006L51.878 36.0H47.59400000000001L41.032000000000004 18.048L34.47 36.0ZM36.0 31.036 37.224000000000004 27.534H44.806000000000004L46.098 31.036Z M59.42600000000001 36.0 68.81 12.302H71.802L81.15200000000002 36.0H76.86800000000001L70.30600000000001 18.048L63.74400000000001 36.0ZM65.274 31.036 66.498 27.534H74.08000000000001L75.37200000000001 31.036Z M90.74000000000001 36.0V12.302H98.322Q101.144 12.302 102.912 13.135Q104.68 13.968 105.513 15.498Q106.346 17.028 106.346 19.102Q106.346 22.264 104.52700000000002 24.015Q102.70800000000001 25.766 99.34200000000001 26.037999999999997Q98.662 26.037999999999997 97.88000000000001 26.037999999999997Q97.09800000000001 26.037999999999997 96.486 26.037999999999997H94.68400000000001V36.0ZM103.72800000000001 36.0 97.71000000000001 25.596 101.75600000000001 25.119999999999997 108.284 36.0ZM94.68400000000001 22.57H97.91400000000002Q99.206 22.57 100.209 22.264Q101.212 21.958 101.80700000000002 21.21Q102.40200000000002 20.462 102.40200000000002 19.136Q102.40200000000002 17.81 101.80700000000002 17.095999999999997Q101.212 16.381999999999998 100.19200000000001 16.092999999999996Q99.17200000000001 15.803999999999998 97.91400000000002 15.803999999999998H94.68400000000001Z M116.138 36.0 125.522 12.302H128.514L137.864 36.0H133.58L127.01800000000001 18.048L120.45600000000002 36.0ZM121.986 31.036 123.21000000000001 27.534H130.792L132.084 31.036Z\"></path><path fill=\"#4A3D58\" d=\"M147.72400000000002 36.0V12.302H150.716V33.314H161.324V36.0Z M169.246 36.0 178.29000000000002 12.302H180.67000000000002L189.714 36.0H186.45000000000002L179.514 16.586L172.544 36.0ZM174.27800000000002 30.424 175.196 27.738H183.764L184.75 30.424Z M199.812 36.0V12.302H207.394Q210.76 12.302 212.68099999999998 13.866Q214.602 15.43 214.602 18.218Q214.602 19.985999999999997 213.82 21.311999999999998Q213.038 22.637999999999998 211.61 23.317999999999998Q213.684 23.896 214.755 25.426000000000002Q215.82600000000002 26.956 215.82600000000002 29.302Q215.82600000000002 32.498 213.83700000000002 34.248999999999995Q211.848 36.0 208.21 36.0ZM202.804 33.246H208.006Q212.868 33.246 212.868 29.166Q212.868 27.228 211.763 26.157Q210.65800000000002 25.086 208.65200000000002 25.086H202.804ZM202.804 22.4H207.87Q209.57 22.4 210.607 21.397Q211.644 20.394 211.644 18.66Q211.644 16.959999999999997 210.522 16.007999999999996Q209.4 15.055999999999997 207.394 15.055999999999997H202.804Z M234.288 36.374Q230.71800000000002 36.374 228.44 34.504000000000005Q226.162 32.634 225.65200000000002 29.54L228.57600000000002 28.826Q228.95000000000002 31.206 230.531 32.447Q232.11200000000002 33.688 234.39000000000001 33.688Q235.716 33.688 236.77 33.178Q237.824 32.668 238.436 31.733Q239.048 30.798000000000002 239.048 29.608Q239.048 28.35 238.368 27.534Q237.68800000000002 26.718 236.481 26.106Q235.274 25.494 233.67600000000002 24.881999999999998Q231.704 24.134 230.22500000000002 23.25Q228.746 22.366 227.93 21.125Q227.114 19.884 227.114 18.081999999999997Q227.114 16.279999999999998 227.998 14.885999999999997Q228.882 13.491999999999997 230.48000000000002 12.692999999999998Q232.078 11.893999999999998 234.186 11.893999999999998Q236.43 11.893999999999998 238.16400000000002 12.913999999999998Q239.89800000000002 13.933999999999997 240.95200000000003 15.939999999999998L238.572 17.401999999999997Q237.79000000000002 16.008 236.668 15.277Q235.54600000000002 14.546 234.084 14.546Q232.92800000000003 14.546 232.02700000000002 14.988Q231.126 15.43 230.616 16.212Q230.10600000000002 16.994 230.10600000000002 18.014Q230.10600000000002 19.102 230.71800000000002 19.866999999999997Q231.33 20.631999999999998 232.48600000000002 21.209999999999997Q233.64200000000002 21.787999999999997 235.274 22.4Q237.348 23.182 238.844 24.1Q240.34 25.018 241.173 26.293Q242.00600000000003 27.567999999999998 242.00600000000003 29.438Q242.00600000000003 31.444 241.02000000000004 33.008Q240.03400000000002 34.572 238.3 35.473Q236.566 36.374 234.288 36.374Z\"></path></svg>", "mark": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100\" height=\"100\"><path d=\"M24 10L40.1 31.4C47.3 41 45.8 48.4 50 54\" fill=\"none\" stroke=\"#E2389F\" stroke-width=\"5.2\" stroke-linecap=\"round\"></path><path d=\"M15.2 10L34.5 35.6C41.7 45.2 45.8 48.4 50 54\" fill=\"none\" stroke=\"#E2389F\" stroke-width=\"4.0\" stroke-linecap=\"round\" stroke-opacity=\"0.62\"></path><path d=\"M6.5 10L28.9 39.8C36.1 49.4 45.8 48.4 50 54\" fill=\"none\" stroke=\"#E2389F\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-opacity=\"0.36\"></path><path d=\"M76 10L59.9 31.4C52.7 41 54.2 48.4 50 54\" fill=\"none\" stroke=\"#2A9FD8\" stroke-width=\"5.2\" stroke-linecap=\"round\"></path><path d=\"M84.8 10L65.5 35.6C58.3 45.2 54.2 48.4 50 54\" fill=\"none\" stroke=\"#2A9FD8\" stroke-width=\"4.0\" stroke-linecap=\"round\" stroke-opacity=\"0.62\"></path><path d=\"M93.5 10L71.1 39.8C63.9 49.4 54.2 48.4 50 54\" fill=\"none\" stroke=\"#2A9FD8\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-opacity=\"0.36\"></path><path d=\"M50 54V92\" fill=\"none\" stroke=\"#9333EA\" stroke-width=\"7\" stroke-linecap=\"round\"></path><circle cx=\"50\" cy=\"54\" r=\"8.5\" fill=\"#9333EA\"></circle></svg>", "motif": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 240\" width=\"800\" height=\"480\"><g fill=\"none\" stroke-linecap=\"round\" transform=\"translate(40 0) scale(1.6)\">\n<path d=\"M6.5 10L28.9 39.8C36.1 49.4 45.8 48.4 50 54\" stroke=\"#E2389F\" stroke-width=\"1.1\" stroke-opacity=\"0.36\"></path>\n<path d=\"M15.2 10L34.5 35.6C41.7 45.2 45.8 48.4 50 54\" stroke=\"#E2389F\" stroke-width=\"1.5\" stroke-opacity=\"0.62\"></path>\n<path d=\"M24 10L40.1 31.4C47.3 41 45.8 48.4 50 54\" stroke=\"#E2389F\" stroke-width=\"2\"></path>\n<path d=\"M93.5 10L71.1 39.8C63.9 49.4 54.2 48.4 50 54\" stroke=\"#2A9FD8\" stroke-width=\"1.1\" stroke-opacity=\"0.36\"></path>\n<path d=\"M84.8 10L65.5 35.6C58.3 45.2 54.2 48.4 50 54\" stroke=\"#2A9FD8\" stroke-width=\"1.5\" stroke-opacity=\"0.62\"></path>\n<path d=\"M76 10L59.9 31.4C52.7 41 54.2 48.4 50 54\" stroke=\"#2A9FD8\" stroke-width=\"2\"></path></g>\n<path d=\"M120 86.4V170A24 24 0 0 0 144 194H400\" fill=\"none\" stroke=\"#9333EA\" stroke-width=\"3.2\" stroke-linecap=\"round\"></path>\n<circle cx=\"120\" cy=\"86.4\" r=\"7.2\" fill=\"#9333EA\"></circle></svg>", "lineEnd": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 24\" width=\"800\" height=\"48\"><path d=\"M0 12H384\" fill=\"none\" stroke=\"#9333EA\" stroke-width=\"3\" stroke-linecap=\"round\"></path><circle cx=\"388\" cy=\"12\" r=\"6\" fill=\"#FBF9FD\" stroke=\"#9333EA\" stroke-width=\"3\"></circle></svg>"};
+/*ASSETS:END*/
 
 /* =====================================================================================
-   BLOCK 7 · SCREENS (UI only; every decision comes from Engine)
+   BLOCK 7 · SCREENS (presentation only; every decision comes from Engine)
    ===================================================================================== */
-const $=s=>document.querySelector(s),B=$('#body'),F=$('#foot'),H=$('#hdr'),PH=$('#phone'),WHY=$('#why');
-const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[ev,fn]of Object.entries(v))e.addEventListener(ev,fn);else if(x==='html')e.innerHTML=v;else e.setAttribute(x,v)}k.flat().forEach(c=>c!=null&&e.append(c));return e};
-const BACK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17172B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+const $=s=>document.querySelector(s),B=$('#body'),D=$('#dock'),H=$('#hdr'),WHY=$('#why'),LAY=$('#layout');
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[ev,fn]of Object.entries(v))e.addEventListener(ev,fn);else if(x==='html')e.innerHTML=v;else if(v!==false&&v!=null)e.setAttribute(x,v)}k.flat().forEach(c=>c!=null&&c!==false&&e.append(c));return e};
 const fresh=()=>({stage:null,ans:{},asked:0,qa:[],unclear:{},tapAll:false,idea:null,clarityB:null,quiz:[],tbRes:[],rcRes:null,rcSet:null,log:[],persona:null,pend:null});
 let S=fresh(),cur=null,LAST=null;
-const rvnote=t=>h('div',{class:'note rv'},t);
-function scr({label='',prog=null,back=null,code=false,wide=false}={}){
-  PH.classList.toggle('wide',wide);B.innerHTML='';F.innerHTML='';H.innerHTML='';B.scrollTop=0;
-  if(label||prog!=null||back){const r=h('div',{class:'r'});if(back)r.append(h('button',{class:'back','aria-label':'Back',html:BACK,on:{click:back}}));r.append(h('div',{class:'lab'},label));if(code)r.append(h('span',{class:'code',title:'Write this down to continue later'},'Code '+RESUME_CODE));H.append(r);if(prog!=null)H.append(h('div',{class:'pbar',role:'progressbar','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':prog},h('i',{style:'width:'+prog+'%'})))}}
-const scroll=()=>setTimeout(()=>B.scrollTo({top:B.scrollHeight,behavior:'smooth'}),30);
+const RUNS=[];
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const rvnote=t=>h('p',{class:'note rv caption'},t);
+const btn=(label,cb,cls='')=>h('button',{type:'button',class:'btn '+cls,on:{click:cb}},label);
+const chip=(label,cb,cls='')=>h('button',{type:'button',class:'opt '+cls,on:{click:cb}},label);
+const KBN=()=>Object.keys(KB.careers).length;
+function setSlots(){$('#lockupslot').innerHTML=SVG.lockup;$('#markslot').innerHTML=SVG.mark;$('#wordslot').innerHTML=SVG.wordmark;$('#wordslot').setAttribute('role','img');$('#wordslot').setAttribute('aria-label','YaaraLabs')}
+/* page scaffolding: kind = home | chat | card | narrow | report | admin */
+function scr({kind='card',label='',prog=null,back=null,code=false,toc=null}={}){
+  LAY.className='layout l-'+kind+(kind==='home'?'':' wrap');
+  document.body.classList.toggle('rail-chat',kind==='chat');document.body.classList.toggle('rail-report',kind==='report');document.body.classList.toggle('l-chat-page',kind==='chat');
+  const old=$('#toc');if(old)old.remove();
+  B.innerHTML='';D.innerHTML='';H.innerHTML='';window.scrollTo(0,0);closeWhy();
+  if(label||prog!=null||back){const r=h('div',{class:'r'});if(back)r.append(btn('Back',back,'secondary'));r.append(h('div',{class:'lab label'},label));if(code)r.append(h('span',{class:'label muted',title:'Write this down to continue later'},'Code '+RESUME_CODE));if(kind==='chat')r.append(btn('How it decided',()=>{const o=WHY.classList.toggle('open');},'secondary whyinline'));H.append(r);if(prog!=null)H.append(h('div',{class:'meter',role:'progressbar','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':Math.round(prog)},h('i',{style:'width:'+prog+'%'})))}
+  if(kind==='report'){const t=h('nav',{class:'toc',id:'toc','aria-label':'Contents'});LAY.insertBefore(t,$('#col'))}
+  $('#main').focus({preventScroll:true})}
+const scroll=()=>setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'auto'}),30);
 const bot=t=>{B.append(h('div',{class:'bub bot',html:t}));S.log.push(['bot',t]);scroll()};
 const me=t=>{B.append(h('div',{class:'bub me'},t));S.log.push(['me',t]);scroll()};
 const replayLog=()=>S.log.forEach(([w,t])=>B.append(w==='bot'?h('div',{class:'bub bot',html:t}):h('div',{class:'bub me'},t)));
-function toast(t){const e=h('div',{class:'toast',role:'status'},t);PH.append(e);setTimeout(()=>e.remove(),2400)}
-const chip=(label,cb,cls='')=>h('button',{class:'opt '+cls,on:{click:cb}},label);
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function toast(t){const e=h('div',{class:'toast',role:'status'},t);document.body.append(e);setTimeout(()=>e.remove(),2400)}
+function closeWhy(){WHY.classList.remove('open');const b=$('#whybtn');if(b)b.setAttribute('aria-expanded','false')}
 
-/* ---------- "How it decided" panel (demo mode) ---------- */
-function whyHead(){const d=h('div');d.append(h('h2',{},'How it decided'),h('div',{class:'lnote'},'Presenter: start a made-up student'));
-  const w=h('div',{class:'opts',style:'margin:6px 0'});Object.keys(PERSONAS).forEach(k=>w.append(chip(PERSONAS[k].name,()=>startPersona(k),'')));d.append(w);
-  const w2=h('div',{class:'opts',style:'margin:0 0 6px'});[['Distress screen',()=>distress(1)],['Offline on/off',()=>{const on=document.body.classList.toggle('offline');const c=$('#offl');if(c)c.checked=on}],['Team screen',kb],['Priya (R2)',()=>showFixed('priya')],['Karthi (R2)',()=>showFixed('karthi')],['Start over',welcome]].forEach(([l,f])=>w2.append(chip(l,f,'skip')));d.append(w2);
-  d.append(h('div',{class:'lnote'},'Typed answers are matched by phrases in this build. Live AI comes with the next build. Alt+Shift+H hides this panel.'));return d}
-function whyBars(sc,top){return h('div',{},...AO.slice().sort((a,b)=>sc[b]-sc[a]||AO.indexOf(a)-AO.indexOf(b)).map(a=>h('div',{class:'sc',style:'margin:2px 0'},h('b',{style:'width:120px'},AN[a]+(top&&top.includes(a)?' ★':'')),h('div',{class:'bar'},h('i',{style:'width:'+sc[a]+'%'})),h('span',{},Math.round(sc[a])))))}
+/* ---------- "How it decided" panel (demo mode): rail on wide screens, drawer elsewhere ---------- */
+function whyHead(){const d=h('div',{class:'stack'});d.append(h('div',{class:'row'},h('h2',{},'How it decided'),h('span',{class:'sp'}),btn('Close',closeWhy,'secondary close')),h('p',{class:'caption'},'Presenter: start a made-up student'));
+  const w=h('div',{class:'opts'});Object.keys(PERSONAS).forEach(k=>w.append(chip(PERSONAS[k].name,()=>startPersona(k))));d.append(w);
+  const w2=h('div',{class:'opts'});[['Distress screen',()=>distress(1)],['Offline on or off',()=>{const on=document.body.classList.toggle('offline');const c=$('#offl');if(c)c.checked=on}],['Team screen',kb],['Priya (Release 2)',()=>showFixed('priya')],['Karthi (Release 2)',()=>showFixed('karthi')],['Start over',home]].forEach(([l,f])=>w2.append(chip(l,f,'skip')));d.append(w2,
+   h('p',{class:'caption'},'Typed answers are matched by phrases in this build. Live AI comes with the next build. Alt+Shift+H hides this panel.'));return d}
+function whyBars(sc,top){const ord=AO.slice().sort((a,b)=>sc[b]-sc[a]||AO.indexOf(a)-AO.indexOf(b));return h('div',{},...ord.map(a=>h('div',{class:'sc'+(top&&top[0]===a?' top':'')},h('b',{},AN[a],top&&top[0]===a?h('span',{class:'tag'},'Top area'):null),h('div',{class:'bar'},h('i',{style:'width:'+sc[a]+'%'})),h('span',{class:'v'},Math.round(sc[a])))))}
 function renderWhy(mode,data){
   WHY.innerHTML='';WHY.append(whyHead());
-  const kbn=Object.keys(KB.careers).length,ap=Object.values(KB.careers).filter(c=>c.ap==='approved').length;
-  if(mode==='chat'){WHY.append(h('h3',{},'What I understood so far'));const t=h('table');Object.entries(S.ans).forEach(([k,v])=>{if(k.startsWith('__'))return;t.append(h('tr',{},h('th',{},k),h('td',{},Array.isArray(v)?v.map(x=>Array.isArray(x)?x.join(', '):x).join(' · '):v)))});WHY.append(t);
-    if(S.idea)WHY.append(h('h3',{},'Career idea'),h('div',{},'“'+S.idea.text+'” → '+(S.idea.ids&&S.idea.ids.length?S.idea.ids.map(Engine.nm).join(', ')+' ('+S.idea.via+')':'not in our list yet')))}
-  if(mode==='quiz'&&data){WHY.append(h('h3',{},'Interest scores so far'),whyBars(data.sc,null),h('div',{class:'lnote'},'Love it = 2, Okay = 1, Not for me or Never tried = 0. Score = points ÷ 4 × 100.'))}
+  const kbn=KBN(),ap=Object.values(KB.careers).filter(c=>c.ap==='approved').length;
+  const sec=(t,...k)=>WHY.append(h('h3',{class:'kicker'},t),...k);
+  if(mode==='chat'){const t=h('table',{class:'kv'});Object.entries(S.ans).forEach(([k,v])=>{if(k.startsWith('__'))return;t.append(h('tr',{},h('th',{},LABEL[k]||k),h('td',{},Array.isArray(v)?v.map(x=>Array.isArray(x)?x.join(', '):x).join(' · '):v)))});sec('What I understood so far',t);
+    if(S.idea)sec('Career idea',h('p',{},'“'+S.idea.text+'” → '+(S.idea.ids&&S.idea.ids.length?S.idea.ids.map(Engine.nm).join(', ')+' ('+S.idea.via+')':'not in our list yet')))}
+  if(mode==='quiz'&&data)sec('Interest scores so far',whyBars(data.sc,null),h('p',{class:'caption'},'Love it = 2, Okay = 1, Not for me or Never tried = 0. Score = points ÷ 4 × 100.'));
   if(mode==='report'&&data){const T=data.trace,R=data.report;
-    WHY.append(h('h3',{},'1 · Your answers'));const t=h('table');[['Stage',T.answers.stage===1?'Studying 12th':'Finished 12th'],['Group',T.answers.group],['Marks',T.answers.marks||'unknown'],['Idea',T.answers.idea||'none'],['Sure (1–5)',T.answers.conf||'-'],['Hard subjects',(T.answers.hard||[]).join(', ')||'-'],['Years of study',T.answers.years||'unknown'],['Earn soon',T.answers.earn||'unknown']].forEach(([a,b])=>t.append(h('tr',{},h('th',{},a),h('td',{},b))));WHY.append(t);
-    WHY.append(h('h3',{},'2 · Interest scores (★ = top areas)'),whyBars(T.scores,T.top),h('div',{class:'lnote'},T.wide?'Scores were flat, so 3 tie-breakers ran: interests are wide.':'Order after tie-breakers: '+T.order.slice(0,4).join(' > ')+'.'),h('div',{class:'lnote'},'Worth exploring: '+(R.worth.join(', ')||'none')));
-    WHY.append(h('h3',{},'3 · Idea check'));
-    if(T.idea){const f=T.idea.fit;WHY.append(h('div',{},Engine.nm(T.idea.cid)+': '+Engine.FIT[f.fit]+'. Area score '+Math.round(f.A)+(f.concerns.length?'. Concerns: '+f.concerns.join(', '):'. No concerns')+(f.eligible?'':'. Group not eligible')),h('div',{class:'lnote'},'Rule: strong needs score 67+ and no concerns; low is below 40, 3+ concerns or not eligible; otherwise partial.'))}
-    else WHY.append(h('div',{},T.answers.idea?'Idea not in our list yet.':'No idea given, so there is no idea check.'));
-    WHY.append(h('h3',{},'4 · Which career became main'),h('div',{},T.rule));
-    const rt=h('table');rt.append(h('tr',{},h('th',{},'Career'),h('th',{},'Rank score'),h('th',{},'Notes')));T.rank.slice(0,6).forEach(x=>rt.append(h('tr',{},h('td',{},x.title+(x.id===R.main.id?' (main)':R.alts.some(a=>a.id===x.id)?' (alt)':'')),h('td',{},x.rs.toFixed(1)),h('td',{},(x.conflicts.length?x.conflicts.join(','):'')+(x.adj?' strength '+(x.adj>0?'+':'')+x.adj:'')))));WHY.append(rt,h('div',{class:'lnote'},'Rank score = main area score + ½ second area score − 10 per conflict ± 5 for strength. Ties go to the lower career ID. '+T.altRule));
-    WHY.append(h('h3',{},'5 · Facts used'),h('div',{},T.facts.map(f=>f.id+': '+f.status+', approval '+f.approval+', source opened: '+f.opened).join(' · ')),h('div',{class:'lnote'},'Report fingerprint '+R.hash+'. The same answers always give the same fingerprint.'))}
-  WHY.append(h('h3',{},'Fact status'),h('div',{class:'note'},ap+' of '+kbn+' careers approved. All rows are drafts waiting for our team to open each source and check it.'))}
+    const t=h('table',{class:'kv'});[['Stage',T.answers.stage===1?'Studying 12th':'Finished 12th'],['Group',T.answers.group],['Marks',T.answers.marks||'unknown'],['Idea',T.answers.idea||'none'],['Sure (1 to 5)',T.answers.conf||'-'],['Hard subjects',(T.answers.hard||[]).join(', ')||'-'],['Years of study',T.answers.years||'unknown'],['Earn soon',T.answers.earn||'unknown']].forEach(([a,b])=>t.append(h('tr',{},h('th',{},a),h('td',{},b))));
+    sec('1 Your answers',t);
+    sec('2 Interest scores',whyBars(T.scores,T.top.map(x=>x.a||x)),h('p',{class:'caption'},T.wide?'Scores were flat, so 3 tie-breakers ran: interests are wide.':'Order after tie-breakers: '+T.order.slice(0,4).join(' > ')+'.'),h('p',{class:'caption'},'Worth exploring: '+(R.worth.join(', ')||'none')));
+    if(T.idea){const f=T.idea.fit;sec('3 Idea check',h('p',{},Engine.nm(T.idea.cid)+': '+Engine.FIT[f.fit]+'. Area score '+Math.round(f.A)+(f.concerns.length?'. Concerns: '+f.concerns.join(', '):'. No concerns')+(f.eligible?'':'. Group not eligible')),h('p',{class:'caption'},'Strong needs a score of 67 or more and no concerns. Low is below 40, 3 or more concerns, or not eligible. Otherwise partial.'))}
+    else sec('3 Idea check',h('p',{},T.answers.idea?'Idea not in our list yet.':'No idea given, so there is no idea check.'));
+    const rt=h('table',{class:'kv'});rt.append(h('tr',{},h('th',{},'Career'),h('th',{},'Rank score'),h('th',{},'Notes')));T.rank.slice(0,6).forEach(x=>rt.append(h('tr',{},h('td',{},x.title+(x.id===R.main.id?' (main)':R.alts.some(a=>a.id===x.id)?' (other)':'')),h('td',{},x.rs.toFixed(1)),h('td',{},(x.conflicts.length?x.conflicts.join(','):'')+(x.adj?' strength '+(x.adj>0?'+':'')+x.adj:'')))));
+    sec('4 Which career became main',h('p',{},T.rule),rt,h('p',{class:'caption'},'Rank score = main area score + half the second area score, minus 10 per conflict, plus or minus 5 for strength. Ties go to the lower career ID. '+T.altRule));
+    sec('5 Facts used',h('p',{},T.facts.map(f=>f.id+': '+f.status+', approval '+f.approval+', source opened: '+f.opened).join(' · ')),h('p',{class:'caption'},'Report fingerprint '+R.hash+'. The same answers always give the same fingerprint.'))}
+  sec('Fact status',h('p',{class:'note'},ap+' of '+kbn+' careers approved. All rows are drafts waiting for our team to open each source and check it.'))}
 
-/* ---------- S1 landing ---------- */
-function welcome(){
-  S=fresh();scr();renderWhy('idle');
-  B.append(h('div',{html:'<svg width="88" height="88" viewBox="0 0 96 96" fill="none" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#EEF0FF"/><circle cx="48" cy="48" r="30" stroke="#4F46E5" stroke-width="3"/><path d="M48 24l7 24-7 24-7-24z" fill="#4F46E5"/><path d="M48 48l7 0-7 24-7-24z" fill="#F2A93B"/><circle cx="48" cy="48" r="4" fill="#fff"/></svg>',style:'margin-top:20px'}),
-  h('div',{style:'font-size:13px;font-weight:700;color:var(--pri)'},'Career guide for Tamil Nadu students'),
-  h('h1',{},'Find your next step, one small step at a time'),
-  h('p',{style:'color:var(--mut)'},'Answer a few easy questions, tap what you enjoy, and get a simple map from where you are now to a career. It takes about 15 minutes.'),
-  h('div',{class:'card'},h('div',{id:'notice'},'No name or phone needed. Your answers are anonymous and used to improve this guide. Our team may review flagged chats without knowing who you are.')),
-  h('button',{class:'big',on:{click:()=>startChat()}},'Start'),
-  h('button',{class:'big alt',on:{click:resume}},'I have a resume code'))}
+/* ---------- Home ---------- */
+function home(){
+  S=fresh();scr({kind:'home'});renderWhy('idle');
+  const wrap=(cls,...k)=>h('div',{class:'wrap '+cls},...k);
+  const hero=wrap('hero',h('div',{class:'stack-l'},h('p',{class:'kicker'},'Career guide for Tamil Nadu students'),
+     h('h1',{class:'display',html:'Find your next step, <em>one honest step at a time</em>.'}),
+     h('p',{class:'lead'},'Answer a few easy questions, tap what you enjoy, and get a clear map from where you are now to a career. It takes about 15 minutes.'),
+     h('div',{class:'row'},btn('Start',()=>startChat()),btn('I have a code',resume,'secondary')),
+     h('p',{class:'caption',id:'notice'},'No name or phone needed. Your answers are anonymous and used to improve this guide. Our team may review flagged chats without knowing who you are.')),
+     h('div',{class:'motifwrap',role:'img','aria-label':'Many paths joining into one line',html:SVG.motif}));
+  const how=h('section',{class:'band','aria-labelledby':'how'},wrap('',h('p',{class:'kicker'},'How it works'),h('h2',{class:'headline',id:'how'},'Three steps, about fifteen minutes'),h('div',{class:'lineend','aria-hidden':'true',html:SVG.lineEnd}),
+     h('div',{class:'steps3'},...[['One','Tell us where you are','A short chat, about twelve questions. Tap an answer or type your own.'],['Two','Tap what you enjoy','Thirty quick taps about activities and strengths, then a few checks on your idea.'],['Three','Get your pathway','A seven-part report: the steps from today to a first job, and two other options.']].map(([n,t,d],i)=>h('div',{class:'st'},h('span',{class:'node'+(i===2?' filled':''),'aria-hidden':'true'}),h('p',{class:'label'},'Step '+n),h('h3',{class:'headline',style:'font-size:24px'},t),h('p',{},d))))));
+  const who=h('section',{class:'band','aria-labelledby':'who'},wrap('',h('p',{class:'kicker'},'Who it is for'),h('h2',{class:'headline',id:'who'},'Students choosing what comes after school'),
+     h('div',{class:'who'},...[['Studying 12th','Which subjects to keep, which exams to prepare for, and a backup path.',null],['Finished 12th','Which courses fit you and where each one leads.',null],['College, years 1 to 3','Skills, projects and a semester plan.','Coming in Release 2'],['Final year','Job or master’s, and the skills to close.','Coming in Release 2']].map(([t,d,r2])=>h('div',{class:'card stack-s'},h('h3',{class:'headline',style:'font-size:24px'},t),h('p',{},d),r2?h('span',{class:'pill'},r2):null)))));
+  const get=h('section',{class:'band','aria-labelledby':'get'},wrap('',h('p',{class:'kicker'},'What you get'),h('h2',{class:'headline',id:'get'},'A seven-part report you can print'),
+     h('div',{class:'parts'},...[['About you','Three lines from your answers.'],['What you enjoy','Your top areas, in plain words.'],['Your career idea, checked','Only if you had one. Honest reasons.'],['Main pathway','Steps from today to a first job.'],['Two other pathways','One from a different area.'],['Your next 3 months','Three things to do.'],['Talk it over','Questions for family or a teacher.']].map(([t,d],i)=>h('div',{class:'tile stack-s'},h('p',{class:'label'},'Part '+(i+1)),h('h3',{style:'font-size:var(--fs-body);color:var(--ink)'},t),h('p',{class:'caption'},d))))));
+  const trust=h('section',{class:'band','aria-labelledby':'trust'},wrap('',h('p',{class:'kicker'},'Why you can trust it'),h('h2',{class:'headline',id:'trust'},'Facts come from a checked database, not from the AI'),
+     h('div',{class:'trust'},...[['Checked by our team before release','Every career fact is checked against an official source by a member of our team before it reaches a student. In this demonstration the facts are still drafts waiting for that check.'],['No personal data','We never ask for your name, phone or email. Your answers stay anonymous.'],['No colleges or fees','We do not list colleges, fees or cut-offs. For exam dates we send you to the official website.']].map(([t,d])=>h('div',{class:'stack-s'},h('h3',{class:'headline',style:'font-size:24px'},t),h('p',{},d))))));
+  B.append(hero,how,who,get,trust)}
 
-/* ---------- S3 chat ---------- */
+/* ---------- chat ---------- */
 const GROUPS=Object.keys(Engine.GT);
 const GSUBJ={'Maths–Biology':['Physics','Chemistry','Maths','Biology','English','Tamil'],'Maths–Computer Science':['Physics','Chemistry','Maths','Computer Science','English','Tamil'],'Pure Science (Biology, no Maths)':['Physics','Chemistry','Botany','Zoology','English','Tamil'],'Commerce':['Accountancy','Commerce','Economics','Business Maths','Computer Applications','English'],'Arts':['History','Geography','Economics','Political Science','Tamil','English'],'Vocational':['Trade theory','Practical work','English','Basic Maths','Tamil'],'Other':['Maths','Science','English','Languages','Social science']};
 const DEGREES=['B.E. / B.Tech','B.Sc Computer Science','B.Sc (other science)','BCA','B.Com','B.Com (CA)','BBA','B.A.','B.Sc Nursing','B.Pharm','B.Sc Agriculture','B.Des / Visual Communication','LLB','Diploma / ITI','Other'];
@@ -879,23 +1004,23 @@ const ORDER={1:['C2','C3','M','C4','C5','SUBJ','EX1','C6','YRS','EARN'],2:['C2',
 const LABEL={C2:'12th group',C3:'Career idea',C4:'Why this idea',C5:'How sure (1–5)',M:'Marks',SUBJ:'Subjects (enjoy · hardest)',EX1:'Exams',EX4:'Exams you prepare',C6:'Worries',YRS:'Years of study',EARN:'Earning soon',ADM:'Admission',YEAR:'Year',SCORE:'CGPA / score',PLAN3:'After degree',PLAN4:'After college',EXP:'Done outside class',SK:'Skills',PLACE:'Placements',ROLES:'Job roles',EXP4:'Outside class · skills',EARN4:'Earning soon'};
 
 function ideaFromText(t){const m=Engine.matchIdea(t);return{text:Engine.ideaText(t),ids:m.ids,kind:m.kind,via:m.via,pick:m.ids[0]||null}}
-function startChat(opts={}){
-  S=Object.assign(fresh(),opts.pre||{});cur=null;scr({label:'Part 1 of 5 · About you',prog:0,code:true});renderWhy('chat');
-  bot('Hi! First, where are you right now in your studies?');
-  const st=[1,2];if($('#r2').checked||opts.force)st.push(3,4);
-  const w=h('div',{class:'opts',role:'group'});st.forEach(n=>w.append(chip(STAGENAME[n],()=>{[...w.children].forEach(b=>b.disabled=true);me(STAGENAME[n]);setStage(n)})));B.append(w);
-  B.append(h('div',{class:'lnote'},'“Graduated” will be added in a later version.'));
-  setFoot(txt=>{me(txt);const d=Engine.distressLevel(txt);if(d)return distress(d,()=>startChat());fillC1(txt)})}
-function setFoot(onType){
-  F.innerHTML='';if(S.tapAll||(cur&&cur.tapOnly))return F.append(h('div',{class:'lnote'},'Buttons only. Tap an answer above.'));
-  const i=h('input',{type:'text','aria-label':'Type your own answer',placeholder:'Or type your own answer…',maxlength:200});
+function chatTop(n){scr({kind:'chat',label:n?'Question '+n+' of up to 12':'Chat',prog:n?n/12*20:0,code:true});renderWhy('chat')}
+function dockSet(widget,onType){D.innerHTML='';if(widget)D.append(widget);if(onType&&!(S.tapAll||(cur&&cur.tapOnly)))D.append(inputRow(onType));else if(S.tapAll||(cur&&cur.tapOnly))D.append(h('p',{class:'caption'},'Buttons only. Tap an answer above.'))}
+function inputRow(onType){
+  const i=h('input',{type:'text','aria-label':'Type your own answer',placeholder:'Or type your own answer',maxlength:200,autocomplete:'off'});
   const go=()=>{const v=i.value.trim();if(v){i.value='';onType(v)}};i.addEventListener('keydown',e=>e.key==='Enter'&&go());
-  F.append(h('div',{class:'row'},i,h('button',{class:'opt sel',on:{click:go}},'Send'),h('button',{class:'opt skip',title:'Switch to buttons only',on:{click:()=>{S.tapAll=true;F.innerHTML='';F.append(h('div',{class:'lnote'},'Buttons only. Tap an answer above.'))}}},'Buttons only')),
-  h('div',{class:'row rv',style:'margin-top:6px;font-size:12px;color:var(--mut)'},h('span',{},'Reviewer:'),h('button',{class:'opt skip',style:'min-height:30px;padding:2px 8px;font-size:12px',on:{click:()=>{S.tapAll=true;F.innerHTML='';bot('We have been chatting for 6 minutes, so I will show buttons for the rest. Same questions, no typing.')}}},'Simulate 6 minutes'),h('button',{class:'opt skip',style:'min-height:30px;padding:2px 8px;font-size:12px',on:{click:()=>err('ai')}},'Simulate slow AI')))}
+  return h('div',{class:'stack-s',style:'margin-top:var(--s2)'},h('div',{class:'irow'},i,btn('Send',go)),h('div',{class:'row'},btn('Buttons only',()=>{S.tapAll=true;dockSet(D.firstChild&&D.firstChild.classList&&D.firstChild.classList.contains('stepwrap')?D.firstChild:null,null)},'secondary')),
+   h('div',{class:'row rv caption'},h('span',{},'Reviewer:'),btn('Simulate 6 minutes',()=>{S.tapAll=true;bot('We have been chatting for 6 minutes, so I will show buttons for the rest. Same questions, no typing.');dockSet(D.firstChild&&D.firstChild.classList&&D.firstChild.classList.contains('stepwrap')?D.firstChild:null,null)},'secondary'),btn('Simulate slow AI',()=>err('ai'),'secondary')))}
+function startChat(opts={}){
+  S=Object.assign(fresh(),opts.pre||{});cur=null;chatTop(0);
+  bot('Hi. First, where are you right now in your studies?');
+  const st=[1,2];if($('#r2').checked||opts.force)st.push(3,4);
+  const w=h('div',{class:'opts stepwrap',role:'group'});st.forEach(n=>w.append(chip(STAGENAME[n],()=>{D.innerHTML='';me(STAGENAME[n]);setStage(n)})));
+  dockSet(w,txt=>{me(txt);const d=Engine.distressLevel(txt);if(d)return distress(d,()=>startChat());fillC1(txt)})}
 function fillC1(t){
   let n=null;if(/final year|last year/i.test(t))n=4;else if(/just finished|finished 12|completed 12|passed 12|result/i.test(t))n=2;else if(/12th|class 12|plus two|\+2|studying 12/i.test(t))n=1;else if(/college|b\.?\s?(com|sc|e|a|ca)\b|degree|year/i.test(t))n=3;
-  if(!n||(n>2&&!$('#r2').checked))return bot('Thanks! Please tap one of the buttons so I get it right.');
-  setStage(n,t)}
+  if(!n||(n>2&&!$('#r2').checked))return bot('Thanks. Please tap one of the buttons so I get it right.');
+  D.innerHTML='';setStage(n,t)}
 function setStage(n,t=''){
   S.stage=n;S.ans.C1=STAGENAME[n];S.asked=1;let filled=1;
   if(t){const g=/bio.?maths|maths.?bio|biology/i.test(t)?GROUPS[0]:/computer|\bcs\b/i.test(t)?GROUPS[1]:/pure science/i.test(t)?GROUPS[2]:/commerce/i.test(t)?GROUPS[3]:/\barts\b/i.test(t)?GROUPS[4]:/vocational/i.test(t)?GROUPS[5]:null;
@@ -904,36 +1029,36 @@ function setStage(n,t=''){
    if(filled>1)bot('Got it. I filled in '+filled+' answers from that, so I will skip those questions.')}
   renderWhy('chat');setTimeout(clarityB,300)}
 function clarityB(){
-  bot('Quick one: how clear are you about your next step right now? 1 = not clear, 5 = very clear. You can skip.');
-  const w=h('div',{class:'opts'});['1','2','3','4','5','Skip'].forEach(v=>w.append(chip(v,()=>{[...w.children].forEach(b=>b.disabled=true);me(v);if(v!=='Skip')S.clarityB=+v;setTimeout(nextQ,300)},v==='Skip'?'skip':'')));B.append(w);F.innerHTML='';scroll()}
+  bot('Quick one: how clear are you about your next step right now? 1 means not clear, 5 means very clear. You can skip.');
+  const w=h('div',{class:'opts stepwrap'});['1','2','3','4','5','Skip'].forEach(v=>w.append(chip(v,()=>{D.innerHTML='';me(v);if(v!=='Skip')S.clarityB=+v;setTimeout(nextQ,300)},v==='Skip'?'skip':'')));dockSet(w,null)}
 function nextQ(){
   const id=S.asked<12&&ORDER[S.stage].find(k=>!(k in S.ans)&&(!Q[k].when||Q[k].when()));
   if(!id){setTimeout(confirmRound,400);return}askQ(Q[id],id)}
 function askQ(q,id){
   const steps=q.steps();let si=0,vals=[];cur={q,id,step:steps[0],tapOnly:S.tapAll};S.pend={q,id};
-  S.asked++;scr({label:'Part 1 of 5 · About you · question '+S.asked+' of up to 12',prog:S.asked/12*20,code:true});replayLog();
-  bot(q.t());renderStep();renderWhy('chat');
+  S.asked++;chatTop(S.asked);replayLog();
+  bot(q.t());renderStep();
   function renderStep(){
     const st=steps[si];cur.step=st;
-    const wrap=h('div',{class:'stepwrap'});
-    if(st.label)wrap.append(h('div',{style:'font-size:13px;font-weight:600;color:var(--mut)'},st.label));
+    const wrap=h('div',{class:'stepwrap stack-s'});
+    if(st.label)wrap.append(h('p',{class:'label'},st.label));
     if(st.k==='single'){const w=h('div',{class:'opts',role:'group'});st.o.forEach(o=>w.append(chip(o,()=>commit(o))));wrap.append(w)}
     if(st.k==='multi'){const sel=new Set(),w=h('div',{class:'opts',role:'group'});
       st.o.forEach(o=>{const b=chip(o,()=>{if((st.ex||[]).includes(o))return commit([o]);
         (st.ex||[]).forEach(x=>sel.delete(x));if(sel.has(o))sel.delete(o);else{if(sel.size>=st.max)return toast('You can pick '+st.max+'. Tap one to remove it first.');sel.add(o)}
         [...w.children].forEach(c=>{const on=sel.has(c.textContent);c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on)})});b.setAttribute('aria-pressed','false');w.append(b)});
-      wrap.append(w,h('button',{class:'big',on:{click:()=>{if(!sel.size)return toast('Pick at least one, or choose None / Not sure');commit([...sel])}}},'Done'))}
+      wrap.append(w,btn('Done',()=>{if(!sel.size)return toast('Pick at least one, or choose None or Not sure.');commit([...sel])},'block'))}
     if(st.k==='text'){const w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,()=>commit(o))));wrap.append(w)}
     if(q.opt)wrap.append(h('div',{class:'opts'},chip('Skip',()=>commit('Skipped'),'skip')));
-    B.append(wrap);scroll();setFoot(onTyped);cur.commit=commit}
+    dockSet(wrap,onTyped);cur.commit=commit;scroll()}
   function commit(v){
-    B.querySelectorAll('.stepwrap button').forEach(b=>b.disabled=true);
+    D.innerHTML='';
     const txt=Array.isArray(v)?v.join(', '):v;me(txt);vals.push(v);
     if(si<steps.length-1){si++;setTimeout(renderStep,250);return}
     const out=vals.length>1?vals:vals[0];
     if(id==='C3'){const t=Array.isArray(out)?out[0]:out;if(t!=='Not sure yet'){S.idea=ideaFromText(t);
         setTimeout(()=>bot(S.idea.ids.length?'Thanks. I think you mean <b>'+esc(Engine.nm(S.idea.ids[0]))+'</b>. I will check with you at the end.':'Thanks. That one isn’t in my list yet. I will find the closest careers and tell you honestly.'),200)}else S.idea=null}
-    S.ans[id]=out;S.pend=null;setTimeout(nextQ,500)}
+    S.ans[id]=out;S.pend=null;renderWhy('chat');setTimeout(nextQ,500)}
   function onTyped(t){
     me(t);const d=Engine.distressLevel(t);
     if(d)return distress(d,()=>{S.asked--;askQ(q,id)});
@@ -943,59 +1068,58 @@ function askQ(q,id){
     const o=cur.step.o||[],m=o.find(x=>x.toLowerCase()===t.toLowerCase())||o.find(x=>t.length>2&&x.toLowerCase().includes(t.toLowerCase()));
     if(m)return commit(cur.step.k==='multi'?[m]:m);
     S.unclear[id]=(S.unclear[id]||0)+1;
-    if(S.unclear[id]===1)bot('Sorry, I didn’t catch that. Could you tap one of the buttons above?');
-    else{cur.tapOnly=true;F.innerHTML='';bot('No problem. Please tap an answer. If you are not sure, tap “Not sure”.')}}}
+    if(S.unclear[id]===1)bot('Sorry, I didn’t catch that. Could you tap one of the buttons?');
+    else{cur.tapOnly=true;dockSet(D.firstChild,null);bot('No problem. Please tap an answer. If you are not sure, tap “Not sure”.')}}}
 
 /* ---------- personas: quick start and demo shortcuts ---------- */
-function loadPersona(key,stageForce){const P=PERSONAS[key];S=fresh();S.persona=key;S.stage=P.stage;S.ans=Object.assign({C1:STAGENAME[P.stage]},JSON.parse(JSON.stringify(P.ans)));
+function loadPersona(key){const P=PERSONAS[key];S=fresh();S.persona=key;S.stage=P.stage;S.ans=Object.assign({C1:STAGENAME[P.stage]},JSON.parse(JSON.stringify(P.ans)));
   S.idea=P.ans.C3&&P.ans.C3!=='Not sure yet'?ideaFromText(P.ans.C3):null;S.asked=Object.keys(S.ans).length+1;
-  S.log=[['bot','Hi! First, where are you right now in your studies?'],['me',STAGENAME[P.stage]],['bot','(answers filled in for '+P.name+')']]}
+  S.log=[['bot','Hi. First, where are you right now in your studies?'],['me',STAGENAME[P.stage]],['bot','(answers filled in for '+P.name+')']]}
 function startPersona(key){loadPersona(key);confirmRound()}
 function personaFull(key,over){loadPersona(key);if(over&&over.ans){Object.assign(S.ans,over.ans);S.idea=S.ans.C3&&S.ans.C3!=='Not sure yet'?ideaFromText(S.ans.C3):null}const p=personaInput(key,over);S.quiz=p.quiz;S.tbRes=p.tb;S.rcRes=p.rc;showReport(true)}
 const PERSONA_QUIZ=key=>quizVec(PERSONAS[key].levels,PERSONAS[key].str);
-function chatDemo(stage){const k=stage===1?'divya':'arjun';if(stage<3){loadPersona(k);scr({label:'Part 1 of 5 · About you',prog:S.asked/12*20,code:true});replayLog();renderWhy('chat');setTimeout(nextQ,100)}else{startChat({force:true});S.stage=stage;S.ans={C1:STAGENAME[stage],C2:stage===3?'B.Sc Computer Science':'B.Com',C3:'Not sure yet'};S.asked=3;scr({label:'Part 1 of 5 · About you',prog:15,code:true});replayLog();setTimeout(nextQ,100)}}
-function tapDemo(){chatDemo(1);S.tapAll=true;F.innerHTML=''}
+function chatDemo(stage){const k=stage===1?'divya':'arjun';if(stage<3){loadPersona(k);chatTop(S.asked);replayLog();setTimeout(nextQ,100)}else{startChat({force:true});S.stage=stage;S.ans={C1:STAGENAME[stage],C2:stage===3?'B.Sc Computer Science':'B.Com',C3:'Not sure yet'};S.asked=3;chatTop(3);replayLog();setTimeout(nextQ,100)}}
+function tapDemo(){chatDemo(1);S.tapAll=true;D.innerHTML=''}
 
-/* ---------- S4 confirmation round ---------- */
+/* ---------- confirmation round ---------- */
 function confirmRound(){
-  scr({label:'Part 2 of 5 · Check your answers',prog:30,code:true});renderWhy('chat');
-  B.append(h('h1',{style:'font-size:24px'},'Here is what I understood'),h('p',{style:'color:var(--mut);margin:0'},'Tap ✎ on anything that is wrong and fix it with the buttons. You can do this once, then we move on.'));
-  const card=h('div',{class:'card'});B.append(card);
-  const fmt=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?x.join(', '):x).join(' · '):v;const rows=h('div');card.append(rows);
-  const draw=()=>{rows.innerHTML='';Object.keys(S.ans).forEach(id=>{if(id==='C1')return;const r=h('div',{class:'row',style:'border-bottom:1px solid var(--line2);padding:6px 0'},h('div',{style:'flex:1'},h('div',{class:'lnote'},LABEL[id]||id),h('div',{},fmt(S.ans[id])||'Not sure')),h('button',{class:'opt',style:'min-height:44px','aria-label':'Change '+(LABEL[id]||id),on:{click:()=>edit(id,r)}},'✎'));rows.append(r)})};
-  function edit(id,r){const q=Q[id];if(!q)return;const steps=q.steps();let vals=[],i=0;const ed=h('div',{class:'card',style:'margin:6px 0;border-color:var(--pri)'});r.after(ed);
-    const go=()=>{ed.innerHTML='';const st=steps[i];if(st.label)ed.append(h('div',{style:'font-size:13px;font-weight:600'},st.label));
-      if(st.k==='text'){const inp=h('input',{type:'text','aria-label':'New answer'});ed.append(inp,h('button',{class:'big',on:{click:()=>fin(inp.value||'Not sure yet')}},'Save'))}
-      else if(st.k==='multi'){const sel=new Set(),w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,function(){if((st.ex||[]).includes(o)){sel.clear();sel.add(o)}else{(st.ex||[]).forEach(x=>sel.delete(x));sel.has(o)?sel.delete(o):sel.size<st.max&&sel.add(o)}[...w.children].forEach(c=>c.classList.toggle('sel',sel.has(c.textContent)))})));ed.append(w,h('button',{class:'big',on:{click:()=>sel.size&&fin([...sel])}},'Save'))}
+  scr({kind:'card',label:'Part 2 of 5 · Check your answers',prog:30,code:true});renderWhy('chat');
+  B.append(h('h1',{class:'headline'},'Here is what I understood'),h('p',{},'Tap Edit on anything that is wrong and fix it with the buttons. You can do this once, then we move on.'));
+  const fmt=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?x.join(', '):x).join(' · '):v;const rows=h('div');B.append(rows);
+  const draw=()=>{rows.innerHTML='';Object.keys(S.ans).forEach(id=>{if(id==='C1')return;const r=h('div',{class:'row',style:'border-bottom:1px solid var(--hair);padding:var(--s1) 0;flex-wrap:nowrap'},h('div',{class:'sp'},h('div',{class:'label'},LABEL[id]||id),h('div',{style:'color:var(--ink)'},fmt(S.ans[id])||'Not sure')),btn('Edit',()=>edit(id,r),'secondary'));rows.append(r)})};
+  function edit(id,r){const q=Q[id];if(!q)return;const steps=q.steps();let vals=[],i=0;const ed=h('div',{class:'tile stack',style:'margin:var(--s1) 0'});r.after(ed);
+    const go=()=>{ed.innerHTML='';const st=steps[i];if(st.label)ed.append(h('p',{class:'label'},st.label));
+      if(st.k==='text'){const inp=h('input',{type:'text','aria-label':'New answer'});ed.append(inp,btn('Save',()=>fin(inp.value||'Not sure yet'),'block'))}
+      else if(st.k==='multi'){const sel=new Set(),w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,function(){if((st.ex||[]).includes(o)){sel.clear();sel.add(o)}else{(st.ex||[]).forEach(x=>sel.delete(x));sel.has(o)?sel.delete(o):sel.size<st.max&&sel.add(o)}[...w.children].forEach(c=>c.classList.toggle('sel',sel.has(c.textContent)))})));ed.append(w,btn('Save',()=>sel.size&&fin([...sel]),'block'))}
       else{const w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,()=>fin(o))));ed.append(w)}};
     const fin=v=>{vals.push(v);if(i<steps.length-1){i++;go();return}S.ans[id]=vals.length>1?vals:vals[0];if(id==='C3'){S.idea=S.ans.C3==='Not sure yet'?null:ideaFromText(fmt(S.ans.C3));drawIdea()}ed.remove();draw();renderWhy('chat');toast('Saved. Edits do not count as new questions.')};go()}
   draw();const ic=h('div');B.append(ic);
-  function drawIdea(){ic.innerHTML='';if(!S.idea)return;const c=h('div',{class:'card'},h('h3',{},'Your career idea: “'+S.idea.text+'”'));
-    if(S.idea.ids.length){c.append(h('div',{class:'lnote'},'Which of these do you mean? Tap one.'));const w=h('div',{class:'opts'});const names=[...S.idea.ids.map(Engine.nm),'None of these'];
+  function drawIdea(){ic.innerHTML='';if(!S.idea)return;const c=h('div',{class:'tile stack',style:'margin-top:var(--s2)'},h('h2',{style:'font:600 18px var(--sans);color:var(--ink)'},'Your career idea: “'+S.idea.text+'”'));
+    if(S.idea.ids.length){c.append(h('p',{class:'caption'},'Which of these do you mean? Tap one.'));const w=h('div',{class:'opts'});const names=[...S.idea.ids.map(Engine.nm),'None of these'];
       names.forEach((o,i)=>w.append(chip(o,()=>{[...w.children].forEach(c=>c.classList.remove('sel'));w.children[i].classList.add('sel');if(i<S.idea.ids.length){S.idea.pick=S.idea.ids[i]}else{S.idea.pick=null;S.idea.ids=[];S.idea.kind='none';drawIdea()}},i===Math.max(0,S.idea.ids.indexOf(S.idea.pick))?'sel':'')));c.append(w)}
-    else c.append(h('div',{class:'note'},'That one isn’t in my list yet. I will show the closest careers to your interests and say so honestly. Our team will see the idea, without your name.'));ic.append(c)}
+    else c.append(h('p',{},'That one isn’t in my list yet. I will show the closest careers to your interests and say so honestly. Our team will see the idea, without your name.'));ic.append(c)}
   drawIdea();
-  if(S.qa.length)B.append(h('div',{class:'card'},h('h3',{},'Your questions'),h('div',{style:'font-size:14px'},'These will be listed in your report: '+S.qa.map(x=>x[0]).join(' · '))));
-  B.append(h('button',{class:'big',on:{click:()=>quiz(0,[])}},'Looks right'))}
+  if(S.qa.length)B.append(h('div',{class:'tile',style:'margin-top:var(--s2)'},h('p',{class:'label'},'Your questions'),h('p',{},'These will be listed in your report: '+S.qa.map(x=>x[0]).join(' · '))));
+  B.append(btn('Looks right',()=>quiz(0,[]),'block'));B.lastChild.style.marginTop='var(--s3)'}
 
-/* ---------- S5 quiz ---------- */
+/* ---------- quiz, tie-breaker, reality check ---------- */
 function quiz(i0=0,pre=null){
   S.quiz=pre?pre.slice(0,i0):[];let i=i0;
   const draw=()=>{
     if(i>=30)return finishQuiz();
     const it=QITEMS[i],isA=it.t==='act';
-    scr({label:'Part 3 of 5 · Interests · '+(i+1)+' of 30',prog:30+i/30*40,back:i>0?()=>{i--;draw()}:null});
+    scr({kind:'card',label:'Part 3 of 5 · Interests · '+(i+1)+' of 30',prog:30+i/30*40,back:i>0?()=>{i--;draw()}:null});
     const part=Engine.scoresOf(S.quiz.concat(Array(30-S.quiz.length).fill(null)));renderWhy('quiz',{sc:part.sc});
-    B.append(h('div',{class:'lnote',style:'margin-top:6px'},(isA?'Activity ':'Strength ')+(isA?i+1:i-19)+' of '+(isA?20:10)),
-     h('div',{class:'card',style:'padding:26px 22px;min-height:190px;display:flex;flex-direction:column;gap:10px;justify-content:center;border-radius:20px'},h('div',{style:'font-size:15px;color:var(--mut)'},isA?'Would you enjoy doing this?':'How good are you at this right now?'),h('div',{style:'font-size:24px;font-weight:700;line-height:1.3'},it.q)));
-    const w=h('div',{class:'stack',role:'group'});it.opts.forEach(c=>w.append(chip(c,()=>{S.quiz[i]=c;i++;draw()},S.quiz[i]===c?'sel':'')));
-    B.append(w,h('p',{class:'lnote',style:'text-align:center'},'Go with your first feeling. There are no right or wrong answers.'));
-    F.append(h('div',{class:'row'},h('button',{class:'opt',on:{click:()=>{toast('Saved. Your code works for 7 days.');setTimeout(showCode,500)}}},'Pause and come back later'),h('span',{class:'sp'}),h('button',{class:'opt skip dm',style:'font-size:12px',on:{click:()=>{const p=S.persona?PERSONA_QUIZ(S.persona):PERSONA_QUIZ('divya');while(i<30){S.quiz[i]=p[i];i++}draw()}}},'Fill the rest')))};
+    B.append(h('p',{class:'label'},(isA?'Activity ':'Strength ')+(isA?i+1:i-19)+' of '+(isA?20:10)),
+     h('p',{class:'caption',style:'margin-top:var(--s3)'},isA?'Would you enjoy doing this?':'How good are you at this right now?'),h('h1',{class:'headline',style:'margin:var(--s1) 0 var(--s4)'},it.q));
+    const w=h('div',{class:'opts stackv',role:'group'});it.opts.forEach(c=>w.append(chip(c,()=>{S.quiz[i]=c;i++;draw()},S.quiz[i]===c?'sel':'')));
+    B.append(w,h('p',{class:'caption',style:'margin-top:var(--s3)'},'Go with your first feeling. There are no right or wrong answers.'),
+     h('div',{class:'row',style:'margin-top:var(--s2)'},btn('Pause and come back later',()=>{toast('Saved. Your code works for 7 days.');setTimeout(showCode,500)},'secondary'),h('span',{class:'sp'}),btn('Fill the rest',()=>{const p=S.persona?PERSONA_QUIZ(S.persona):PERSONA_QUIZ('divya');while(i<30){S.quiz[i]=p[i];i++}draw()},'secondary dm')))};
   draw()}
 function tbScreen(a,b,k,tot,cb){
-  scr({label:'Part 3 of 5 · Quick tie-breaker '+k+' of '+tot,prog:72+k*2});
-  B.append(h('span',{class:'badge'},'Quick tie-breaker'),h('h2',{style:'font-size:22px;margin:10px 0'},TBQ));
-  const w=h('div',{class:'stack'});[a,b].forEach(x=>w.append(h('button',{class:'opt',on:{click:()=>cb(x)}},h('span',{class:'cap'},TBX[x]))));B.append(w,rvnote('Draft wording. The real set is tie_breakers.csv (open item).'))}
+  scr({kind:'card',label:'Part 3 of 5 · Quick tie-breaker '+k+' of '+tot,prog:72+k*2});
+  B.append(h('p',{class:'kicker'},'Quick tie-breaker'),h('h1',{class:'headline',style:'margin:var(--s1) 0 var(--s3)'},TBQ));
+  const w=h('div',{class:'opts stackv'});[a,b].forEach(x=>w.append(h('button',{type:'button',class:'opt',on:{click:()=>cb(x)}},h('span',{class:'cap'},TBX[x]))));B.append(w)}
 function finishQuiz(){const sc=Engine.scoresOf(S.quiz).sc;S.plan=Engine.tbPlan(sc);S.tbRes=[];if(!S.plan)return rc();tbRun(S.plan)}
 function tbRun(p){S.tbRes=[];let step=0;const go=()=>{
     if(step<p.pairs.length){const[a,b]=p.pairs[step];tbScreen(a,b,step+1,p.wide?3:1,x=>{S.tbRes.push([x,x===a?b:a]);step++;go()})}
@@ -1007,48 +1131,51 @@ function rc(){
   if(!set)return build();
   const qs=set.qs;let j=0,ans=[];
   const d=()=>{if(j>=qs.length){S.rcRes={career:set.career,answers:ans};return build()}
-    scr({label:'Part 4 of 5 · Reality check · '+(j+1)+' of '+qs.length,prog:80+j/qs.length*10,back:j>0?()=>{j--;ans.pop();d()}:null});
-    B.append(h('span',{class:'badge'},'Reality check · '+Engine.nm(set.career)),h('h1',{style:'font-size:24px'},qs[j].q));
-    const w=h('div',{class:'stack'});['Yes','Not sure','No'].forEach(o=>w.append(chip(o,()=>{ans[j]=o;j++;d()})));B.append(w,rvnote('Draft questions from the wave-1 sets. Our team confirms them.'))};d()}
+    scr({kind:'card',label:'Part 4 of 5 · Reality check · '+(j+1)+' of '+qs.length,prog:80+j/qs.length*10,back:j>0?()=>{j--;ans.pop();d()}:null});
+    B.append(h('p',{class:'kicker'},'Reality check · '+Engine.nm(set.career)),h('h1',{class:'headline',style:'margin:var(--s1) 0 var(--s3)'},qs[j].q));
+    const w=h('div',{class:'opts stackv'});['Yes','Not sure','No'].forEach(o=>w.append(chip(o,()=>{ans[j]=o;j++;d()})));B.append(w,rvnote('Draft questions from the wave-1 sets. Our team confirms them.'))};d()}
 function build(){
-  scr({label:'Part 5 of 5 · Your report',prog:95});
-  B.append(h('h1',{style:'margin-top:30px'},'Making your pathway…'),h('p',{style:'color:var(--mut)'},'This usually takes less than half a minute. Your answers are saved.'),h('div',{class:'dots','aria-hidden':'true'},h('i'),h('i'),h('i')));
+  scr({kind:'narrow',label:'Part 5 of 5 · Your report',prog:95});
+  B.append(h('h1',{class:'headline'},'Making your pathway'),h('p',{class:'lead',style:'margin-top:var(--s2)'},'This usually takes less than half a minute. Your answers are saved.'),h('div',{class:'dots','aria-hidden':'true',style:'margin-top:var(--s3)'},h('i'),h('i'),h('i')));
   setTimeout(()=>showReport(true),1500)}
 
-/* ---------- S9 report ---------- */
-const RUNS=[];
+/* ---------- report ---------- */
 function showReport(first){const p=curInput();const res=Engine.run(p);LAST={res,p};if(first){RUNS.length=0}RUNS.push(res.report.hash);renderReport(res.report,{trace:res.trace,res})}
+function pathItem(s,filled){return h('li',{},h('span',{class:'node'+(filled?' filled':''),'aria-hidden':'true'}),h('b',{},s.title?s.title:'Step'),s.text.replace(EXL,'').trim(),s.text.includes(EXL)?h('span',{class:'dates'},EXL):null)}
 function reportBody(r,opts={}){
-  const c=h('div');
-  if(opts.r2)c.append(h('div',{class:'note noprint'},h('span',{class:'pill r2'},'Coming in Release 2'),' Sample report. College stages are not in Release 1.'));
-  c.append(rvnote('Content status: all '+Object.keys(KB.careers).length+' careers are drafts waiting for our team’s fact check. No row is approved yet.'));
-  c.append(h('h1',{style:'font-size:24px'},'Your path'));
-  let pn=0;const part=(t,...k)=>c.append(h('h2',{class:'s'},(++pn)+'. '+t),...k.filter(x=>x!=null&&x!==false));
-  part('About you',h('ul',{style:'margin:0;padding-left:20px'},...r.about.map(x=>h('li',{},x))));
-  part('What you enjoy',...r.top.map(x=>h('div',{class:'sc'},h('b',{},x.name),h('div',{class:'bar'},h('i',{style:'width:'+x.score+'%'})),h('span',{},x.score))),r.wide?h('p',{style:'font-size:14px;margin:6px 0'},'Your interests are wide. Many areas appeal to you, so the pathways below come from different areas.'):null,r.worth.length?h('p',{style:'font-size:14px;margin:6px 0'},'Worth exploring: '+r.worth.join(' and ')+'. You have not tried '+(r.worth.length>1?'these':'this')+' yet, so it is too early to say.'):null);
-  if(r.idea)part('Your career idea, checked',h('div',{class:'card',style:'margin:4px 0'},h('span',{class:'pill w'},r.idea.fit),...r.idea.lines.map(l=>h('p',{style:'margin:6px 0 0'},l))));
-  c.append(h('div',{class:'brk rv'},'— end of phone screen 1 —'));
-  const stepEl=s=>{const t=s.text.replace(EXL,'').trim();return h('li',{},h('b',{},s.title?s.title+': ':''),t,s.text.includes(EXL)?h('span',{class:'dates'},EXL):null)};
-  part('Main pathway: '+r.main.title,h('ol',{class:'steps'},...r.main.steps.map(stepEl)),r.main.note?h('p',{class:'lnote'},r.main.note):null,r.main.rcNote?h('p',{class:'lnote'},r.main.rcNote):null);
-  if(r.later)c.append(h('p',{style:'font-size:14px'},h('b',{},'Later option: '),r.later));
-  if(r.sem)c.append(h('h3',{style:'margin:10px 0 2px'},'Semester plan'),h('table',{},...r.sem.map(([a,b])=>h('tr',{},h('th',{},a),h('td',{},b)))),h('h3',{style:'margin:10px 0 2px'},'Kinds of internship to look for'),h('ul',{style:'margin:0;padding-left:20px'},...r.intern.map(x=>h('li',{},x))));
-  c.append(h('div',{class:'brk rv'},'— end of phone screen 2 —'));
-  part('Two other pathways',...r.alts.map(a=>h('div',{class:'card',style:'margin:6px 0'},h('h3',{},a.title,' ',h('span',{class:'pill'},AN[a.area])),h('ol',{class:'steps'},...a.steps.map(stepEl)),a.note?h('p',{class:'lnote'},a.note):null)));
-  part('Your next 3 months',h('ol',{class:'steps'},...r.next.map(x=>h('li',{},x.replace(EXL,'').trim(),x.includes(EXL)?h('span',{class:'dates'},EXL):null))),h('div',{style:'font-size:14px;color:var(--mut)'},...r.worries.map(w=>h('div',{},'• '+w))));
-  part('Talk it over',h('ul',{style:'margin:0;padding-left:20px'},...r.talk.map(x=>h('li',{},x))));
-  if(r.qs&&r.qs.length)c.append(h('h2',{class:'s'},'Your questions'),...r.qs.map(([q,a])=>h('div',{style:'font-size:14px;margin:4px 0'},h('b',{},q+' '),a.replace(EXL,'').trim(),a.includes(EXL)?h('span',{class:'dates'},EXL):null)));
-  c.append(h('p',{class:'lnote',style:'margin-top:14px'},'Facts come from our checked knowledge base. Exam dates change every year, so always check the official website. These are ideas to explore, not predictions.'));
-  return c}
+  const c=h('div',{class:'rep'});let pn=0;const toc=[];
+  c.append(h('p',{class:'kicker'},'Your pathway'),h('h1',{class:'display',style:'font-size:var(--fs-head)'},'Your path'));
+  if(opts.r2)c.append(h('p',{class:'tile',style:'margin-top:var(--s2)'},h('span',{class:'pill'},'Coming in Release 2'),' This is a sample report. College stages are not in Release 1.'));
+  c.append(h('p',{class:'tile',style:'margin-top:var(--s2)'},'Facts in this demonstration are drafts. Our team checks every fact against an official source before release.'));
+  const part=(t,...k)=>{const n=++pn,id='part-'+n;toc.push([id,t]);c.append(h('section',{id,'aria-labelledby':id+'-h'},h('h2',{id:id+'-h'},h('span',{class:'label'},'Part '+n),t),h('div',{class:'partbody'},...k.filter(x=>x!=null&&x!==false))))};
+  part('About you',h('ul',{class:'plist'},...r.about.map(x=>h('li',{},x))));
+  part('What you enjoy',...r.top.map((x,i)=>h('div',{class:'sc'+(i===0?' top':'')},h('b',{},x.name,i===0?h('span',{class:'tag'},'Top area'):null),h('div',{class:'bar'},h('i',{style:'width:'+x.score+'%'})),h('span',{class:'v'},x.score))),
+    r.wide?h('p',{},'Your interests are wide. Many areas appeal to you, so the pathways below come from different areas.'):null,
+    r.worth.length?h('p',{},'Worth exploring: '+r.worth.join(' and ')+'. You have not tried '+(r.worth.length>1?'these':'this')+' yet, so it is too early to say.'):null);
+  if(r.idea)part('Your career idea, checked',h('div',{class:'tile stack'},h('span',{class:'pill'},r.idea.fit),...r.idea.lines.map(l=>h('p',{},l))));
+  c.append(h('div',{class:'brk rv caption'},'End of phone screen 1'));
+  const last=r.main.steps.length-1;
+  part('Main pathway: '+r.main.title,h('ol',{class:'path'},...r.main.steps.map((s,i)=>pathItem(s,s.title==='First job'))),r.main.note?h('p',{class:'caption'},r.main.note):null,r.main.rcNote?h('p',{class:'caption'},r.main.rcNote):null,
+    r.later?h('p',{},h('b',{},'Later option: '),r.later):null,
+    r.sem?h('div',{class:'stack'},h('h3',{style:'font:600 18px var(--sans);color:var(--ink)'},'Semester plan'),h('table',{class:'kv'},...r.sem.map(([a,b])=>h('tr',{},h('th',{},a),h('td',{},b)))),h('h3',{style:'font:600 18px var(--sans);color:var(--ink)'},'Kinds of internship to look for'),h('ul',{class:'plist'},...r.intern.map(x=>h('li',{},x)))):null);
+  c.append(h('div',{class:'brk rv caption'},'End of phone screen 2'));
+  part('Two other pathways',...r.alts.map(a=>h('div',{class:'card stack-s'},h('div',{class:'row'},h('h3',{style:'font:600 18px var(--sans);color:var(--ink)'},a.title),h('span',{class:'pill'},AN[a.area])),h('ol',{class:'path'},...a.steps.map(s=>pathItem(s,s.title==='First job'))),a.note?h('p',{class:'caption'},a.note):null)));
+  part('Your next 3 months',h('ol',{class:'plist'},...r.next.map(x=>h('li',{},x.replace(EXL,'').trim(),x.includes(EXL)?h('span',{class:'dates'},EXL):null))),r.worries.length?h('ul',{class:'plist caption'},...r.worries.map(w=>h('li',{},w))):null);
+  part('Talk it over',h('ul',{class:'plist'},...r.talk.map(x=>h('li',{},x))));
+  if(r.qs&&r.qs.length){const id='part-q';toc.push([id,'Your questions']);c.append(h('section',{id},h('h2',{},'Your questions'),h('div',{class:'partbody'},...r.qs.map(([q,a])=>h('p',{},h('b',{},q+' '),a.replace(EXL,'').trim(),a.includes(EXL)?h('span',{class:'dates'},EXL):null)))))}
+  c.append(h('p',{class:'caption',style:'margin-top:var(--s6)'},'Facts come from our knowledge base. Exam dates change every year, so always check the official website. These are ideas to explore, not predictions.'));
+  c.toc=toc;return c}
+function fillToc(toc){const t=$('#toc');if(!t)return;t.append(h('p',{class:'label'},'Contents'),h('ol',{},...toc.map(([id,l])=>h('li',{},h('a',{href:'#'+id,on:{click:e=>{e.preventDefault();const s=document.getElementById(id);s.scrollIntoView();s.setAttribute('tabindex','-1');s.focus({preventScroll:true})}}},l.replace(/^Main pathway: .*/,'Main pathway'))))))}
 function renderReport(r,o={}){
-  scr({label:'Your report',prog:100});if(o.trace)renderWhy('report',{trace:o.trace,report:r});else renderWhy('idle');
-  if(o.fixed){const tabs=h('div',{class:'tabs noprint'});['priya','karthi'].forEach(k=>tabs.append(h('button',{class:'opt'+(o.key===k?' sel':''),on:{click:()=>showFixed(k)}},FIXED[k].name+' (R2)')));B.append(tabs)}
-  B.append(reportBody(r,{r2:o.fixed}));
-  const rate=q=>{const w=h('div',{class:'opts'});['1','2','3','4','5'].forEach(v=>w.append(chip(v,()=>{[...w.children].forEach(b=>b.classList.remove('sel'));w.children[+v-1].classList.add('sel');toast('Thanks!')})));return h('div',{},h('strong',{},q),w)};
-  B.append(h('div',{class:'card noprint'},rate('Does this report sound like you? (1 = not at all, 5 = a lot)'),rate('How clear are you about your next step now? (1 to 5)')),
-   h('div',{class:'card noprint'},h('b',{},'Come back any time in 7 days'),h('div',{style:'font-size:14px'},'Your resume code is ',h('b',{},RESUME_CODE),'.')));
-  if(o.res){const ag=h('div',{class:'dm noprint'});ag.append(h('button',{class:'big alt',on:{click:()=>{const r2=Engine.run(LAST.p);RUNS.push(r2.report.hash);const same=r2.report.hash===RUNS[0];renderReport(r2.report,{trace:r2.trace,res:r2});toast(same?'Same answers, same report. Fingerprint '+r2.report.hash:'DIFFERENT report: '+r2.report.hash)}}},'Run again'));B.append(ag)}
-  B.append(h('button',{class:'big alt noprint',on:{click:()=>{printView(r,o);setTimeout(()=>window.print(),150)}}},'Print or save as PDF'),h('button',{class:'big noprint',on:{click:()=>{welcome();toast('Cleared for the next student')}}},'New student'))}
-function printView(r,o){scr({label:'Print view'});B.append(h('div',{class:'note noprint'},'Print view: plain black on white, no buttons. Use Print, then “Save as PDF”.'),reportBody(r,{r2:o&&o.fixed}),h('button',{class:'big noprint',on:{click:()=>window.print()}},'Print or save as PDF'),h('button',{class:'big alt noprint',on:{click:()=>renderReport(r,o)}},'Back to report'))}
+  scr({kind:'report'});if(o.trace)renderWhy('report',{trace:o.trace,report:r});else renderWhy('idle');
+  if(o.fixed){const tabs=h('div',{class:'tabs noprint',style:'margin-bottom:var(--s2)'});['priya','karthi'].forEach(k=>tabs.append(chip(FIXED[k].name+' (Release 2)',()=>showFixed(k),o.key===k?'sel':'')));B.append(tabs)}
+  const body=reportBody(r,{r2:o.fixed});B.append(body);fillToc(body.toc);
+  const rate=q=>{const w=h('div',{class:'opts'});['1','2','3','4','5'].forEach(v=>w.append(chip(v,()=>{[...w.children].forEach(b=>b.classList.remove('sel'));w.children[+v-1].classList.add('sel');toast('Thanks.')})));return h('div',{class:'stack-s'},h('b',{},q),w)};
+  B.append(h('div',{class:'card stack noprint',style:'margin-top:var(--s6)'},rate('Does this report sound like you? 1 means not at all, 5 means a lot.'),rate('How clear are you about your next step now? 1 to 5.')),
+   h('div',{class:'tile noprint',style:'margin-top:var(--s2)'},h('b',{},'Come back any time in 7 days. '),'Your resume code is ',h('span',{class:'label',style:'color:var(--ink)'},RESUME_CODE),'.'));
+  if(o.res)B.append(h('div',{class:'dm noprint',style:'margin-top:var(--s2)'},btn('Run again',()=>{const r2=Engine.run(LAST.p);RUNS.push(r2.report.hash);const same=r2.report.hash===RUNS[0];renderReport(r2.report,{trace:r2.trace,res:r2});toast(same?'Same answers, same report. Fingerprint '+r2.report.hash:'Different report: '+r2.report.hash)},'secondary block')));
+  B.append(h('div',{class:'row noprint',style:'margin-top:var(--s2)'},btn('Print or save as PDF',()=>window.print()),btn('New student',()=>{home();toast('Cleared for the next student.')},'secondary')))}
+function printView(r,o){renderReport(r,o);setTimeout(()=>window.print(),150)}
 /* Release 2 samples: fixed, labelled, built only from careers in our list */
 const FIXED={
  priya:{name:'Priya',stage:3,sc:{BLD:25,COD:100,SCI:75,HLT:0,PPL:25,CRT:50,BIZ:25,NUM:50,GOV:0,NAT:25},never:{PPL:1,HLT:2},
@@ -1069,57 +1196,63 @@ function fixedReport(k){const p=FIXED[k],o=Engine.areaOrder(p.sc),top=Engine.top
    alts:p.alts.map(([id,s])=>({id,title:KB.careers[id].t,area:KB.careers[id].m,steps:s.map(text=>({title:'',text}))})),next:p.next,worries:p.worries,talk:p.talk,qs:[]}}
 function showFixed(k){renderReport(fixedReport(k),{fixed:true,key:k})}
 
-/* ---------- S2 resume, S11 welcome back ---------- */
+/* ---------- resume, welcome back ---------- */
 function resume(){
-  scr({label:'Come back later',back:()=>welcome()});renderWhy('idle');
-  B.append(h('h1',{style:'font-size:24px'},'Enter your code'),h('p',{style:'color:var(--mut)'},'Your code works for 7 days after you last used the guide.'));
-  const i=h('input',{type:'text',maxlength:6,'aria-label':'Resume code, 6 letters and numbers',placeholder:'6-character code',autocomplete:'off',style:'width:100%;text-transform:uppercase;letter-spacing:.25em;margin:6px 0;font-size:20px'}),msg=h('div',{role:'alert'});
-  B.append(i,h('button',{class:'big',on:{click:()=>{const v=i.value.trim().toUpperCase();
-    msg.innerHTML=!v||v.length<6?'<div class="note bad">The code has 6 letters and numbers. Please check it.</div>':!/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/.test(v)?'<div class="note bad">That code has a letter or number we never use (like 0, O, 1, I or L). Please check it.</div>':v==='WAIT22'?'<div class="note bad">Too many tries. Please wait 15 minutes and try again.</div>':v==='ABCD23'?'<div class="note bad">That code is older than 7 days, so it no longer opens. You can start again. It only takes a few minutes.</div>':v===RESUME_CODE?'':'<div class="note bad">We can’t find that code. Check it and try again.</div>';
-    if(v===RESUME_CODE)welcomeBack(true)}}},'Continue'),msg,rvnote('Reviewer: '+RESUME_CODE+' works · ABCD23 is older than 7 days · WAIT22 is locked · anything else is not found.'),h('button',{class:'big alt',on:{click:welcome}},'Back'))}
+  scr({kind:'narrow',label:'Come back later',back:()=>home()});renderWhy('idle');
+  B.append(h('h1',{class:'headline'},'Enter your code'),h('p',{class:'lead',style:'margin:var(--s2) 0'},'Your code works for 7 days after you last used the guide.'));
+  const i=h('input',{type:'text',maxlength:6,'aria-label':'Resume code, 6 letters and numbers',placeholder:'6-character code',autocomplete:'off',style:'text-transform:uppercase;letter-spacing:.25em;font:500 20px var(--mono)'}),msg=h('div',{role:'alert',style:'margin-top:var(--s2)'});
+  B.append(i,btn('Continue',()=>{const v=i.value.trim().toUpperCase();
+    const say=t=>{msg.innerHTML='';msg.append(h('p',{class:'note'},t))};
+    if(!v||v.length<6)return say('The code has 6 letters and numbers. Please check it.');
+    if(!/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/.test(v))return say('That code has a letter or number we never use (like 0, O, 1, I or L). Please check it.');
+    if(v==='WAIT22')return say('Too many tries. Please wait 15 minutes and try again.');
+    if(v==='ABCD23')return say('That code is older than 7 days, so it no longer opens. You can start again. It only takes a few minutes.');
+    if(v!==RESUME_CODE)return say('We can’t find that code. Check it and try again.');
+    welcomeBack(true)},'block'),msg,rvnote('Reviewer: '+RESUME_CODE+' works · ABCD23 is older than 7 days · WAIT22 is locked · anything else is not found.'));
+  B.lastChild.previousSibling.previousSibling.style.marginTop='var(--s2)'}
 function showCode(){
-  scr({label:'Your code',back:()=>quiz(Math.max(S.quiz.length,0),S.quiz)});
-  B.append(h('h1',{style:'font-size:24px'},'Come back any time in 7 days'),h('div',{class:'card',style:'text-align:center'},h('div',{class:'lnote'},'Your code on this phone'),h('div',{style:'font-size:34px;letter-spacing:.2em;font-weight:800'},RESUME_CODE),h('button',{class:'opt',on:{click:()=>toast('Copied. Write it down or take a photo.')}},'Copy code')),h('p',{class:'lnote'},'Open the guide, tap “I have a resume code” and type it in.'),h('button',{class:'big',on:{click:()=>quiz(S.quiz.length,S.quiz)}},'Keep going now'),h('button',{class:'big alt',on:{click:welcome}},'Finish for today'))}
+  scr({kind:'narrow',label:'Your code',back:()=>quiz(S.quiz.length,S.quiz)});
+  B.append(h('h1',{class:'headline'},'Come back any time in 7 days'),h('div',{class:'tile',style:'margin:var(--s3) 0;text-align:center'},h('p',{class:'label'},'Your code on this device'),h('p',{style:'font:500 40px/1.3 var(--mono);letter-spacing:.2em;color:var(--ink)'},RESUME_CODE),btn('Copy code',()=>toast('Copied. Write it down or take a photo.'),'secondary')),h('p',{class:'caption'},'Open the guide, choose “I have a code” and type it in.'),
+   h('div',{class:'stack',style:'margin-top:var(--s3)'},btn('Keep going now',()=>quiz(S.quiz.length,S.quiz),'block'),btn('Finish for today',home,'secondary block')))}
 function welcomeBack(fromCode){
-  scr({label:'Welcome back'});
-  B.append(h('h1',{style:'font-size:24px'},'Welcome back'),h('p',{},fromCode?'We saved your answers. You were on the interest quiz, activity 12 of 30.':'Take your time. You can pick up where you left off, or start again.'),
-  h('button',{class:'big',on:{click:()=>{if(S.resumeFn&&!fromCode){const f=S.resumeFn;S.resumeFn=null;f()}else{loadPersona('divya');S.quiz=PERSONA_QUIZ('divya').slice(0,11);quiz(11,S.quiz)}}}},'Continue'),h('button',{class:'big alt',on:{click:()=>welcome()}},'Start fresh'),rvnote('After a distress stop the student must choose; the app never continues by itself.'))}
+  scr({kind:'narrow',label:'Welcome back'});
+  B.append(h('h1',{class:'headline'},'Welcome back'),h('p',{class:'lead',style:'margin:var(--s2) 0'},fromCode?'We saved your answers. You were on the interest quiz, activity 12 of 30.':'Take your time. You can pick up where you left off, or start again.'),
+  h('div',{class:'stack'},btn('Continue',()=>{if(S.resumeFn&&!fromCode){const f=S.resumeFn;S.resumeFn=null;f()}else{loadPersona('divya');S.quiz=PERSONA_QUIZ('divya').slice(0,11);quiz(11,S.quiz)}},'block'),btn('Start fresh',home,'secondary block')),rvnote('After a distress stop the student must choose; the app never continues by itself.'))}
 
-/* ---------- S10 distress (English only; helpline text lives in HELPLINE) ---------- */
+/* ---------- distress (English only; helpline text lives in HELPLINE) ---------- */
 function distress(level,resumeFn){
-  scr({label:'Take a moment'});S.resumeFn=resumeFn||null;
-  B.append(h('h1',{style:'font-size:24px'},'Thank you for telling me.'),h('p',{},'It sounds like things feel heavy right now. That is okay, and you are not alone. The career questions can wait.'),
-  h('div',{class:'card',style:'background:var(--ok);border-color:#bfe3cc'},...HELPLINE.lines.map(l=>h('b',{style:'display:block'},l)),h('p',{style:'margin:4px 0;font-size:14px'},'Please talk to someone you trust, such as a family member or a teacher.')),
-  h('p',{style:'font-size:14px'},'This app cannot contact anyone for you, and it does not know who you are.'));
-  const slot=h('div'),lvls=['A little','Quite a lot','Very much'];
-  if(level===1){B.append(h('p',{},h('b',{},'How stressed do you feel right now?')));const w=h('div',{class:'opts'});
-    lvls.forEach((o,i)=>w.append(chip(o,()=>{[...w.children].forEach(b=>b.disabled=true);w.children[i].classList.add('sel');slot.innerHTML='';if(i<2)slot.append(h('button',{class:'big',on:{click:()=>{const f=S.resumeFn;S.resumeFn=null;f?f():welcome()}}},'I’m okay, continue'))})));B.append(w,slot)}
-  B.append(h('button',{class:'big'+(level===1?' alt':''),on:{click:()=>{scr({label:'Saved'});B.append(h('h1',{style:'font-size:24px'},'Take your time.'),h('p',{},'Your answers are saved. When you open the guide again, you can continue or start fresh.'),h('button',{class:'big alt rv',on:{click:()=>welcomeBack(false)}},'Reviewer: show next visit'))}}},'Continue later'),
+  scr({kind:'narrow',label:'Take a moment'});S.resumeFn=resumeFn||null;
+  B.append(h('h1',{class:'headline'},'Thank you for telling me.'),h('p',{class:'lead',style:'margin:var(--s2) 0'},'It sounds like things feel heavy right now. That is okay, and you are not alone. The career questions can wait.'),
+  h('div',{class:'tile stack-s'},...HELPLINE.lines.map(l=>h('b',{style:'display:block'},l)),h('p',{},'Please talk to someone you trust, such as a family member or a teacher.')),
+  h('p',{class:'caption',style:'margin:var(--s2) 0'},'This app cannot contact anyone for you, and it does not know who you are.'));
+  const slot=h('div',{class:'stack',style:'margin-top:var(--s2)'}),lvls=['A little','Quite a lot','Very much'];
+  if(level===1){B.append(h('p',{style:'margin-top:var(--s3)'},h('b',{},'How stressed do you feel right now?')));const w=h('div',{class:'opts'});
+    lvls.forEach((o,i)=>w.append(chip(o,()=>{[...w.children].forEach(b=>{b.disabled=true;b.classList.remove('sel')});w.children[i].classList.add('sel');slot.innerHTML='';if(i<2)slot.append(btn('I’m okay, continue',()=>{const f=S.resumeFn;S.resumeFn=null;f?f():home()},'block'))})));B.append(w,slot)}
+  B.append(h('div',{style:'margin-top:var(--s3)'},btn('Continue later',()=>{scr({kind:'narrow',label:'Saved'});B.append(h('h1',{class:'headline'},'Take your time.'),h('p',{class:'lead',style:'margin:var(--s2) 0'},'Your answers are saved. When you open the guide again, you can continue or start fresh.'),btn('Reviewer: show next visit',()=>welcomeBack(false),'secondary rv'))},level===1?'secondary block':'block')),
   rvnote(HELPLINE.placeholder?'Helpline is a placeholder (Sir decides). It is one constant, HELPLINE, near the top of the script.':'Helpline text set.'))}
 
 /* ---------- errors ---------- */
 function err(k){
-  scr({label:'Something went wrong'});
+  scr({kind:'narrow',label:'Something went wrong'});
   const M={ai:['I’m a little slow right now','I will show buttons instead so we can keep going. Same questions, no typing. Nothing is lost.','Shown after 8 seconds and one retry.',()=>tapDemo(),'Continue with buttons'],
    cap:['Let’s use buttons from here','To keep things quick, the rest of the questions are buttons only. Your report is not affected.','Shown when the 20 AI-call limit is reached. The report call is kept separate.',()=>tapDemo(),'Continue with buttons'],
    report:['Here is your report','Your pathway is ready.','Shown when the report writer fails after 30 seconds and one retry: the standard layout is used, with the same facts. The student is not told.',()=>personaFull('divya'),'See my report'],
-   expired:['This code has expired','Codes work for 7 days after you last used the guide, so we can’t open this one. You can start again. It only takes a few minutes.','Shown for a resume code or report link older than 7 days.',()=>welcome(),'Start again'],
-   net:['We can’t reach the server','Your answers are saved on this phone. Check your internet and try again. The quiz still works without internet.','Shown when the server can’t be reached. Answers are sent when you are back online.',()=>{toast('Back online. Answers sent.');quiz(0,[])},'Try again']}[k];
-  B.append(h('h1',{style:'font-size:24px'},M[0]),h('p',{},M[1]),rvnote('Reviewer: '+M[2]),h('button',{class:'big',on:{click:M[3]}},M[4]),h('button',{class:'big alt',on:{click:welcome}},'Back to start'))}
+   expired:['This code has expired','Codes work for 7 days after you last used the guide, so we can’t open this one. You can start again. It only takes a few minutes.','Shown for a resume code or report link older than 7 days.',()=>home(),'Start again'],
+   net:['We can’t reach the server','Your answers are saved on this device. Check your internet and try again. The quiz still works without internet.','Shown when the server can’t be reached. Answers are sent when you are back online.',()=>{toast('Back online. Answers sent.');quiz(0,[])},'Try again']}[k];
+  B.append(h('h1',{class:'headline'},M[0]),h('p',{class:'lead',style:'margin:var(--s2) 0'},M[1]),rvnote('Reviewer: '+M[2]),h('div',{class:'stack',style:'margin-top:var(--s3)'},btn(M[4],M[3],'block'),btn('Back to start',home,'secondary block')))}
 
-/* ---------- KB admin (A2/A4): shows the real wave-1 drafts. The Approve click here is a demo and never changes any row ---------- */
+/* ---------- KB team screen: shows the real wave-1 drafts. The Approve click is a demo and never changes any row ---------- */
 function kb(){
-  scr({label:'KB admin · approve queue',wide:true});renderWhy('idle');
-  const tables={careers:Object.entries(KB.careers).map(([id,c])=>({id,tx:c.t+' · '+c.work,src:c.src,url:c.url,st:c.st,ap:c.ap,op:c.op})),exams:Object.entries(KB.exams).map(([id,e])=>({id,tx:e.n+' · '+e.body,src:e.body,url:e.url,st:e.st,ap:'pending',op:'no'})),aliases:KB.aliases.map(a=>({id:a.id,tx:a.t+' → '+a.ids.map(Engine.nm).join(', '),src:'Team-drafted',url:'(internal)',st:a.st,ap:'pending',op:'no'}))};
-  let tb='careers';const opened=new Set(),demoOK=new Set(),list=h('div');
-  const draw=()=>{list.innerHTML='';tables[tb].forEach(r=>{const o=opened.has(r.id),done=demoOK.has(r.id);
-    const c=h('div',{class:'card',style:'margin:8px 0'},h('div',{class:'row'},h('span',{class:'pill w'},r.st),h('span',{class:'pill'},'facts approval: '+r.ap),h('span',{class:'sp'}),h('span',{class:'lnote'},r.id)),h('div',{style:'margin:6px 0;font-weight:600'},r.tx),
-     h('div',{style:'font-size:14px'},'Source: '+r.src+' · ',h('a',{href:r.url.startsWith('http')?r.url:'#',target:'_blank',rel:'noopener',on:{click:e=>{if(!r.url.startsWith('http'))e.preventDefault();opened.add(r.id);toast('Source opened. Now you can approve.');draw()}}},r.url+' ↗'),o?h('span',{class:'pill g',style:'margin-left:6px'},'source opened'):null));
-    const act=h('div',{class:'row',style:'margin-top:8px'});const ap=h('button',{class:'opt sel',on:{click:()=>{demoOK.add(r.id);toast('Demo only: nothing was saved to the knowledge base.');draw()}}},done?'Approved in this demo only':'Approve');if(!o||done)ap.disabled=true;
-    const rj=h('button',{class:'opt',on:{click:()=>{act.innerHTML='';const i=h('input',{type:'text','aria-label':'Reason for rejecting',placeholder:'Why? (needed)'});act.append(i,h('button',{class:'opt sel',on:{click:()=>{if(!i.value.trim())return toast('Please add a reason');toast('Demo only: nothing was saved.');draw()}}},'Send'))}}},'Reject');act.append(ap,rj);c.append(act,o?null:h('div',{class:'lnote'},'Open the source link first. One approval from our team is enough, and every approval is logged.'));list.append(c)})};
-  const t=h('div',{class:'tabs'},...Object.keys(tables).map(k=>h('button',{class:'opt'+(k===tb?' sel':''),on:{click:e=>{tb=k;[...e.target.parentNode.children].forEach(b=>b.classList.toggle('sel',b===e.target));draw()}}},k+' ('+tables[k].length+')')));
-  B.append(h('div',{class:'note'},'Real status from the wave-1 files: '+Object.keys(KB.careers).length+' careers, 0 approved. Every row is a draft until a team member opens its source and checks the facts. The buttons below are a demo and save nothing.'),t,list);draw()}
-
+  scr({kind:'admin',label:'Team · approve queue'});renderWhy('idle');
+  const tables={careers:Object.entries(KB.careers).map(([id,c])=>({id,tx:c.t,src:c.src,url:c.url,st:c.st,ap:c.ap,op:c.op})),exams:Object.entries(KB.exams).map(([id,e])=>({id,tx:e.n+' · '+e.body,src:e.body,url:e.url,st:e.st,ap:'pending',op:'no'})),aliases:KB.aliases.map(a=>({id:a.id,tx:a.t+' → '+a.ids.map(Engine.nm).join(', '),src:'Team-drafted',url:'(internal)',st:a.st,ap:'pending',op:'no'}))};
+  let tb='careers';const opened=new Set(),demoOK=new Set(),tbody=h('tbody'),tabs=h('div',{class:'tabs',role:'group'});
+  const draw=()=>{tbody.innerHTML='';tables[tb].forEach(r=>{const o=opened.has(r.id),done=demoOK.has(r.id);
+    const act=h('div',{class:'row'});const ap=btn(done?'Approved in this demo only':'Approve',()=>{demoOK.add(r.id);toast('Demo only: nothing was saved to the knowledge base.');draw()});if(!o||done)ap.disabled=true;
+    const rj=btn('Reject',()=>{act.innerHTML='';const i=h('input',{type:'text','aria-label':'Reason for rejecting',placeholder:'Why? (needed)'});act.append(i,btn('Send',()=>{if(!i.value.trim())return toast('Please add a reason.');toast('Demo only: nothing was saved.');draw()}))},'secondary');act.append(ap,rj);
+    tbody.append(h('tr',{},h('td',{'data-label':'Career or row'},h('b',{},r.tx),h('div',{class:'label'},r.id)),h('td',{'data-label':'Source'},r.src+' · ',h('a',{href:r.url.startsWith('http')?r.url:'#',target:'_blank',rel:'noopener',on:{click:e=>{if(!r.url.startsWith('http'))e.preventDefault();opened.add(r.id);toast('Source opened. Now you can approve.');draw()}}},r.url)),h('td',{'data-label':'Status'},h('span',{class:'pill'},r.st+', approval '+r.ap)),h('td',{'data-label':'Source opened'},o?'Yes':'No'),h('td',{'data-label':'Actions'},act,o?null:h('p',{class:'caption'},'Open the source first.'))))})};
+  const drawTabs=()=>{tabs.innerHTML='';Object.keys(tables).forEach(k=>tabs.append(chip(k+' ('+tables[k].length+')',()=>{tb=k;drawTabs();draw()},k===tb?'sel':'')))};drawTabs();
+  B.append(h('h1',{class:'headline'},'Approve queue'),h('p',{class:'note',style:'margin:var(--s2) 0'},'Real status from the wave-1 files: '+KBN()+' careers, 0 approved. Every row is a draft until a team member opens its source and checks the facts. One approval from our team is enough, and every approval is logged. The buttons here are a demo and save nothing.'),tabs,
+   h('table',{class:'tbl',style:'margin-top:var(--s2)'},h('thead',{},h('tr',{},...['Career or row','Source','Status','Source opened','Actions'].map(t=>h('th',{},t)))),tbody));draw()}
 /* ---------- self-check: personas, run twice, change one answer, distress ---------- */
 const DEMO_EXPECT={divya:{idea:'Partial fit',main:'CA_DOCTOR',alts:['CA_PHYSIO','CA_COUNSELLOR']},arjun:{noIdea:true,mainIn:['CA_ACCOUNTS_EXEC','CA_CA']},meena:{mainIn:['CA_VIDEO_EDITOR','CA_DIGITAL_MARKETER','CA_JOURNALIST']},karthik:{noIdea:true,iti:true},sneha:{main:'CA_SOFTWARE_DEV',idea:'Low fit',alts:['CA_UX_DESIGNER']}};
 function selfCheck(){
@@ -1136,10 +1269,11 @@ function selfCheck(){
   const d0=personaRun('divya').report.hash,d1=personaRun('divya',{ans:{C2:'Commerce'}}).report.hash;out.push((d0!==d1?'OK   ':'MISS ')+'changing one answer (group) changes the report');
   return out}
 
+
 /* ---------- router and wiring ---------- */
 function go(k){const[a,b]=k.split(':');
  const full=()=>{loadPersona('divya');S.quiz=PERSONA_QUIZ('divya')};
- const m={welcome,chat:()=>chatDemo(1),chat2:()=>chatDemo(2),chat3:()=>{$('#r2').checked=true;chatDemo(3)},chat4:()=>{$('#r2').checked=true;chatDemo(4)},tap:tapDemo,
+ const m={welcome:home,chat:()=>chatDemo(1),chat2:()=>chatDemo(2),chat3:()=>{$('#r2').checked=true;chatDemo(3)},chat4:()=>{$('#r2').checked=true;chatDemo(4)},tap:tapDemo,
   confirm:()=>{loadPersona('divya');confirmRound()},quiz:()=>{loadPersona('divya');quiz(0,[])},quizend:()=>{full();quiz(28,S.quiz)},
   tb:()=>{full();tbRun({wide:false,pairs:[['HLT','PPL']]})},tbflat:()=>{full();tbRun({wide:true,pairs:[['COD','SCI'],['NUM','HLT']]})},
   rc:()=>{full();rc()},build:()=>{full();build()},p:()=>personaFull(b),rep:()=>showFixed(b),print:()=>printView(fixedReport(b),{fixed:true,key:b}),resume,showcode:showCode,welcomeback:()=>welcomeBack(true),dis1:()=>distress(1),dis2:()=>distress(2),err:()=>err(b),kb};
@@ -1148,8 +1282,10 @@ document.querySelectorAll('#jump [data-go]').forEach(b=>b.onclick=()=>go(b.datas
 $('#selfchk').onclick=()=>{$('#chk').textContent=selfCheck().join('\n')};$('#mbtn').onclick=()=>$('#jump').classList.toggle('open');
 $('#offl').onchange=e=>document.body.classList.toggle('offline',e.target.checked);
 $('#brk').onchange=e=>document.body.classList.toggle('nobrk',!e.target.checked);
-$('#newbtn').onclick=()=>{if(window.confirm('Clear this phone for the next student?')){welcome();toast('Cleared. Ready for the next student.')}};
-document.addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code==='KeyR')document.body.classList.toggle('demo');if(e.altKey&&e.shiftKey&&e.code==='KeyH')document.body.classList.toggle('nowhy')});
+$('#startbtn').onclick=()=>startChat();$('#codebtn').onclick=resume;$('#homelink').onclick=e=>{e.preventDefault();home()};
+$('#whybtn').onclick=()=>{const o=WHY.classList.toggle('open');$('#whybtn').setAttribute('aria-expanded',o)};
+$('#newbtn').onclick=()=>{if(window.confirm('Clear this device for the next student?')){home();toast('Cleared. Ready for the next student.')}};
+document.addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code==='KeyR')document.body.classList.toggle('demo');if(e.altKey&&e.shiftKey&&e.code==='KeyH')document.body.classList.toggle('nowhy');if(e.key==='Escape')closeWhy()});
 if(/[?&]reviewer=1/.test(location.search))document.body.classList.remove('demo');
-welcome();
+setSlots();home();
 </script></body></html>
