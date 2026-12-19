@@ -1,31 +1,31 @@
 item_id,kind,area_code,display_order,text,options
-ACT-BLD-1,activity,BLD,1,"Fix a fan or mixer that stopped working at home","Love it|Okay|Not for me|Never tried"
-ACT-COD-1,activity,COD,2,"Build a simple app or website for your college club","Love it|Okay|Not for me|Never tried"
-ACT-SCI-1,activity,SCI,3,"Work in a lab, measuring and recording results carefully","Love it|Okay|Not for me|Never tried"
-ACT-HLT-1,activity,HLT,4,"Give first aid to someone who gets hurt at a college event","Love it|Okay|Not for me|Never tried"
-ACT-PPL-1,activity,PPL,5,"Explain a hard topic to a junior who is struggling","Love it|Okay|Not for me|Never tried"
-ACT-CRT-1,activity,CRT,6,"Design a poster or Instagram post for a college event","Love it|Okay|Not for me|Never tried"
-ACT-BIZ-1,activity,BIZ,7,"Convince local shops to sponsor your college fest","Love it|Okay|Not for me|Never tried"
-ACT-NUM-1,activity,NUM,8,"Keep the accounts for a class trip so every rupee is tracked","Love it|Okay|Not for me|Never tried"
-ACT-GOV-1,activity,GOV,9,"Read about a government scheme and explain who can apply","Love it|Okay|Not for me|Never tried"
-ACT-NAT-1,activity,NAT,10,"Grow vegetables on a terrace or small plot","Love it|Okay|Not for me|Never tried"
-ACT-BLD-2,activity,BLD,11,"Find out why a bike is making a strange noise","Love it|Okay|Not for me|Never tried"
-ACT-COD-2,activity,COD,12,"Make a spreadsheet that totals a whole class's marks automatically","Love it|Okay|Not for me|Never tried"
-ACT-SCI-2,activity,SCI,13,"Watch a science video and check whether its claim is true","Love it|Okay|Not for me|Never tried"
-ACT-HLT-2,activity,HLT,14,"Look after a sick family member and keep track of their medicines","Love it|Okay|Not for me|Never tried"
-ACT-PPL-2,activity,PPL,15,"Listen to a friend's problem and help them think it through","Love it|Okay|Not for me|Never tried"
-ACT-CRT-2,activity,CRT,16,"Shoot and edit a short video about your town","Love it|Okay|Not for me|Never tried"
-ACT-BIZ-2,activity,BIZ,17,"Start a small business selling something online","Love it|Okay|Not for me|Never tried"
-ACT-NUM-2,activity,NUM,18,"Help a family shop keep its stock and bills in order","Love it|Okay|Not for me|Never tried"
-ACT-GOV-2,activity,GOV,19,"Settle an argument fairly by following the rules","Love it|Okay|Not for me|Never tried"
-ACT-NAT-2,activity,NAT,20,"Take care of cows, goats, poultry or pets","Love it|Okay|Not for me|Never tried"
-STR-BLD,strength,BLD,21,"Using tools and understanding how machines work","Strong|Average|Not yet"
-STR-COD,strength,COD,22,"Using computers beyond basic apps","Strong|Average|Not yet"
-STR-SCI,strength,SCI,23,"Science subjects and careful observation","Strong|Average|Not yet"
-STR-HLT,strength,HLT,24,"Biology, and staying calm when someone is unwell","Strong|Average|Not yet"
-STR-PPL,strength,PPL,25,"Explaining things and listening to people","Strong|Average|Not yet"
-STR-CRT,strength,CRT,26,"Drawing, writing or creating content","Strong|Average|Not yet"
-STR-BIZ,strength,BIZ,27,"Talking to new people and convincing them","Strong|Average|Not yet"
-STR-NUM,strength,NUM,28,"Working with numbers and keeping records","Strong|Average|Not yet"
-STR-GOV,strength,GOV,29,"Understanding rules and current affairs","Strong|Average|Not yet"
-STR-NAT,strength,NAT,30,"Knowing about plants, animals or farming","Strong|Average|Not yet"
+ACT-HLT-1,activity,HLT,1,Give first aid to someone who gets hurt at a college event,Love it|Okay|Not for me|Never tried
+ACT-BIZ-1,activity,BIZ,2,Convince local shops to sponsor your college fest,Love it|Okay|Not for me|Never tried
+ACT-SCI-1,activity,SCI,3,"Work in a lab, measuring and recording results carefully",Love it|Okay|Not for me|Never tried
+ACT-NAT-1,activity,NAT,4,Grow vegetables on a terrace or small plot,Love it|Okay|Not for me|Never tried
+ACT-GOV-1,activity,GOV,5,Read about a government scheme and explain who can apply,Love it|Okay|Not for me|Never tried
+ACT-CRT-1,activity,CRT,6,Design a poster or Instagram post for a college event,Love it|Okay|Not for me|Never tried
+ACT-PPL-1,activity,PPL,7,Explain a hard topic to a junior who is struggling,Love it|Okay|Not for me|Never tried
+ACT-BLD-1,activity,BLD,8,Fix a fan or mixer that stopped working at home,Love it|Okay|Not for me|Never tried
+ACT-NUM-1,activity,NUM,9,Keep the accounts for a class trip so every rupee is tracked,Love it|Okay|Not for me|Never tried
+ACT-COD-1,activity,COD,10,Build a simple app or website for your college club,Love it|Okay|Not for me|Never tried
+ACT-BIZ-2,activity,BIZ,11,Start a small business selling something online,Love it|Okay|Not for me|Never tried
+ACT-SCI-2,activity,SCI,12,Watch a science video and check whether its claim is true,Love it|Okay|Not for me|Never tried
+ACT-NAT-2,activity,NAT,13,"Take care of cows, goats, poultry or pets",Love it|Okay|Not for me|Never tried
+ACT-HLT-2,activity,HLT,14,Look after a sick family member and keep track of their medicines,Love it|Okay|Not for me|Never tried
+ACT-CRT-2,activity,CRT,15,Shoot and edit a short video about your town,Love it|Okay|Not for me|Never tried
+ACT-PPL-2,activity,PPL,16,Listen to a friend's problem and help them think it through,Love it|Okay|Not for me|Never tried
+ACT-BLD-2,activity,BLD,17,Find out why a bike is making a strange noise,Love it|Okay|Not for me|Never tried
+ACT-GOV-2,activity,GOV,18,Settle an argument fairly by following the rules,Love it|Okay|Not for me|Never tried
+ACT-NUM-2,activity,NUM,19,Help a family shop keep its stock and bills in order,Love it|Okay|Not for me|Never tried
+ACT-COD-2,activity,COD,20,Make a spreadsheet that totals a whole class's marks automatically,Love it|Okay|Not for me|Never tried
+STR-NAT,strength,NAT,21,"Knowing about plants, animals or farming",Strong|Average|Not yet
+STR-BIZ,strength,BIZ,22,Talking to new people and convincing them,Strong|Average|Not yet
+STR-NUM,strength,NUM,23,Working with numbers and keeping records,Strong|Average|Not yet
+STR-HLT,strength,HLT,24,"Biology, and staying calm when someone is unwell",Strong|Average|Not yet
+STR-PPL,strength,PPL,25,Explaining things and listening to people,Strong|Average|Not yet
+STR-COD,strength,COD,26,Using computers beyond basic apps,Strong|Average|Not yet
+STR-BLD,strength,BLD,27,Using tools and understanding how machines work,Strong|Average|Not yet
+STR-GOV,strength,GOV,28,Understanding rules and current affairs,Strong|Average|Not yet
+STR-SCI,strength,SCI,29,Science subjects and careful observation,Strong|Average|Not yet
+STR-CRT,strength,CRT,30,"Drawing, writing or creating content",Strong|Average|Not yet
