@@ -22,6 +22,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from app.config import IPNetwork, Settings
 from app.safety.errors import error_response
 from app.safety.logging import ACCESS_LOGGER, ERROR_LOGGER
+from app.safety.paths import is_admin_path
 
 _SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 _tracer = trace.get_tracer("career-guide-api")
@@ -127,7 +128,7 @@ class RequestSafetyMiddleware:
         path: str = scope["path"]
         if self.s.app_env == "prod" and _header(scope, b"x-session") is not None:
             return error_response(401, "UNAUTHENTICATED", rid)  # C14
-        if path == "/api/admin" or path.startswith("/api/admin/"):
+        if is_admin_path(path):
             ip = client_ip(scope, self.trusted)
             if ip is None or not any(ip in net for net in self.admin_nets):
                 return error_response(404, "NOT_FOUND", rid)  # C7: same as an unknown route
@@ -144,7 +145,7 @@ class RequestSafetyMiddleware:
         method: str = scope["method"]
         if method in _SAFE_METHODS:
             return receive
-        is_admin = scope["path"].startswith("/api/admin")
+        is_admin = is_admin_path(scope["path"])
         limit = self.s.max_import_bytes if is_admin else self.s.max_student_body_bytes
         declared = _header(scope, b"content-length")
         too_large = error_response(413, "PAYLOAD_TOO_LARGE", rid)

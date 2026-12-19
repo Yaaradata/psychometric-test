@@ -325,3 +325,12 @@ def test_x_session_not_blocked_by_safety_layer_in_dev(env: pytest.MonkeyPatch) -
 def test_every_response_has_request_id(c: TestClient) -> None:
     r = c.get("/api/health")
     assert len(r.headers["x-request-id"]) == 32
+
+
+def test_adminx_is_not_an_admin_path_and_gets_student_limit(c: TestClient) -> None:
+    r = c.post(
+        "/api/adminx",
+        content=b"x" * (17 * 1024),
+        headers={**OK_HEADERS, "Content-Type": "application/json"},
+    )
+    assert r.status_code == 413
