@@ -235,7 +235,7 @@ flowchart LR
   browser["Phone/desktop browser on LAN"] --> web --> api --> db
   api -->|HTTPS| or["OpenRouter"]
 ```
-- Only `web` is published, bound to `127.0.0.1:3000` by default (`WEB_BIND_HOST`). `api` and `db` sit on the internal compose network; the db port is never published. For phone testing on the LAN, use a local TLS reverse proxy (Caddy with an internal CA) or test on desktop; never turn `COOKIE_SECURE` off for LAN use (C14). DevOps decides in YAA-29.
+- Only `web` is published, bound to `127.0.0.1:3000` by default (`WEB_BIND_HOST`). `api` and `db` sit on the internal compose network; the db port is never published. **Decision (YAA-91):** the local compose serves `web` over plain HTTP on `127.0.0.1:3000`, with `PUBLIC_ORIGIN=http://localhost:3000` and `COOKIE_SECURE=false` (allowed because the bind address is localhost, C14). No Caddy by default: one fewer container and certificate to trust, and the origin check still runs for real. For phone testing on the LAN, add a TLS proxy (Caddy with an internal CA), set `PUBLIC_ORIGIN=https://…`, `COOKIE_SECURE=true` and `WEB_BIND_HOST` to the LAN address; never turn `COOKIE_SECURE` off for LAN use (C14). The proxy is not built yet.
 - Compose defaults: `APP_ENV=prod` (C14); `ADMIN_ALLOWED_CIDRS=127.0.0.1/32,::1/128` (C7); `TRUSTED_PROXY` = the `web` service; `logging: json-file, max-size 10m, max-file 3` on every service (C9); Postgres started with the logging settings in §6 (C9). `api` and `web` run as non-root, no `privileged`, no Docker socket mount, read-only root FS where possible.
 - **DB roles and URLs (C1):** the `db` init/migration step creates `app_student` and `app_admin` with their grants. The `api` container gets `DATABASE_URL_STUDENT` and `DATABASE_URL_ADMIN` for the two runtime pools; `DATABASE_URL` (owner) is passed only to the one-shot `migrate` step (`alembic upgrade`) and the bootstrap command, not to the long-running api process.
 - The seed loads `content/wave1/` (and `wave2/` for R2) as **drafts** (the approval trigger makes anything else fail); fact checkers approve them in the admin tool. A one-off bootstrap command creates the first admin (Usha) from an env-provided name and a password typed at a prompt (never in a file).
@@ -296,10 +296,10 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `ADMIN_SESSION_SECRET` | api | yes | — | Signs the admin session cookie (ADR-0010) |
 | `APP_ENV` | api, web | no | `prod` | `dev`/`test` enable `X-Session`; `prod` refuses it (C14) |
 | `APP_RELEASE` | api | no | `R1` | `R1` / `R2` content release |
-| `PUBLIC_ORIGIN` | api | no | `https://localhost:3000` | Expected `Origin` on non-GET requests (C8) |
+| `PUBLIC_ORIGIN` | api | no | `http://localhost:3000` | Expected `Origin` on non-GET requests (C8). Must equal what the browser shows: the local compose serves plain HTTP on localhost, so the default is `http://` (YAA-91; use `https://…` only behind a TLS proxy) |
 | `TRUSTED_PROXY` | api | no | the `web` service address | Only peer whose `X-Forwarded-For` (one hop) is honoured (C8) |
 | `ADMIN_ALLOWED_CIDRS` | api | no | `127.0.0.1/32,::1/128` | Admin routes 404 elsewhere (C7) |
-| `COOKIE_SECURE` | api | no | `true` | `false` allowed only when `WEB_BIND_HOST` is localhost; startup refuses otherwise (C14) |
+| `COOKIE_SECURE` | api | no | `true` in the api; `false` in the local compose |  `false` allowed only when `WEB_BIND_HOST` is localhost; startup refuses otherwise (C14). Browsers accept `Secure` cookies on `http://localhost`, so keep `true` if you can; the compose uses `false` because the `Secure` flag on plain HTTP is not honoured by every browser/webview |
 | `WEB_BIND_HOST` | compose, api | no | `127.0.0.1` | Host address the `web` port is published on |
 | `AI_ENABLED` | api | no | `true` | Kill switch → tap-only/template (C6) |
 | `AI_GLOBAL_HOURLY_CALL_LIMIT` | api | no | `2000` | Global hourly breaker (C6) |
@@ -310,3 +310,6 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `RESUME_GLOBAL_ALERT_THRESHOLD` | api | no | `200` | Wrong codes per 15 min, all IPs, before a `security_event` (C13) |
 | `MAX_STUDENT_BODY_BYTES`, `MAX_TEXT_CHARS`, `MAX_IMPORT_BYTES` | api | no | `16384`, `500`, `2097152` | Input limits (C5); lowering is allowed, raising needs a security review |
 | `OTEL_TRACES_EXPORTER` | api | no | `none` | No exporter in this build (ADR-0007) |
+| `POSTGRES_PASSWORD` | db (compose only) | yes | generated | Owner password of the local `db` container; `make up` generates it and builds `DATABASE_URL` from it (YAA-91) |
+| `KB_SEED` | migrate (compose only) | no | `dev` | `dev` loads `db/seed/dev_seed.sql` (draft rows only) once; `none` loads nothing. Approved-KB loader pending (YAA-59) |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | none | — | — | Reserved, unused (ADR-0007) |
