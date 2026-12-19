@@ -351,7 +351,7 @@ function pickAlts(main,rank,wide){const mm=KB.careers[main].m,rest=rank.filter(x
 
 /* ---- the report ---- */
 const stepsFor=(cid,stage)=>(KB.steps[cid]||[]).filter(s=>!(stage===2&&s.ty==='12th'));
-function renderStep(s){let t;if(s.ty==='skills'&&s.ids.length)t='Build these skills: '+s.ids.map(nm).join(', ')+'.';else t=withExl(s.t);
+function renderStep(s){if(s.ty==='entrance'&&s.ex.length){const n=s.ex.map(nm);return{title:'Entrance exam',text:'Prepare for '+(n.length>1?n.slice(0,-1).join(', ')+' or '+n[n.length-1]:n[0])+'. '+EXL}}let t;if(s.ty==='skills'&&s.ids.length)t='Build these skills: '+s.ids.map(nm).join(', ')+'.';else t=withExl(s.t);
   if(s.ty!=='skills'&&s.ex.length&&!/official website for this year/.test(t))t+=' '+EXL;return{title:s.title,text:t}}
 function shortSteps(cid,stage){const want=['entrance','course','during_study','first_job'];const all=stepsFor(cid,stage);return all.filter(s=>want.includes(s.ty)).slice(0,4).map(renderStep)}
 function ageNote(cid,p){const c=KB.careers[cid],cf=conflicts(c,p);if(!cf.length||c.y==null)return null;return'This is a long route: about '+c.y+' years before you earn.'}
@@ -612,7 +612,7 @@ function loadPersona(key,stageForce){const P=PERSONAS[key];S=fresh();S.persona=k
   S.idea=P.ans.C3&&P.ans.C3!=='Not sure yet'?ideaFromText(P.ans.C3):null;S.asked=Object.keys(S.ans).length+1;
   S.log=[['bot','Hi! First, where are you right now in your studies?'],['me',STAGENAME[P.stage]],['bot','(answers filled in for '+P.name+')']]}
 function startPersona(key){loadPersona(key);confirmRound()}
-function personaFull(key){loadPersona(key);const p=personaInput(key);S.quiz=p.quiz;S.tbRes=p.tb;S.rcRes=p.rc;showReport(true)}
+function personaFull(key,over){loadPersona(key);if(over&&over.ans){Object.assign(S.ans,over.ans);S.idea=S.ans.C3&&S.ans.C3!=='Not sure yet'?ideaFromText(S.ans.C3):null}const p=personaInput(key,over);S.quiz=p.quiz;S.tbRes=p.tb;S.rcRes=p.rc;showReport(true)}
 const PERSONA_QUIZ=key=>quizVec(PERSONAS[key].levels,PERSONAS[key].str);
 function chatDemo(stage){const k=stage===1?'divya':'arjun';if(stage<3){loadPersona(k);scr({label:'Part 1 of 5 · About you',prog:S.asked/12*20,code:true});replayLog();renderWhy('chat');setTimeout(nextQ,100)}else{startChat({force:true});S.stage=stage;S.ans={C1:STAGENAME[stage],C2:stage===3?'B.Sc Computer Science':'B.Com',C3:'Not sure yet'};S.asked=3;scr({label:'Part 1 of 5 · About you',prog:15,code:true});replayLog();setTimeout(nextQ,100)}}
 function tapDemo(){chatDemo(1);S.tapAll=true;F.innerHTML=''}
@@ -684,19 +684,19 @@ function reportBody(r,opts={}){
   if(opts.r2)c.append(h('div',{class:'note noprint'},h('span',{class:'pill r2'},'Coming in Release 2'),' Sample report. College stages are not in Release 1.'));
   c.append(rvnote('Content status: all '+Object.keys(KB.careers).length+' careers are drafts waiting for our team’s fact check. No row is approved yet.'));
   c.append(h('h1',{style:'font-size:24px'},'Your path'));
-  const part=(n,t,...k)=>c.append(h('h2',{class:'s'},n+'. '+t),...k);
-  part(1,'About you',h('ul',{style:'margin:0;padding-left:20px'},...r.about.map(x=>h('li',{},x))));
-  part(2,'What you enjoy',...r.top.map(x=>h('div',{class:'sc'},h('b',{},x.name),h('div',{class:'bar'},h('i',{style:'width:'+x.score+'%'})),h('span',{},x.score))),r.wide?h('p',{style:'font-size:14px;margin:6px 0'},'Your interests are wide. Many areas appeal to you, so the pathways below come from different areas.'):null,r.worth.length?h('p',{style:'font-size:14px;margin:6px 0'},'Worth exploring: '+r.worth.join(' and ')+'. You have not tried '+(r.worth.length>1?'these':'this')+' yet, so it is too early to say.'):null);
-  if(r.idea)part(3,'Your career idea, checked',h('div',{class:'card',style:'margin:4px 0'},h('span',{class:'pill w'},r.idea.fit),...r.idea.lines.map(l=>h('p',{style:'margin:6px 0 0'},l))));
-  c.append(h('div',{class:'brk'},'— end of phone screen 1 —'));
+  let pn=0;const part=(t,...k)=>c.append(h('h2',{class:'s'},(++pn)+'. '+t),...k.filter(x=>x!=null&&x!==false));
+  part('About you',h('ul',{style:'margin:0;padding-left:20px'},...r.about.map(x=>h('li',{},x))));
+  part('What you enjoy',...r.top.map(x=>h('div',{class:'sc'},h('b',{},x.name),h('div',{class:'bar'},h('i',{style:'width:'+x.score+'%'})),h('span',{},x.score))),r.wide?h('p',{style:'font-size:14px;margin:6px 0'},'Your interests are wide. Many areas appeal to you, so the pathways below come from different areas.'):null,r.worth.length?h('p',{style:'font-size:14px;margin:6px 0'},'Worth exploring: '+r.worth.join(' and ')+'. You have not tried '+(r.worth.length>1?'these':'this')+' yet, so it is too early to say.'):null);
+  if(r.idea)part('Your career idea, checked',h('div',{class:'card',style:'margin:4px 0'},h('span',{class:'pill w'},r.idea.fit),...r.idea.lines.map(l=>h('p',{style:'margin:6px 0 0'},l))));
+  c.append(h('div',{class:'brk rv'},'— end of phone screen 1 —'));
   const stepEl=s=>{const t=s.text.replace(EXL,'').trim();return h('li',{},h('b',{},s.title?s.title+': ':''),t,s.text.includes(EXL)?h('span',{class:'dates'},EXL):null)};
-  part(4,'Main pathway: '+r.main.title,h('ol',{class:'steps'},...r.main.steps.map(stepEl)),r.main.note?h('p',{class:'lnote'},r.main.note):null,r.main.rcNote?h('p',{class:'lnote'},r.main.rcNote):null);
+  part('Main pathway: '+r.main.title,h('ol',{class:'steps'},...r.main.steps.map(stepEl)),r.main.note?h('p',{class:'lnote'},r.main.note):null,r.main.rcNote?h('p',{class:'lnote'},r.main.rcNote):null);
   if(r.later)c.append(h('p',{style:'font-size:14px'},h('b',{},'Later option: '),r.later));
   if(r.sem)c.append(h('h3',{style:'margin:10px 0 2px'},'Semester plan'),h('table',{},...r.sem.map(([a,b])=>h('tr',{},h('th',{},a),h('td',{},b)))),h('h3',{style:'margin:10px 0 2px'},'Kinds of internship to look for'),h('ul',{style:'margin:0;padding-left:20px'},...r.intern.map(x=>h('li',{},x))));
-  c.append(h('div',{class:'brk'},'— end of phone screen 2 —'));
-  part(5,'Two other pathways',...r.alts.map(a=>h('div',{class:'card',style:'margin:6px 0'},h('h3',{},a.title,' ',h('span',{class:'pill'},AN[a.area])),h('ol',{class:'steps'},...a.steps.map(stepEl)),a.note?h('p',{class:'lnote'},a.note):null)));
-  part(6,'Your next 3 months',h('ol',{class:'steps'},...r.next.map(x=>h('li',{},x.replace(EXL,'').trim(),x.includes(EXL)?h('span',{class:'dates'},EXL):null))),h('div',{style:'font-size:14px;color:var(--mut)'},...r.worries.map(w=>h('div',{},'• '+w))));
-  part(7,'Talk it over',h('ul',{style:'margin:0;padding-left:20px'},...r.talk.map(x=>h('li',{},x))));
+  c.append(h('div',{class:'brk rv'},'— end of phone screen 2 —'));
+  part('Two other pathways',...r.alts.map(a=>h('div',{class:'card',style:'margin:6px 0'},h('h3',{},a.title,' ',h('span',{class:'pill'},AN[a.area])),h('ol',{class:'steps'},...a.steps.map(stepEl)),a.note?h('p',{class:'lnote'},a.note):null)));
+  part('Your next 3 months',h('ol',{class:'steps'},...r.next.map(x=>h('li',{},x.replace(EXL,'').trim(),x.includes(EXL)?h('span',{class:'dates'},EXL):null))),h('div',{style:'font-size:14px;color:var(--mut)'},...r.worries.map(w=>h('div',{},'• '+w))));
+  part('Talk it over',h('ul',{style:'margin:0;padding-left:20px'},...r.talk.map(x=>h('li',{},x))));
   if(r.qs&&r.qs.length)c.append(h('h2',{class:'s'},'Your questions'),...r.qs.map(([q,a])=>h('div',{style:'font-size:14px;margin:4px 0'},h('b',{},q+' '),a.replace(EXL,'').trim(),a.includes(EXL)?h('span',{class:'dates'},EXL):null)));
   c.append(h('p',{class:'lnote',style:'margin-top:14px'},'Facts come from our checked knowledge base. Exam dates change every year, so always check the official website. These are ideas to explore, not predictions.'));
   return c}
