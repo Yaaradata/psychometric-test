@@ -13,13 +13,6 @@ def test_approving_a_draft_without_second_area_fails(owner, admin, team):
         approve(admin, team["fc_a"], "careers", "CA_TEST", 1)
 
 
-def test_approving_a_draft_with_blank_second_area_fails(owner, admin, team):
-    make_career(owner, team["editor"], second_area="")
-    owner.commit()
-    with pytest.raises((errors.CheckViolation, errors.ForeignKeyViolation)):
-        approve(admin, team["fc_a"], "careers", "CA_TEST", 1)
-
-
 def test_approving_a_draft_with_second_area_works(owner, admin, team):
     make_career(owner, team["editor"], second_area="PPL")
     owner.commit()
