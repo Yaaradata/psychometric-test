@@ -56,7 +56,7 @@ console.log('\n== 4b. Wording across all careers (a/an, capitals, acronyms)');
 {let n=0;const bad=[];
  for(const cid of Object.keys(KB.careers))for(const st of[1,2])for(const t of Engine.textFor(cid,st)){n++;const iss=[];
   for(const m of t.matchAll(/\b([Aa]n?) (\S+)/g)){const w=m[2].replace(/^[("']+/,'');if(/^\d/.test(w))continue;const acr=/^[A-Z]{2,}|^[A-Z]\.|^[A-Z][A-Za-z.]*[A-Z]/.test(w);const v=acr?'AEFHILMNORSX'.includes(w[0]):(/^(uni|use|usu|uti|eu|one|once)/i.test(w)?false:/^(hour|honest|honour|heir)/i.test(w)?true:/^[aeiou]/i.test(w));if((m[1].toLowerCase()==='an')!==v)iss.push('article "'+m[0]+'"')}
-  if(/\((?:mbbs|bds|po|upsc)\)/.test(t))iss.push('lowercase acronym in brackets');if(/Plan for this step|entrance step|; /.test(t))iss.push('repeating or raw entrance wording');if(/\b(ux|ui|hr|sql|gst|cad|ngo|upsc|tnpsc)\b/.test(t))iss.push('lowercase acronym');
+  if(/\((?:mbbs|bds|po|upsc)\)/.test(t))iss.push('lowercase acronym in brackets');{const m=t.match(/^([^:]+): (.*)$/);if(m&&m[2].toLowerCase().startsWith(m[1].toLowerCase()))iss.push('title repeated in the text')}if(/Plan for this step|entrance step|; /.test(t))iss.push('repeating or raw entrance wording');if(/\b(ux|ui|hr|sql|gst|cad|ngo|upsc|tnpsc)\b/.test(t))iss.push('lowercase acronym');
   {const tt=t.replace(/for example: .*$/,'for example: X'),body=tt.replace(/^[^:.]{1,40}: /,'');if(/^[a-z]/.test(body)||/(?<![A-Z])[.!?] [a-z]/.test(body))iss.push('lowercase sentence start')}
   if(iss.length)bad.push(cid+' stage '+st+': '+iss.join('; ')+' | '+t.slice(0,100))}
  line(bad.length===0,n+' rendered texts for '+Object.keys(KB.careers).length+' careers x 2 stages: '+bad.length+' wording problems'+(bad.length?'\n   '+bad.slice(0,8).join('\n   '):''));

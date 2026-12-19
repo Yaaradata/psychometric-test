@@ -351,7 +351,7 @@ function pickAlts(main,rank,wide){const mm=KB.careers[main].m,rest=rank.filter(x
 
 /* ---- the report ---- */
 const stepsFor=(cid,stage)=>(KB.steps[cid]||[]).filter(s=>!(stage===2&&s.ty==='12th'));
-function renderStep(s){if(s.ty==='entrance'&&s.ex.length){const n=s.ex.map(nm);return{title:'Entrance exam',text:'Prepare for '+(n.length>1?n.slice(0,-1).join(', ')+' or '+n[n.length-1]:n[0])+'. '+EXL}}let t;if(s.ty==='skills'&&s.ids.length)t='Build these skills: '+s.ids.map(nm).join(', ')+'.';else t=withExl(s.t);
+function renderStep(s){if(s.ty==='entrance'&&s.ex.length){const n=s.ex.map(nm);return{title:'Entrance exam',text:'Prepare for '+(n.length>1?n.slice(0,-1).join(', ')+' or '+n[n.length-1]:n[0])+'. '+EXL}}let t;if(s.ty==='skills'&&s.ids.length)t=s.ids.map(nm).join(', ')+'.';else t=withExl(s.t);
   if(s.ty!=='skills'&&s.ex.length&&!/official website for this year/.test(t))t+=' '+EXL;return{title:s.title,text:t}}
 function shortSteps(cid,stage){const want=['entrance','course','during_study','first_job'];const all=stepsFor(cid,stage);return all.filter(s=>want.includes(s.ty)).slice(0,4).map(renderStep)}
 function ageNote(cid,p){const c=KB.careers[cid],cf=conflicts(c,p);if(!cf.length||c.y==null)return null;return'This is a long route: about '+c.y+' years before you earn.'}
