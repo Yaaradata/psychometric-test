@@ -14,3 +14,16 @@ confirm each fact, then set `checked_on`, `checked_by` and `source_url_opened=ye
 placeholders until the official DGE group list is confirmed.
 
 Regenerate: `python3 -I content/tools/build_wave1.py` (edit `content/tools/data_wave1.py`).
+
+## How `second_area` is set (rule, updated for YAA-39)
+
+Areas are the 10 codes in the framework (BLD, COD, SCI, HLT, PPL, CRT, BIZ, NUM, GOV, NAT).
+A career gets a `second_area` only when **both** are true:
+1. Work of that area's kind (see "The kind of work" in `docs/brief/framework.md`) is a named, recurring part of the day in `what_the_work_is` or `a_day_in_the_job`, not a one-off or a side effect.
+2. It is a different kind of work from the main area, not another way of saying the main area.
+
+Rules of thumb: one second area only (pick the strongest if several); leave it empty when nothing qualifies.
+Supervising or managing workers, meeting clients, working in a team, and using CAD or software do **not** count: they match no area on their own.
+The decision uses the career text and the framework definitions only, never a persona or a ranking result.
+Careers left empty are not weaker careers. If the ranking gives a bonus for a second area, empty-second-area careers are scored lower by the formula, not by the data. The ranking may need to normalise for this.
+Fact checker: confirm each second_area against the official source when you open it.

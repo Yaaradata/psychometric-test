@@ -224,3 +224,18 @@ def _fix(cid,yrs):
         if x[0]==cid: C[i]=x[:8]+(yrs,)+x[9:]
 _fix("CA_CA","4.5 years including practical training")
 _fix("CA_COMPANY_SEC","5 years including practical training")
+
+# ===== second_area review (YAA-39 follow-up). Rule is in content/README.md =====
+# career_id: (new second_area, reason). Only rows that change are listed.
+AREA2={
+"CA_DENTIST":("PPL","Day text: advises patients on oral care, same pattern as Doctor (PPL)."),
+"CA_PHYSIO":("PPL","Day text: plans exercises and guides therapy sessions, which is coaching people."),
+"CA_PHARMACIST":("PPL","Was SCI, but no lab or experiment work in the day text. Counsels patients (PPL)."),
+"CA_STATISTICIAN":("COD","Was NUM. Day text: analyses data with software (COD)."),
+"CA_HR_EXEC":("NUM","Was BIZ. Day text: schedules interviews, keeps records (NUM). No selling or persuading."),
+"CA_JOURNALIST":("","Was GOV. Day text has no public service, rules or justice work. Left empty."),
+"CA_BANK_PO":("BIZ","Was GOV. Day text: processes loans, meets targets (BIZ)."),
+"CA_COMPUTER_OPERATOR":("NUM","Was BIZ. Day text: data entry, documents, spreadsheets, records (NUM)."),
+}
+for _i,_x in enumerate(C):
+    if _x[0] in AREA2: C[_i]=_x[:3]+(AREA2[_x[0]][0],)+_x[4:]
