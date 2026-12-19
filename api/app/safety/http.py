@@ -1,0 +1,185 @@
+"""Request safety middleware (pure ASGI). Order of checks, cheapest and most hiding first:
+
+1. request id, client IP (C8: one trusted proxy hop)
+2. `X-Session` refused when APP_ENV=prod (C14)
+3. `/api/admin/*` is 404 outside ADMIN_ALLOWED_CIDRS (C7)
+4. non-GET needs `Origin == PUBLIC_ORIGIN` (C8); student writes with a body must be JSON
+5. body size limit (C5): 16 KB student, MAX_IMPORT_BYTES admin
+Then one redacted JSON log line and one OpenTelemetry span per request (C9).
+"""
+
+from __future__ import annotations
+
+import ipaddress
+import logging
+import time
+import uuid
+from typing import Any
+
+from opentelemetry import trace
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from app.config import IPNetwork, Settings
+from app.safety.errors import error_response
+from app.safety.logging import ACCESS_LOGGER, ERROR_LOGGER
+
+_SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+_tracer = trace.get_tracer("career-guide-api")
+_access = logging.getLogger(ACCESS_LOGGER)
+_error = logging.getLogger(ERROR_LOGGER)
+
+
+def _header(scope: Scope, name: bytes) -> str | None:
+    for k, v in scope["headers"]:
+        if k == name:
+            return str(v.decode("latin-1"))
+    return None
+
+
+def _parse_ip(value: str | None) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    try:
+        return ipaddress.ip_address(value.strip()) if value else None
+    except ValueError:
+        return None
+
+
+def client_ip(
+    scope: Scope, trusted: list[IPNetwork]
+) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    """Socket peer, or one hop of X-Forwarded-For only when the peer is the trusted proxy.
+
+    The proxy overwrites the header, so its last entry is the one it added. Anything the
+    client sent earlier in the chain is ignored.
+    """
+    peer_host = scope["client"][0] if scope.get("client") else None
+    peer = _parse_ip(peer_host)
+    if peer is not None and any(peer in net for net in trusted):
+        xff = _header(scope, b"x-forwarded-for")
+        hop = _parse_ip(xff.split(",")[-1]) if xff else None
+        if hop is not None:
+            return hop
+    return peer
+
+
+class RequestSafetyMiddleware:
+    def __init__(self, app: ASGIApp, settings: Settings) -> None:
+        self.app = app
+        self.s = settings
+        self.admin_nets = settings.admin_networks()
+        self.trusted = settings.trusted_proxy_networks()
+        self.origin = settings.public_origin.rstrip("/")
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        rid = uuid.uuid4().hex
+        scope.setdefault("state", {})["request_id"] = rid
+        start = time.perf_counter()
+        method: str = scope["method"]
+        path: str = scope["path"]  # no query string
+        status = 500
+        started = False
+
+        async def send_wrapper(message: Message) -> None:
+            nonlocal status, started
+            if message["type"] == "http.response.start":
+                status = message["status"]
+                started = True
+                message.setdefault("headers", []).append((b"x-request-id", rid.encode()))
+            await send(message)
+
+        with _tracer.start_as_current_span("http.request") as span:
+            span.set_attribute("http.request.method", method)
+            span.set_attribute("url.path", path)
+            span.set_attribute("request.id", rid)
+            try:
+                early = self._check(scope, rid)
+                if early is not None:
+                    await early(scope, receive, send_wrapper)
+                else:
+                    body_receive = await self._limited_receive(scope, receive, send_wrapper, rid)
+                    if body_receive is not None:
+                        await self.app(scope, body_receive, send_wrapper)
+            except Exception as exc:  # noqa: BLE001 - last line of defence; logged by type only
+                _error.error(
+                    "unhandled error",
+                    extra={"fields": {"request_id": rid, "exc_type": type(exc).__name__}},
+                )
+                if not started:
+                    await error_response(500, "INTERNAL", rid)(scope, receive, send_wrapper)
+            span.set_attribute("http.response.status_code", status)
+            _access.info(
+                "request",
+                extra={
+                    "fields": {
+                        "method": method,
+                        "path": path,
+                        "status": status,
+                        "duration_ms": round((time.perf_counter() - start) * 1000, 1),
+                        "request_id": rid,
+                    }
+                },
+            )
+
+    def _check(self, scope: Scope, rid: str) -> Any:
+        method: str = scope["method"]
+        path: str = scope["path"]
+        if self.s.app_env == "prod" and _header(scope, b"x-session") is not None:
+            return error_response(401, "UNAUTHENTICATED", rid)  # C14
+        if path == "/api/admin" or path.startswith("/api/admin/"):
+            ip = client_ip(scope, self.trusted)
+            if ip is None or not any(ip in net for net in self.admin_nets):
+                return error_response(404, "NOT_FOUND", rid)  # C7: same as an unknown route
+        if method not in _SAFE_METHODS:
+            origin = _header(scope, b"origin")
+            if origin is None or origin.rstrip("/") != self.origin:
+                return error_response(403, "ORIGIN_REJECTED", rid)
+        return None
+
+    async def _limited_receive(
+        self, scope: Scope, receive: Receive, send: Send, rid: str
+    ) -> Receive | None:
+        """Read the body up to the limit, then replay it. Returns None if a response was sent."""
+        method: str = scope["method"]
+        if method in _SAFE_METHODS:
+            return receive
+        is_admin = scope["path"].startswith("/api/admin")
+        limit = self.s.max_import_bytes if is_admin else self.s.max_student_body_bytes
+        declared = _header(scope, b"content-length")
+        too_large = error_response(413, "PAYLOAD_TOO_LARGE", rid)
+        if declared is not None and declared.isdigit() and int(declared) > limit:
+            await too_large(scope, receive, send)
+            return None
+        chunks: list[bytes] = []
+        total = 0
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return receive
+            body = message.get("body", b"")
+            total += len(body)
+            if total > limit:
+                await too_large(scope, receive, send)
+                return None
+            chunks.append(body)
+            if not message.get("more_body", False):
+                break
+        data = b"".join(chunks)
+        if not is_admin and data:
+            ctype = (_header(scope, b"content-type") or "").split(";")[0].strip().lower()
+            if ctype != "application/json":
+                await error_response(422, "VALIDATION_ERROR", rid, {"fields": []})(
+                    scope, receive, send
+                )
+                return None
+        sent = False
+
+        async def replay() -> Message:
+            nonlocal sent
+            if not sent:
+                sent = True
+                return {"type": "http.request", "body": data, "more_body": False}
+            return await receive()
+
+        return replay

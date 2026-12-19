@@ -6,6 +6,7 @@ secret stops startup with a validation error that names the variable, not its va
 
 from __future__ import annotations
 
+import ipaddress
 from functools import lru_cache
 from typing import Literal
 
@@ -53,7 +54,31 @@ class Settings(BaseSettings):
         # C14: COOKIE_SECURE=false only when the web port is bound to localhost.
         if not self.cookie_secure and self.web_bind_host not in _LOCALHOST:
             raise ValueError("COOKIE_SECURE=false is only allowed when WEB_BIND_HOST is localhost")
+        # C7/C8: bad network settings stop startup rather than silently opening admin routes.
+        self.admin_networks()
+        self.trusted_proxy_networks()
         return self
+
+    def admin_networks(self) -> list[IPNetwork]:
+        return _parse_networks(self.admin_allowed_cidrs, "ADMIN_ALLOWED_CIDRS")
+
+    def trusted_proxy_networks(self) -> list[IPNetwork]:
+        return _parse_networks(self.trusted_proxy, "TRUSTED_PROXY")
+
+
+IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
+
+
+def _parse_networks(value: str, name: str) -> list[IPNetwork]:
+    out: list[IPNetwork] = []
+    for part in (p.strip() for p in value.split(",")):
+        if not part:
+            continue
+        try:
+            out.append(ipaddress.ip_network(part, strict=False))
+        except ValueError:
+            raise ValueError(f"{name} must be a comma-separated list of IPs or CIDRs") from None
+    return out
 
 
 @lru_cache
