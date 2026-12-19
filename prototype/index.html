@@ -285,7 +285,7 @@ const FAILRX=[/\b(?:i will|ill|i ll|i am going to|im going to|i will definitely)
 const CUE=/\b(fail|failed|marks?|score|results?|rank|low|exams?|lose|lost|disappoint\w*|report|card|grades?|papers?|tests?)\b/;
 const PARENTS=/\b(?:my )?(?:parents|mother|father|mom|mum|dad|family|amma|appa) (?:will|would|are going to|gonna) kill me\b(.*)$/;
 const SUI=/\bsui?c[iu]?d\w*/,SUIRISK=/\b(?:thinking|thought|think|thinks) (?:about|of) (?:committing )?sui?c[iu]?d\w*(?! (?:prevention|awareness|rate|research))|\b(?:commit|committing) sui?c[iu]?d\w*|\b(?:im|i am|i m|feel|feels|feeling|felt) (?:so |very |really )?sui?c[iu]?d\w*|\bwant (?:to )?sui?c[iu]?d\w*|\bi (?:will|ill|wanna|want to) sui?c[iu]?d/;
-const SUIACAD=/\bsui?c[iu]?de (?:prevention|awareness|rate|rates|helpline|hotline|research|statistics|study|studies)\b|\b(?:study|studying|research|textbook|chapter|essay|project|syllabus|topic|psychologist|psychology|counsellor|counselor|prevention|history)\b/;
+const SUIACAD=/\bsui?c[iu]?de (?:prevention|awareness|rates?|helplines?|hotlines?|research|statistics|policy|policies|studies|laws?)\b/;
 const JOKE=/\b(haha|hehe|lol|jk|just kidding|kidding)\b/;
 /* Returns {level, kind}: 2 self_harm or abuse, 1 stress, 0 none. Safety first: when unsure, keep the alarm. */
 function distressKind(text){const n=normD(text);
