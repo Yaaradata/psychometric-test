@@ -26,3 +26,5 @@ FR-40 and AC-40 require that the same answers always give the same pathway (100%
 ## Alternatives
 - AI ranking of careers: rejected (non-deterministic, unexplainable).
 - A builder reading live tables directly: rejected (it breaks replay after KB edits).
+
+Amended 19 Dec 2026 (YAA-52): every live career has a second area (`second_area`, different from `main_area`). The CSV loader stops with a clear message if a second area is blank, e.g. "careers.csv: second_area is blank for CA_DOCTOR. Every career needs a second area." Migration 0008 is the DB backstop. The rank score and the tie rule are unchanged, and there is no special scoring for a missing second area (the alternative of scoring it as main + 0.5 × main was rejected).
