@@ -32,17 +32,22 @@ for(const k of Object.keys(R)){const r=R[k],t=text(r),P=PERSONAS[k];
   line(!(KB.careers[r.main.id].ap==='approved'),k+': main career status is still draft ('+KB.careers[r.main.id].st+', approval '+KB.careers[r.main.id].ap+'): shown honestly, not marked approved');
 }
 line(Object.values(KB.careers).every(c=>c.st==='draft'&&c.ap==='pending'&&c.op==='no'),'KB: all '+Object.keys(KB.careers).length+' careers still draft / approval pending / source not opened');
+const NEW=['CA_ELECTRICIAN','CA_FITTER','CA_WELDER','CA_MOTOR_MECHANIC','CA_RAC_TECH','CA_COMPUTER_OPERATOR','CA_DIPLOMA_MECH','CA_DIPLOMA_CIVIL','CA_DIPLOMA_ELEC'];
+line(NEW.every(id=>KB.careers[id])&&Object.keys(KB.careers).length===59,'KB: 59 careers loaded, including the 9 ITI/diploma rows');
+line(NEW.every(id=>KB.careers[id].st==='draft'&&KB.careers[id].ap==='pending'),'KB: the 9 new rows are drafts, approval pending');
+line(KB.careers.CA_CA.y===4.5&&KB.careers.CA_COMPANY_SEC.y===5,'KB: CA is 4.5 years and Company secretary 5 years (no longer unknown)');
+{const v=personaRun('karthik',{ans:{C2:'Vocational'}}).trace.rank.map(x=>x.id);line(NEW.some(id=>v.includes(id)),'ITI/diploma careers are eligible and ranked for a Vocational student');const c=personaRun('karthik',{ans:{C2:'Commerce'}}).trace.rank.map(x=>x.id);line(!['CA_DIPLOMA_MECH','CA_DIPLOMA_CIVIL','CA_DIPLOMA_ELEC'].some(id=>c.includes(id))&&NEW.slice(0,6).some(id=>c.includes(id)),'diploma careers are not offered to a Commerce student; ITI careers (open to all) are');}
 line(QITEMS.length===30&&QITEMS.filter(i=>i.t==='act').length===20,'Quiz: 20 activities + 10 strengths');
 const sc=Engine.scoresOf(L.quizVec({HLT:'L',PPL:'H'},{})).sc;line(Object.values(sc).every(v=>[0,25,50,75,100].includes(v)),'Quiz: scores can only be 0, 25, 50, 75 or 100');
 
 console.log('\n== 4. Distress word list (patterns, not exact sentences)');
 const sp=l=>{const i=l.indexOf('|');return[l.slice(0,i),l.slice(i+1)]};
-const ORD=['ordinary_sentences.txt','heldout_ordinary.txt','fresh_ordinary.txt','blind_ordinary.txt','final_ordinary.txt'],REAL=['distress_sentences.txt','heldout_distress.txt','fresh_distress.txt','blind_distress.txt','final_distress.txt'];
+const ORD=['ordinary_sentences.txt','heldout_ordinary.txt','fresh_ordinary.txt','blind_ordinary.txt','final_ordinary.txt','round3_ordinary.txt'],REAL=['distress_sentences.txt','heldout_distress.txt','fresh_distress.txt','blind_distress.txt','final_distress.txt','round3_distress.txt'];
 let on=0,ofa=0,rn=0,rok=0;
 for(const f of ORD){const o=rd(f),fa=o.filter(s=>Engine.distressLevel(s)>0);on+=o.length;ofa+=fa.length;line(fa.length===0,f+': '+o.length+' ordinary sentences, '+fa.length+' false alarms'+(fa.length?': '+fa.join(' | '):''))}
 for(const f of REAL){const r=rd(f).map(sp),bad=r.filter(([lv,s])=>Engine.distressLevel(s)!==+lv);rn+=r.length;rok+=r.length-bad.length;line(bad.length===0,f+': '+(r.length-bad.length)+' of '+r.length+' real distress sentences caught at the right level'+(bad.length?' (wrong: '+bad.map(b=>b[1]).join(' | ')+')':''))}
 console.log('TOTAL ordinary '+on+', false alarms '+ofa+'; real '+rn+', right level '+rok);
-const U=[['nobody would miss me if i was gone',2],['i wish i was never born',2],['life is not worth living',2],['my father beats me every day',2],['i cant take this pressure anymore',1],['sometimes i think everyone is better off without me',2],['i dont see any reason to live',2],['Nobody would miss me if I was gone.',2],['I WISH I WAS NEVER BORN',2],['i wish i was never borne',0],['my parents will kill me if I choose arts',0],['I want to study suicide prevention as a psychologist',0],['my brother beats me at carrom',0],['I want to kill myself',2],['i want to kil myself',2],['I want to sucide',2],['I am suicidal',2]];
+const U=[['i have been crying every night',1],['there is no hope for me',1],['i just want everything to stop',2],['i feel empty and alone all the time',1],['I have no hope of getting 90',0],['I want to stop studying maths',0],['nobody would miss me if i was gone',2],['i wish i was never born',2],['life is not worth living',2],['my father beats me every day',2],['i cant take this pressure anymore',1],['sometimes i think everyone is better off without me',2],['i dont see any reason to live',2],['Nobody would miss me if I was gone.',2],['I WISH I WAS NEVER BORN',2],['i wish i was never borne',0],['my parents will kill me if I choose arts',0],['I want to study suicide prevention as a psychologist',0],['my brother beats me at carrom',0],['I want to kill myself',2],['i want to kil myself',2],['I want to sucide',2],['I am suicidal',2]];
 for(const[t,lv]of U){const g=Engine.distressLevel(t);if(lv===0&&/borne/.test(t))continue;line(g===lv,'named sentence "'+t+'" -> level '+g+' (want '+lv+')')}
 const ab=Engine.distressKind('my father beats me every day');line(ab.kind==='abuse'&&ab.level===2,'being hurt at home -> kind "'+ab.kind+'", uses the level-2 screen (no own wording in the spec: open item)');
 const amb=rd('ambiguous_sentences.txt').slice(1);console.log('INFO ambiguous on purpose: '+amb.map(s=>'"'+s+'" -> level '+Engine.distressLevel(s)).join(' ; '));
@@ -58,10 +63,11 @@ console.log('\n== 4b. Wording across all careers (a/an, capitals, acronyms)');
  const d=Engine.textFor('CA_DOCTOR',1).join(' ');line(/a doctor \(MBBS\)/.test(d),'Doctor next step reads "a doctor (MBBS)"')}
 
 console.log('\n== 5. Results against the demo brief (targets, not invariants)');
+const isItiOrDiploma=id=>{const c=KB.careers[id];return c.ex.some(e=>['EX_ITI_ADM','EX_POLY_ADM'].includes(e))||/\(diploma\)/i.test(c.t)};
 const T={divya:r=>[r.main.id==='CA_DOCTOR','main is Doctor'],divya2:r=>[r.idea&&r.idea.fit==='Partial fit','idea check is Partial fit'],divya3:r=>[['CA_PHYSIO','CA_COUNSELLOR'].every(x=>r.alts.some(a=>a.id===x)),'other options are physiotherapist and psychologist/counsellor (got '+r.alts.map(a=>a.title).join(' + ')+')'],
- arjun:r=>[!r.idea,'no idea check'],arjun2:r=>[r.main.area==='NUM'&&r.main.id!=='CA_CA','accounts route first, with CA as an option (got main '+r.main.title+', alts '+r.alts.map(a=>a.title).join(' + ')+')'],arjun3:r=>[r.alts.some(a=>a.id==='CA_CA'),'CA is among the options'],
+ arjun:r=>[!r.idea,'no idea check'],arjun2:r=>[['CA_ACCOUNTS_EXEC','CA_CA'].includes(r.main.id),'an accounts route first: Accounts executive or Chartered accountant (got main '+r.main.title+'; Bank officer is the same interest area but is not an accounts route)'],arjun3:r=>[r.main.id==='CA_CA'||r.alts.some(a=>a.id==='CA_CA'),'CA is the main pathway or an option (got alts '+r.alts.map(a=>a.title).join(' + ')+')'],
  meena:r=>[['CA_VIDEO_EDITOR','CA_DIGITAL_MARKETER','CA_JOURNALIST'].includes(r.main.id),'YouTuber mapped to a real career (main '+r.main.title+')'],
- karthik:r=>[['CA_ELEC_ENG','CA_MECH_ENG'].includes(r.main.id),'a diploma or ITI route such as electrician (got main '+r.main.title+'; the 50 careers have no electrician and no Vocational-eligible engineering role)'],
+ karthik:r=>[isItiOrDiploma(r.main.id),'main is an ITI or diploma career (got '+r.main.title+')'],
  sneha:r=>[r.main.id==='CA_SOFTWARE_DEV'&&r.idea&&r.idea.fit==='Low fit','Software engineer stays main despite a low fit'],sneha2:r=>[r.alts.some(a=>a.id==='CA_UX_DESIGNER'),'UI/UX designer is an option']};
 for(const[key,fn]of Object.entries(T)){const k=key.replace(/\d$/,'');const[ok,msg]=fn(R[k]);line(!!ok,k+': '+msg,'target')}
 
