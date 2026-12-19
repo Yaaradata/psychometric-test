@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROTOTYPE · Vazhi career guide (student flow)</title>
+<style>
+:root{--ink:#17172B;--mut:#5B5B72;--bg:#F6F5FB;--card:#fff;--pri:#4F46E5;--pri2:#EEF0FF;--acc:#F2A93B;--line:#DCDAE8;--line2:#E4E2EF;--warn:#FFF1DB;--warnink:#7A4A00;--bad:#FDE8E4;--ok:#E3F4EA}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Noto Sans Tamil","Segoe UI",sans-serif;color:var(--ink);background:#2b2d3a}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+#shell{display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:16px;flex-wrap:wrap}
+#jump{width:260px;background:#fff;border-radius:14px;padding:12px;font-size:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+#jump h2{font-size:12px;margin:10px 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+#jump button.g{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;font-size:14px}
+#jump button.g:hover{background:var(--pri2)}
+#jump label{display:block;font-size:13px;margin:4px 0}
+#mbtn{display:none;position:fixed;right:10px;bottom:10px;z-index:9;border:0;border-radius:99px;background:#fff;padding:8px 14px;font-weight:600;box-shadow:0 2px 10px #0006}
+#phone{width:390px;max-width:100%;height:844px;max-height:calc(100vh - 32px);background:var(--bg);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 40px #0008;position:relative}
+#phone.wide{width:760px}
+.top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line2);font-weight:700}
+.top .tag{font-size:11px;background:var(--warn);color:var(--warnink);padding:2px 8px;border-radius:99px;letter-spacing:.06em}
+.top .sp{flex:1}
+.top button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;min-height:36px}
+#hdr{padding:10px 20px 4px}
+#hdr .r{display:flex;align-items:center;gap:12px}
+#hdr .back{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+#hdr .lab{font-size:13px;font-weight:600;color:var(--mut);flex:1}
+#hdr .code{font-size:12px;color:var(--mut);background:#fff;border:1px solid var(--line2);border-radius:8px;padding:2px 8px}
+.pbar{height:6px;background:var(--line2);border-radius:3px;overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--pri);border-radius:3px;transition:width .3s}
+#off{display:none;background:#333;color:#fff;font-size:13px;padding:6px 14px;text-align:center}
+body.offline #off{display:block}
+#body{flex:1;overflow:auto;padding:12px 20px 24px}
+#foot{padding:10px 20px;border-top:1px solid var(--line2);background:#fff}
+#foot:empty{display:none}
+.bub{max-width:88%;padding:10px 14px;border-radius:18px;margin:8px 0;animation:in .2s}
+.bot{background:#fff;border:1px solid var(--line2);border-top-left-radius:4px}
+.me{background:var(--pri);color:#fff;margin-left:auto;border-top-right-radius:4px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.opt{min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:500;font-size:15px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+.opt.sel{background:var(--pri);border-color:var(--pri);color:#fff}
+.opt.skip{color:var(--mut);background:transparent;border-style:dashed}
+.opt:disabled{opacity:.6;cursor:default}
+.stack{display:grid;gap:10px}.stack .opt{min-height:56px;font-size:17px;font-weight:600;text-align:center;border-radius:14px}
+.big{display:block;width:100%;min-height:50px;margin:8px 0;border-radius:14px;border:0;background:var(--pri);color:#fff;font-weight:700;padding:10px}
+.big.alt{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
+.big:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:14px 16px;margin:12px 0}
+.card h3{margin:0 0 6px;font-size:16px}
+.note{background:var(--warn);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--warnink);margin:8px 0}
+.note.bad{background:var(--bad);color:#7a2315}.note.ok{background:var(--ok);color:#14502c}
+.pill{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--pri2);color:var(--pri);font-weight:700}
+.pill.r2{background:#ECE4F7;color:#5a3a8a}.pill.w{background:var(--warn);color:var(--warnink)}.pill.g{background:var(--ok);color:#14502c}
+.row{display:flex;gap:8px;align-items:center}.sp{flex:1}
+input[type=text]{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:6px 14px;font:inherit;background:#fff}
+h1{font-size:28px;line-height:1.2;margin:8px 0}h2.s{font-size:18px;margin:16px 0 4px}
+.badge{display:inline-block;background:var(--warn);color:var(--warnink);font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px}
+.sc{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}.sc b{width:140px;font-weight:600}.sc .bar{flex:1}
+.bar{height:10px;background:var(--line2);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
+ol.steps{padding-left:22px;margin:4px 0}ol.steps li{margin:3px 0}
+.tabs{display:flex;gap:6px;overflow:auto;padding-bottom:6px}.tabs .opt{white-space:nowrap;min-height:40px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line2);padding:6px 4px;text-align:left;vertical-align:top}
+.dates{display:block;font-size:12px;color:var(--mut)}
+.brk{border-top:2px dashed var(--line);margin:14px 0 4px;text-align:center;font-size:11px;color:var(--mut)}
+body.nobrk .brk{display:none}
+.toast{position:absolute;left:14px;right:14px;bottom:80px;background:#222;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;z-index:5}
+.dots{display:flex;gap:6px;margin:14px 0}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);animation:p 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes p{50%{background:var(--pri)}}
+@media (max-width:760px){#jump{display:none;position:fixed;z-index:8;inset:10px;width:auto;max-height:none}#jump.open{display:block}#mbtn{display:block}#shell{padding:0}#phone{border-radius:0;max-height:100vh;height:100vh}}
+@media print{body{background:#fff}#jump,#mbtn,.top,#foot,#hdr,#off,.noprint,.brk{display:none!important}#shell{display:block;padding:0}#phone{height:auto;max-height:none;box-shadow:none;width:100%;border-radius:0;background:#fff}#body{overflow:visible;padding:0}.card{break-inside:avoid}}
+</style></head><body>
+<div id="shell">
+<nav id="jump" aria-label="Reviewer menu: jump to a screen">
+<strong>PROTOTYPE · reviewer menu</strong><div style="color:var(--mut);font-size:12px">Made-up data only. This menu is not part of the student app.</div>
+<h2>Student flow (S1–S11)</h2>
+<button class="g" data-go="welcome">S1 · Landing</button>
+<button class="g" data-go="chat">S3 · Chat, AI mode (stage 1)</button>
+<button class="g" data-go="chat2">S3 · Chat, AI mode (stage 2)</button>
+<button class="g" data-go="chat3">S3 · Chat, college sample (R2)</button>
+<button class="g" data-go="chat4">S3 · Chat, final-year sample (R2)</button>
+<button class="g" data-go="tap">S3 · Chat, buttons only</button>
+<button class="g" data-go="confirm">S4 · Confirmation round</button>
+<button class="g" data-go="quiz">S5 · Interest quiz (30 taps)</button>
+<button class="g" data-go="quizend">S5 · Quiz, last items → tie-breaker</button>
+<button class="g" data-go="tb">S6 · Tie-breaker (normal)</button>
+<button class="g" data-go="tbflat">S6 · Tie-breakers (flat, 3 taps)</button>
+<button class="g" data-go="rc">S7 · Reality check</button>
+<button class="g" data-go="build">S8 · Building</button>
+<h2>S9 · Reports</h2>
+<button class="g" data-go="rep:divya">Divya · stage 1</button>
+<button class="g" data-go="rep:arjun">Arjun · stage 2</button>
+<button class="g" data-go="rep:priya">Priya · stage 3 (Release 2 sample)</button>
+<button class="g" data-go="rep:karthi">Karthi · stage 4 (Release 2 sample)</button>
+<button class="g" data-go="print:divya">Print / save as PDF view</button>
+<h2>Support (S2, S10, S11, errors)</h2>
+<button class="g" data-go="resume">S2 · Resume code</button>
+<button class="g" data-go="welcomeback">S11 · Welcome back</button>
+<button class="g" data-go="dis1">S10 · Distress: stress</button>
+<button class="g" data-go="dis2">S10 · Distress: self-harm hints</button>
+<button class="g" data-go="err:ai">Error · AI slow → buttons</button>
+<button class="g" data-go="err:cap">Error · AI call cap → buttons</button>
+<button class="g" data-go="err:report">Error · report writer failed</button>
+<button class="g" data-go="err:expired">Error · 7 days passed</button>
+<button class="g" data-go="err:net">Error · server not reachable</button>
+<h2>Team (A1–A6)</h2>
+<button class="g" data-go="kb">A2/A4 · KB approve queue</button>
+<h2>Settings</h2>
+<label><input type="checkbox" id="r2"> Release 2 on: show stages 3–4 on the first question</label>
+<label><input type="checkbox" id="offl"> Pretend the phone is offline</label>
+<label><input type="checkbox" id="brk" checked> Show "phone screen" markers in reports</label>
+<button class="g" id="selfchk">Run content self-check</button>
+<pre id="chk" style="font-size:11px;white-space:pre-wrap;margin:4px 0"></pre>
+</nav>
+<main id="phone">
+<div class="top"><span>Vazhi</span><span class="tag">PROTOTYPE</span><span class="sp"></span><button id="newbtn">New student</button></div>
+<div id="off" role="status">You are offline. Your answers are saved on this phone and will be sent later.</div>
+<div id="hdr"></div><div id="body" aria-live="polite"></div><div id="foot"></div>
+</main></div>
+<button id="mbtn" aria-label="Reviewer menu">Menu</button>
+<script>
+const $=s=>document.querySelector(s),B=$('#body'),F=$('#foot'),H=$('#hdr'),PH=$('#phone');
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[ev,fn]of Object.entries(v))e.addEventListener(ev,fn);else if(x==='html')e.innerHTML=v;else e.setAttribute(x,v)}k.flat().forEach(c=>c!=null&&e.append(c));return e};
+const BACK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17172B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+const CODE='K7M4QH';
+const fresh=()=>({stage:null,ans:{},order:[],asked:0,studentQs:[],unclear:{},tapAll:false,idea:null,clarityB:null,quiz:[],tb:[],tbWide:false,rc:[],tries:0,log:[]});
+let S=fresh(),cur=null,qi=0;
+
+/* ---------- screen scaffolding ---------- */
+function scr({label='',prog=null,back=null,code=false,wide=false}={}){
+  PH.classList.toggle('wide',wide);B.innerHTML='';F.innerHTML='';H.innerHTML='';B.scrollTop=0;
+  if(label||prog!=null||back){const r=h('div',{class:'r'});if(back)r.append(h('button',{class:'back','aria-label':'Back',html:BACK,on:{click:back}}));r.append(h('div',{class:'lab'},label));if(code)r.append(h('span',{class:'code',title:'Write this down to continue later'},'Code '+CODE));H.append(r);if(prog!=null)H.append(h('div',{class:'pbar',role:'progressbar','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':prog},h('i',{style:'width:'+prog+'%'})))}
+}
+const scroll=()=>setTimeout(()=>B.scrollTo({top:B.scrollHeight,behavior:'smooth'}),30);
+const bot=t=>{B.append(h('div',{class:'bub bot',html:t}));S.log.push(['bot',t]);scroll()};
+const me=t=>{B.append(h('div',{class:'bub me'},t));S.log.push(['me',t]);scroll()};
+function toast(t){const e=h('div',{class:'toast',role:'status'},t);PH.append(e);setTimeout(()=>e.remove(),2400)}
+const chip=(label,cb,cls='')=>h('button',{class:'opt '+cls,on:{click:cb}},label);
+
+/* ---------- data: areas, quiz, tie-breakers (framework.md; counts per tech-spec §6.3) ---------- */
+const AO=['BLD','COD','SCI','HLT','PPL','CRT','BIZ','NUM','GOV','NAT'];
+const AN={BLD:'Build and fix',COD:'Code and data',SCI:'Discover and test',HLT:'Heal and care',PPL:'Teach and support',CRT:'Create and design',BIZ:'Lead and sell',NUM:'Organise and account',GOV:'Serve and protect',NAT:'Grow and nature'};
+const ACT={ // first two activities of each area (approved: 2 per area; framework has 3, the third is not used)
+BLD:['Fix a fan or mixer that stopped working at home','Build a working model for your college project expo'],
+COD:['Build a simple app or website for your college club','Make a spreadsheet that totals a whole class’s marks automatically'],
+SCI:['Test which water filter really removes more impurities','Watch a science video and check whether its claim is true'],
+HLT:['Look after a sick family member and keep track of their medicines','Give first aid to someone who gets hurt at a college event'],
+PPL:['Explain a hard topic to a junior who is struggling','Listen to a friend’s problem and help them think it through'],
+CRT:['Design a poster or Instagram post for a college event','Write a story, article or speech for a competition'],
+BIZ:['Convince local shops to sponsor your college fest','Start a small business selling something online'],
+NUM:['Keep the accounts for a class trip so every rupee is tracked','Help a family shop keep its stock and bills in order'],
+GOV:['Read about a government scheme and explain who can apply','Settle an argument fairly by following the rules'],
+NAT:['Grow vegetables on a terrace or small plot','Take care of cows, goats, poultry or pets']};
+const STR={BLD:'Using tools and understanding how machines work',COD:'Using computers beyond basic apps',SCI:'Science subjects and careful observation',HLT:'Biology, and staying calm when someone is unwell',PPL:'Explaining things and listening to people',CRT:'Drawing, writing or creating content',BIZ:'Talking to new people and convincing them',NUM:'Working with numbers and keeping records',GOV:'Understanding rules and current affairs',NAT:'Knowing about plants, animals or farming'};
+const MIX1=['BLD','HLT','BIZ','COD','CRT','NUM','SCI','PPL','GOV','NAT'],MIX2=['NAT','GOV','SCI','CRT','HLT','COD','NUM','BLD','BIZ','PPL'];
+const QITEMS=[...MIX1.map(a=>({a,t:'act',q:ACT[a][0],id:a+'-1'})),...MIX2.map(a=>({a,t:'act',q:ACT[a][1],id:a+'-2'})),...MIX2.slice().reverse().map(a=>({a,t:'str',q:STR[a],id:'STR-'+a}))];
+const TBX={BLD:'fix the college sound system',COD:'build the event registration app',SCI:'test which water filter works best',HLT:'run the first-aid desk at the fest',PPL:'coach juniors before their exams',CRT:'design the posters and edit the video',BIZ:'get sponsors for the fest',NUM:'keep the accounts for the fest',GOV:'make the crowd rules and keep things safe',NAT:'plan a tree-planting day'};
+const ACTPTS={'Love it':2,'Okay':1,'Not for me':0,'Never tried':0};
+function scoresOf(items,ans){const pts={},never={};AO.forEach(a=>{pts[a]=0;never[a]=0});items.forEach((it,i)=>{if(it.t!=='act'||ans[i]==null)return;pts[it.a]+=ACTPTS[ans[i]];if(ans[i]==='Never tried')never[it.a]++});const sc={};AO.forEach(a=>sc[a]=pts[a]/4*100);return{sc,never}}
+function ranked(sc){return AO.slice().sort((x,y)=>sc[y]-sc[x]||AO.indexOf(x)-AO.indexOf(y))}
+function tbPlan(sc){const r=ranked(sc),hi=AO.filter(a=>sc[a]>=67).length;
+  if(sc[r[0]]<67||hi>=5)return{wide:true,pairs:[[r[0],r[1]],[r[2],r[3]]],final:true};
+  if(sc[r[0]]-sc[r[1]]<=25)return{wide:false,pairs:[[r[0],r[1]]]};return null}
+function worth(never,top){return AO.filter(a=>never[a]>=1&&!top.includes(a)).sort((x,y)=>never[y]-never[x]||AO.indexOf(x)-AO.indexOf(y)).slice(0,2)}
+function topAreas(sc){const r=ranked(sc),hi=r.filter(a=>sc[a]>=67);return(hi.length>=2?hi.slice(0,3):r.slice(0,2))}
+
+/* ---------- S1 landing ---------- */
+function welcome(){
+  S=fresh();scr();
+  B.append(h('div',{html:'<svg width="88" height="88" viewBox="0 0 96 96" fill="none" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="#EEF0FF"/><circle cx="48" cy="48" r="30" stroke="#4F46E5" stroke-width="3"/><path d="M48 24l7 24-7 24-7-24z" fill="#4F46E5"/><path d="M48 48l7 0-7 24-7-24z" fill="#F2A93B"/><circle cx="48" cy="48" r="4" fill="#fff"/></svg>',style:'margin-top:20px'}),
+  h('div',{style:'font-size:13px;font-weight:700;color:var(--pri)'},'Career guide for Tamil Nadu students'),
+  h('h1',{},'Find your next step, one small step at a time'),
+  h('p',{style:'color:var(--mut)'},'Answer a few easy questions, tap what you enjoy, and get a simple map from where you are now to a career. It takes about 15 minutes.'),
+  h('div',{class:'card'},h('div',{id:'notice'},'No name or phone needed. Your answers are anonymous and used to improve this guide. Our team may review flagged chats without knowing who you are.')),
+  h('button',{class:'big',on:{click:()=>startChat()}},'Start'),
+  h('button',{class:'big alt',on:{click:resume}},'I have a resume code'));
+}
+
+/* ---------- S3 chat ---------- */
+const GROUPS=['Maths–Biology','Maths–Computer Science','Pure Science (Biology, no Maths)','Commerce','Arts','Vocational','Other'];
+const GSUBJ={'Maths–Biology':['Physics','Chemistry','Maths','Biology','English','Tamil'],'Maths–Computer Science':['Physics','Chemistry','Maths','Computer Science','English','Tamil'],'Pure Science (Biology, no Maths)':['Physics','Chemistry','Botany','Zoology','English','Tamil'],'Commerce':['Accountancy','Commerce','Economics','Business Maths','Computer Applications','English'],'Arts':['History','Geography','Economics','Political Science','Tamil','English'],'Vocational':['Trade theory','Practical work','English','Basic Maths','Tamil'],'Other':['Maths','Science','English','Languages','Social science']};
+const DEGREES=['B.E. / B.Tech','B.Sc Computer Science','B.Sc (other science)','BCA','B.Com','B.Com (CA)','BBA','B.A.','B.Sc Nursing','B.Pharm','B.Sc Agriculture','B.Des / Visual Communication','LLB','Diploma / ITI','Other'];
+const DSUBJ={'B.Sc Computer Science':['DBMS','Python','Data structures','Statistics','Networks','Operating systems'],'B.Com':['Financial accounting','Taxation','Cost accounting','Business law','Marketing','Banking']};
+const SUBJDEF=['Core subject 1','Core subject 2','Core subject 3','Core subject 4','Core subject 5'];
+const BANDS=['Below 60','60–75','75–90','Above 90','Not sure'];
+const EXAMS1=['NEET','JEE','CUET','CA Foundation','CLAT','NDA','No exam, admission by 12th marks (e.g. TNEA, arts and science)','Other','None','Not sure'];
+const EXAMS4=['CAT','GATE','TANCET','TNPSC','UPSC','Banking (IBPS)','Other','None'];
+const EX1=['None','Not sure','No exam, admission by 12th marks (e.g. TNEA, arts and science)'];
+const SKILLS=['Coding','Excel/spreadsheets','Writing','Speaking','Design','Lab work','Selling','Teaching','Accounts/Tally','Data analysis','Organising events','Languages'];
+const EXPER=['Internship','Project','Club','Part-time job','Online course','Nothing yet'];
+const PLAN=['Job','Master’s','Government exam','Own business','Not sure yet'];
+const subjOf=()=>S.stage<3?(GSUBJ[S.ans.C2]||GSUBJ.Other):(DSUBJ[S.ans.C2]||SUBJDEF);
+const sub=(label,k,o,extra={})=>Object.assign({label,k,o},extra);
+const Q={
+ C2:{n:'C2',t:()=>S.stage<3?'Which group are you studying (or did you study) in 12th?':'Which degree and main subject are you doing?',steps:()=>[sub('','single',S.stage<3?GROUPS:DEGREES)]},
+ C3:{n:'C3',t:()=>'Do you already have a career in mind? It’s fine if not.',steps:()=>[sub('Type your idea below, or tap:','text',['Not sure yet'])]},
+ C4:{n:'C4',opt:1,when:()=>S.idea,t:()=>'What made you think of this?',steps:()=>[sub('','single',['My own interest','Family suggested','Friends','Teacher','Film or social media','Good salary','Not sure'])]},
+ C5:{n:'C5',opt:1,when:()=>S.idea,t:()=>'How sure are you about it, from 1 to 5?',steps:()=>[sub('1 = not sure, 5 = very sure','single',['1','2','3','4','5'])]},
+ C6:{n:'C6',t:()=>'What worries you most about choosing a career? Pick up to 2.',steps:()=>[sub('','multi',['Marks','Money or fees','Family expectations','Don’t know my options','Too much competition','Staying near home','Other'],{max:2})]},
+ M:{n:'S1-1',t:()=>S.stage===1?'Roughly what marks are you getting, or expecting?':'What marks did you get in 12th?',steps:()=>[sub('','single',BANDS)]},
+ SUBJ:{n:'S1-2',t:()=>S.stage===1?'Which subjects do you enjoy most, and which feel hardest?':S.stage===2?'Which subjects did you enjoy most, and which felt hardest?':'Which subjects in your course do you enjoy most, and which least?',steps:()=>[sub('Enjoy most (up to 2)','multi',[...subjOf(),'None','Not sure'],{max:2,ex:['None','Not sure']}),sub(S.stage===3?'Enjoy least (up to 2)':'Hardest (up to 2)','multi',[...subjOf(),'None','Not sure'],{max:2,ex:['None','Not sure']})]},
+ EX1:{n:'S1-3',t:()=>S.stage===1?'Are you planning to write any entrance exams? Pick any.':'Did you write any entrance exams? How did it go?',steps:()=>S.stage===1?[sub('','multi',EXAMS1,{max:4,ex:EX1})]:[sub('Exams written','multi',EXAMS1,{max:4,ex:EX1}),sub('Result','single',['Qualified','Didn’t qualify','Waiting for results','No exam written'])]},
+ YRS:{n:'S1-4',t:()=>S.stage===1?'How many years of study after 12th are you ready for?':'How many years of study are you ready for?',steps:()=>[sub('','single',['3','4 to 5','6 or more','Not sure'])]},
+ EARN:{n:'S1-5',t:()=>'Do you need to start earning soon after college?',steps:()=>[sub('','single',['Yes, quickly','In a few years is fine','Not a worry'])]},
+ ADM:{n:'S2-4',opt:1,t:()=>'Have you applied anywhere or got a seat yet?',steps:()=>[sub('','single',['Not yet','Applied','Got a seat (I will type the course)'])]},
+ YEAR:{n:'S3-1',t:()=>'Which year are you in?',steps:()=>[sub('','single',['1st','2nd','3rd'])]},
+ SCORE:{n:'S3-3',t:()=>'Roughly what is your CGPA or percentage?',steps:()=>[sub('','single',['Below 6.0 or 60','6.0–7.5 or 60–75','Above 7.5 or 75','Not sure'])]},
+ PLAN3:{n:'S3-6',t:()=>'After your degree, what are you leaning towards?',steps:()=>[sub('','single',PLAN)]},
+ EXP:{n:'S3-4',opt:1,t:()=>'What have you done outside class so far? Pick any.',steps:()=>[sub('','multi',EXPER,{max:6,ex:['Nothing yet']})]},
+ SK:{n:'S3-5',opt:1,t:()=>'Which skills do you feel confident about? Pick any.',steps:()=>[sub('','multi',SKILLS,{max:12})]},
+ PLAN4:{n:'S4-1',t:()=>'What are you leaning towards after college?',steps:()=>[sub('','single',PLAN)]},
+ PLACE:{n:'S4-2',t:()=>'Where are you with placements?',steps:()=>[sub('','single',['Not started','Applying','Have an offer','Not in placements'])]},
+ ROLES:{n:'S4-3',opt:1,t:()=>'Any job roles you’re aiming for? You can skip this.',steps:()=>[sub('Type a role, or skip','text',[])]},
+ EXP4:{n:'S4-4',opt:1,t:()=>'What have you done outside class, and which skills are you confident in?',steps:()=>[sub('Done outside class','multi',EXPER,{max:6,ex:['Nothing yet']}),sub('Confident skills','multi',SKILLS,{max:12})]},
+ EX4:{n:'S4-5',t:()=>'Are you preparing for any exams? Pick any.',steps:()=>[sub('','multi',EXAMS4,{max:3,ex:['None']})]},
+ EARN4:{n:'S4-6',t:()=>'How soon do you need to start earning?',steps:()=>[sub('','single',['Right away','Within a year','Can wait'])]}
+};
+const ORDER={1:['C2','C3','M','C4','C5','SUBJ','EX1','C6','YRS','EARN'],2:['C2','C3','M','C4','C5','SUBJ','EX1','C6','YRS','EARN','ADM'],3:['C2','C3','YEAR','SCORE','C4','C5','SUBJ','PLAN3','C6','EXP','SK'],4:['C2','C3','C4','C5','EX4','PLAN4','C6','EARN4','EXP4','PLACE','ROLES']};
+const STAGENAME={1:'Studying 12th',2:'Finished 12th',3:'College, 1st to 3rd year',4:'Final year'};
+const ALIAS=[[/doctor|mbbs|maruthuvar/i,['CAR_DOCTOR_MBBS','Doctor (MBBS)'],['CAR_PHYSIO','Physiotherapist']],[/\bca\b|chartered|auditor/i,['CAR_CA','Chartered Accountant'],['CAR_BANK','Bank officer']],[/youtube|content|video/i,['CAR_CONTENT','Content creator'],['CAR_VIDEO','Video editor'],['CAR_DM','Digital marketer']],[/data|analyst/i,['CAR_DATA','Data analyst']],[/teacher|professor/i,['CAR_TEACH','School teacher']]];
+function matchIdea(t){for(const[re,...m]of ALIAS)if(re.test(t))return m;return[]}
+const STUDQ=[[/what is neet|neet endral|neet na/i,'NEET-UG is the national entrance exam for MBBS and some other health courses. Check the official website for this year’s dates.'],[/what is (the )?ca foundation/i,'CA Foundation is the first exam on the Chartered Accountant route. Check the official website for this year’s dates.'],[/what is tnea/i,'TNEA is the Tamil Nadu counselling for engineering seats. Check the official website for this year’s dates.']];
+function distressLevel(t){if(/suicide|kill myself|want to die|end my life|hurt myself|no reason to live/i.test(t))return 2;if(/i('| wi)ll fail|will fail|parents will kill|can'?t cope|too much stress|stressed|scared of|worthless|give up/i.test(t))return 1;return 0}
+
+function startChat(opts={}){
+  S=Object.assign(fresh(),opts.pre||{});cur=null;
+  chatScr();
+  bot('Hi! First, where are you right now in your studies?');
+  const st=[1,2];if($('#r2').checked||opts.force)st.push(3,4);
+  const w=h('div',{class:'opts',role:'group'});
+  st.forEach(n=>w.append(chip(STAGENAME[n],()=>{[...w.children].forEach(b=>b.disabled=true);me(STAGENAME[n]);setStage(n)},st.length>2&&n>2?'':'')));
+  B.append(w);
+  B.append(h('div',{class:'note'},'“Graduated” is hidden in this version. Stages 3 and 4 show only when the Release 2 switch is on. Try typing: “12th, bio maths, I want to be a doctor”.'));
+  setFoot(txt=>{me(txt);if(distressLevel(txt))return distress(distressLevel(txt));fillC1(txt)},true);
+}
+function chatScr(){scr({label:'Part 1 of 5 · About you',prog:S.asked/12*20+0,code:true})}
+function setFoot(onType,showTap){
+  F.innerHTML='';if(S.tapAll||cur&&cur.tapOnly)return F.append(h('div',{style:'font-size:13px;color:var(--mut)'},'Buttons only. Tap an answer above.'));
+  const i=h('input',{type:'text','aria-label':'Type your own answer',placeholder:'Or type your own answer…',maxlength:200});
+  const go=()=>{const v=i.value.trim();if(v){i.value='';onType(v)}};i.addEventListener('keydown',e=>e.key==='Enter'&&go());
+  F.append(h('div',{class:'row'},i,h('button',{class:'opt sel',on:{click:go}},'Send'),h('button',{class:'opt skip',title:'Switch to buttons only',on:{click:()=>{S.tapAll=true;toast('Buttons only from now on');F.innerHTML='';F.append(h('div',{style:'font-size:13px;color:var(--mut)'},'Buttons only. Tap an answer above.'))}}},'Buttons only')),
+  h('div',{class:'row',style:'margin-top:6px;font-size:12px;color:var(--mut)'},h('span',{},'Reviewer:'),h('button',{class:'opt skip',style:'min-height:30px;padding:2px 8px;font-size:12px',on:{click:()=>{S.tapAll=true;F.innerHTML='';bot('We have been chatting for 6 minutes, so I will show buttons for the rest. Same questions, no typing.');}}},'Simulate 6 minutes'),h('button',{class:'opt skip',style:'min-height:30px;padding:2px 8px;font-size:12px',on:{click:()=>err('ai')}},'Simulate slow AI')))}
+function fillC1(t){ // two answers at once: fill every slot we can
+  let n=null;if(/final year|last year/i.test(t))n=4;else if(/just finished|finished 12|completed 12|result/i.test(t))n=2;else if(/12th|class 12|plus two|\+2|studying 12/i.test(t))n=1;else if(/college|b\.?\s?(com|sc|e|a|ca)\b|degree|year/i.test(t))n=3;
+  if(!n||(n>2&&!$('#r2').checked))return bot('Thanks! Please tap one of the buttons so I get it right.');
+  setStage(n,t)}
+function setStage(n,t=''){
+  S.stage=n;S.ans.C1=STAGENAME[n];S.asked=1;
+  if(t){const g=/bio.?maths|maths.?bio|biology/i.test(t)?GROUPS[0]:/computer|cs\b/i.test(t)?GROUPS[1]:/commerce/i.test(t)?GROUPS[3]:/arts/i.test(t)?GROUPS[4]:null;
+   if(g&&n<3){S.ans.C2=g;S.asked++}
+   const m=matchIdea(t);if(m.length&&/want|become|idea|aim|be a/i.test(t)){S.ans.C3=t;S.idea={text:t,match:m};S.asked++}
+   const f=Object.keys(S.ans).filter(k=>k!=='C1');if(f.length)bot('Got it. I filled in '+f.length+' answer'+(f.length>1?'s':'')+' from that, so I will skip those questions.')}
+  setTimeout(clarityB,300)}
+function clarityB(){
+  bot('Quick one: how clear are you about your next step right now? 1 = not clear, 5 = very clear. You can skip.');
+  const w=h('div',{class:'opts'});['1','2','3','4','5','Skip'].forEach(v=>w.append(chip(v,()=>{[...w.children].forEach(b=>b.disabled=true);me(v);if(v!=='Skip')S.clarityB=+v;setTimeout(nextQ,300)},v==='Skip'?'skip':'')));B.append(w);F.innerHTML='';scroll()}
+function nextQ(){
+  const id=S.asked<12&&ORDER[S.stage].find(k=>!(k in S.ans)&&(!Q[k].when||Q[k].when()));
+  if(!id){setTimeout(confirmRound,400);return}
+  askQ(Q[id],id)}
+function askQ(q,id){
+  const steps=q.steps();let si=0,vals=[];cur={q,id,step:steps[0],tapOnly:S.tapAll};
+  S.asked++;scr({label:'Part 1 of 5 · About you · question '+S.asked+' of up to 12',prog:S.asked/12*20,code:true});
+  // keep earlier messages: we cleared the body on scr(); chat history is kept in S.log
+  replayLog();
+  bot(q.t());
+  renderStep();
+  function renderStep(){
+    const st=steps[si];cur.step=st;cur.commit=commit;
+    const wrap=h('div',{class:'stepwrap'});
+    if(st.label)wrap.append(h('div',{style:'font-size:13px;font-weight:600;color:var(--mut)'},st.label));
+    if(st.k==='single'){const w=h('div',{class:'opts',role:'group'});st.o.forEach(o=>w.append(chip(o,()=>{commit(o)})));wrap.append(w)}
+    if(st.k==='multi'){const sel=new Set(),w=h('div',{class:'opts',role:'group'});
+      st.o.forEach(o=>{const b=chip(o,()=>{if((st.ex||[]).includes(o)){return commit([o])}
+        (st.ex||[]).forEach(x=>sel.delete(x));if(sel.has(o))sel.delete(o);else{if(sel.size>=st.max){return toast('You can pick '+st.max+'. Tap one to remove it first.')}sel.add(o)}
+        [...w.children].forEach(c=>{const on=sel.has(c.textContent);c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on)})});b.setAttribute('aria-pressed','false');w.append(b)});
+      wrap.append(w,h('button',{class:'big',on:{click:()=>{if(!sel.size)return toast('Pick at least one, or choose None / Skip');commit([...sel])}}},'Done'))}
+    if(st.k==='text'){const w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,()=>commit(o))));wrap.append(w)}
+    if(q.opt)wrap.append(h('div',{class:'opts'},chip('Skip',()=>commit('Skipped'),'skip')));
+    B.append(wrap);scroll();
+    setFoot(onTyped);
+  }
+  function commit(v){
+    B.querySelectorAll('.stepwrap button').forEach(b=>b.disabled=true);
+    const txt=Array.isArray(v)?v.join(', '):v;me(txt);vals.push(v);
+    if(si<steps.length-1){si++;setTimeout(renderStep,250);return}
+    let out=vals.length>1?vals:vals[0];
+    if(id==='C3'){const t=Array.isArray(out)?out[0]:out;if(t!=='Not sure yet'){const m=matchIdea(t);S.idea={text:t,match:m};
+        setTimeout(()=>{const msg=m.length?'Thanks. I think you mean <b>'+m[0][1]+'</b>. I will check with you at the end.':'Thanks. That one isn’t in my list yet. I will find the closest careers and tell you honestly.';bot(msg)},200)}else S.idea=null}
+    S.ans[id]=out;
+    if(id==='C2')delete S.ans.__x;
+    setTimeout(nextQ,500)}
+  function onTyped(t){
+    me(t);
+    const d=distressLevel(t);if(d)return distress(d);
+    const sq=STUDQ.find(x=>x[0].test(t));
+    if(sq||/^what is |^why |^how /i.test(t)){const a=sq?sq[1]:'I don’t have that information yet. I have noted your question for the report.';if(S.studentQs.length<3)bot(a);else bot('I have noted this for your report.');S.studentQs.push(t);
+      bot('Back to my question: '+q.t());return}
+    if(cur.step.k==='text'||(id==='C3'))return commit(t);
+    const o=cur.step.o||[],m=o.find(x=>x.toLowerCase()===t.toLowerCase())||o.find(x=>x.toLowerCase().includes(t.toLowerCase())&&t.length>2);
+    if(m&&cur.step.k!=='multi')return commit(m);
+    if(m&&cur.step.k==='multi')return commit([m]);
+    S.unclear[id]=(S.unclear[id]||0)+1;
+    if(S.unclear[id]===1)bot('Sorry, I didn’t catch that. Could you tap one of the buttons above?');
+    else{cur.tapOnly=true;F.innerHTML='';bot('No problem. Please tap an answer. If you are not sure, tap “Not sure”.')}}
+}
+function replayLog(){S.log.forEach(([w,t])=>B.append(w==='bot'?h('div',{class:'bub bot',html:t}):h('div',{class:'bub me'},t)))}
+/* demo shortcuts (reviewer) */
+function chatDemo(stage){
+  startChat({force:true});
+  const pre={1:{C2:GROUPS[0],C3:'I want to be a doctor',C4:'Family suggested',C5:'2',M:'75–90',SUBJ:[['Biology'],['Physics']],EX1:['NEET'],C6:['Family expectations','Too much competition']},
+   2:{C2:GROUPS[3],C3:'Not sure yet',M:'60–75',SUBJ:[['Accountancy'],['Business Maths']]},
+   3:{C2:'B.Sc Computer Science',C3:'Not sure yet',YEAR:'2nd',SCORE:'6.0–7.5 or 60–75'},
+   4:{C2:'B.Com',C3:'Not sure yet',EX4:['None'],PLAN4:'Job'}}[stage];
+  S.stage=stage;S.ans=Object.assign({C1:STAGENAME[stage]},pre);S.idea=pre.C3&&pre.C3!=='Not sure yet'?{text:pre.C3,match:matchIdea(pre.C3)}:null;S.asked=1+Object.keys(pre).length;
+  scr({label:'Part 1 of 5 · About you',prog:S.asked/12*20,code:true});
+  S.log=[['bot','Hi! First, where are you right now in your studies?'],['me',STAGENAME[stage]],['bot','(earlier answers filled in for this demo)']];replayLog();
+  setTimeout(nextQ,100)}
+function tapDemo(){chatDemo(1);S.tapAll=true;F.innerHTML=''}
+
+/* ---------- S4 confirmation round ---------- */
+function confirmRound(){
+  scr({label:'Part 2 of 5 · Check your answers',prog:30,code:true});F.innerHTML='';
+  B.append(h('h1',{style:'font-size:24px'},'Here is what I understood'),h('p',{style:'color:var(--mut);margin:0'},'Tap ✎ on anything that is wrong and fix it with the buttons. You can do this once, then we move on.'));
+  const card=h('div',{class:'card'});B.append(card);
+  const LAB={C1:'Where you are',C2:S.stage<3?'12th group':'Degree',C3:'Career idea',C4:'Why this idea',C5:'How sure (1–5)',M:'Marks',SUBJ:'Subjects (enjoy · hardest)',EX1:'Exams',EX4:'Exams you prepare',C6:'Worries',YRS:'Years of study',EARN:'Earning soon',ADM:'Admission',YEAR:'Year',SCORE:'CGPA / score',PLAN3:'After degree',PLAN4:'After college',EXP:'Done outside class',SK:'Skills',PLACE:'Placements',ROLES:'Job roles',EXP4:'Outside class · skills',EARN4:'Earning soon'};
+  const fmt=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?x.join(', '):x).join(' · '):v;
+  const rows=h('div');card.append(rows);
+  const draw=()=>{rows.innerHTML='';Object.keys(S.ans).forEach(id=>{if(id==='C1'||id.startsWith('__'))return;const r=h('div',{class:'row',style:'border-bottom:1px solid var(--line2);padding:6px 0'},h('div',{style:'flex:1'},h('div',{style:'font-size:12px;color:var(--mut)'},LAB[id]||id),h('div',{},fmt(S.ans[id])||'Not sure')),
+    h('button',{class:'opt',style:'min-height:44px','aria-label':'Change '+(LAB[id]||id),on:{click:()=>edit(id,r)}},'✎'));rows.append(r)})};
+  function edit(id,r){const q=Q[id];if(!q)return;const steps=q.steps();let vals=[],i=0;
+    const ed=h('div',{class:'card',style:'margin:6px 0;border-color:var(--pri)'});r.after(ed);
+    const go=()=>{ed.innerHTML='';const st=steps[i];if(st.label)ed.append(h('div',{style:'font-size:13px;font-weight:600'},st.label));
+      if(st.k==='text'){const inp=h('input',{type:'text','aria-label':'New answer'});ed.append(inp,h('button',{class:'big',on:{click:()=>fin(inp.value||'Not sure yet')}},'Save'))}
+      else if(st.k==='multi'){const sel=new Set(),w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,function(){if((st.ex||[]).includes(o)){sel.clear();sel.add(o)}else{(st.ex||[]).forEach(x=>sel.delete(x));sel.has(o)?sel.delete(o):sel.size<st.max&&sel.add(o)}[...w.children].forEach(c=>c.classList.toggle('sel',sel.has(c.textContent)))})));ed.append(w,h('button',{class:'big',on:{click:()=>sel.size&&fin([...sel])}},'Save'))}
+      else{const w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,()=>fin(o))));ed.append(w)}};
+    const fin=v=>{vals.push(v);if(i<steps.length-1){i++;go();return}S.ans[id]=vals.length>1?vals:vals[0];if(id==='C3'){S.idea=S.ans.C3==='Not sure yet'?null:{text:fmt(S.ans.C3),match:matchIdea(fmt(S.ans.C3))};drawIdea()}ed.remove();draw();toast('Saved. Edits do not count as new questions.')};go()}
+  draw();
+  const ic=h('div');B.append(ic);
+  function drawIdea(){ic.innerHTML='';if(!S.idea)return;const m=S.idea.match;const c=h('div',{class:'card'},h('h3',{},'Your career idea: “'+S.idea.text+'”'));
+    if(m.length){c.append(h('div',{style:'font-size:14px;color:var(--mut)'},'Which of these do you mean? Tap one.'));const w=h('div',{class:'opts'});[...m.map(x=>x[1]),'None of these'].forEach((o,i)=>w.append(chip(o,()=>{[...w.children].forEach(c=>c.classList.remove('sel'));w.children[i].classList.add('sel');S.idea.pick=o},i===0?'sel':'')));S.idea.pick=m[0][1];c.append(w)}
+    else c.append(h('div',{class:'note'},'This idea isn’t in our list yet. I will use the closest careers and say so honestly in your report. The team will see it, without your name.'));ic.append(c)}
+  drawIdea();
+  if(S.studentQs.length)B.append(h('div',{class:'card'},h('h3',{},'Your questions'),h('div',{style:'font-size:14px'},'These will be listed in your report: '+S.studentQs.join(' · '))));
+  B.append(h('button',{class:'big',on:{click:quiz}},'Looks right'));
+}
+
+/* ---------- S5 quiz ---------- */
+function quiz(i0=0,pre=null){
+  S.quiz=pre||S.quiz.slice(0,i0);let i=Math.min(i0,S.quiz.length)||0;if(pre)i=i0;
+  const draw=()=>{
+    if(i>=30)return afterQuiz();
+    const it=QITEMS[i],isA=it.t==='act';
+    scr({label:'Part 3 of 5 · Interests · '+(i+1)+' of 30',prog:30+i/30*40,back:i>0?()=>{i--;draw()}:null});
+    B.append(h('div',{style:'font-size:13px;color:var(--mut);margin-top:6px'},(isA?'Activity ':'Strength ')+(isA?i+1:i-19)+' of '+(isA?20:10)),
+     h('div',{class:'card',style:'padding:26px 22px;min-height:190px;display:flex;flex-direction:column;gap:10px;justify-content:center;border-radius:20px'},h('div',{style:'font-size:15px;color:var(--mut)'},isA?'Would you enjoy doing this?':'How good are you at this right now?'),h('div',{style:'font-size:24px;font-weight:700;line-height:1.3'},it.q)));
+    const w=h('div',{class:'stack',role:'group'});(isA?['Love it','Okay','Not for me','Never tried']:['Strong','Average','Not yet']).forEach(c=>w.append(chip(c,()=>{S.quiz[i]=c;i++;draw()},S.quiz[i]===c?'sel':'')));
+    B.append(w,h('p',{style:'font-size:13px;color:var(--mut);text-align:center'},'Go with your first feeling. There are no right or wrong answers.'));
+    F.append(h('div',{class:'row'},h('button',{class:'opt',on:{click:()=>{toast('Saved. Your code '+CODE+' works for 7 days.');setTimeout(resume,600)}}},'Pause and come back later'),h('span',{class:'sp'}),h('button',{class:'opt skip',title:'Reviewer shortcut',style:'font-size:12px',on:{click:()=>{const p=DEMOANS();while(i<30){S.quiz[i]=p[i];i++}draw()}}},'Reviewer: auto-fill')))
+  };draw()}
+function DEMOANS(){const love=S.stage===2?['NUM','BIZ','COD']:['HLT','PPL'];return QITEMS.map(it=>it.t==='str'?(love.includes(it.a)?'Strong':'Average'):love.includes(it.a)?'Love it':['CRT','GOV'].includes(it.a)?'Never tried':['SCI','COD','NUM','NAT'].includes(it.a)?'Okay':'Not for me')}
+function afterQuiz(){
+  const{sc,never}=scoresOf(QITEMS,S.quiz);S.sc=sc;S.never=never;S.tbPlan=tbPlan(sc);S.tb=[];
+  if(S.tbPlan)return tieBreak();rc()}
+function tbScreen(a,b,k,tot,cb){
+  scr({label:'Part 3 of 5 · Quick tie-breaker '+k+' of '+tot,prog:72+k*2});
+  B.append(h('span',{class:'badge'},'Quick tie-breaker'),h('h2',{style:'font-size:22px;margin:10px 0'},'Two of your interests are very close. This weekend, which would you rather do?'));
+  const w=h('div',{class:'stack'});[a,b].forEach(x=>w.append(chip('Rather than the other: I would '+TBX[x],()=>cb(x))));B.append(w,h('div',{class:'note'},'Wording is a draft. The real app uses an approved either/or pair for every two areas (KB data, versioned).'))}
+function tieBreak(){
+  const p=S.tbPlan,w=[];let step=0;const tot=p.wide?3:1;
+  const go=()=>{if(step<p.pairs.length){const[a,b]=p.pairs[step];tbScreen(a,b,step+1,tot,x=>{w.push(x);S.tb.push(x);step++;go()})}
+   else if(p.wide&&step===2){tbScreen(w[0],w[1],3,3,x=>{S.tb.push(x);S.tbWide=true;step++;go()})}else rc()};go()}
+const RCSETS={doctor:['Can you study hard for 5 or more years?','Are you fine with a long, tough exam that many students write?','Do you know what a doctor does in a normal day?','Can you stay calm when someone is hurt or very ill?','Would you travel away from home for the course?','Are you ready to keep studying after MBBS to specialise?'],ca:['Are you fine with a long exam route with three stages?','Do you enjoy working with numbers for many hours?','Can you do practical training while you study?','Are you ready to keep learning new tax rules every year?']};
+function rc(setKey){
+  const key=setKey||(S.idea&&/doctor|mbbs/i.test(S.idea.text)?'doctor':S.idea&&/\bca\b|chartered/i.test(S.idea.text)?'ca':(S.stage===2?'ca':S.stage===1?'doctor':null));
+  if(!key||S.stage>2&&!setKey)return build();
+  const qs=RCSETS[key];let j=0;
+  const d=()=>{if(j>=qs.length)return build();scr({label:'Part 4 of 5 · Reality check · '+(j+1)+' of '+qs.length,prog:80+j/qs.length*10,back:j>0?()=>{j--;d()}:null});
+    B.append(h('span',{class:'badge'},'Reality check'),h('h1',{style:'font-size:24px'},qs[j]));
+    const w=h('div',{class:'stack'});['Yes','Not sure','No'].forEach(o=>w.append(chip(o,()=>{S.rc[j]=o;j++;d()})));B.append(w,h('div',{class:'note'},'Draft questions. Our team confirms the first 20 reality-check sets (KB-7).'))};d()}
+function build(){
+  scr({label:'Part 5 of 5 · Your report',prog:95});
+  B.append(h('h1',{style:'margin-top:30px'},'Making your pathway…'),h('p',{style:'color:var(--mut)'},'This usually takes less than half a minute. Your answers are saved.'),h('div',{class:'dots','aria-hidden':'true'},h('i'),h('i'),h('i')),h('div',{class:'note'},'Reviewer: after 30 seconds, or if the writer fails, the student gets the standard-layout report with the same facts.'));
+  setTimeout(()=>report({1:'divya',2:'arjun',3:'priya',4:'karthi'}[S.stage||1],true),1800)}
+
+/* ---------- S9 reports ---------- */
+const EXL='Check the official website for this year’s dates.';
+const P={
+divya:{stage:1,r2:0,name:'Divya',who:'Studying 12th · Maths–Biology',
+ sc:{BLD:25,COD:50,SCI:50,HLT:100,PPL:75,CRT:25,BIZ:25,NUM:50,GOV:0,NAT:50},never:{CRT:1,GOV:1},
+ about:['You are in 12th, Maths–Biology, and expect marks between 75 and 90.','You want to become a doctor. Your father suggested it.','You worry about family expectations and competition.'],
+ idea:['Partial fit','You love caring for people, so the idea fits your interests. But Physics feels hard and the entrance exam tests it, and MBBS is longer than the 4 to 5 years you hoped for.'],
+ main:{t:'Doctor (MBBS)',steps:['Now: focus on Biology and Chemistry, and keep Physics. The entrance exam tests all three.','Write NEET-UG. '+EXL,'Join MBBS: 4.5 years plus a 1-year internship.','Work as a doctor, or write NEET-PG to specialise. '+EXL]},
+ alts:[{t:'Physiotherapist',a:'HLT',s:['Join Bachelor of Physiotherapy.','Learn patient care in hospital training.','Work in a clinic or hospital.']},{t:'Psychologist',a:'PPL',s:['Join B.A. or B.Sc Psychology.','Add a master’s in Psychology.','Work as a counsellor or in schools.']}],
+ next:['Take 2 practice tests for the entrance exam.','Talk to a doctor and a physiotherapist about their day.','Look up this year’s Tamil Nadu counselling rules.'],
+ worries:['Family expectations: show this report at home and talk it over together.','Competition: prepare a backup path alongside NEET.'],
+ talk:['What does your family like about this career? What do you like?','Would you be happy with a related career such as physiotherapy?','How can you make Physics easier before NEET?'],qs:[['What is NEET?','The national entrance exam for MBBS and some other health courses. '+EXL]]},
+arjun:{stage:2,r2:0,name:'Arjun',who:'Finished 12th · Commerce',
+ sc:{BLD:0,COD:50,SCI:25,HLT:25,PPL:25,CRT:0,BIZ:75,NUM:100,GOV:50,NAT:0},never:{CRT:2,NAT:1},
+ about:['You finished 12th in Commerce and scored between 60 and 75.','You like accounts and want to start earning early.','You have applied nowhere yet.'],
+ idea:['Partial fit','Accounts is your strongest area. But the Chartered Accountant route is long, and you want to earn early.'],
+ main:{t:'Chartered Accountant',steps:['Choose B.Com or B.Com (CA).','Register for CA Foundation. '+EXL,'Write CA Intermediate and Final, with practical training.','Work in an audit or accounts team.']},
+ alts:[{t:'Bank officer',a:'NUM',s:['Finish B.Com.','Prepare for bank recruitment exams. '+EXL,'Join a bank.']},{t:'Business analyst',a:'BIZ',s:['Join BBA.','Learn Excel and data skills.','Work with a business team.']}],
+ next:['Choose between B.Com and B.Com (CA).','Register for CA Foundation.','Start learning Excel.'],
+ worries:['Earning early: pick a route where practical training starts soon.'],
+ talk:['Can the family support a longer route, or is an early job needed?','Would a bank job be a good first step?'],qs:[]},
+priya:{stage:3,r2:1,name:'Priya',who:'2nd-year B.Sc Computer Science',
+ sc:{BLD:25,COD:100,SCI:75,HLT:0,PPL:25,CRT:50,BIZ:25,NUM:50,GOV:0,NAT:25},never:{PPL:1,HLT:2},
+ about:['You are in 2nd year B.Sc Computer Science.','You enjoy databases.','You have no internships yet.'],
+ idea:null,
+ main:{t:'Data analyst',steps:['Focus on DBMS, Statistics and Python in your syllabus.','Learn SQL, Excel and one dashboard tool.','Build 2 small data projects.','Do a data-analytics internship.','Have your portfolio ready by 5th semester.','Apply for analyst roles in final year.']},
+ sem:[['Sem 4','SQL and one project'],['Summer','Internship'],['Sem 5','Second project and portfolio'],['Sem 6','Placement preparation']],intern:['Data or analytics intern','MIS intern','Research assistant'],
+ alts:[{t:'Software developer',a:'COD',s:['Strengthen Python and Java.','Build an app project.','Apply for developer roles.']},{t:'Research assistant',a:'SCI',s:['Choose a science project guide.','Learn lab or data methods.','Apply for a research role or M.Sc.']}],
+ next:['Finish an SQL course.','Start project 1 with a public dataset.','Ask your career cell about data internships.'],
+ worries:['No internship yet: start with the kinds listed above.'],
+ talk:['Job after the degree, or a master’s first?','Which projects can your teachers guide?'],qs:[]},
+karthi:{stage:4,r2:1,name:'Karthi',who:'Final-year B.Com',
+ sc:{BLD:0,COD:25,SCI:25,HLT:25,PPL:50,CRT:25,BIZ:75,NUM:100,GOV:50,NAT:0},never:{BLD:1,NAT:1},
+ about:['You are in final year B.Com.','You want a job right away.','You like organising.'],
+ idea:null,
+ main:{t:'Accounts executive',steps:['Skill gaps to fill: Tally, GST basics, Excel.','Do a short certification.','Apply for accounts and finance roles.']},
+ later:'MBA or M.Com after 1 or 2 years of work (CAT or TANCET). '+EXL,
+ alts:[{t:'Bank officer',a:'NUM',s:['Prepare for bank exams. '+EXL,'Apply to banks.']},{t:'Government jobs',a:'GOV',s:['Choose a TNPSC group. '+EXL,'Prepare while you work or apply.']}],
+ next:['Start a Tally course.','Update your CV with a teacher’s help.','Apply to 5 accounts roles.'],
+ worries:['Earning now: apply to roles while you study for exams.'],
+ talk:['Is a first job or more study better for the family now?','Which exam could you prepare for while working?'],qs:[]}};
+function repData(p){const sc=p.sc,top=topAreas(sc),wo=worth(p.never,top);return{top,wo}}
+function reportBody(p,noprint){
+  const{top,wo}=repData(p),c=h('div');
+  if(p.r2)c.append(h('div',{class:'note noprint'},h('span',{class:'pill r2'},'Release 2'),' Sample report. College stages are hidden in Release 1.'));
+  c.append(h('div',{style:'font-size:13px;color:var(--mut)'},p.who),h('h1',{style:'font-size:24px'},'Your path, '+p.name));
+  const part=(n,t,...k)=>c.append(h('h2',{class:'s'},n+'. '+t),...k);
+  part(1,'About you',h('ul',{style:'margin:0;padding-left:20px'},...p.about.map(x=>h('li',{},x))));
+  part(2,'What you enjoy',...top.map(a=>h('div',{class:'sc'},h('b',{},AN[a]),h('div',{class:'bar'},h('i',{style:'width:'+p.sc[a]+'%'})),h('span',{},p.sc[a]))),wo.length?h('p',{style:'font-size:14px;margin:6px 0'},'Worth exploring: '+wo.map(a=>AN[a]).join(' and ')+'. You have not tried '+(wo.length>1?'these':'this')+' yet, so it is too early to say.'):null);
+  if(p.idea)part(3,'Your career idea, checked',h('div',{class:'card',style:'margin:4px 0'},h('span',{class:'pill w'},p.idea[0]),h('p',{style:'margin:6px 0 0'},p.idea[1])));
+  c.append(h('div',{class:'brk'},'— end of phone screen 1 —'));
+  part(4,'Main pathway: '+p.main.t,h('ol',{class:'steps'},...p.main.steps.map(s=>h('li',{},s))));
+  if(p.later)c.append(h('p',{style:'font-size:14px'},h('b',{},'Later option: '),p.later));
+  if(p.sem)c.append(h('h3',{style:'margin:10px 0 2px'},'Semester plan'),h('table',{},...p.sem.map(([a,b])=>h('tr',{},h('th',{},a),h('td',{},b)))),h('h3',{style:'margin:10px 0 2px'},'Kinds of internship to look for'),h('ul',{style:'margin:0;padding-left:20px'},...p.intern.map(x=>h('li',{},x))));
+  c.append(h('div',{class:'brk'},'— end of phone screen 2 —'));
+  part(5,'Two other pathways',...p.alts.map(a=>h('div',{class:'card',style:'margin:6px 0'},h('h3',{},a.t,' ',h('span',{class:'pill'},AN[a.a])),h('ol',{class:'steps'},...a.s.map(s=>h('li',{},s))))));
+  part(6,'Your next 3 months',h('ol',{class:'steps'},...p.next.map(x=>h('li',{},x))),h('div',{style:'font-size:14px;color:var(--mut)'},...p.worries.map(w=>h('div',{},'• '+w))));
+  part(7,'Talk it over',h('ul',{style:'margin:0;padding-left:20px'},...p.talk.map(x=>h('li',{},x))));
+  if(p.qs.length)c.append(h('h2',{class:'s'},'Your questions'),...p.qs.map(([q,a])=>h('div',{style:'font-size:14px'},h('b',{},q+' '),a)));
+  c.append(h('p',{style:'font-size:12px;color:var(--mut);margin-top:14px'},'Facts come from our checked knowledge base. Exam dates change every year, so always check the official website. These are ideas to explore, not predictions.'));
+  return c}
+function report(id,live){
+  const p=P[id];scr({label:'Your report',prog:100,wide:false});
+  B.append(h('div',{class:'tabs noprint',role:'tablist'},...Object.keys(P).map(k=>h('button',{class:'opt'+(k===id?' sel':''),role:'tab','aria-selected':k===id,on:{click:()=>report(k)}},P[k].name+(P[k].r2?' (R2)':'')))));
+  if(live)B.append(h('div',{class:'note noprint'},'Prototype: the real report is built from your answers. This shows the sample for your stage.'));
+  B.append(reportBody(p));
+  const rate=(q,key)=>{const w=h('div',{class:'opts'});['1','2','3','4','5'].forEach(v=>w.append(chip(v,()=>{[...w.children].forEach(b=>b.classList.remove('sel'));w.children[+v-1].classList.add('sel');toast('Thanks!')})));return h('div',{},h('strong',{},q),w)};
+  B.append(h('div',{class:'card noprint'},rate('Does this report sound like you? (1 = not at all, 5 = a lot)'),rate('How clear are you about your next step now? (1 to 5)')),
+   h('div',{class:'card noprint'},h('b',{},'Come back any time in 7 days'),h('div',{style:'font-size:14px'},'Your resume code is ',h('b',{},CODE),'.')),
+   h('button',{class:'big alt noprint',on:{click:()=>{printView(id);setTimeout(()=>window.print(),150)}}},'Print or save as PDF'),
+   h('button',{class:'big noprint',on:{click:()=>{welcome();toast('Cleared for the next student')}}},'New student'))}
+function printView(id){scr({label:'Print view'});B.append(h('div',{class:'note noprint'},'Print view: plain black on white, no buttons. Use Print, then “Save as PDF”.'),reportBody(P[id]),h('button',{class:'big noprint',on:{click:()=>window.print()}},'Print or save as PDF'),h('button',{class:'big alt noprint',on:{click:()=>report(id)}},'Back to report'))}
+
+/* ---------- S2 resume, S11 welcome back ---------- */
+function resume(){
+  scr({label:'Come back later',back:()=>welcome()});
+  B.append(h('h1',{style:'font-size:24px'},'Pick up where you left off'),h('p',{style:'color:var(--mut)'},'Your code works for 7 days after you last used the guide.'),
+  h('div',{class:'card',style:'text-align:center'},h('div',{style:'font-size:13px;color:var(--mut)'},'Your code on this phone'),h('div',{style:'font-size:34px;letter-spacing:.2em;font-weight:800'},CODE),h('button',{class:'opt',on:{click:()=>toast('Copied. Write it down or take a photo.')}},'Copy code')),
+  h('strong',{},'Have a code from before?'));
+  const i=h('input',{type:'text',maxlength:6,'aria-label':'Resume code, 6 letters and numbers',placeholder:'6-character code',autocomplete:'off',style:'width:100%;text-transform:uppercase;letter-spacing:.25em;margin:6px 0;font-size:20px'}),msg=h('div',{role:'alert'});
+  B.append(i,h('button',{class:'big',on:{click:()=>{const v=i.value.trim().toUpperCase();
+    msg.innerHTML=!v||v.length<6?'<div class="note bad">The code has 6 letters and numbers. Please check it.</div>':!/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/.test(v)?'<div class="note bad">That code has a letter or number we never use (like 0, O, 1, I or L). Please check it.</div>':v==='WAIT22'?'<div class="note bad">Too many tries. Please wait 15 minutes and try again.</div>':v==='ABCD23'?'<div class="note bad">That code is older than 7 days, so it no longer opens. You can start again. It only takes a few minutes.</div>':v===CODE?'':'<div class="note bad">We can’t find that code. Check it and try again.</div>';
+    if(v===CODE){S.stage=1;welcomeBack(true)}}}},'Continue'),msg,h('div',{class:'note'},'Reviewer: K7M4QH works · ABCD23 is older than 7 days · WAIT22 is locked · anything else is not found.'))}
+function welcomeBack(fromCode){
+  scr({label:'Welcome back'});
+  B.append(h('h1',{style:'font-size:24px'},'Welcome back'),h('p',{},fromCode?'We saved your answers. You were on the interest quiz, activity 12 of 30.':'Take your time. You can pick up where you left off, or start again.'),
+  h('button',{class:'big',on:{click:()=>{S.stage=S.stage||1;S.quiz=DEMOANS().slice(0,11);quiz(11,S.quiz)}}},'Continue'),h('button',{class:'big alt',on:{click:()=>welcome()}},'Start fresh'),h('div',{class:'note'},'After a distress stop, the student must choose; the app never continues by itself (FB-5).'))}
+
+/* ---------- S10 distress ---------- */
+function distress(level){
+  scr({label:'Take a moment'});S.paused=true;
+  B.append(h('h1',{style:'font-size:24px'},'Thank you for telling me.'),h('p',{},'It sounds like things feel heavy right now. That is okay, and you are not alone. The career questions can wait.'),
+  h('p',{lang:'ta'},'உங்கள் மனம் கனமாக இருப்பது புரிகிறது. நீங்கள் தனியாக இல்லை. தொழில் கேள்விகள் காத்திருக்கலாம்.'),
+  h('div',{class:'card',style:'background:var(--ok);border-color:#bfe3cc'},h('b',{},'Helpline: [PLACEHOLDER: number to be added by our team]'),h('p',{style:'margin:4px 0;font-size:14px'},'Please talk to someone you trust, such as a family member or a teacher.'),h('p',{lang:'ta',style:'margin:4px 0;font-size:14px'},'நீங்கள் நம்பும் ஒருவரிடம், குடும்பத்தினர் அல்லது ஆசிரியரிடம் பேசுங்கள்.')),
+  h('p',{style:'font-size:14px'},'This app cannot contact anyone for you, and it does not know who you are. ',h('span',{lang:'ta'},'இந்த செயலி உங்களைத் தொடர்புகொள்ளவோ, நீங்கள் யார் என்று அறியவோ முடியாது.')));
+  const slot=h('div');
+  if(level===1){B.append(h('p',{},h('b',{},'How stressed do you feel right now? '),h('span',{lang:'ta'},'இப்போது எவ்வளவு மன அழுத்தம்?')));const w=h('div',{class:'opts'});['A little','Quite a lot','Very much'].forEach(o=>w.append(chip(o,()=>{[...w.children].forEach(b=>b.disabled=true);w.children[['A little','Quite a lot','Very much'].indexOf(o)].classList.add('sel');slot.innerHTML='';slot.append(h('button',{class:'big',on:{click:()=>{welcomeBack(false)}}},'I’m okay, continue'))})));B.append(w,slot)}
+  B.append(h('button',{class:'big'+(level===1?' alt':''),on:{click:()=>{scr({label:'Saved'});B.append(h('h1',{style:'font-size:24px'},'Take your time.'),h('p',{},'Your answers are saved. When you open the guide again, you can continue or start fresh.'),h('button',{class:'big alt',on:{click:()=>welcomeBack(false)}},'Reviewer: show next visit'))}}},'Continue later'),
+  h('div',{class:'note'},'Wording is a placeholder: our team writes and confirms it (GD-3). No session ID or resume code is shown here. '+(level===1?'Stress level: one gentle check, then “I’m okay, continue”.':'Self-harm hints: “Continue later” only. No continue button.')))}
+
+/* ---------- errors ---------- */
+function err(k){
+  scr({label:'Something went wrong'});
+  const M={ai:['I’m a little slow right now','I will show buttons instead so we can keep going. Same questions, no typing. Nothing is lost.','Shown after 8 seconds and one retry.',()=>tapDemo(),'Continue with buttons'],
+   cap:['Let’s use buttons from here','To keep things quick, the rest of the questions are buttons only. Your report is not affected.','Shown when the 20 AI-call limit is reached. The report call is kept separate.',()=>tapDemo(),'Continue with buttons'],
+   report:['Your report is ready','Our writer was busy, so this report uses our standard layout. It has the same 7 parts and the same checked facts.','Shown if the report call fails after 30 seconds and one retry.',()=>report('divya'),'See my report'],
+   expired:['This code has expired','Codes work for 7 days after you last used the guide, so we can’t open this one. You can start again. It only takes a few minutes.','Shown for a resume code or report link older than 7 days.',()=>welcome(),'Start again'],
+   net:['We can’t reach the server','Your answers are saved on this phone. Check your internet and try again. The quiz still works without internet.','Shown when the server can’t be reached. Answers are sent when you are back online.',()=>{toast('Back online. Answers sent.');quiz(0,[])},'Try again']}[k];
+  B.append(h('h1',{style:'font-size:24px'},M[0]),h('p',{},M[1]),h('div',{class:'note'},'Reviewer: '+M[2]),h('button',{class:'big',on:{click:M[3]}},M[4]),h('button',{class:'big alt',on:{click:welcome}},'Back to start'))}
+
+/* ---------- KB admin (A2/A4) ---------- */
+const KB=[
+ {id:'CAR_DOCTOR_MBBS',tb:'careers',tx:'Doctor (MBBS): study years 4.5 plus a 1-year internship; main area HLT',src:'National Medical Commission',url:'nmc.org.in',ai:1,st:'draft'},
+ {id:'EX_NEET_UG',tb:'entrance_exams',tx:'NEET-UG: for MBBS, BDS and some health courses. Subjects: Physics, Chemistry, Biology. Dates: official website only.',src:'NTA',url:'nta.ac.in',ai:1,st:'draft'},
+ {id:'CAR_CA',tb:'careers',tx:'Chartered Accountant: Foundation, Intermediate, Final, with practical training',src:'ICAI',url:'icai.org',ai:1,st:'draft'},
+ {id:'DD_DOCTOR_Q3',tb:'deep_dive_sets',tx:'“Do you know what a doctor does in a normal day?”',src:'Team-written',url:'(internal)',ai:1,st:'draft'},
+ {id:'SK_TALLY',tb:'skills',tx:'Tally: where to learn it (Naan Mudhalvan catalogue)',src:'Naan Mudhalvan',url:'naanmudhalvan.tn.gov.in',ai:1,st:'approved'},
+ {id:'CAR_YOUTUBER',tb:'career_aliases',tx:'“YouTuber” → Content creator, Video editor, Digital marketer',src:'Team-written',url:'(internal)',ai:0,st:'rejected'}];
+function kb(){
+  scr({label:'KB admin · approve queue',wide:true});
+  let flt='draft';const list=h('div');
+  const draw=()=>{list.innerHTML='';const rows=KB.filter(r=>r.st===flt);
+    if(!rows.length)list.append(h('p',{style:'color:var(--mut)'},'Nothing here.'));
+    rows.forEach(r=>{const opened=r.opened;const c=h('div',{class:'card'},h('div',{class:'row'},h('span',{class:'pill'},r.tb),r.ai?h('span',{class:'pill w'},'AI-drafted'):null,h('span',{class:'sp'}),h('span',{style:'font-size:12px;color:var(--mut)'},r.id)),h('div',{style:'margin:6px 0;font-weight:600'},r.tx),
+      h('div',{style:'font-size:14px'},'Source: '+r.src+' · ',h('a',{href:'#',on:{click:e=>{e.preventDefault();r.opened=true;toast('Source opened. Now you can approve.');draw()}}},r.url+' ↗'),r.opened?h('span',{class:'pill g',style:'margin-left:6px'},'source opened'):null));
+      if(r.st==='draft'){const act=h('div',{class:'row',style:'margin-top:8px'});
+        const ap=h('button',{class:'opt sel',disabled:r.opened?undefined:'true',title:r.opened?'':'Open the source first',on:{click:()=>{r.st='approved';r.by='You';toast('Approved and live. Logged.');draw()}}},'Approve');if(!r.opened)ap.disabled=true;
+        const rj=h('button',{class:'opt',on:{click:()=>{act.innerHTML='';const i=h('input',{type:'text','aria-label':'Reason for rejecting',placeholder:'Why? (needed)'});act.append(i,h('button',{class:'opt sel',on:{click:()=>{if(!i.value.trim())return toast('Please add a reason');r.st='rejected';draw();toast('Sent back with your reason.')}}},'Send'))}}},'Reject');
+        act.append(ap,rj);c.append(act,r.opened?null:h('div',{style:'font-size:12px;color:var(--mut);margin-top:4px'},'Open the source link first (one approval is enough; every approval is logged).'))}
+      else c.append(h('div',{style:'margin-top:6px'},h('span',{class:'pill '+(r.st==='approved'?'g':'w')},r.st==='approved'?'Approved · live'+(r.by?' · by '+r.by:' · by Sathish'):'Rejected')));
+      list.append(c)})};
+  const tabs=h('div',{class:'tabs'},...['draft','approved','rejected'].map(s=>h('button',{class:'opt'+(s===flt?' sel':''),on:{click:e=>{flt=s;[...e.target.parentNode.children].forEach(b=>b.classList.toggle('sel',b===e.target));draw()}}},s[0].toUpperCase()+s.slice(1)+' ('+KB.filter(r=>r.st===s).length+')')));
+  B.append(h('div',{class:'note'},'For Ranjith, Sathish and Usha. One approval per row from our team. Nothing goes live without it. No counsellor step.'),tabs,list);draw()}
+
+/* ---------- reviewer self-check ---------- */
+function words(s){return String(s).split(/\s+/).filter(Boolean).length}
+function selfCheck(){
+  const out=[];
+  Object.entries(P).forEach(([k,p])=>{const{top,wo}=repData(p);
+   const bad=wo.filter(a=>top.includes(a));
+   const vals=Object.values(p.sc).every(v=>[0,25,50,75,100].includes(v));
+   const tw=words([...p.about,p.idea?p.idea[1]:'',...p.main.steps,p.later||'',...p.alts.flatMap(a=>a.s),...p.next,...p.worries,...p.talk].join(' '));
+   const hasPct=/%|₹|rs\./i.test(JSON.stringify(p));
+   const exOK=[...p.main.steps,...p.alts.flatMap(a=>a.s)].filter(s=>/exam|NEET|CA Foundation|IBPS|TNPSC|bank recruitment/i.test(s)).every(s=>s.includes(EXL));
+   const altDiff=p.alts.some(a=>a.a!==({'Doctor (MBBS)':'HLT','Chartered Accountant':'NUM','Data analyst':'COD','Accounts executive':'NUM'}[p.main.t]));
+   out.push(k+': top '+top.join('/')+' · worth exploring '+(wo.join('/')||'none')+(bad.length?' · OVERLAP!':'')+' · scores valid '+vals+' · ≈'+tw+' words (limit 450) · % or ₹ '+hasPct+' · exam lines '+exOK+' · alt from other area '+altDiff)});
+  const sc=scoresOf(QITEMS,DEMOANS());out.push('quiz items: '+QITEMS.length+' (20 activities + 10 strengths)');
+  $('#chk').textContent=out.join('\n');return out}
+
+/* ---------- router & wiring ---------- */
+function go(k){const[a,b]=k.split(':');
+ const m={welcome,chat:()=>chatDemo(1),chat2:()=>chatDemo(2),chat3:()=>{$('#r2').checked=true;chatDemo(3)},chat4:()=>{$('#r2').checked=true;chatDemo(4)},tap:tapDemo,
+  confirm:()=>{chatDemo(1);S.asked=12;confirmRound()},quiz:()=>{S.stage=1;quiz(0,[])},quizend:()=>{S.stage=1;const p=DEMOANS();S.quiz=p.slice(0,28);quiz(28,S.quiz)},
+  tb:()=>{S.stage=1;S.quiz=DEMOANS();S.sc=scoresOf(QITEMS,S.quiz).sc;S.tbPlan={wide:false,pairs:[['HLT','PPL']]};S.tb=[];tieBreak()},
+  tbflat:()=>{S.stage=1;S.tbPlan={wide:true,pairs:[['COD','SCI'],['NUM','HLT']]};S.tb=[];tieBreak()},
+  rc:()=>{S.stage=1;rc('doctor')},build:()=>{S.stage=1;build()},rep:()=>report(b),print:()=>printView(b),resume,welcomeback:()=>welcomeBack(true),dis1:()=>distress(1),dis2:()=>distress(2),err:()=>err(b),kb};
+ m[a]();$('#jump').classList.remove('open')}
+document.querySelectorAll('#jump [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#selfchk').onclick=selfCheck;$('#mbtn').onclick=()=>$('#jump').classList.toggle('open');
+$('#offl').onchange=e=>document.body.classList.toggle('offline',e.target.checked);
+$('#brk').onchange=e=>document.body.classList.toggle('nobrk',!e.target.checked);
+$('#newbtn').onclick=()=>{if(window.confirm('Clear this phone for the next student?')){welcome();toast('Cleared. Ready for the next student.')}};
+welcome();
+</script></body></html>
