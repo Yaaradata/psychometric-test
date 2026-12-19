@@ -19,3 +19,4 @@ Copies of the private claude.ai documents the brief refers to, so agents can rea
 | kb-merge-decision.md | One career list (wave-1, 59) filled from Usha's R1 pack; ID mapping; flagged rows |
 | data/career-fact-check-sheet-flagged.xlsx | Fact-check sheet with 10 rows flagged by Usha (last column) |
 | kb-release1/ | Usha's Release1_knowledge_base.zip (24 CSVs + README + VALIDATION). Import per kb-merge-decision.md; wave-1 career facts stay as they are |
+| draft5-review-brief.md | Draft 4 review (19 Dec): Part A data/logic, Part B screen bugs, Part C redesign, done-means |
