@@ -21,3 +21,6 @@ Partly confirmed (Ranjith to confirm in this year's prospectus): **Nurse, Pharma
 Team decision open: **Environmental consultant** lists all 12th groups, but its only course needs a science group. Limit the groups, or add an Arts/Commerce route.
 
 Ranjith: treat these 10 rows as done except the prospectus check for the 3 health careers, and spend his time on the other 49.
+
+## Import scope (19 Dec, Usha)
+Source: `kb-release1/`. Import into wave-1 using the ID mapping above: deep_dive_sets, career_aliases, action_templates, worry_lines, talk_it_over_questions, distress_terms, distress_test_sentences, banned_phrases, and the marks-based exams in entrance_exams.csv (reuse existing wave-1 IDs where the route already exists, e.g. EX_TNAU_ADM). Keep wave-1's career facts as they are; apply only the corrections in `data/career-fact-check-sheet-flagged.xlsx` (last column) after Ranjith confirms. The careers not in wave-1 stay out (wave 2).
