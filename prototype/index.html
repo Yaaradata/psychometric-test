@@ -290,16 +290,20 @@ body:not(.demo) .dm{display:none!important}
 /* printing: the step details that are folded on screen are all shown */
 @media print{
  @page{size:A4;margin:16mm}
- body{background:#FFFFFF;color:var(--ink);font-size:11pt}
- .site,.foot,#why,#demobar,#jump,#mbtn,#hdr,#dock,#off,#howpanel,.noprint,.skiplink,.rv,.btn,.opts,.toast,.actions,.others,.hint{display:none!important}
+ body{background:#FFFFFF;color:var(--ink);font-size:10.5pt}
+ .site,.foot,#why,#demobar,#jump,#mbtn,#hdr,#dock,#off,#howpanel,.noprint,.skiplink,.rv,.btn,.opts,.toast,.actions,.hint,.pm,.noprint{display:none!important}
  .layout{display:block!important;padding:0}#col{max-width:none!important;border:0!important;padding:0!important;animation:none!important}
- .rep>section{margin-top:var(--s3)!important}.rep h2{break-after:avoid}.rep section{break-inside:auto}.stp,.cmp>div,.sc{break-inside:avoid}
+ .rep>section{margin-top:var(--s2)!important}.foots{break-inside:avoid;margin-top:var(--s2)!important}.rep h2{break-after:avoid}.rep section{break-inside:auto}.stp,.cmp>div,.sc{break-inside:avoid}
  .detail[hidden]{display:block!important}
- .track.h,.track.v{display:block!important}.track .stp{display:block!important;padding-left:var(--s4)!important}.track .stbtn{min-height:0!important;padding:0!important}.track .stbtn::before{display:none!important}.track .detail{border:0!important;padding:0 0 var(--s1)!important;margin:0!important}
+ .track.h,.track.v{display:block!important}.track .stp{display:block!important}.track .stbtn{min-height:0!important;padding:0!important}.track .stbtn::before{display:none!important}.track .detail{border:0!important;padding:0 0 var(--s1)!important;margin:0!important}
  .stbtn .tt::after{content:""!important}
- .stbtn .nd{display:none!important}
+ .track .stp{padding-left:var(--s6)!important;padding-bottom:var(--s1)!important}.track .stbtn .tt{padding-top:0!important}.track .detail{padding:0!important}.track .stp::before{content:""!important;display:block!important;position:absolute;left:7px;top:21px;bottom:-3px;width:3px;background:var(--purple);-webkit-print-color-adjust:exact;print-color-adjust:exact}.track .stp.last::before{display:none!important}
+ .track .stbtn .nd{display:block!important;position:absolute;left:calc(-1 * var(--s6))!important;top:5px!important;margin:0;background:var(--paper)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.track .stp.last .nd{background:var(--purple)!important}
+ .others{margin-top:var(--s2)}.others ul{margin:0}.others a{min-height:0;padding:var(--s1) 0;color:var(--ink)}.others a b{font-size:18px}
+ /* each other option: its timeline already lists the course and first job, so the short facts are not printed twice */
+ .cmp>div:not(.main) dl{display:none!important}
  .bar i{animation:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.stbtn .nd{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .cmp{display:block!important}.cmp>div{margin-bottom:var(--s2)}
+ .cmp{display:block!important}.cmp>div{margin-bottom:var(--s1);padding-top:var(--s1)}.cmp .area{margin:0 0 var(--s1)}.cmp>div>div,.cmp>div>.mt{margin-top:var(--s1)!important}
  .hl{display:block!important}
 }
 </style></head><body>
@@ -1470,7 +1474,7 @@ function reportBody(r,opts={}){
     return h('dl',{class:'stack-s',style:'margin:0'},...rows.flatMap(([k,v])=>[h('dt',{class:'label'},k),h('dd',{style:'margin:0 0 var(--s1)'},withDag(v))]))};
   const col=(cls,id,tag,title,area,steps,more)=>h('div',{class:cls,id},h('p',{class:'kicker'},tag),h('h3',{class:'h3',style:'margin-top:var(--s1)'},title),h('p',{class:'caption area'},area),facts(steps),more);
   c.append(h('section',{id:'compare','aria-labelledby':'compare-h'},h('h2',{id:'compare-h'},'Compare your three pathways'),h('div',{class:'cmp'},
-    col('main','main-col','Main pathway',r.main.title,AN[r.main.area],r.main.steps,h('p',{style:'margin-top:var(--s2)'},h('a',{href:'#main'},'See the full timeline'))),
+    col('main','main-col','Main pathway',r.main.title,AN[r.main.area],r.main.steps,h('p',{class:'noprint',style:'margin-top:var(--s2)'},h('a',{href:'#main'},'See the full timeline'))),
     ...r.alts.map((a,i)=>col('','alt-'+i,'Other option '+(i+1),a.title,AN[a.area],a.steps,h('div',{style:'margin-top:var(--s2)'},timeline(a.steps,'v'),a.note?h('p',{class:'caption',style:'margin-top:var(--s1)'},a.note):null))))));
   if(r.idea)sec('idea','Your career idea, checked',...r.idea.lines.map(l=>h('p',{},l)));
   c.append(h('div',{class:'twocol'},
