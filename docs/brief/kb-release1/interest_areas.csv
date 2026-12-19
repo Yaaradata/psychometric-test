@@ -1,0 +1,11 @@
+area_code,name,description,version,status,ai_drafted,source_name,source_url,source_url_opened,checked_by,checked_on,approved_by,approved_at
+BLD,Build and fix,"Making, repairing and building physical things: machines, buildings, wiring, vehicles.",1,draft,N,Team-written,,,,,,
+COD,Code and data,"Working with computers, code, numbers on screen and data.",1,draft,N,Team-written,,,,,,
+SCI,Discover and test,"Asking why, running experiments and testing ideas.",1,draft,N,Team-written,,,,,,
+HLT,Heal and care,Looking after people's health and helping them recover.,1,draft,N,Team-written,,,,,,
+PPL,Teach and support,"Explaining, listening and helping people grow or cope.",1,draft,N,Team-written,,,,,,
+CRT,Create and design,"Drawing, writing, filming and designing new things.",1,draft,N,Team-written,,,,,,
+BIZ,Lead and sell,"Convincing people, selling, leading teams and running businesses.",1,draft,N,Team-written,,,,,,
+NUM,Organise and account,"Keeping records, accounts and plans neat and exact.",1,draft,N,Team-written,,,,,,
+GOV,Serve and protect,"Rules, public service, safety and justice.",1,draft,N,Team-written,,,,,,
+NAT,Grow and nature,"Plants, animals, farming and the environment.",1,draft,N,Team-written,,,,,,

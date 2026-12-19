@@ -19,14 +19,17 @@ ON CONFLICT DO NOTHING;
 
 -- created_by = dev_editor for every row (updated_by defaults to created_by).
 INSERT INTO careers (id, title, main_area, second_area, eligible_12th_groups, what_the_work_is,
-                     course_ids, exam_ids, skill_ids, source_name, source_url, ai_drafted, created_by, updated_by)
+                     course_ids, exam_ids, skill_ids, subjects_used, tie_priority,
+                     source_name, source_url, ai_drafted, created_by, updated_by)
 VALUES
  ('CA_DEV_PHYSIO', 'Physiotherapist (dev sample)', 'HLT', 'PPL', ARRAY['maths_bio','pure_sci_bio'],
   'Helps people recover movement after injury.', ARRAY['CO_DEV_BPT'], ARRAY[]::text[], ARRAY['SK_DEV_CARE'],
+  ARRAY['Biology','Physics'], 10,
   'Dev sample', 'https://example.org/dev', true,
   '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001'),
  ('CA_DEV_DATA', 'Data analyst (dev sample)', 'COD', 'NUM', ARRAY['maths_cs','commerce'],
   'Finds patterns in data to help decisions.', ARRAY[]::text[], ARRAY[]::text[], ARRAY['SK_DEV_SQL'],
+  ARRAY['Mathematics','Computer Science'], 20,
   'Dev sample', 'https://example.org/dev', true,
   '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001');
 

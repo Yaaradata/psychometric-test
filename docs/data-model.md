@@ -1,6 +1,6 @@
 # Data model: AI career pathway guide (stages 1–4)
 
-Data Architect · YAA-25 / YAA-37 · 18 Dec 2026. Contract: `main` @ `57acbcd` (architecture, ADR-0001…0012, `api/openapi.yaml` 1.1.0) and Q&A rev 4. Migrations: `db/migrations/0001…0006` (plain SQL, up + down), run by Alembic (`db/alembic/`). Tests: `db/tests/`.
+Data Architect · YAA-25 / YAA-37 · 18 Dec 2026. Contract: `main` @ `57acbcd` (architecture, ADR-0001…0012, `api/openapi.yaml` 1.1.0) and Q&A rev 4. Migrations: `db/migrations/0001…0007` (plain SQL, up + down), run by Alembic (`db/alembic/`). Tests: `db/tests/`.
 
 ## 1. ERD
 
@@ -55,6 +55,8 @@ erDiagram
     uuid approved_by FK
     bigint kb_version_from
     bigint kb_version_to
+    text_array subjects_used
+    int tie_priority
   }
   audit_log {
     bigint id PK
@@ -88,7 +90,7 @@ These are the 21 tables in `KbTableName`. Each has the ADR-0008 columns: `id, ve
 
 | Table | Specific columns |
 |---|---|
-| `careers` | title (trigram index), main/second area, `eligible_12th_groups`, what_the_work_is, a_day_in_the_job, typical_start, years_until_earning, nco_code, course/exam/skill ids |
+| `careers` | title (trigram index), main/second area, `eligible_12th_groups`, what_the_work_is, a_day_in_the_job, typical_start, years_until_earning, nco_code, course/exam/skill ids, **`subjects_used`** (text[]) and **`tie_priority`** (int) from 0007 (see §2.3.1) |
 | `career_aliases` | **new:** alias_text (trigram index), `maps_to_career_ids` (1–3), note |
 | `courses` | name, aliases, level, duration_years, eligible groups, entrance_exam_ids, regulator_or_body |
 | `entrance_exams` | name, conducting_body, used_for, subjects_tested, eligibility_basics, dates_note (defaults to "Check the official website…") |
@@ -129,6 +131,23 @@ These are the 21 tables in `KbTableName`. Each has the ADR-0008 columns: `id, ve
 - **`kb_live_<table>`** views return approved rows with `release ≤ kb_app_release()`. That function reads `app.release`, which the api sets per connection from `APP_RELEASE`; if unset, it defaults to R1. The views exclude the governance and authorship columns and run with the owner's rights, so `app_student` needs no grant on the base tables.
 - `kb_current_snapshot()` gives the cache key. `kb_register(table)` attaches all of the above to a new KB table.
 - **Replay of snapshot N** (ADR-0004): select rows where `kb_version_from ≤ N AND (kb_version_to IS NULL OR kb_version_to > N)`.
+
+#### 2.3.1 Career tie rule columns (0007; changed 19 Dec 2026, decided by Usha)
+The pathway builder's career tie rule (tech spec §6.5, ADR-0004) needs two `careers` columns:
+- **`subjects_used`** `text[] NOT NULL DEFAULT '{}'`: the subjects the career uses, named as in `group_subjects` / `degree_subjects`. No NULL or blank entries. Step 3 counts the student's liked subjects found here. It counts hard subjects found here or in the subjects tested by the career's entrance exams.
+- **`tie_priority`** `integer`, ≥ 1: step 4, where the lower number comes first. Our team sets it in `careers.csv`.
+
+**"Required and unique among the live careers of one KB version" on a versioned table:**
+- The live careers are exactly the rows with `status = 'approved'`, and there is at most one per id. Snapshot N is the approved set at the commit that made N the newest snapshot. So keeping the approved set valid at every commit keeps every snapshot that a session can record valid.
+- `careers_tie_priority_live`: `CHECK (status <> 'approved' OR tie_priority IS NOT NULL)`. A draft may leave the number empty, but the approval fails without it. After approval the content is frozen: `kb_row_guard` compares whole rows, so the new columns are covered automatically.
+- `careers_tie_priority_unique_live`: `EXCLUDE USING btree (tie_priority WITH =) WHERE (status = 'approved') DEFERRABLE INITIALLY DEFERRED`. This is partial uniqueness, checked at COMMIT, so:
+  - one approval batch can swap two careers' numbers;
+  - a new version can keep its old number, because the old version is superseded in the same transaction;
+  - drafts, rejected rows and superseded rows are not checked;
+  - R1 and R2 share one numbering, so each release's live view is unique.
+- The CSV loader checks first and fails with a clear message when a number is missing or repeated. These constraints are the database backstop.
+- **Existing databases:** careers approved before 0007 have no number and can't be edited. In that case the CHECK is added `NOT VALID`, and the migration logs a WARNING with the count. New approvals are still checked. Once new versions that carry a number have replaced those rows, run `ALTER TABLE careers VALIDATE CONSTRAINT careers_tie_priority_live`. On a fresh database it is validated straight away.
+- `kb_live_careers` is rebuilt to expose both columns, with the same grants (`app_student`, `app_admin`: SELECT).
 
 ### 2.4 Session and flow (0004): no personal data
 | Table | Notes |

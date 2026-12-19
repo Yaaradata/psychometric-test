@@ -7,7 +7,13 @@ FR-40 and AC-40 require that the same answers always give the same pathway (100%
 
 ## Decision
 - `build(profile, kb_snapshot, rules_config) -> container` is a **pure function** in `api/app/builder/`: no clock, randomness, DB access, environment reads or AI. The caller loads the KB snapshot (approved rows at version N) and passes it in.
-- Inputs are normalised (sorted lists, canonical enum codes). Ties are broken by explicit keys (score desc, then `career_id` asc). Floating point is avoided: scores are integers, and `0.5 × second_area` is computed as an integer of half-points.
+- Inputs are normalised (sorted lists, canonical enum codes). Ties are broken by explicit keys: rank score desc, then the career tie rule below. Floating point is avoided: scores are integers, and `0.5 × second_area` is computed as an integer of half-points.
+- **Career tie rule** (*changed 19 Dec 2026, decided by Usha*; replaces "then `career_id` asc"; the rank score itself is unchanged). When rank scores tie, compare in this order and stop at the first difference:
+  1. Alternatives only: the career that does not need the same entrance exam as the main pathway comes first.
+  2. Fewer conflicts with the student's years of study and earn-soon answer comes first. If the earn-soon answer is "Yes, quickly", the shorter route then comes first (a blank duration counts as longest).
+  3. More of the student's liked subjects used comes first (matches in `careers.subjects_used`), then fewer of their hard subjects tested (matches in `subjects_used` plus the subjects tested by the career's entrance exams).
+  4. Lower `tie_priority` comes first (a number in `careers.csv` set by our team; required and unique among live careers, so this step always decides; loading fails with a clear message if a number is missing or repeated; enforced in the DB by migration 0007).
+  Never the career ID, and no AI.
 - The output is serialised as canonical JSON (sorted keys, no whitespace, UTF-8). `input_hash = sha256(canonical(profile_codes) + kb_version + rules_version)` and `output_hash = sha256(canonical(container))`.
 - `pathway_result` stores the container, both hashes, `kb_version` and `rules_version`. The builder never reads free text (`idea.text`, `goal.roles_text`).
 - A preliminary builder run (for the reality-check career, §6.3 item 7) uses the same function.
