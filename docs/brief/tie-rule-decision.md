@@ -13,3 +13,8 @@ Rules:
 - No AI in tie-breaking. The engine stays deterministic: the same answers always give the same result.
 - **Persona regression check:** after any KB change, re-run all personas and list every result that changed, for team review.
 - Divya's expected alternatives: **Nurse or Physiotherapist, plus Psychologist.**
+
+## Persona target updates (19 Dec, Usha: "make it complete and move next")
+- Divya: when Psychologist/Counsellor and Special educator tie, Psychologist/Counsellor comes first.
+- Arjun: Accounts executive's second area = Lead and sell (BIZ), as in Usha's Release 1 file.
+- Sneha: expected result = a design or media career (UI/UX no longer required).
