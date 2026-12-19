@@ -59,7 +59,7 @@ console.log('\n== 4b. Wording across all careers (a/an, capitals, acronyms)');
   if(/\((?:mbbs|bds|po|upsc)\)/.test(t))iss.push('lowercase acronym in brackets');if(/\b(ux|ui|hr|sql|gst|cad|ngo|upsc|tnpsc)\b/.test(t))iss.push('lowercase acronym');
   {const tt=t.replace(/for example: .*$/,'for example: X'),body=tt.replace(/^[^:.]{1,40}: /,'');if(/^[a-z]/.test(body)||/(?<![A-Z])[.!?] [a-z]/.test(body))iss.push('lowercase sentence start')}
   if(iss.length)bad.push(cid+' stage '+st+': '+iss.join('; ')+' | '+t.slice(0,100))}
- line(bad.length===0,n+' rendered texts for 50 careers x 2 stages: '+bad.length+' wording problems'+(bad.length?'\n   '+bad.slice(0,8).join('\n   '):''));
+ line(bad.length===0,n+' rendered texts for '+Object.keys(KB.careers).length+' careers x 2 stages: '+bad.length+' wording problems'+(bad.length?'\n   '+bad.slice(0,8).join('\n   '):''));
  const d=Engine.textFor('CA_DOCTOR',1).join(' ');line(/a doctor \(MBBS\)/.test(d),'Doctor next step reads "a doctor (MBBS)"')}
 
 console.log('\n== 5. Results against the demo brief (targets, not invariants)');
