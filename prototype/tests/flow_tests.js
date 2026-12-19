@@ -199,4 +199,55 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
  for(const w of [320,1440]){const p=await b.newPage({viewport:{width:w,height:800}});await p.goto(BASE,{waitUntil:'domcontentloaded'});await p.waitForTimeout(400);
   const bad2=[];for(const js of ['home()',"personaFull('divya')","loadPersona('divya');confirmRound()","loadPersona('divya');quiz(3,PERSONA_QUIZ('divya'))","distress(2)"]){await p.evaluate(js);await p.waitForTimeout(200);bad2.push(await p.evaluate("document.documentElement.scrollWidth>innerWidth"))}
   line(bad2.every(x=>!x),'no sideways scrolling at '+w+' px on home, report, check, quiz and distress');await p.close()}
+
+ // YAA-49: every "Other" asks what the student means. Matched, not matched, "No", skipped; Buttons only; keyboard; distress; phone and laptop.
+ for(const[label,vp]of[['phone 390',{width:390,height:800}],['laptop 1440',{width:1440,height:900}]]){
+  const p=await b.newPage({viewport:vp});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(BASE,{waitUntil:'domcontentloaded'});await p.waitForTimeout(400);
+  const ev=x=>p.evaluate(x);const lab=label+' Other';
+  const ask=async(id,stage,tap)=>{await ev("loadPersona('divya');S.stage="+stage+";delete S.ans['"+id+"'];S.tapAll="+!!tap+";chatTop(S.shown);replayLog();cur=null;askQ(Q['"+id+"'],'"+id+"')");await p.waitForTimeout(500)};
+  const hdr=()=>ev("document.querySelector('#hdr').innerText");
+  const box=()=>ev("(()=>{const i=document.querySelector('#dock input[type=text]');return !!i&&document.activeElement===i})()");
+  const tap=async t=>{await p.locator('#dock').getByRole('button',{name:t,exact:true}).first().click();await p.waitForTimeout(500)};
+  const typeEnter=async t=>{await p.keyboard.type(t);await p.keyboard.press('Enter');await p.waitForTimeout(500)};
+  const ans=id=>ev("JSON.stringify(S.ans['"+id+"'])");
+  // 12th group
+  await ask('C2',1);const n0=(await hdr()).match(/Question (\d+)/);await tap('Other');
+  line(/What did you study in 12th\? Type your group or main subjects\./.test(await ev("document.querySelector('#body').innerText")),lab+' 12th group: asks what they studied');
+  line(await box(),lab+' 12th group: the text box is open and focused');
+  line(await p.locator('#dock').getByRole('button',{name:'Skip',exact:true}).count()===1,lab+' 12th group: a Skip button is there');
+  line((await hdr()).match(/Question (\d+)/)[1]===n0[1],lab+' 12th group: the follow-up does not count as an extra question');
+  if(label==='phone 390'||true){await p.screenshot({path:path.join(process.env.SHOTS||'/tmp','other-12th-'+vp.width+'.png')})}
+  await typeEnter('bio maths');
+  line(/That sounds like Maths–Biology\. Is that right\?/.test(await ev("document.querySelector('#body').innerText"))&&await ans('C2')===undefined,lab+' 12th group: a match is asked, never switched silently');
+  await tap('Yes');line(await ans('C2')==='"Maths–Biology"',lab+' 12th group: Yes sets the group');
+  await ask('C2',1);await tap('Other');await typeEnter('pure science');await tap('No');line(await ans('C2')==='"Other: pure science"',lab+' 12th group: No keeps Other with their words');
+  await ask('C2',1);await tap('Other');await typeEnter('home science');line(await ans('C2')==='"Other: home science"'&&/keep it as Other/.test(await ev("document.querySelector('#body').innerText")),lab+' 12th group: no match keeps Other with their words');
+  await ask('C2',1);await tap('Other');await tap('Skip');line(await ans('C2')==='"Other"',lab+' 12th group: Skip keeps plain Other');
+  await ask('C2',1,true);await tap('Other');line(await box(),lab+' 12th group: the text box also opens in Buttons only mode');
+  await p.keyboard.press('Tab');await p.keyboard.press('Tab');line(await ev("document.activeElement.textContent==='Skip'"),lab+' 12th group: Skip can be reached by keyboard (Tab, Tab from the box)');
+  await ask('C2',1);await tap('Other');await typeEnter('i want to kil myself');line(/Take a moment|Thank you for telling me/.test(await ev("document.querySelector('#body').innerText")),lab+' 12th group: the distress check runs on the typed words');
+  // exams, worries, seat
+  for(const[id,stage,pick,prompt,typed]of[['EX1',1,'Other',/Which exam\?/,'ABC entrance'],['EX4',4,'Other',/Which exam\?/,'ICAI test'],['C6',1,'Other',/What is it\?/,'my sister’s wedding']]){
+   await ask(id,stage);await tap(pick);await tap('Done');
+   line(prompt.test(await ev("document.querySelector('#body').innerText"))&&await box()&&await p.locator('#dock').getByRole('button',{name:'Skip',exact:true}).count()===1,lab+' '+id+': asks, text box focused, Skip there');
+   await typeEnter(typed);line((await ans(id)).includes('Other: '+typed),lab+' '+id+': their words are kept ('+typed+')');
+   await ask(id,stage);await tap(pick);await tap('Done');await tap('Skip');line((await ans(id)).includes('"Other"')&&!(await ans(id)).includes('Other:'),lab+' '+id+': Skip keeps plain Other');
+   await ask(id,stage,true);await tap(pick);await tap('Done');line(await box(),lab+' '+id+': text box opens in Buttons only mode');
+   await typeEnter('i want to kil myself');line(/Take a moment|Thank you for telling me/.test(await ev("document.querySelector('#body').innerText")),lab+' '+id+': distress check runs on the typed words')}
+  await ask('ADM',2);await tap('Got a seat (I will type the course)');
+  line(/Which course/.test(await ev("document.querySelector('#body').innerText"))&&await box()&&await p.locator('#dock').getByRole('button',{name:'Skip',exact:true}).count()===1,lab+' seat: "Got a seat" really opens a text box, with Skip');
+  await typeEnter('B.Sc Physics');line(await ans('ADM')==='"Got a seat: B.Sc Physics"',lab+' seat: the course they typed is kept');
+  await ask('ADM',2);await tap('Got a seat (I will type the course)');await tap('Skip');line(await ans('ADM')==='"Got a seat"',lab+' seat: Skip keeps "Got a seat"');
+  // check your answers shows their words, tappable
+  await ev("loadPersona('divya');S.ans.C2='Other: home science';S.ans.C6=['Other: my sister’s wedding'];confirmRound()");await p.waitForTimeout(300);
+  line(await ev("document.querySelector('#ans-C2 .chipx').textContent==='Other: home science'&&document.querySelector('#ans-C6 .chipx').textContent==='Other: my sister’s wedding'"),lab+' check screen: shows their words, not just Other');
+  await p.locator('#ans-C2 .chipx').click();await p.waitForTimeout(200);await p.locator('.editor .opt',{hasText:/^Other$/}).click();await p.waitForTimeout(300);
+  line(await ev("!!document.querySelector('.editor input[type=text]')&&document.activeElement===document.querySelector('.editor input[type=text]')"),lab+' check screen: changing the group to Other asks again');
+  await typeEnter('pcmb');await p.locator('.editor').getByRole('button',{name:'Yes',exact:true}).click();await p.waitForTimeout(300);line(await ans('C2')==='"Maths–Biology"',lab+' check screen: matched in the editor, after Yes');
+  // report
+  await ev("personaFull('divya',{ans:{C2:'Other: home science'}})");await p.waitForTimeout(700);
+  const rt=await ev("document.querySelector('#body').innerText");
+  line(/Other: “home science”/.test(rt)&&/Some careers need a certain 12th group\. A teacher can check this with you\./.test(rt),lab+' report: About you shows their words and the plain line');
+  line(await ev("document.documentElement.scrollWidth<=innerWidth"),lab+' report: no sideways scrolling');
+  line(errs.length===0,lab+': no script errors '+errs.slice(0,2).join(' | '));await p.close()}
  await b.close();console.log(bad?bad+' FAILURE(S)':'All flow checks pass');process.exit(bad?1:0)})();

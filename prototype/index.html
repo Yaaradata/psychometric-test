@@ -904,12 +904,32 @@ function answerQuestion(text){const n=norm(text);if(!/^(what|who|how|why|which|w
   for(const[k,id]of Object.entries(EXKEY))if(has(n,k)&&KB.exams[id]){const e=KB.exams[id];if(e.ans)return withExl(e.ans);return e.n+' is run by '+e.body+' and is used for '+e.used.replace(/\.$/,'')+'. '+EXL}
   return"I don't have that information yet. I have noted your question for the report."}
 
+/* ---- "Other" 12th group: match what the student typed to a group by written rules. No AI. Returns a key of GT, or null when unsure. ---- */
+function matchGroup(text){
+  const n=' '+norm(text).replace(/\bp\s?c\s?m\s?b\b/g,' physics chemistry maths biology ').replace(/\bp\s?c\s?m\s?c\b/g,' physics chemistry maths computer science ').replace(/\bp\s?c\s?b\b/g,' physics chemistry biology ')+' ';
+  const T=re=>re.test(n);
+  const maths=T(/ (maths|math|mathematics) /),cs=T(/ (computer science|computer sci|comp sci|computer|cs|information technology|informatics) /)&&!T(/ computer applications? /),
+    phy=T(/ (physics|phy) /),chem=T(/ (chemistry|chem) /),bioN=['biology','bio','botany','zoology'].filter(w=>n.includes(' '+w+' ')).length,bio=bioN>0;
+  if(T(/ (vocational|voc|iti|nursing|agriculture|agri|agricultural|accounting and auditing|auditing|office management|textile|textiles|electrical|automobile|mechanical|polytechnic|diploma|health care|dairy) /))return'Vocational';
+  if(T(/ (accountancy|accounts|accounting|commerce|commercial|business studies|business maths|b com|bcom) /))return'Commerce';
+  if(maths&&cs&&!bio)return'Maths–Computer Science';
+  if(cs&&!bio&&!maths)return'Maths–Computer Science';
+  if(cs&&bio)return null;
+  if(maths&&bio)return'Maths–Biology';
+  if(T(/ (pure science|pure sci|bio science|biology group|bio group) /)&&!maths)return'Pure Science (Biology, no Maths)';
+  if(!maths&&bio&&(bioN>=2||phy||chem))return'Pure Science (Biology, no Maths)';
+  if(T(/ (arts|humanities|history|geography|political science|pure arts|tamil literature|sociology|psychology) /)&&!maths&&!bio)return'Arts';
+  return null}
+
 /* ---- from the chat answers to one profile input ---- */
 function inputFromAnswers({stage,ans,idea,quiz,tb,rc,qs}){
   const flat=v=>Array.isArray(v)?v.flat():v==null?[]:[v];const real=a=>a.filter(x=>!['None','Not sure','Skipped'].includes(x));
   const subj=ans.SUBJ||[[],[]],ex=ans.EX1;const exams=stage===1?flat(ex):stage===2?flat(Array.isArray(ex)&&Array.isArray(ex[0])?ex[0]:ex):[];
-  return{stage,group:GT[ans.C2]||null,groupLabel:ans.C2||null,marks:ans.M&&ans.M!=='Not sure'?ans.M:null,liked:real(flat(subj[0])),hard:real(flat(subj[1])),
-    idea:idea||null,source:ans.C4&&ans.C4!=='Not sure'&&ans.C4!=='Skipped'?ans.C4:null,conf:ans.C5&&/^[1-5]$/.test(ans.C5)?+ans.C5:null,worries:real(flat(ans.C6)),exams:real(exams),
+  const oth=/^Other(?:: (.*))?$/.exec(ans.C2||''),words=t=>{t=String(t||'').trim().slice(0,120);return t&&!bannedHits(t).length?t:null};
+  const otherOf=a=>flat(a).map(x=>/^Other: (.+)$/.exec(String(x))).filter(Boolean).map(m=>words(m[1])).filter(Boolean);
+  const seat=/^Got a seat: (.+)$/.exec(String(ans.ADM||''));
+  return{stage,group:oth?'OTHER':GT[ans.C2]||null,groupLabel:oth?'Other':ans.C2||null,groupWords:oth?words(oth[1]):null,otherExams:otherOf(stage===1?ex:Array.isArray(ex)&&Array.isArray(ex[0])?ex[0]:ex),otherWorries:otherOf(ans.C6),seat:seat?words(seat[1]):null,marks:ans.M&&ans.M!=='Not sure'?ans.M:null,liked:real(flat(subj[0])),hard:real(flat(subj[1])),
+    idea:idea||null,source:ans.C4&&ans.C4!=='Not sure'&&ans.C4!=='Skipped'?ans.C4:null,conf:ans.C5&&/^[1-5]$/.test(ans.C5)?+ans.C5:null,worries:real(flat(ans.C6)).map(w=>/^Other(: .*)?$/.test(w)?'Other':w),exams:real(exams).map(w=>/^Other(: .*)?$/.test(w)?'Other':w),
     years:ans.YRS||null,earn:ans.EARN||null,quiz:quiz||[],tb:tb||[],rc:rc||null,qs:qs||[]}}
 
 /* ---- pathway rules (6.4, 6.5) ---- */
@@ -1003,7 +1023,7 @@ function ideaPart(p,sc,pm,rank){
   if(!pm.idea)return{fit:'Not in our list yet',lines:['That one isn’t in my list yet. Here are the closest careers to your interests.'],unmatched:true,text:p.idea.text};
   const f=pm.idea.fit,c=KB.careers[pm.idea.cid],L=[];
   L.push(AN[c.m]+' is the main area for '+c.t+'. Your score there is '+Math.round(f.A)+'.');
-  if(!f.eligible)L.push('Your 12th group is not on the usual list for this career.');
+  if(!f.eligible)L.push(p.group==='OTHER'?'This career needs a certain 12th group, and your group is shown as Other'+(p.groupWords?' (“'+p.groupWords+'”)':'')+'. That is why it is closed to you for now. A teacher can check this with you.':'Your 12th group is not on the usual list for this career.');
   f.concerns.forEach(x=>{if(x==='long_study')L.push(c.t+' takes about '+c.y+' years before you can earn. You said '+(p.years==='3'?'3 years':'4 to 5 years')+'.');
     if(x==='hard_subject_in_exam')L.push('You find '+f.hardHit.map(h=>h[0]).filter((v,i,a)=>a.indexOf(v)===i).join(' and ')+' hard, and '+f.hardHit[0][1]+' tests '+(f.hardHit.length>1?'them':'it')+'.');
     if(x==='earn_soon_conflict')L.push('You want to earn soon, and this route takes about '+c.y+' years.');
@@ -1020,10 +1040,13 @@ function run(p){
   const mc=KB.careers[pm.main],stage=p.stage;
   const st=stepsFor(pm.main,stage).map(renderStep);
   const ip=ideaPart(p,sc,pm,rank);
-  const groupTxt=p.groupLabel||'';
+  const groupTxt=p.group==='OTHER'?(p.groupWords?'Other: “'+p.groupWords+'”':'Other'):p.groupLabel||'';
   const L1=[];L1.push((stage===1?'You are studying in 12th':'You finished 12th')+(groupTxt?' ('+groupTxt+')':'')+'.'+(p.marks?' Your marks band is '+p.marks.replace('–',' to ').replace(/^Below/,'below')+'.':''));
+  if(p.group==='OTHER')L1.push('Some careers need a certain 12th group. A teacher can check this with you.');
+  if(p.seat)L1.push('You have a seat for: “'+p.seat+'”.');
+  if(p.otherExams&&p.otherExams.length)L1.push('Another exam you mentioned: '+p.otherExams.map(x=>'“'+x+'”').join(' and ')+'.');
   L1.push(p.idea&&p.idea.text?'You want to become '+fixArticles('a '+ideaText(p.idea.text))+'.'+(p.source&&SOURCE_LINE[p.source]?' '+SOURCE_LINE[p.source]:''):'You do not have a career idea yet, and that is fine.');
-  L1.push(p.worries.length?'You worry about '+p.worries.map(w=>WORRY_WORD[w]||w.toLowerCase()).join(' and ')+'.':'You did not name a worry.');
+  L1.push(p.worries.length?'You worry about '+(()=>{let k=0;return p.worries.map(w=>w==='Other'?(p.otherWorries&&p.otherWorries[k]?'“'+p.otherWorries[k++]+'”':'something else'):WORRY_WORD[w]||w.toLowerCase())})().join(' and ')+'.':'You did not name a worry.');
   const unk=[];if(!p.marks)unk.push('marks');if(!p.years)unk.push('years of study');if(!p.earn)unk.push('earning soon');
   if(unk.length)L1.push('I could not use: '+unk.join(', ')+'.');
   const rcNote=!p.idea&&p.rc&&p.rc.career===pm.main&&p.rc.answers.filter(a=>a==='No').length?'You said No to some reality-check questions, so think about them with someone you trust.':null;
@@ -1047,7 +1070,7 @@ const bannedHits=t=>(KB.banned||[]).filter(b=>new RegExp('(^|[^a-z0-9])'+b.toLow
 const words=r=>{const t=[];const w=s=>t.push(String(s));r.about.forEach(w);r.top.forEach(x=>w(x.name));if(r.worth.length)w('Worth exploring '+r.worth.join(' and '));if(r.idea)r.idea.lines.concat(r.idea.fit).forEach(w);
   w(r.main.title);r.main.steps.forEach(s=>w(s.title+' '+s.text));if(r.main.note)w(r.main.note);r.alts.forEach(a=>{w(a.title);a.steps.forEach(s=>w(s.title+' '+s.text));if(a.note)w(a.note)});r.next.forEach(w);r.worries.forEach(w);r.talk.forEach(w);return t.join(' ').split(/\s+/).filter(Boolean).length};
 const textFor=(cid,stage)=>[...stepsFor(cid,stage).map(x=>{const r=renderStep(x);return r.title+': '+r.text}),...shortSteps(cid,stage).map(x=>x.text),...nextActions(cid,stage)];
-return{bannedHits,tieCmp,tieDetail,tieFacts,kbProblems,KB_PROBLEMS,textFor,fixArticles,GT,GLAB,scoresOf,areaOrder,tbPlan,topAreas,worthOf,matchIdea,ideaText,distressLevel,distressKind,answerQuestion,inputFromAnswers,run,rcSet,words,hash,ideaFit,rankCareers,nm,clean,withExl,eligible,FIT}})();
+return{matchGroup,bannedHits,tieCmp,tieDetail,tieFacts,kbProblems,KB_PROBLEMS,textFor,fixArticles,GT,GLAB,scoresOf,areaOrder,tbPlan,topAreas,worthOf,matchIdea,ideaText,distressLevel,distressKind,answerQuestion,inputFromAnswers,run,rcSet,words,hash,ideaFit,rankCareers,nm,clean,withExl,eligible,FIT}})();
 /*ENGINE:END*/
 
 /* =====================================================================================
@@ -1246,6 +1269,32 @@ const PLAN=['Job','Master’s','Government exam','Own business','Not sure yet'];
 const STAGENAME={1:'Studying 12th',2:'Finished 12th',3:'College, 1st to 3rd year',4:'Final year'};
 const subjOf=()=>S.stage<3?(GSUBJ[S.ans.C2]||GSUBJ.Other):(DSUBJ[S.ans.C2]||['Core subject 1','Core subject 2','Core subject 3','Core subject 4','Core subject 5']);
 const sub=(label,k,o,extra={})=>Object.assign({label,k,o},extra);
+/* "Other" always asks what the student means. The follow-up is part of the same question, so it is not counted in "Question n of up to 12". */
+const SEAT='Got a seat (I will type the course)';
+const OTHER_Q={
+ C2:{step:0,has:v=>v==='Other',ask:()=>S.stage<3?'What did you study in 12th? Type your group or main subjects.':'Which degree and main subject are you doing? Type it.',label:'Your group or main subjects',group:true},
+ EX1:{step:0,has:v=>Array.isArray(v)&&v.includes('Other'),ask:()=>'Which exam?',label:'Exam name',multi:true},
+ EX4:{step:0,has:v=>Array.isArray(v)&&v.includes('Other'),ask:()=>'Which exam?',label:'Exam name',multi:true},
+ C6:{step:0,has:v=>Array.isArray(v)&&v.includes('Other'),ask:()=>'What is it?',label:'Your worry',multi:true},
+ ADM:{step:0,has:v=>v===SEAT,ask:()=>'Which course did you get a seat in? Type the course.',label:'Course name',seat:true}};
+/* ui = {say(text), you(text), mount(widget)}. Calls done(newValue) with the final answer value. Never switches the group silently. */
+function otherFlow(id,v,ui,done){
+  const oq=OTHER_Q[id];
+  const put=(t,words)=>oq.seat?(words?'Got a seat: '+words:'Got a seat'):oq.multi?v.map(x=>x==='Other'?(words?'Other: '+words:'Other'):x):(words?'Other: '+words:'Other');
+  const ask=()=>{ui.say(oq.ask());
+    const i=h('input',{type:'text',maxlength:120,autocomplete:'off','aria-label':oq.label,placeholder:'Type here'});
+    const go=()=>{const t=i.value.trim();if(!t)return i.focus();ui.you(t);
+      const d=Engine.distressLevel(t);if(d)return distress(d,()=>{if(ui.again)ui.again();else ask()});
+      if(Engine.bannedHits(t).length){ui.say('Thanks. I will keep it as it is.');return done(put(v,null))}
+      const m=oq.group&&S.stage<3?Engine.matchGroup(t):null;
+      if(!m){ui.say(oq.group&&S.stage<3?'Thanks. I will keep it as Other, with your words, so a teacher can look at it.':'Thanks. I have noted it.');return done(put(v,t))}
+      ui.say('That sounds like '+m+'. Is that right?');
+      const w=h('div',{class:'opts stepwrap',role:'group'},chip('Yes',()=>{ui.you('Yes');done(m)}),chip('No',()=>{ui.you('No');ui.say('Okay. I will keep it as Other, with your words.');done(put(v,t))}));
+      ui.mount(w)};
+    i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+    const box=h('div',{class:'stack-s typer'},h('div',{class:'irow'},i,btn('Send',go)),h('div',{class:'opts'},chip('Skip',()=>{ui.you('Skip');done(put(v,null))},'skip')));
+    ui.mount(box);setTimeout(()=>i.focus(),50)};
+  ask()}
 const Q={
  C2:{t:()=>S.stage<3?'Which group are you studying (or did you study) in 12th?':'Which degree and main subject are you doing?',steps:()=>[sub('','single',S.stage<3?GROUPS:DEGREES)]},
  C3:{t:()=>'Do you already have a career in mind? It’s fine if not.',steps:()=>[sub('Type your idea below, or tap:','text',['Not sure yet'])]},
@@ -1326,9 +1375,11 @@ function askQ(q,id){
     if(st.k==='text'){const w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,()=>commit(o))));wrap.append(w)}
     if(q.opt)wrap.append(h('div',{class:'opts'},chip('Skip',()=>commit('Skipped'),'skip')));
     dockSet(wrap,onTyped);cur.commit=commit;scroll()}
-  function commit(v){
+  function commit(v,done){
     D.innerHTML='';
-    const txt=Array.isArray(v)?v.join(', '):v;me(txt);vals.push(v);
+    const oq=OTHER_Q[id];
+    if(!done&&oq&&si===oq.step&&oq.has(v)){me(Array.isArray(v)?v.join(', '):v);later(()=>otherFlow(id,v,{say:bot,you:me,mount:w=>{D.innerHTML='';dockSet(w,null)},again:()=>{S.shown--;askQ(q,id)}},nv=>{D.innerHTML='';later(()=>commit(nv,true),200)}),250);return}
+    const txt=Array.isArray(v)?v.join(', '):v;if(!done)me(txt);vals.push(v);
     if(si<steps.length-1){si++;later(renderStep,250);return}
     const out=vals.length>1?vals:vals[0];
     if(id==='C3'){const t=Array.isArray(out)?out[0]:out;if(t!=='Not sure yet'){S.idea=ideaFromText(t);
@@ -1384,7 +1435,7 @@ function confirmRound(){
       if(st.k==='text'){const inp=h('input',{type:'text','aria-label':'New answer'});ed.append(inp,btn('Save',()=>fin(inp.value||'Not sure yet'),'block'))}
       else if(st.k==='multi'){const sel=new Set(),w=h('div',{class:'opts'}),sv=btn('Save',()=>sel.size&&fin([...sel]),'block');sv.hidden=true;(st.excl!==undefined?st.o.filter(o=>(st.ex||[]).includes(o)||!(vals[st.excl]||[]).includes(o)):st.o).forEach(o=>w.append(chip(o,function(){if((st.ex||[]).includes(o)){sel.clear();sel.add(o)}else{(st.ex||[]).forEach(x=>sel.delete(x));sel.has(o)?sel.delete(o):sel.size<st.max&&sel.add(o)}[...w.children].forEach(c=>c.classList.toggle('sel',sel.has(c.textContent)));sv.hidden=!sel.size})));ed.append(w,sv)}
       else{const w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,()=>fin(o))));ed.append(w)}};
-    const fin=v=>{vals.push(v);if(i<steps.length-1){i++;go();return}S.ans[id]=vals.length>1?vals:vals[0];if(id==='C3'){S.idea=S.ans.C3==='Not sure yet'?null:ideaFromText(fmt(S.ans.C3))}editing=null;draw();renderWhy('chat');toast('Saved.')};go();const f=ed.querySelector('button,input');if(f)f.focus()}
+    const fin=(v,done)=>{const oq=OTHER_Q[id];if(!done&&oq&&i===oq.step&&oq.has(v)){ed.innerHTML='';return otherFlow(id,v,{say:t=>ed.append(h('p',{class:'label'},t)),you:()=>{},mount:w=>{ed.append(w)},again:()=>confirmRound()},nv=>fin(nv,true))}vals.push(v);if(i<steps.length-1){i++;go();return}S.ans[id]=vals.length>1?vals:vals[0];if(id==='C3'){S.idea=S.ans.C3==='Not sure yet'?null:ideaFromText(fmt(S.ans.C3))}editing=null;draw();renderWhy('chat');toast('Saved.')};go();const f=ed.querySelector('button,input');if(f)f.focus()}
   function ideaBox(){if(!S.idea||S.idea.ids.length===1)return null;const c=h('div',{class:'ans stack-s wide'},h('p',{class:'label'},'Which career do you mean?'));
     if(S.idea.ids.length){const w=h('div',{class:'opts',role:'group'});const names=[...S.idea.ids.map(Engine.nm),'None of these'];
       names.forEach((o,i)=>w.append(chip(o,()=>{if(i<S.idea.ids.length){S.idea.pick=S.idea.ids[i]}else{S.idea.pick=null;S.idea.ids=[];S.idea.kind='none'}draw()},i===Math.max(0,S.idea.ids.indexOf(S.idea.pick))&&S.idea.pick?'sel':'')));c.append(w)}

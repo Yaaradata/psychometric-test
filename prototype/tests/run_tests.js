@@ -144,6 +144,32 @@ console.log('\n== 4d. Round 2 data (content/kb-wave1 @ fd59afe): nicknames, acti
  const probs=mod=>{const h2=mod(html0),a0=h2.indexOf('/*CONFIG:BEGIN*/'),b0=h2.indexOf('/*ENGINE:END*/');return vm.runInNewContext(h2.slice(a0,b0)+';Engine.KB_PROBLEMS',{console})};
  const blank=probs(x=>x.replace(/("CA_DOCTOR":\{[^}]*?)"s":"[A-Z]+"/,'$1"s":""'));line(blank.some(m=>/second_area is blank for CA_DOCTOR/.test(m)),'loader: a blank second_area stops loading with a clear message ("'+(blank[0]||'')+'")');
  const same=probs(x=>x.replace(/("CA_DOCTOR":\{"t":"Doctor \(MBBS\)","m":"HLT","s":)"[A-Z]+"/,'$1"HLT"'));line(same.some(m=>/must be one of the 10 areas and different/.test(m)),'loader: a second_area equal to the main area stops loading')}
+console.log('\n== 4e. "Other" (YAA-49): written matching rules, report lines, banned phrases');
+{const E=Engine,g=t=>E.matchGroup(t);
+ const MB='Maths–Biology',MC='Maths–Computer Science',PS='Pure Science (Biology, no Maths)';
+ const cases=[['Physics, Chemistry, Biology and Maths',MB],['bio maths',MB],['PCMB',MB],['maths biology',MB],['Physics Chemistry Maths Biology',MB],
+  ['Physics, Chemistry and Biology',PS],['pure science',PS],['PCB',PS],['Botany and Zoology',PS],['physics chemistry botany zoology',PS],['biology, chemistry',PS],
+  ['Maths with Computer Science',MC],['computer science group',MC],['CS',MC],['maths cs',MC],['PCMC',MC],
+  ['Accountancy',  'Commerce'],['commerce with computer applications','Commerce'],['Accountancy, Commerce, Economics, Business Maths','Commerce'],
+  ['vocational','Vocational'],['nursing','Vocational'],['agriculture','Vocational'],['Accounting and Auditing','Vocational'],['ITI','Vocational'],
+  ['history, geography','Arts'],['humanities','Arts'],
+  ['home science',null],['',null],['science',null],['biology',null],['physics, chemistry, biology, computer science',null],['music',null]];
+ for(const[t,w]of cases)line(g(t)===w,'matchGroup("'+t+'") -> '+(w||'no match')+' (got '+(g(t)||'no match')+')');
+ const base=k=>personaInput(k,{ans:{C2:'Other: home science'}});
+ const r1=E.run(base('divya')).report,txt=JSON.stringify(r1);
+ line(r1.about.some(x=>/Other: “home science”/.test(x))&&r1.about.some(x=>/Some careers need a certain 12th group\. A teacher can check this with you\./.test(x)),'Other group: the report says the words and the one plain line about the 12th group');
+ line(r1.idea&&r1.idea.lines.some(x=>/That is why it is closed to you/.test(x))&&!r1.idea.lines.some(x=>/not on the usual list/.test(x)),'Other group + a career idea closed to Other (Doctor): the report says that this is the reason');
+ const r2=E.run(personaInput('divya',{ans:{C2:'Other'}})).report;
+ line(r2.about.some(x=>/\(Other\)/.test(x))&&r2.about.some(x=>/Some careers need a certain 12th group/.test(x)),'Other group skipped: report says Other and keeps the plain line');
+ const r3=E.run(personaInput('divya',{ans:{C2:'Maths–Biology'}})).report;
+ line(!r3.about.some(x=>/Some careers need a certain 12th group/.test(x)),'a matched group does not get the line');
+ const r4=E.run(personaInput('divya',{ans:{C2:'Other: x',EX1:[['NEET','Other: ABC entrance'],['Qualified']],C6:['Other: my sister’s wedding'],ADM:'Got a seat: B.Sc Physics'}})).report;
+ line(r4.about.some(x=>/Another exam you mentioned: “ABC entrance”/.test(x))&&r4.about.some(x=>/You worry about “my sister’s wedding”/.test(x))&&r4.about.some(x=>/seat for: “B\.Sc Physics”/.test(x)),'Other exam, worry and seat words appear in About you');
+ const r5=E.run(personaInput('divya',{ans:{C2:'Other: guaranteed job',C6:['Other']}})).report;
+ line(E.bannedHits(JSON.stringify(r5)).length===0,'a banned phrase typed in Other is not repeated in the report');
+ line(r5.about.some(x=>/something else/.test(x)),'worry Other without words reads "something else"');
+ {const FP={divya:'cd49c1bb',arjun:'89094a55',meena:'34efa507',karthik:'ece98e76',sneha:'6b8bbf2b'};line(Object.keys(FP).every(k=>R[k].hash===FP[k]),'the 5 persona fingerprints are unchanged by the Other work ('+Object.keys(FP).map(k=>k+' '+R[k].hash).join(', ')+')')}
+}
 console.log('\n== 5. Results against the demo brief (targets, not invariants)');
 const isItiOrDiploma=id=>{const c=KB.careers[id];return c.ex.some(e=>['EX_ITI_ADM','EX_POLY_ADM'].includes(e))||/\(diploma\)/i.test(c.t)};
 const T={divya:r=>[r.main.id==='CA_DOCTOR','main is Doctor'],divya2:r=>[r.idea&&r.idea.fit==='Partial fit','idea check is Partial fit'],divya3:r=>[(r.alts.some(a=>a.id==='CA_NURSE')||r.alts.some(a=>a.id==='CA_PHYSIO'))&&r.alts.some(a=>a.id==='CA_COUNSELLOR'),'other options are Nurse or Physiotherapist, plus Counsellor / psychologist (got '+r.alts.map(a=>a.title).join(' + ')+')'],
