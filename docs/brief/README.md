@@ -15,3 +15,4 @@ Copies of the private claude.ai documents the brief refers to, so agents can rea
 | draft4-design-brief.md | Draft 4 (19 Dec): responsive website in the YaaraLabs design system; presentation only, engine unchanged |
 | data/interest_items.csv | Approved quiz wording: 20 activities + 10 strengths |
 | data/tie_breakers.csv | Approved tie-breaker statements, one per interest area |
+| tie-rule-decision.md | Tie-breaking order for career ranking (19 Dec), plus the persona regression check |

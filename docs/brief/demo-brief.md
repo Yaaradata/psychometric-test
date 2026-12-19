@@ -178,7 +178,7 @@ Draft 2 has Divya and Arjun for 12th, and Priya and Karthi as college previews. 
 
 | Persona | In draft 2? | Stage and group | Dream job | Expected result | What it shows |
 | --- | --- | --- | --- | --- | --- |
-| Divya | Yes | Studying 12th, Maths–Biology | Doctor (family’s idea, sure 2 out of 5) | Doctor as a Partial fit; nurse and psychologist as other options (updated 19 Dec: the rules picked nurse; accepted by Usha) | Typed sentence, dream respected, honest concerns |
+| Divya | Yes | Studying 12th, Maths–Biology | Doctor (family’s idea, sure 2 out of 5) | Doctor as a Partial fit; nurse or physiotherapist, plus psychologist, as other options (updated 19 Dec, with the new tie rule in tie-rule-decision.md) | Typed sentence, dream respected, honest concerns |
 | Arjun | Yes, but his report needs fixing | Finished 12th, Commerce | None | An accounts route first, with no idea check; CA as an option with an honest “long route” note | No idea; earning pressure |
 | Meena | New | Studying 12th, Arts | “YouTuber” | Matched to content creator, video editor or digital marketer | Nicknames mapped to real careers |
 | Karthik | New | Finished 12th, Vocational | None | A diploma or ITI route, such as electrician | Not every path is a degree |
