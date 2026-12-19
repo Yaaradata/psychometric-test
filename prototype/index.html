@@ -74,6 +74,13 @@ strong,b{color:var(--ink);font-weight:600}
 .path5 .d{display:block;width:10px;height:10px;border-radius:50%;background:var(--hair)}
 .path5 .done .d{background:var(--purple)}
 .path5 .cur .d{background:var(--purple);width:16px;height:16px}
+.hiw3{list-style:none;padding:0;margin:var(--s3) 0 0;display:grid;gap:var(--s3);position:relative}
+.hiw3 li{position:relative;padding-left:var(--s6)}
+.hiw3 li::before{content:"";position:absolute;left:7px;top:24px;bottom:-24px;width:3px;background:var(--purple)}
+.hiw3 li:last-child::before{display:none}
+.hiw3 .nd{position:absolute;left:0;top:8px;width:16px;height:16px;border-radius:50%;background:var(--purple)}
+.hiw3 h3{margin:0}
+@media (min-width:640px){.hiw3{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter)}.hiw3 li{padding:var(--s4) 0 0}.hiw3 li::before{left:16px;right:calc(-1 * var(--gutter));top:7px;bottom:auto;width:auto;height:3px}.hiw3 .nd{left:0;top:0}}
 .hiw{display:flex;align-items:center}
 .dotbtn{width:48px;height:48px;display:grid;place-items:center;background:transparent;border:0;padding:0}
 .dotbtn i{display:block;width:12px;height:12px;border-radius:50%;background:var(--hair)}
@@ -182,8 +189,9 @@ section.band>.wrap>*+*{margin-top:var(--s3)}
 .stp{position:relative}
 .stbtn{display:block;width:100%;text-align:left;background:transparent;border:0;padding:0;color:var(--ink);position:relative;min-height:48px}
 .stbtn .tt{display:block;font:500 var(--fs-body)/1.3 var(--sans);padding-top:var(--s1)}
-.stbtn .tt::after{content:" +";color:var(--purple);font-family:var(--mono)}
-.stbtn[aria-expanded=true] .tt::after{content:" −"}
+.stbtn .nw{white-space:nowrap}
+.stbtn .pm::after{content:" +";color:var(--purple);font-family:var(--mono)}
+.stbtn[aria-expanded=true] .pm::after{content:" −"}
 .stbtn:hover .tt,.stbtn[aria-expanded=true] .tt{color:var(--purple)}
 .stbtn .nd{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--paper);outline:3px solid var(--purple);outline-offset:-3px;transition:background-color var(--t) ease-out}
 .stbtn[aria-expanded=true] .nd,.stbtn:hover .nd{background:var(--purple)}
@@ -241,7 +249,9 @@ dialog::backdrop{background:var(--ink);opacity:.5}
 /* check your answers */
 .grp{margin-top:var(--s4);border-top:1px solid var(--hair);padding-top:var(--s2)}
 .ans{margin:var(--s2) 0}
+@media (min-width:640px){.grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:var(--s4);align-items:start}.grp>h2,.grp>.editor,.grp>.ans.wide,.grp>p{grid-column:1/-1}}
 .ans .label{margin-bottom:var(--s1)}
+.subs{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3)}
 .chipx{min-height:48px;padding:var(--s1) var(--s2);border:1px solid var(--muted);background:var(--paper);color:var(--ink);font-weight:500;text-align:left;border-radius:0}
 .chipx:hover{border-color:var(--purple);background:var(--lav)}
 .chipx[aria-expanded=true]{border-color:var(--purple);background:var(--lav)}
@@ -1123,8 +1133,7 @@ function howDots(){let open=-1;const hp=$('#howpanel'),w=h('div',{class:'hiw',ro
   const show=()=>{bs.forEach((b,i)=>b.setAttribute('aria-expanded',open===i));hp.hidden=open<0;hp.innerHTML='';if(open>=0){const x=HOW[open];hp.append(h('div',{class:'wrap'},h('p',{class:'label'},'How it works · Step '+x[0]),h('h2',{class:'h3'},x[1]),h('p',{},x[2])))}};
   w.append(h('span',{class:'label'},'How it works'),...bs);return w}
 function setNav(kind,step){const n=$('#nav'),hp=$('#howpanel');n.innerHTML='';hp.hidden=true;hp.innerHTML='';
-  if(kind==='home')n.append(howDots());
-  else if(step)n.append(h('span',{class:'label'},'Step '+step+' of 5 · '+STEPNAMES[step-1]),path5(step))}
+  if(step&&kind!=='home')n.append(h('span',{class:'label'},'Step '+step+' of 5 · '+STEPNAMES[step-1]),path5(step))}
 const hasWork=()=>!!(S.stage||S.quiz.length||Object.keys(S.ans).length>1);
 const leaveTo=fn=>{if(hasWork()&&!window.confirm('Leave this page? The answers you gave so far will be cleared.'))return;fn()};
 function scr({kind='card',label='',back=null,code=false,step=null,presenter=true,quiet=false}={}){SCR++;setNav(kind,step);document.body.classList.toggle('no-presenter',!presenter);
@@ -1190,7 +1199,7 @@ function timeline(steps,dir='v'){
     open=open===i?-1:i;if(open>=0){btns[open].setAttribute('aria-expanded','true');dets[open].hidden=false}};
   steps.forEach((s,i)=>{const ex=s.text.includes(EXL),txt=s.text.replace(EXL,'').trim(),did=pfx+'-d'+i;
     const b=h('button',{type:'button',class:'stbtn','aria-expanded':'false','aria-controls':did,on:{click:()=>toggle(i)}},h('span',{class:'nd','aria-hidden':'true'}),
-      h('span',{class:'tt'},s.title||'Step',ex?[' ',dagEl(),h('span',{class:'vh'},' (see the note at the end)')]:null));
+      h('span',{class:'tt'},...(()=>{const w=(s.title||'Step').split(' '),last=w.pop();return[w.length?w.join(' ')+' ':'',h('span',{class:'nw'},last,ex?[' ',dagEl(),h('span',{class:'vh'},' (see the note at the end)')]:null,h('span',{class:'pm','aria-hidden':'true'}))]})()));
     const d=h('div',{class:'detail',id:did,hidden:''},h('p',{},txt));btns.push(b);dets.push(d);
     ol.append(h('li',{class:'stp'+(i===steps.length-1?' last':'')},b,d))});
   return ol}
@@ -1206,6 +1215,8 @@ function home(){
      h('p',{class:'lead'},'Answer a few easy questions, tap what you enjoy, and get a clear map from where you are now to a career. It takes about 15 minutes.'),
      h('div',{class:'row'},btn('Start',()=>startChat()),btn('I have a code',resume,'link')),
      h('p',{class:'caption',id:'notice'},'No name or phone needed. Your answers are anonymous and used to improve this guide. Our team may review flagged chats without knowing who you are.')),motif);
+  const how=h('section',{class:'band','aria-labelledby':'hiwh'},wrap('',h('p',{class:'kicker'},'How it works'),h('h2',{class:'headline',id:'hiwh'},'Three steps, about 15 minutes'),
+     h('ol',{class:'hiw3'},...HOW.map(x=>h('li',{},h('span',{class:'nd','aria-hidden':'true'}),h('p',{class:'label'},'Step '+x[0]),h('h3',{class:'h3'},x[1]),h('p',{},x[2]))))));
   const pr=personaRun('divya').report,fit=pr.idea?pr.idea.fit:null;
   const pv=h('section',{class:'band','aria-labelledby':'pvh'},wrap('',h('p',{class:'kicker'},'A real report section'),h('h2',{class:'headline',id:'pvh'},'This is how your pathway will look'),
      h('div',{class:'fitrow'},h('b',{},'Your main pathway: '+pr.main.title),fit?h('span',{class:'pill'},fit):null),
@@ -1214,7 +1225,7 @@ function home(){
      h('div',{class:'who'},...[['Studying 12th','Which subjects to keep, which exams to prepare for, and a backup path.',null],['Finished 12th','Which courses fit you and where each one leads.',null],['College, years 1 to 3','Skills, projects and a semester plan.','Coming in Release 2'],['Final year','Job or master’s, and the skills to close.','Coming in Release 2']].map(([t,d,r2])=>h('div',{class:'card stack-s'},h('h3',{class:'h3'},t),h('p',{},d),r2?h('span',{class:'pill'},r2):null)))));
   const trust=h('section',{class:'band','aria-labelledby':'trust'},wrap('',h('p',{class:'kicker'},'Why you can trust it'),h('h2',{class:'headline',id:'trust'},'Facts come from a checked database, not from the AI'),
      h('div',{class:'trust'},...[['Checked by our team before release','Every career fact is checked against an official source by a member of our team before it reaches a student. In this demonstration the facts are still drafts waiting for that check.'],['No personal data','We never ask for your name, phone or email. Your answers stay anonymous.'],['No colleges or fees','We do not list colleges, fees or cut-offs. For exam dates we send you to the official website.']].map(([t,d])=>h('div',{class:'stack-s'},h('h3',{class:'h3'},t),h('p',{},d))))));
-  B.append(hero,pv,who,trust)}
+  B.append(hero,how,pv,who,trust)}
 
 /* ---------- chat ---------- */
 const GROUPS=Object.keys(Engine.GT);
@@ -1255,7 +1266,7 @@ const Q={
  EX4:{t:()=>'Are you preparing for any exams? Pick any.',steps:()=>[sub('','multi',EXAMS4,{max:3,ex:['None']})]},
  EARN4:{t:()=>'How soon do you need to start earning?',steps:()=>[sub('','single',['Right away','Within a year','Can wait'])]}};
 const ORDER={1:['C2','C3','M','C4','C5','SUBJ','EX1','C6','YRS','EARN'],2:['C2','C3','M','C4','C5','SUBJ','EX1','C6','YRS','EARN','ADM'],3:['C2','C3','YEAR','SCORE','C4','C5','SUBJ','PLAN3','C6','EXP','SK'],4:['C2','C3','C4','C5','EX4','PLAN4','C6','EARN4','EXP4','PLACE','ROLES']};
-const LABEL={C2:'12th group',C3:'Career idea',C4:'Why this idea',C5:'How sure (1–5)',M:'Marks',SUBJ:'Subjects (enjoy · hardest)',EX1:'Exams',EX4:'Exams you prepare',C6:'Worries',YRS:'Years of study',EARN:'Earning soon',ADM:'Admission',YEAR:'Year',SCORE:'CGPA / score',PLAN3:'After degree',PLAN4:'After college',EXP:'Done outside class',SK:'Skills',PLACE:'Placements',ROLES:'Job roles',EXP4:'Outside class · skills',EARN4:'Earning soon'};
+const LABEL={C2:'12th group',C3:'Career idea',C4:'Why this idea',C5:'How sure (1–5)',M:'Marks',SUBJ:'Subjects',EX1:'Exams',EX4:'Exams you prepare',C6:'Worries',YRS:'Years of study',EARN:'Earning soon',ADM:'Admission',YEAR:'Year',SCORE:'CGPA / score',PLAN3:'After degree',PLAN4:'After college',EXP:'Done outside class',SK:'Skills',PLACE:'Placements',ROLES:'Job roles',EXP4:'Outside class · skills',EARN4:'Earning soon'};
 
 function ideaFromText(t){const m=Engine.matchIdea(t);return{text:Engine.ideaText(t),ids:m.ids,kind:m.kind,via:m.via,pick:m.ids[0]||null}}
 function chatTop(n){scr({kind:'chat',step:1,label:n?'Question '+n+' of up to 12':'Chat',code:true});renderWhy('chat')}
@@ -1356,13 +1367,13 @@ function confirmRound(){
   B.append(h('h1',{class:'headline'},'Here is what I understood'),h('p',{class:'lead',style:'margin-top:var(--s2)'},'Tap an answer to change it. Then we move on.'));
   const fmt=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?x.join(', '):x).join(' · '):v;const root=h('div');B.append(root);let editing=null;
   const parts=id=>{ // [[sublabel, [values]]] for one answer
-    const v=S.ans[id];if(id==='C3')return[['',[S.idea?S.idea.text:(fmt(v)||'Not sure')]]];
+    const v=S.ans[id];if(id==='C3')return[['',[S.idea?(S.idea.ids.length===1?Engine.nm(S.idea.ids[0]):S.idea.text):(fmt(v)||'Not sure')]]];
     const q=Q[id],st=q?q.steps():[];const arr=Array.isArray(v)?v:[v];
     if(arr.some(x=>Array.isArray(x))||(st.length>1&&Array.isArray(v)))return arr.map((x,i)=>[(st[i]&&st[i].label||'').replace(/\s*\(.*\)/,'').replace(/:.*$/,''),(Array.isArray(x)?x:[x]).filter(Boolean).map(String)]);
     return[['',arr.filter(x=>x!==''&&x!=null).map(String)]]};
-  function ansRow(id){const r=h('div',{class:'ans',id:'ans-'+id}),lab=LABEL[id]||id;
+  function ansRow(id){const ps=parts(id),r=h('div',{class:'ans'+(ps.reduce((n,x)=>n+x[1].length,0)>3||ps.some(x=>x[1].some(t=>t.length>34))?' wide':''),id:'ans-'+id}),lab=LABEL[id]||id;
     r.append(h('p',{class:'label'},lab));
-    parts(id).forEach(([sl,vs])=>{if(sl)r.append(h('p',{class:'caption',style:'margin-top:var(--s1)'},sl));const w=h('div',{class:'opts'});(vs.length?vs:['Not sure']).forEach(t=>w.append(h('button',{type:'button',class:'chipx','aria-label':lab+': '+t+'. Tap to change.','aria-expanded':editing===id?'true':'false',on:{click:()=>edit(id,r)}},t)));r.append(w)});return r}
+    const subs=ps.length>1?h('div',{class:'subs'}):null;ps.forEach(([sl,vs])=>{const cell=subs?h('div',{}):r;if(sl)cell.append(h('p',{class:'caption',style:'margin-top:var(--s1)'},sl));const w=h('div',{class:'opts'});(vs.length?vs:['Not sure']).forEach(t=>w.append(h('button',{type:'button',class:'chipx','aria-label':lab+': '+t+'. Tap to change.','aria-expanded':editing===id?'true':'false',on:{click:()=>edit(id,r)}},t)));cell.append(w);if(subs)subs.append(cell)});if(subs)r.append(subs);return r}
   function edit(id,r){const q=Q[id];if(!q)return;const old=root.querySelector('.editor');if(old)old.remove();
     if(editing===id){editing=null;draw();return}editing=id;draw();const row=$('#ans-'+id),steps=q.steps();let vals=[],i=0;const ed=h('div',{class:'editor stack',role:'group','aria-label':'Change: '+(LABEL[id]||id)});row.after(ed);
     const go=()=>{ed.innerHTML='';const st=steps[i];if(st.label)ed.append(h('p',{class:'label'},st.label));
@@ -1370,7 +1381,7 @@ function confirmRound(){
       else if(st.k==='multi'){const sel=new Set(),w=h('div',{class:'opts'}),sv=btn('Save',()=>sel.size&&fin([...sel]),'block');sv.hidden=true;(st.excl!==undefined?st.o.filter(o=>(st.ex||[]).includes(o)||!(vals[st.excl]||[]).includes(o)):st.o).forEach(o=>w.append(chip(o,function(){if((st.ex||[]).includes(o)){sel.clear();sel.add(o)}else{(st.ex||[]).forEach(x=>sel.delete(x));sel.has(o)?sel.delete(o):sel.size<st.max&&sel.add(o)}[...w.children].forEach(c=>c.classList.toggle('sel',sel.has(c.textContent)));sv.hidden=!sel.size})));ed.append(w,sv)}
       else{const w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,()=>fin(o))));ed.append(w)}};
     const fin=v=>{vals.push(v);if(i<steps.length-1){i++;go();return}S.ans[id]=vals.length>1?vals:vals[0];if(id==='C3'){S.idea=S.ans.C3==='Not sure yet'?null:ideaFromText(fmt(S.ans.C3))}editing=null;draw();renderWhy('chat');toast('Saved.')};go();const f=ed.querySelector('button,input');if(f)f.focus()}
-  function ideaBox(){if(!S.idea)return null;const c=h('div',{class:'ans stack-s'},h('p',{class:'label'},'Which career do you mean?'));
+  function ideaBox(){if(!S.idea||S.idea.ids.length===1)return null;const c=h('div',{class:'ans stack-s wide'},h('p',{class:'label'},'Which career do you mean?'));
     if(S.idea.ids.length){const w=h('div',{class:'opts',role:'group'});const names=[...S.idea.ids.map(Engine.nm),'None of these'];
       names.forEach((o,i)=>w.append(chip(o,()=>{if(i<S.idea.ids.length){S.idea.pick=S.idea.ids[i]}else{S.idea.pick=null;S.idea.ids=[];S.idea.kind='none'}draw()},i===Math.max(0,S.idea.ids.indexOf(S.idea.pick))&&S.idea.pick?'sel':'')));c.append(w)}
     else c.append(h('p',{},'That one isn’t in my list yet. I will show the closest careers to your interests and say so honestly. Our team will see the idea, without your name.'));return c}
