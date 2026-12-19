@@ -41,6 +41,7 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
   await click('I’m okay, continue');await p.waitForTimeout(600);line(/up to 12/.test(await p.evaluate('document.querySelector("#hdr").innerText')),label+': continue returns to the same chat question');
   await p.waitForTimeout(500);await type('i want to kil myself');line(/Take a moment|Thank you for telling me/.test(await txt()),label+': self-harm sentence gives the support screen');
   line(await p.getByRole('button',{name:'I’m okay, continue'}).count()===0&&await p.getByRole('button',{name:'Continue later'}).count()===1,label+': self-harm screen offers Continue later only');
+  line(await p.getByRole('button',{name:'New student'}).count()===0||!await p.getByRole('button',{name:'New student'}).first().isVisible(),label+': the distress screen footer does not offer New student');
   await p.evaluate('distress(1)');await click('Very much');line(await p.getByRole('button',{name:'I’m okay, continue'}).count()===0,label+': "Very much" offers Continue later only');
   line(!/[஀-௿]/.test(await p.evaluate('document.body.innerText')),label+': no Tamil text on the distress screen');
   // resume
