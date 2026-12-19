@@ -6,7 +6,11 @@ The CSVs live on branch content/kb-wave1 (content/wave1/). Every row there is a 
 """
 import csv, json, re, sys, pathlib
 
-src = pathlib.Path(sys.argv[1]); commit = sys.argv[2] if len(sys.argv) > 2 else 'unknown'
+args = [a for a in sys.argv[1:]]
+extras = None; extras_commit = ''
+if '--extras' in args:           # optional: take distress_terms.csv and the exam 'kind' column from another KB snapshot
+    i = args.index('--extras'); extras = pathlib.Path(args[i + 1]); extras_commit = args[i + 2]; del args[i:i + 3]
+src = pathlib.Path(args[0]); commit = args[1] if len(args) > 1 else 'unknown'
 html_path = pathlib.Path(__file__).resolve().parent.parent / 'index.html'
 rd = lambda n: list(csv.DictReader(open(src / (n + '.csv'), encoding='utf-8')))
 sp = lambda s: [x for x in (s or '').split('|') if x]
@@ -58,6 +62,14 @@ for d in (steps, n1, n2):
     for k in d: d[k].sort(key=lambda x: x['n'])
 KB['steps'], KB['next1'], KB['next2'] = steps, n1, n2
 KB['exams'] = {r['exam_id']: dict(n=r['name'], body=r['conducting_body'], used=r['used_for'], subj=r['subjects_tested'], url=r['source_url'], st=r['status']) for r in rd('entrance_exams')}
+if extras:
+    _k = {r['exam_id']: r.get('kind', '') for r in csv.DictReader(open(extras / 'entrance_exams.csv', encoding='utf-8'))}
+    for _id, _e in KB['exams'].items():
+        if _id in _k: _e['kind'] = _k[_id]
+    _terms = list(csv.DictReader(open(extras / 'distress_terms.csv', encoding='utf-8')))
+    KB['distress'] = [dict(t=r['term'].strip(), l=r['level'].strip()) for r in _terms if r['term'].strip()]
+    if any(d['l'] not in ('self_harm', 'stress') for d in KB['distress']): sys.exit('distress_terms.csv: level must be self_harm or stress')
+    KB['meta']['extras'] = 'distress_terms and exam kind from content/kb-wave1 @ ' + extras_commit
 KB['skills'] = {r['skill_id']: dict(n=r['name'], a=r['interest_area'], st=r['status']) for r in rd('skills')}
 KB['courses'] = {r['course_id']: dict(n=r['name'], lvl=r['level'], yrs=r['duration_years'], g=sp(r['eligible_12th_groups']), st=r['status']) for r in rd('courses')}
 dd = {}
