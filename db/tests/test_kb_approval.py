@@ -90,6 +90,56 @@ def test_self_approval_by_last_editor_fails(owner, admin, team):
         admin.commit()
 
 
+def test_self_approval_by_earlier_editor_fails(owner, admin, team):
+    """RC1: fact checker A edits, editor edits again; A is no longer the last editor."""
+    make_career(owner, team["editor"])
+    owner.execute("UPDATE careers SET title = 'By A', updated_by = %s WHERE id = 'CA_TEST'", (team["fc_a"],))
+    owner.execute("UPDATE careers SET title = 'By editor', updated_by = %s WHERE id = 'CA_TEST'", (team["editor"],))
+    owner.commit()
+    assert owner.execute("SELECT editors FROM careers WHERE id = 'CA_TEST'").fetchone()[0] == \
+        [team["editor"], team["fc_a"]]
+    approve(admin, team["fc_a"], "careers", "CA_TEST", 1)
+    with pytest.raises(errors.IntegrityConstraintViolation, match="SELF_APPROVAL"):
+        admin.commit()
+    assert approved_count(owner) == 0
+    approve(admin, team["fc_b"], "careers", "CA_TEST", 1)     # a checker who never touched it can
+    admin.commit()
+    assert approved_count(owner) == 1
+
+
+@pytest.mark.parametrize("col,val", [("created_by", "fc_b"), ("created_at", None)])
+def test_draft_authorship_is_immutable(owner, admin, team, col, val):
+    """RC1: a draft edit can't rewrite who created it (or when) to dodge SELF_APPROVAL."""
+    make_career(owner, team["fc_a"])
+    owner.commit()
+    value = team[val] if val else "2020-01-01T00:00:00Z"
+    with pytest.raises(errors.CheckViolation, match="immutable"):
+        admin.execute(f"UPDATE careers SET {col} = %s, updated_by = %s WHERE id = 'CA_TEST'",
+                      (value, team["editor"]))
+
+
+def test_draft_edit_requires_updated_by(owner, admin, team):
+    make_career(owner, team["editor"])
+    owner.commit()
+    with pytest.raises(errors.NotNullViolation, match="updated_by is required"):
+        admin.execute("UPDATE careers SET title = 'x', updated_by = NULL WHERE id = 'CA_TEST'")
+
+
+def test_editors_cannot_be_set_by_the_caller(owner, admin, team):
+    owner.execute(
+        """INSERT INTO careers (id, title, main_area, what_the_work_is, created_by, updated_by, editors)
+           VALUES ('CA_TEST', 'T', 'HLT', 'x', %s, %s, '{}')""", (team["fc_a"], team["fc_a"]))
+    owner.commit()
+    admin.execute("UPDATE careers SET editors = '{}', title = 'y', updated_by = %s WHERE id = 'CA_TEST'",
+                  (team["editor"],))
+    admin.commit()
+    assert owner.execute("SELECT editors FROM careers WHERE id = 'CA_TEST'").fetchone()[0] == \
+        [team["fc_a"], team["editor"]]
+    with pytest.raises(errors.CheckViolation, match="may not change row content"):
+        admin.execute("""UPDATE careers SET status = 'approved', approved_by = %s, editors = '{}'
+                         WHERE id = 'CA_TEST'""", (team["fc_a"],))
+
+
 @pytest.mark.parametrize("roles,active", [(["editor"], True), (["admin", "safety_reviewer"], True),
                                           (["fact_checker"], False)])
 def test_approver_must_be_active_fact_checker(owner, admin, team, roles, active):
@@ -187,7 +237,7 @@ def test_live_view_hides_governance_columns(student):
     cols = {r[0] for r in student.execute(
         "SELECT column_name FROM information_schema.columns WHERE table_name = 'kb_live_careers'")}
     assert {"id", "version", "release", "title", "kb_version_from"} <= cols
-    assert not cols & {"status", "created_by", "updated_by", "approved_by", "checked_by", "ai_drafted"}
+    assert not cols & {"status", "created_by", "updated_by", "editors", "approved_by", "checked_by", "ai_drafted"}
 
 
 def test_approval_trigger_present_on_every_kb_table(owner):

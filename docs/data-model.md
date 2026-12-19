@@ -51,6 +51,7 @@ erDiagram
     text status
     text release
     uuid created_by FK
+    uuid_array editors
     uuid approved_by FK
     bigint kb_version_from
     bigint kb_version_to
@@ -80,10 +81,10 @@ erDiagram
 |---|---|
 | `admin_user` | `username`, argon2id `password_hash`, `roles ⊆ {editor, fact_checker, safety_reviewer, admin}` (1–4 roles), `active`. A trigger (with an advisory lock) allows **at most 5 active users**. No contact data. |
 | `admin_session` | sha256 token and CSRF hashes, a 12-h absolute cap (CHECK), `revoked_at`. |
-| `audit_log` | Append-only. `txid` defaults to `txid_current()` so an approval can be tied to its transaction. `action` is the `AuditEntry` enum. A `kb_approve` row must carry the actor and `(target_table, target_id, target_version)`. BEFORE UPDATE/DELETE/TRUNCATE triggers refuse changes for **every** role, including the owner. |
+| `audit_log` | Append-only. A BEFORE INSERT trigger (`audit_log_stamp`) always sets `at = now()` and `txid = txid_current()`, overwriting anything the caller sends, so an approval can be tied to its transaction and a forged `txid` can't satisfy C10. `action` is the `AuditEntry` enum. A `kb_approve` row must carry the actor and `(target_table, target_id, target_version)`. BEFORE UPDATE/DELETE/TRUNCATE triggers refuse changes for **every** role, including the owner. |
 
 ### 2.3 Knowledge base (0003)
-These are the 21 tables in `KbTableName`. Each has the ADR-0008 columns: `id, version` (PK), `status` (draft/approved/rejected/superseded), `release` (R1/R2), `ai_drafted`, `source_name`, `source_url`, `source_url_opened`, `checked_by`, `checked_on`, `content_sha`, `rejected_reason`, `created_by`, `updated_by`, `approved_by`, `approved_at`, `superseded_at`, `kb_version_from`, `kb_version_to`, plus timestamps.
+These are the 21 tables in `KbTableName`. Each has the ADR-0008 columns: `id, version` (PK), `status` (draft/approved/rejected/superseded), `release` (R1/R2), `ai_drafted`, `source_name`, `source_url`, `source_url_opened`, `checked_by`, `checked_on`, `content_sha`, `rejected_reason`, `created_by`, `updated_by`, `editors`, `approved_by`, `approved_at`, `superseded_at`, `kb_version_from`, `kb_version_to`, plus timestamps.
 
 | Table | Specific columns |
 |---|---|
@@ -114,12 +115,14 @@ These are the 21 tables in `KbTableName`. Each has the ADR-0008 columns: `id, ve
   - Rows are inserted only as `draft`.
   - The allowed status changes are draft→approved, draft→rejected and approved→superseded. Anything else is refused.
   - Approving cannot change content or authorship.
+  - On a draft edit, `created_by` and `created_at` are immutable and `updated_by` is required (the api sets it to the signed-in admin).
+  - `editors` (uuid[]) is maintained by the guard only: `{created_by}` (plus `updated_by` if different) on insert, then each draft edit appends its `updated_by`. Caller-supplied values are ignored.
   - Once a row leaves `draft` it is immutable. An edit is a new draft version.
   - Only drafts can be deleted.
   - On approval, the guard sets `approved_at`, bumps `kb_snapshot`, sets `kb_version_from`, and supersedes the previously live version in the same step (setting its `kb_version_to`).
 - **`kb_approval_check`** is a DEFERRABLE INITIALLY DEFERRED constraint trigger that runs at COMMIT. It refuses the approval unless all of these hold:
   - `approved_by` is an active `fact_checker`.
-  - `approved_by` differs from both `created_by` and `updated_by` (`SELF_APPROVAL`).
+  - `approved_by` is not `created_by`, not `updated_by`, and not in `editors`, so nobody who ever wrote or edited that version can approve it (`SELF_APPROVAL`).
   - `source_url_opened` is true and `checked_on` is set.
   - A `kb_approve` audit row exists for `(table, id, version)`, written by the approver with `txid = txid_current()`.
 - Partial unique indexes allow at most **one approved** and **one draft** version per id.
@@ -145,7 +148,7 @@ These are the 21 tables in `KbTableName`. Each has the ADR-0008 columns: `id, ve
 ### 2.5 Logs and ops (0005)
 | Table | Notes |
 |---|---|
-| `ai_call` | The fields from ai-call-design §9. `input_masked`/`output` are nulled after 30 days. `session_id` is ON DELETE SET NULL. |
+| `ai_call` | The fields from ai-call-design §9. `input_masked`/`output` are nulled after 30 days. `session_id` is ON DELETE SET NULL. `app_admin` can't read `session_id`, `trace_ref` or the masked text, so a distress excerpt can't be linked to a session through this table (C10/I6). |
 | `rate_limit` | PK `(bucket, key_hash, window_start)`. `key_hash` is a 32-byte HMAC; no IPs are stored. |
 | `security_event` | kind, window, count. Unique `(kind, window_start)` gives one row per window. No IPs and no session ids. |
 | `distress_flag` | Random `flag_id`, level, source, `masked_excerpt varchar(200)`, stage, question, **`created_on date`** (no time of day), reviewed/reviewed_on. **No session id and no FK.** |
@@ -159,7 +162,7 @@ These are the 21 tables in `KbTableName`. Each has the ADR-0008 columns: `id, ve
 | `session`, `slot_state`, `confirmation_round`, `profile`, `quiz_response`, `interest_score`, `rating` | SELECT, INSERT, UPDATE | none |
 | `turn`, `pathway_result`, `report` | SELECT, INSERT (+ UPDATE `report.nudge`) | none |
 | `session_event` | INSERT | none |
-| `ai_call` | INSERT | SELECT, UPDATE (`input_masked`, `output`) |
+| `ai_call` | INSERT | SELECT on a column list (everything except `session_id`, `trace_ref`, `input_masked`, `output`), UPDATE (`input_masked`, `output`) for the purge |
 | `rate_limit` | SELECT, INSERT, UPDATE | SELECT, INSERT, UPDATE, DELETE |
 | `security_event` | INSERT | SELECT, INSERT, DELETE |
 | `distress_flag` | INSERT | SELECT, DELETE, UPDATE (`reviewed`, `reviewed_on`) |

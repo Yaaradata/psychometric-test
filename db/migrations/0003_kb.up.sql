@@ -8,8 +8,8 @@
 --   * moves draft -> approved | rejected, approved -> superseded, nothing else;
 --   * keeps content immutable once it leaves 'draft' (an edit is a new draft version);
 --   * is approved only if a DEFERRED constraint trigger confirms, at commit: approved_by is an
---     active fact_checker, approved_by differs from created_by and updated_by, the source was
---     opened, and an audit_log 'kb_approve' row for (table, id, version) by that approver was
+--     active fact_checker, approved_by is not in editors (the author and everyone who ever
+--     edited the draft, kept by kb_row_guard), the source was opened, and an audit_log 'kb_approve' row for (table, id, version) by that approver was
 --     written in the same transaction;
 --   * is read by students only through kb_live_<table> (approved, release <= app.release).
 
@@ -62,6 +62,10 @@ CREATE TABLE _kb_common (
     created_at         timestamptz NOT NULL DEFAULT now(),
     updated_by         uuid NOT NULL,
     updated_at         timestamptz NOT NULL DEFAULT now(),
+    -- Everyone who authored or edited this (id, version): created_by on insert, then each
+    -- draft edit's updated_by is appended. Maintained by kb_row_guard only (caller values are
+    -- ignored); the approver must not be in it (SELF_APPROVAL, security review RC1).
+    editors            uuid[] NOT NULL DEFAULT '{}',
     approved_by        uuid,
     approved_at        timestamptz,
     superseded_at      timestamptz,
@@ -337,7 +341,13 @@ BEGIN
       RAISE EXCEPTION 'KB rows must be inserted as draft (%.% v%)', TG_TABLE_NAME, NEW.id, NEW.version
         USING ERRCODE = 'check_violation';
     END IF;
+    IF NEW.created_by IS NULL THEN
+      RAISE EXCEPTION 'created_by is required (%.% v%)', TG_TABLE_NAME, NEW.id, NEW.version
+        USING ERRCODE = 'not_null_violation';
+    END IF;
     NEW.updated_by := coalesce(NEW.updated_by, NEW.created_by);
+    NEW.editors := CASE WHEN NEW.updated_by = NEW.created_by THEN ARRAY[NEW.created_by]
+                        ELSE ARRAY[NEW.created_by, NEW.updated_by] END;
     NEW.created_at := now();
     NEW.updated_at := now();
     NEW.superseded_at := NULL;
@@ -358,7 +368,19 @@ BEGIN
   END IF;
 
   IF OLD.status = 'draft' AND NEW.status = 'draft' THEN
-    NEW.updated_at := now();                 -- a draft edit; caller sets updated_by
+    -- A draft edit. Authorship is fixed at insert; the caller must name the editor in
+    -- updated_by, and every editor is remembered so none of them can approve (RC1).
+    IF NEW.created_by IS DISTINCT FROM OLD.created_by OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+      RAISE EXCEPTION 'created_by and created_at are immutable (%.% v%)', TG_TABLE_NAME, NEW.id, NEW.version
+        USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.updated_by IS NULL THEN
+      RAISE EXCEPTION 'updated_by is required on a draft edit (%.% v%)', TG_TABLE_NAME, NEW.id, NEW.version
+        USING ERRCODE = 'not_null_violation';
+    END IF;
+    NEW.editors := CASE WHEN NEW.updated_by = ANY (OLD.editors) THEN OLD.editors
+                        ELSE OLD.editors || NEW.updated_by END;
+    NEW.updated_at := now();
     RETURN NEW;
   END IF;
 
@@ -426,8 +448,9 @@ BEGIN
     RAISE EXCEPTION 'KB_APPROVAL: approver is not an active fact_checker (%.% v%)', TG_TABLE_NAME, NEW.id, NEW.version
       USING ERRCODE = 'integrity_constraint_violation';
   END IF;
-  IF NEW.approved_by = NEW.created_by OR NEW.approved_by = NEW.updated_by THEN
-    RAISE EXCEPTION 'SELF_APPROVAL: approver is the author or last editor of %.% v%', TG_TABLE_NAME, NEW.id, NEW.version
+  IF NEW.approved_by = NEW.created_by OR NEW.approved_by = NEW.updated_by
+     OR NEW.approved_by = ANY (NEW.editors) THEN
+    RAISE EXCEPTION 'SELF_APPROVAL: approver authored or edited %.% v%', TG_TABLE_NAME, NEW.id, NEW.version
       USING ERRCODE = 'integrity_constraint_violation';
   END IF;
   IF NOT NEW.source_url_opened OR NEW.checked_on IS NULL THEN
@@ -485,7 +508,7 @@ BEGIN
      AND a.attnum > 0 AND NOT a.attisdropped
      AND a.attname NOT IN ('status','ai_drafted','source_url_opened','checked_by','checked_on',
                            'content_sha','rejected_reason','created_by','created_at','updated_by',
-                           'updated_at','approved_by','approved_at','superseded_at','kb_version_to');
+                           'updated_at','editors','approved_by','approved_at','superseded_at','kb_version_to');
 
   EXECUTE format('CREATE VIEW public.kb_live_%1$s WITH (security_barrier = true) AS
                     SELECT %2$s FROM public.%1$I

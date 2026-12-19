@@ -37,7 +37,6 @@ ADMIN = {
     "admin_session": {"SELECT", "INSERT", "UPDATE", "DELETE"},
     "app_config": {"SELECT", "UPDATE"},
     "audit_log": {"SELECT", "INSERT"},
-    "ai_call": {"SELECT"},
     "distress_flag": {"SELECT", "DELETE"},
     "rate_limit": {"SELECT", "INSERT", "UPDATE", "DELETE"},
     "security_event": {"SELECT", "INSERT", "DELETE"},
@@ -48,6 +47,12 @@ ADMIN = {
     "kb_snapshot": {"SELECT"},
     "interest_area": {"SELECT"},
     "twelfth_group": {"SELECT"},
+}
+# RC3: app_admin reads ai_call through a column list only (no table-level SELECT).
+ADMIN_AI_CALL_COLUMNS = {
+    "id", "job", "slot", "attempt", "model_requested", "model_used", "provider_used", "prompt_version",
+    "prompt_sha", "masker_version", "input_sha", "status", "http_status", "error_code",
+    "validation_errors", "latency_ms", "tokens_in", "tokens_out", "cost_usd", "fallback", "created_at",
 }
 ADMIN_COLUMN_UPDATES = {("ai_call", "input_masked"), ("ai_call", "output"),
                         ("distress_flag", "reviewed"), ("distress_flag", "reviewed_on")}
@@ -73,6 +78,17 @@ def column_only_updates(conn, role: str) -> set[tuple[str, str]]:
     return {(t, c) for t, c in rows}
 
 
+def column_only_privs(conn, role: str, priv: str) -> set[tuple[str, str]]:
+    """Column-level grants of `priv` that are not implied by a table-level grant."""
+    rows = conn.execute(
+        """SELECT cp.table_name, cp.column_name FROM information_schema.column_privileges cp
+            WHERE cp.grantee = %s AND cp.table_schema = 'public' AND cp.privilege_type = %s
+              AND NOT EXISTS (SELECT 1 FROM information_schema.role_table_grants tg
+                               WHERE tg.grantee = cp.grantee AND tg.table_name = cp.table_name
+                                 AND tg.privilege_type = %s)""", (role, priv, priv)).fetchall()
+    return {(t, c) for t, c in rows}
+
+
 def test_grants_are_exactly_as_specified(owner):
     kb = [r[0] for r in owner.execute("SELECT table_name FROM kb_tables")]
     student_expected = dict(STUDENT, **{f"kb_live_{t}": {"SELECT"} for t in kb})
@@ -82,6 +98,23 @@ def test_grants_are_exactly_as_specified(owner):
     assert table_grants(owner, "app_admin") == admin_expected
     assert column_only_updates(owner, "app_student") == STUDENT_COLUMN_UPDATES
     assert column_only_updates(owner, "app_admin") == ADMIN_COLUMN_UPDATES
+    assert column_only_privs(owner, "app_student", "SELECT") == set()
+    assert column_only_privs(owner, "app_admin", "SELECT") == {("ai_call", c) for c in ADMIN_AI_CALL_COLUMNS}
+
+
+def test_app_admin_cannot_link_ai_call_to_a_session(owner, admin):
+    """RC3 (C10/I6): no session_id, trace_ref or masked text for app_admin."""
+    for col in ["session_id", "trace_ref", "input_masked", "output"]:
+        with pytest.raises(errors.InsufficientPrivilege):
+            admin.execute(f"SELECT {col} FROM ai_call")
+        admin.rollback()
+    with pytest.raises(errors.InsufficientPrivilege):
+        admin.execute("SELECT * FROM ai_call")
+    admin.rollback()
+    admin.execute("SELECT count(*), sum(tokens_in) FROM ai_call WHERE created_at > now() - interval '1 hour'")
+    all_cols = {r[0] for r in owner.execute(
+        "SELECT column_name FROM information_schema.columns WHERE table_name = 'ai_call'")}
+    assert all_cols - ADMIN_AI_CALL_COLUMNS == {"session_id", "trace_ref", "input_masked", "output"}
 
 
 def test_app_student_cannot_read_any_base_kb_table(db_url, owner):
@@ -135,6 +168,32 @@ def test_audit_log_is_append_only_even_for_owner(owner, stmt):
         owner.execute(stmt)
 
 
+def test_audit_log_at_and_txid_cannot_be_forged(owner, admin):
+    """RC2: at and txid are stamped by the server whatever the caller sends."""
+    real_txid = admin.execute("SELECT txid_current()").fetchone()[0]
+    admin.execute("""INSERT INTO audit_log (at, txid, actor, action)
+                     VALUES ('2000-01-01T00:00:00Z', 42, 'system', 'purge_run')""")
+    at_ok, txid = admin.execute(
+        "SELECT at > now() - interval '1 minute', txid FROM audit_log").fetchone()
+    admin.commit()
+    assert at_ok and txid == real_txid
+
+
+def test_forged_txid_does_not_satisfy_approval_check(owner, admin, team):
+    """RC2: an audit row written earlier with this transaction's txid forged does not count."""
+    from conftest import approve, make_career
+    make_career(owner, team["editor"])
+    owner.commit()
+    # The approving transaction starts; another connection writes an audit row claiming its txid.
+    victim_txid = admin.execute("SELECT txid_current()").fetchone()[0]
+    owner.execute("""INSERT INTO audit_log (txid, actor_admin_id, actor, action, target_table, target_id, target_version)
+                     VALUES (%s, %s, 't', 'kb_approve', 'careers', 'CA_TEST', 1)""", (victim_txid, team["fc_a"]))
+    owner.commit()
+    approve(admin, team["fc_a"], "careers", "CA_TEST", 1, with_audit=False)
+    with pytest.raises(errors.IntegrityConstraintViolation, match="no kb_approve audit row"):
+        admin.commit()
+
+
 def _session(owner) -> str:
     return owner.execute(
         "INSERT INTO session (resume_code_hash) VALUES (digest(gen_random_uuid()::text, 'sha256')) RETURNING id"
@@ -153,7 +212,8 @@ def test_purge_job_rights(owner, admin):
     owner.execute("""INSERT INTO security_event (kind, window_start) VALUES ('admin_lockout', now() - interval '100 days')""")
     owner.commit()
 
-    assert admin.execute("UPDATE ai_call SET input_masked = NULL, output = NULL").rowcount == 1
+    assert admin.execute("""UPDATE ai_call SET input_masked = NULL, output = NULL
+                            WHERE created_at <= now()""").rowcount == 1   # real job: < now() - 30 days
     assert admin.execute("DELETE FROM distress_flag").rowcount == 1
     assert admin.execute("DELETE FROM rate_limit WHERE window_start < now() - interval '1 day'").rowcount == 1
     assert admin.execute("DELETE FROM security_event").rowcount == 1

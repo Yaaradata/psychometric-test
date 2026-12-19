@@ -73,7 +73,13 @@ GRANT SELECT, UPDATE                 ON app_config    TO app_admin;
 GRANT SELECT, INSERT ON audit_log TO app_admin;
 
 -- Purge job (architecture §7, C12) and the admin views that need these tables.
-GRANT SELECT ON ai_call TO app_admin;
+-- Column list, not the whole table (security review RC3): no session_id or trace_ref, so an
+-- admin can't link a distress excerpt to a session (C10/I6), and no masked text, which no
+-- admin route needs. The purge job nulls the text by created_at without reading it.
+GRANT SELECT (id, job, slot, attempt, model_requested, model_used, provider_used, prompt_version,
+              prompt_sha, masker_version, input_sha, status, http_status, error_code,
+              validation_errors, latency_ms, tokens_in, tokens_out, cost_usd, fallback, created_at)
+  ON ai_call TO app_admin;                                             -- dashboard metrics
 GRANT UPDATE (input_masked, output) ON ai_call TO app_admin;          -- null text after 30 days
 
 GRANT SELECT, DELETE ON distress_flag TO app_admin;                    -- delete after 90 days
