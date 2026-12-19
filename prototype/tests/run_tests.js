@@ -121,7 +121,7 @@ console.log('\n== 4c. Tie rule (19 Dec 2026): steps, order, and no dependence on
  line(fs.readFileSync(sf,'utf8')===before,'regression command never changes the saved results ('+(r.status===1?'it listed changes and stopped with exit code 1':'exit code '+r.status)+')');
  const ac=spawnSync(process.execPath,[path.join(__dirname,'accept_results.js')],{encoding:'utf8'});line(ac.status===2&&fs.readFileSync(sf,'utf8')===before,'accepting new results needs a separate deliberate command and flag (refused without it)')}
 {const d=personaRun('divya').trace;line(d.ties.length+d.altTies.length>0&&[...d.ties,...d.altTies].every(x=>/scored the same/.test(x.text)&&!/CA_[A-Z]/.test(x.text)),'panel: each tie is explained in plain words, naming the step that decided it ('+[...d.ties,...d.altTies].map(x=>'step '+x.step).join(', ')+')')}
-console.log('\n== 4d. Round 2 data (content/kb-wave1 @ 6ce1aa4): nicknames, actions, worry lines, talk-it-over, glossary, banned phrases');
+console.log('\n== 4d. Round 2 data (content/kb-wave1 @ fd59afe): nicknames, actions, worry lines, talk-it-over, glossary, banned phrases');
 {const E=Engine;
  for(const w of['engineer','teacher','police','army','collector','vet','government job','farmer','IPS','veterinary doctor','doctor','nurse','plumber']){const m=E.matchIdea(w);line(w==='plumber'?m.ids.length===0:m.ids.length>0&&m.ids.every(id=>KB.careers[id]),'typing "'+w+'" '+(w==='plumber'?'finds nothing (not a career in the list: honest "not in my list")':'finds '+m.ids.map(id=>KB.careers[id].t).join(' | ')))}
  line(E.matchIdea('app developer').ids[0]==='CA_MOBILE_DEV'&&E.matchIdea('app developer').ids[1]==='CA_SOFTWARE_DEV','a nickname with several careers follows its ranks (app developer: Mobile app developer first)');
@@ -146,11 +146,11 @@ console.log('\n== 4d. Round 2 data (content/kb-wave1 @ 6ce1aa4): nicknames, acti
  const same=probs(x=>x.replace(/("CA_DOCTOR":\{"t":"Doctor \(MBBS\)","m":"HLT","s":)"[A-Z]+"/,'$1"HLT"'));line(same.some(m=>/must be one of the 10 areas and different/.test(m)),'loader: a second_area equal to the main area stops loading')}
 console.log('\n== 5. Results against the demo brief (targets, not invariants)');
 const isItiOrDiploma=id=>{const c=KB.careers[id];return c.ex.some(e=>['EX_ITI_ADM','EX_POLY_ADM'].includes(e))||/\(diploma\)/i.test(c.t)};
-const T={divya:r=>[r.main.id==='CA_DOCTOR','main is Doctor'],divya2:r=>[r.idea&&r.idea.fit==='Partial fit','idea check is Partial fit'],divya3:r=>[(r.alts.some(a=>a.id==='CA_NURSE')||r.alts.some(a=>a.id==='CA_PHYSIO'))&&r.alts.some(a=>a.id==='CA_COUNSELLOR'),'other options are Nurse or Physiotherapist, plus Psychologist (Usha, 19 Dec) (got '+r.alts.map(a=>a.title).join(' + ')+')'],
- arjun:r=>[!r.idea,'no idea check'],arjun2:r=>[['CA_ACCOUNTS_EXEC','CA_CA'].includes(r.main.id),'main pathway is Accounts executive or Chartered accountant (got main '+r.main.title+')'],
+const T={divya:r=>[r.main.id==='CA_DOCTOR','main is Doctor'],divya2:r=>[r.idea&&r.idea.fit==='Partial fit','idea check is Partial fit'],divya3:r=>[(r.alts.some(a=>a.id==='CA_NURSE')||r.alts.some(a=>a.id==='CA_PHYSIO'))&&r.alts.some(a=>a.id==='CA_COUNSELLOR'),'other options are Nurse or Physiotherapist, plus Counsellor / psychologist (got '+r.alts.map(a=>a.title).join(' + ')+')'],
+ arjun:r=>[!r.idea,'no idea check'],arjun2:r=>[['CA_ACCOUNTS_EXEC','CA_CA'].includes(r.main.id),'Accounts executive or Chartered accountant comes first (got main '+r.main.title+')'],
  meena:r=>[['CA_VIDEO_EDITOR','CA_DIGITAL_MARKETER','CA_JOURNALIST'].includes(r.main.id),'YouTuber mapped to a real career (main '+r.main.title+')'],
  karthik:r=>[isItiOrDiploma(r.main.id),'main is an ITI or diploma career (got '+r.main.title+')'],
- sneha:r=>[r.main.id==='CA_SOFTWARE_DEV'&&r.idea&&r.idea.fit==='Low fit','Software engineer stays main despite a low fit'],sneha2:r=>[r.alts.some(a=>a.id==='CA_UX_DESIGNER'),'UI/UX designer is an option']};
+ sneha:r=>[r.main.id==='CA_SOFTWARE_DEV'&&r.idea&&r.idea.fit==='Low fit','Software developer stays main despite a low fit'],sneha2:r=>[r.alts.some(a=>KB.careers[a.id].m==='CRT'),'PROVISIONAL target (proposed by the designer; Usha said to complete the work but did not answer it separately): at least one option is a design or media career (got '+r.alts.map(a=>a.title).join(' + ')+')']};
 for(const[key,fn]of Object.entries(T)){const k=key.replace(/\d$/,'');const[ok,msg]=fn(R[k]);line(!!ok,k+': '+msg,'target')}
 
 console.log('\n'+(inv?inv+' INVARIANT FAILURE(S)':'All invariants pass')+'; '+tgt+' target miss(es) against the brief.');

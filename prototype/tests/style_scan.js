@@ -45,6 +45,6 @@ line(/--gutter:var\(--s3\)/.test(css)&&/--section:var\(--s12\)/.test(css)&&/--se
 line(/--fs-display:64px/.test(css)&&/--fs-display:40px/.test(css)&&/--fs-head:40px/.test(css)&&/--fs-head:30px/.test(css)&&/--fs-lead:20px/.test(css)&&/--fs-lead:18px/.test(css)&&/--fs-body:17px/.test(css)&&/--fs-body:16px/.test(css),'type scale: display 64/40, headline 40/30, lead 20/18, body 17/16');
 line(/\.kicker\{font:500 13px[^}]*letter-spacing:\.2em;text-transform:uppercase;color:var\(--purple\)/.test(css),'type: kicker 13px, all caps, 0.2em spacing, purple');
 line(/prefers-reduced-motion:reduce/.test(css)&&/animation-duration:\.001ms/.test(css),'motion: prefers-reduced-motion switches animation and transitions off');
-const tr=[...css.matchAll(/transition\s*:[^;}]*?(\d+)ms/g)].map(m=>+m[1]);line(tr.every(x=>x>=150&&x<=200)&&/--t:160ms/.test(css),'motion: transitions are 150 to 200 ms (found '+[...new Set(tr)].join(', ')+')');
+const tok=[...css.matchAll(/--t\s*:\s*(\d+)ms/g)].map(m=>+m[1]);const tr=[...css.matchAll(/transition\s*:[^;}]*?(\d+)ms/g)].map(m=>+m[1]);const usesTok=/transition\s*:[^;}]*var\(--t\)/.test(css);const all=[...tok,...tr];line(tok.length>0&&all.every(x=>x>=150&&x<=200)&&(usesTok||tr.length>0),'motion: transitions are 150 to 200 ms (found --t '+tok.join(', ')+'ms'+(tr.length?'; literal '+[...new Set(tr)].join(', ')+'ms':'')+'; used by transitions: '+(usesTok?'yes':'no')+')');
 line(/\.label\{font:400 13px\/1\.4 var\(--mono\)/.test(css),'type: label 13px mono');
 console.log(bad?bad+' FAILURE(S)':'All style checks pass');process.exit(bad?1:0);
