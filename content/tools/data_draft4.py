@@ -15,7 +15,7 @@ SECOND_AREA = {
  "CA_JOURNALIST":"PPL",        # interviews and listens to people
  "CA_SALES_EXEC":"PPL",        # explains, listens and builds relationships with customers
  "CA_HOTEL_MANAGER":"PPL",     # guests and staff all day
- "CA_ACCOUNTS_EXEC":"GOV",     # follows tax and filing rules (GST)
+ "CA_ACCOUNTS_EXEC":"BIZ",     # matches Usha's Release 1 pack (NUM / BIZ); provisional, see draft4-fixes-notes.md
  "CA_CIVIL_SERVICES":"BIZ",    # leads offices and programmes, decides who does what
  "CA_TNPSC_OFFICER":"NUM",     # files, records and office procedures
  "CA_POLICE_SI":"SCI",         # investigation: gathering evidence and finding out what happened
@@ -41,8 +41,8 @@ TIE_ORDER = {
   "Discover and test is experiments and finding out why. Research and lab chemistry are the core, biotechnology adds living cells, statistics is mostly numbers (close to code and data), and forensic science is tied to police and courts (close to public service)."),
  "HLT":(["CA_DOCTOR","CA_NURSE","CA_PHYSIO","CA_DENTIST","CA_PHARMACIST"],
   "Heal and care is looking after patients. Direct patient care comes first: doctor, nurse and physiotherapist. Dentist is direct care but narrower. Pharmacist works mainly with medicines and stock, so it comes after the direct-care careers."),
- "PPL":(["CA_TEACHER","CA_SPECIAL_EDUCATOR","CA_COUNSELLOR","CA_SOCIAL_WORKER","CA_HR_EXEC"],
-  "Teach and support is teaching, listening and helping people grow. Teaching comes first, then special education, then counselling and social work. HR works with people inside an organisation and has more records and rules, so it is last."),
+ "PPL":(["CA_TEACHER","CA_COUNSELLOR","CA_SPECIAL_EDUCATOR","CA_SOCIAL_WORKER","CA_HR_EXEC"],
+  "Teach and support is teaching, listening and helping people grow. Teaching comes first, then counselling, then special education and social work. (Counsellor and special educator were swapped after the round 2 test; provisional, see draft4-fixes-notes.md.) HR works with people inside an organisation and has more records and rules, so it is last."),
  "CRT":(["CA_GRAPHIC_DESIGNER","CA_JOURNALIST","CA_VIDEO_EDITOR","CA_ANIMATOR","CA_UX_DESIGNER"],
   "Create and design is drawing, writing, video and design. Graphic design is the plainest design work, writing is next, then video and animation (more software), and UX design leans to code, so it is last."),
  "BIZ":(["CA_SALES_EXEC","CA_MARKETING_EXEC","CA_DIGITAL_MARKETER","CA_HOTEL_MANAGER","CA_BUSINESS_ANALYST"],

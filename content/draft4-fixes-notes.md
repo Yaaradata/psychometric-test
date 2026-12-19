@@ -20,7 +20,7 @@ Rule: every career has a second area. It is the kind of work (see the 10 areas i
 | Journalist / content writer | CRT | PPL | interviews and listens to people |
 | Sales executive | BIZ | PPL | explains, listens and builds relationships with customers |
 | Hotel / hospitality manager | BIZ | PPL | guests and staff all day |
-| Accounts executive | NUM | GOV | follows tax and filing rules (GST) |
+| Accounts executive | NUM | BIZ | matches Usha's Release 1 pack (NUM / BIZ). Changed from GOV after the round 2 test, see "Two provisional value changes" |
 | Civil services officer (UPSC) | GOV | BIZ | leads offices and programmes, decides who does what |
 | TNPSC Group officer | GOV | NUM | files, records and office procedures |
 | Police sub-inspector | GOV | SCI | investigation: gathering evidence and finding out what happened |
@@ -54,9 +54,9 @@ Discover and test is experiments and finding out why. Research and lab chemistry
 
 Heal and care is looking after patients. Direct patient care comes first: doctor, nurse and physiotherapist. Dentist is direct care but narrower. Pharmacist works mainly with medicines and stock, so it comes after the direct-care careers.
 
-**PPL**: 1. School teacher (#5), 2. Special educator (#15), 3. Counsellor / psychologist (#25), 4. Social worker (#35), 5. HR executive (#45)
+**PPL**: 1. School teacher (#5), 2. Counsellor / psychologist (#15), 3. Special educator (#25), 4. Social worker (#35), 5. HR executive (#45)
 
-Teach and support is teaching, listening and helping people grow. Teaching comes first, then special education, then counselling and social work. HR works with people inside an organisation and has more records and rules, so it is last.
+Teach and support is teaching, listening and helping people grow. Teaching comes first, then counselling, then special education and social work. Counsellor and special educator were swapped after the round 2 test, see "Two provisional value changes". HR works with people inside an organisation and has more records and rules, so it is last.
 
 **CRT**: 1. Graphic designer (#6), 2. Journalist / content writer (#16), 3. Video editor / filmmaker (#26), 4. Animator / VFX artist (#36), 5. UX / UI designer (#46)
 
@@ -136,3 +136,12 @@ Replaced for 44 of 48 careers. Each page was opened by the research agent and ch
 | Food processing technologist | https://www.tanuvas.ac.in/ce_ug.php | verified |
 | Environmental consultant | https://cuet.nta.nic.in/ | none_found |
 | Business analyst | https://b-u.ac.in/286/affiliated-colleges-courses-offered | verified |
+
+## Two provisional value changes (YAA-46, after the round 2 test)
+
+1. **Accounts executive, second_area GOV to BIZ.** Usha's Release 1 pack has NUM / BIZ for the accountant, so the second area now matches the pack.
+2. **tie_priority, Counsellor before Special educator.** Counsellor / psychologist goes from 25 to 15 and Special educator from 15 to 25. No other number changes. In PPL the order is now School teacher, Counsellor, Special educator, Social worker, HR executive.
+
+**Both are provisional and the team can reverse them.** Both were chosen after seeing persona results from the round 2 test, not from the career descriptions alone. That is the opposite of how the other second areas and tie numbers were set (career by career, no persona or ranking run). I proposed both to Usha. On 19 Dec she told me to complete the work. She did not answer each value separately, so this is not a per-value sign-off. To reverse: set `CA_ACCOUNTS_EXEC` back to `GOV` in `SECOND_AREA` and swap the Counsellor and Special educator places in the `PPL` list of `TIE_ORDER`, both in `tools/data_draft4.py`, then rebuild.
+
+The generator (`tools/data_draft4.py`, used by `tools/draft4_fixes.py`) carries both changes, so a rebuild keeps them. A full rebuild (`build_wave1.py`, `import_pack.py`, `draft4_fixes.py`) changed only these three rows in `careers.csv`. Everything stays draft.
