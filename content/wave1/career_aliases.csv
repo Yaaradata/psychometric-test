@@ -4,3 +4,8 @@ AL_ENTREPRENEUR,Entrepreneur / business owner,CA_BUSINESS_ANALYST|CA_MARKETING_E
 AL_ACTOR,Actor,CA_VIDEO_EDITOR|CA_ANIMATOR|CA_JOURNALIST,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
 AL_CONTENT_CREATOR,Social media content creator,CA_DIGITAL_MARKETER|CA_VIDEO_EDITOR|CA_GRAPHIC_DESIGNER,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
 AL_IAS,IAS / IPS officer,CA_CIVIL_SERVICES,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
+AL_WIREMAN,Wireman / electrical technician,CA_ELECTRICIAN|CA_DIPLOMA_ELEC,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
+AL_MECHANIC,Mechanic,CA_MOTOR_MECHANIC|CA_FITTER|CA_RAC_TECH,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
+AL_AC_MECHANIC,AC mechanic,CA_RAC_TECH,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
+AL_TECHNICIAN,Technician,CA_DIPLOMA_ELEC|CA_DIPLOMA_MECH|CA_ELECTRICIAN,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,
+AL_SITE_SUPERVISOR,Site supervisor / mestri,CA_DIPLOMA_CIVIL,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,

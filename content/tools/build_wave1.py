@@ -26,7 +26,7 @@ SK_SRC="National Qualifications Register / Naan Mudhalvan (link to portal; no co
 w("skills",["skill_id","name","interest_area","where_to_learn","source_name","source_url"],
   [s+("Naan Mudhalvan, NSQF courses, or free online courses (portal link only)",SK_SRC,"https://nqr.gov.in") for s in SKILLS])
 w("careers",["career_id","title","main_area","second_area","eligible_12th_groups","what_the_work_is","a_day_in_the_job","typical_start","years_until_earning","nco_code","course_ids","exam_ids","skill_ids","source_name","source_url","release"],
-  [(x[0],x[1],x[2],x[3],grp(x[4]),x[5],x[6],x[7],x[8],"to_lookup",x[9],x[10],x[11],"National Career Service","https://www.ncs.gov.in","R1") for x in C])
+  [(x[0],x[1],x[2],x[3],grp(x[4]),x[5],x[6],x[7],x[8],"to_lookup",x[9],x[10],x[11],*SRC.get(x[0],("National Career Service","https://www.ncs.gov.in")),"R1") for x in C])
 steps=[]
 for x in C:
     cid,title,_,_,_,_,_,start,_,courses,exams,skills,focus,during,first,growth = x
@@ -39,7 +39,7 @@ for x in C:
     s.append(("first_job","First job",first,"",""))
     s.append(("growth","Growth",growth,"",""))
     for i,(t,ti,tx,ref,ex) in enumerate(s,1):
-        steps.append((f"{cid}_S{i}",cid,i,t,ti,tx,ref if t in("course","skills") else "",ex if t=="entrance" else "","Written by our team from the linked sources","https://www.ncs.gov.in"))
+        steps.append((f"{cid}_S{i}",cid,i,t,ti,tx,ref if t in("course","skills") else "",ex if t=="entrance" else "","Written by our team from the linked sources",SRC.get(cid,("","https://www.ncs.gov.in"))[1]))
 for x in C:
     cid,title=x[0],x[1]; skills=x[11]; exams=x[10]; start=x[7]
     ex=("Look up the official page for "+", ".join(exams.split("|"))+" and note the eligibility rules. Check the official website for this year's dates.") if exams else "Look up the official page of the body that runs this course and note the entry rules."
