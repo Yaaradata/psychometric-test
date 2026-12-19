@@ -88,7 +88,7 @@ const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.05
  await page.emulateMedia({media:'print'});await page.setViewportSize({width:674,height:1123}); // A4 is 794 px wide; the page margins of 16 mm leave 674 px
  await page.evaluate("document.body.className='';personaFull('divya')");await page.waitForTimeout(300);
  const pr=await page.evaluate(`(()=>{const vis=e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.display!=='none'};
-   const hidden=['.site','.foot','.toc','#why','#whybtn','#dock','#hdr','.noprint','button'].filter(s=>[...document.querySelectorAll(s)].some(vis));
+   const hidden=['.site','.foot','.toc','#why','#whybtn','#dock','#hdr','.noprint','button:not(.stbtn)'].filter(s=>[...document.querySelectorAll(s)].some(vis));
    const wide=[...document.querySelectorAll('body *')].filter(e=>vis(e)&&e.getBoundingClientRect().right>674+1&&!e.closest('svg')).length;
    return{hidden,wide,sw:document.documentElement.scrollWidth,sections:document.querySelectorAll('.rep section').length}})()`);
  ok(pr.hidden.length===0,'A4 print: still visible in print: '+pr.hidden.join(', '));ok(pr.wide===0&&pr.sw<=674,'A4 print: content wider than the A4 text area ('+pr.sw+'px, limit 674px)');

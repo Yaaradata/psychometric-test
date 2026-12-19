@@ -18,7 +18,7 @@ line(!/box-shadow|text-shadow|drop-shadow|filter\s*:|backdrop-filter/.test(css),
 line(!/gradient\s*\(/.test(css+rest),'no gradients');
 line(!/border-left\s*:/.test(css),'no left-border accent cards');
 const radii=[...new Set([...css.matchAll(/border-radius\s*:\s*([^;}]+)/g)].map(m=>m[1].trim()))];
-line(radii.every(r=>['0','3px','4px','12px','999px','50%'].includes(r)),'shape: border radii are only 0 (square), 4px chips, 12px tiles, pills, signal-line ends and nodes (found '+radii.join(', ')+')');
+line(radii.every(r=>['0','999px','50%'].includes(r)),'shape: border radii are only 0 (square), pills (999px) and round dots (50%) (found '+radii.join(', ')+')');
 const fonts=[...new Set([...css.replace(/@font-face\{[^}]*\}/g,'').matchAll(/font-family\s*:\s*([^;}]+)/g)].map(m=>m[1].trim()))];
 line(fonts.every(f=>/^(inherit|var\(--(serif|sans|mono)\))$/.test(f)),'fonts: font-family only through the 3 tokens (found '+fonts.join(' | ')+')');
 line(/--serif:"Instrument Serif",Georgia,serif/.test(css)&&/--sans:"Hanken Grotesk",Arial,sans-serif/.test(css)&&/--mono:"JetBrains Mono",Menlo,monospace/.test(css),'fonts: Instrument Serif, Hanken Grotesk and JetBrains Mono, with Georgia, Arial and Menlo fallbacks');
@@ -44,5 +44,7 @@ line(/--margin:var\(--s2\)/.test(css)&&/--margin:var\(--s4\)/.test(css)&&/--marg
 line(/--gutter:var\(--s3\)/.test(css)&&/--section:var\(--s12\)/.test(css)&&/--section:var\(--s6\)/.test(css),'layout: gutters 16 and 24 px, section padding 96 px desktop and 48 px mobile');
 line(/--fs-display:64px/.test(css)&&/--fs-display:40px/.test(css)&&/--fs-head:40px/.test(css)&&/--fs-head:30px/.test(css)&&/--fs-lead:20px/.test(css)&&/--fs-lead:18px/.test(css)&&/--fs-body:17px/.test(css)&&/--fs-body:16px/.test(css),'type scale: display 64/40, headline 40/30, lead 20/18, body 17/16');
 line(/\.kicker\{font:500 13px[^}]*letter-spacing:\.2em;text-transform:uppercase;color:var\(--purple\)/.test(css),'type: kicker 13px, all caps, 0.2em spacing, purple');
+line(/prefers-reduced-motion:reduce/.test(css)&&/animation-duration:\.001ms/.test(css),'motion: prefers-reduced-motion switches animation and transitions off');
+const tr=[...css.matchAll(/transition\s*:[^;}]*?(\d+)ms/g)].map(m=>+m[1]);line(tr.every(x=>x>=150&&x<=200)&&/--t:160ms/.test(css),'motion: transitions are 150 to 200 ms (found '+[...new Set(tr)].join(', ')+')');
 line(/\.label\{font:400 13px\/1\.4 var\(--mono\)/.test(css),'type: label 13px mono');
 console.log(bad?bad+' FAILURE(S)':'All style checks pass');process.exit(bad?1:0);

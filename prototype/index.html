@@ -15,9 +15,10 @@
 --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;--s8:64px;--s12:96px;
 --margin:var(--s2);--gutter:var(--s2);--section:var(--s6);
 --serif:"Instrument Serif",Georgia,serif;--sans:"Hanken Grotesk",Arial,sans-serif;--mono:"JetBrains Mono",Menlo,monospace;
---fs-body:16px;--fs-lead:18px;--fs-head:30px;--fs-display:40px}
+--fs-body:16px;--fs-lead:18px;--fs-head:30px;--fs-display:40px;--fs-quiz:32px;
+--t:160ms}
 @media (min-width:640px){:root{--margin:var(--s4)}}
-@media (min-width:1024px){:root{--margin:var(--s6);--gutter:var(--s3);--section:var(--s12);--fs-body:17px;--fs-lead:20px;--fs-head:40px;--fs-display:64px}}
+@media (min-width:1024px){:root{--margin:var(--s6);--gutter:var(--s3);--section:var(--s12);--fs-body:17px;--fs-lead:20px;--fs-head:40px;--fs-display:64px;--fs-quiz:48px}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--body);font:400 var(--fs-body)/1.55 var(--sans);overflow-wrap:anywhere}
@@ -26,10 +27,25 @@ h1,h2,h3,p,ul,ol{margin:0}
 a{color:var(--purple);text-underline-offset:3px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border-radius:0}
+[hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skiplink{position:absolute;left:var(--s2);top:-100px;background:var(--white);color:var(--ink);padding:var(--s1) var(--s2);border:2px solid var(--purple);z-index:20}
 .skiplink:focus{top:var(--s1)}
 .wrap{width:100%;max-width:calc(1200px + 2 * var(--margin));margin:0 auto;padding:0 var(--margin)}
+/* motion: every transition is 160 ms; screens fade and rise 8 px in 180 ms */
+.btn,.opt,.stbtn,.dotbtn,.dotbtn i,.path5 .d,.chipx,a{transition:background-color var(--t) ease-out,border-color var(--t) ease-out,color var(--t) ease-out,width var(--t) ease-out,height var(--t) ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes msgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes slideout{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-24px)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+#col.enter{animation:enter 180ms ease-out backwards}
+.msg.new{animation:msgin 180ms ease-out backwards}
+.slidein{animation:slidein 180ms ease-out both}.slideout{animation:slideout 160ms ease-in both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 /* type */
 .display{font:400 var(--fs-display)/1.05 var(--serif);color:var(--ink);letter-spacing:-.01em}
 .headline{font:400 var(--fs-head)/1.1 var(--serif);color:var(--ink)}
@@ -39,123 +55,209 @@ button{cursor:pointer;border-radius:0}
 .label{font:400 13px/1.4 var(--mono);color:var(--body)}
 .caption{font-size:14px;line-height:1.5;color:var(--body)}
 .muted{color:var(--body)}
-.num{font-family:var(--serif);color:var(--ink)}
 strong,b{color:var(--ink);font-weight:600}
-/* header and footer */
-.site{background:var(--paper);border-bottom:1px solid var(--hair)}
+.h3{font:400 24px/1.2 var(--serif);color:var(--ink)}
+/* header (brand line) and footer */
+.site{background:var(--paper)}
 .site .wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:var(--s8)}
 .brand{display:inline-flex;align-items:center;min-height:48px;color:var(--ink)}
 .brand svg{height:var(--s4);width:auto;display:block}
 .brand .lockup{display:none}
 @media (min-width:640px){.brand .lockup{display:block}.brand .mk{display:none}}
-.nav{display:flex;gap:var(--s1);align-items:center}
-.nav .code{display:none}
-@media (min-width:640px){.nav .code{display:inline-flex}}
-.nav .label{padding:0 var(--s1)}
-.foot{border-top:1px solid var(--hair);margin-top:var(--section);padding:var(--s4) 0}
-.foot .wrap{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);align-items:center;justify-content:space-between}
+.nav{display:flex;gap:var(--s2);align-items:center}
+.nav .label{display:none}
+@media (min-width:640px){.nav .label{display:inline}}
+.path5{display:flex;align-items:center;list-style:none;padding:0;margin:0}
+.path5 li{display:flex;align-items:center;min-height:48px;position:relative}
+.path5 li+li::before{content:"";width:var(--s2);height:2px;background:var(--hair);transition:background-color var(--t) ease-out}
+.path5 li.done+li::before,.path5 li.cur::before{background:var(--purple)}
+.path5 .d{display:block;width:10px;height:10px;border-radius:50%;background:var(--hair)}
+.path5 .done .d{background:var(--purple)}
+.path5 .cur .d{background:var(--purple);width:16px;height:16px}
+.hiw{display:flex;align-items:center}
+.dotbtn{width:48px;height:48px;display:grid;place-items:center;background:transparent;border:0;padding:0}
+.dotbtn i{display:block;width:12px;height:12px;border-radius:50%;background:var(--hair)}
+.dotbtn:hover i{background:var(--purple)}.dotbtn[aria-expanded=true] i{background:var(--purple);width:16px;height:16px}
+#howpanel{border-top:1px solid var(--hair)}
+#howpanel .wrap{padding-top:var(--s2);padding-bottom:var(--s2);display:grid;gap:var(--s1)}
+#howpanel[hidden]{display:none}
+.foot{border-top:1px solid var(--hair);margin-top:var(--section);padding:var(--s3) 0}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);align-items:center;justify-content:space-between}
 .foot svg{height:var(--s4);width:auto;display:block}
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s3);border:2px solid var(--purple);background:var(--purple);color:var(--white);font:600 16px/1.2 var(--sans);text-decoration:none;border-radius:0;text-align:center}
+/* buttons: only things you can tap have a border */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s3);border:1px solid var(--purple);background:var(--purple);color:var(--white);font:600 16px/1.2 var(--sans);text-decoration:none;border-radius:0;text-align:center}
+.btn:hover:not(:disabled){background:var(--ink);border-color:var(--ink)}
 .btn.secondary{background:transparent;border-color:var(--ink);color:var(--ink)}
+.btn.secondary:hover:not(:disabled){background:var(--lav);border-color:var(--purple);color:var(--ink)}
 .btn.block{display:flex;width:100%}
 .btn:disabled{opacity:.5;cursor:default}
-.btn.link{background:transparent;border-color:transparent;color:var(--purple);padding:0 var(--s1);text-decoration:underline}
+.btn.link{background:transparent;border-color:transparent;color:var(--purple);padding:0 var(--s1);text-decoration:underline;font-weight:500}
+.btn.link:hover:not(:disabled){background:transparent;border-color:transparent;color:var(--ink)}
 .row{display:flex;gap:var(--s1);align-items:center;flex-wrap:wrap}
 .sp{flex:1}
 .stack-s>*+*{margin-top:var(--s1)}.stack>*+*{margin-top:var(--s2)}.stack-l>*+*{margin-top:var(--s3)}
-/* answer options */
+/* answer options (tappable, so bordered) */
 .opts{display:flex;flex-wrap:wrap;gap:var(--s1)}
-.opt{min-height:48px;padding:var(--s1) var(--s2);border:2px solid var(--hair);background:var(--white);color:var(--ink);border-radius:4px;text-align:left;font-weight:500}
-.opt:hover:not(:disabled){border-color:var(--purple)}
+.opt{min-height:48px;padding:var(--s1) var(--s2);border:1px solid var(--muted);background:var(--paper);color:var(--ink);border-radius:0;text-align:left;font-weight:500}
+.opt:hover:not(:disabled){border-color:var(--purple);background:var(--lav)}
 .opt.sel{border-color:var(--purple);background:var(--lav)}
+.opt.fill,.opt.fill:hover{border-color:var(--purple);background:var(--purple);color:var(--white)}
 .opt.skip{border-style:dashed;color:var(--body);background:transparent}
 .opt:disabled{cursor:default}
-.opts.stackv{display:grid}.opts.stackv .opt{text-align:center;font-size:18px;min-height:var(--s8)}
 .cap{display:block}.cap::first-letter{text-transform:uppercase}
-/* surfaces */
-.card{background:var(--white);border:1px solid var(--hair);padding:var(--s3)}
-.tile{background:var(--lav);border-radius:12px;padding:var(--s3)}
-.note{background:var(--lav);border-radius:12px;padding:var(--s2);color:var(--ink);font-size:var(--fs-body)}
-.pill{display:inline-block;border:1px solid var(--purple);color:var(--purple);border-radius:999px;padding:0 var(--s2);font:500 14px/28px var(--sans);background:transparent}
-.meter{height:var(--s1);background:var(--hair)}.meter i{display:block;height:100%;background:var(--purple)}
-input[type=text]{min-height:48px;width:100%;border:2px solid var(--hair);background:var(--white);padding:0 var(--s2);border-radius:4px;color:var(--ink)}
+/* surfaces: thin rules and spacing, not boxes */
+.rule{border-top:1px solid var(--hair);padding-top:var(--s2);margin-top:var(--s3)}
+.pill{display:inline-block;background:var(--lav);color:var(--ink);border-radius:999px;padding:0 var(--s2);font:500 14px/28px var(--sans)}
+.note{color:var(--body)}
+.tile{border-top:1px solid var(--hair);padding-top:var(--s2)}
+.card{border-top:1px solid var(--hair);padding-top:var(--s2)}
+input[type=text]{min-height:48px;width:100%;border:1px solid var(--muted);background:var(--white);padding:0 var(--s2);border-radius:0;color:var(--ink)}
 input[type=text]:focus{border-color:var(--purple)}
 /* pages */
 main{display:block;min-height:60vh}main:focus{outline:none}
-.layout{display:grid;gap:var(--s6);padding-top:var(--s4);grid-template-columns:minmax(0,1fr)}
+.layout{display:grid;gap:var(--s6);padding-top:var(--s3);grid-template-columns:minmax(0,1fr)}
 .l-chat #col,.l-card #col,.l-narrow #col{width:100%;margin:0 auto}
-.l-chat #col{max-width:680px}.l-card #col{max-width:640px;background:var(--white);border:1px solid var(--hair);padding:var(--s3)}.l-narrow #col{max-width:560px}
-.l-report #col{max-width:760px;margin:0 auto;width:100%}.l-admin #col{width:100%}
+.l-chat #col{max-width:680px}.l-card #col{max-width:880px}.l-narrow #col{max-width:560px}
+.l-report #col{width:100%;margin:0 auto}.l-admin #col{width:100%}
 .l-home{display:block;padding-top:0}
 #hdr:not(:empty){margin-bottom:var(--s3)}
-#hdr .r{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
-#hdr .lab{flex:1 1 200px;min-width:0}
-#hdr .meter{margin-top:var(--s2)}
+#hdr .r{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;min-height:48px}
+#hdr .lab{flex:1 1 160px;min-width:0}
 #dock{background:var(--paper)}
-.l-chat #dock{position:sticky;bottom:0;border-top:1px solid var(--hair);padding:var(--s2) 0;margin-top:var(--s3);max-height:50vh;overflow:auto}
-@media (max-width:639px){.l-chat #dock{position:fixed;left:0;right:0;bottom:0;padding:var(--s2);max-height:55vh;overflow:auto;z-index:5}.l-chat #col{padding-bottom:var(--s12)}.l-chat #dock:empty{display:none}}
+@media (min-width:640px){.l-chat #dock{margin-top:var(--s2);padding-bottom:var(--s2)}}
+@media (max-width:639px){.l-chat #dock{position:fixed;left:0;right:0;bottom:0;padding:var(--s1) var(--margin) var(--s2);max-height:33vh;overflow:auto;z-index:5;border-top:1px solid var(--hair)}.l-chat #col{padding-bottom:var(--s12)}.l-chat #dock:empty{display:none}}
 #dock:empty{display:none}
-.bub{max-width:100%;padding:var(--s2);margin:var(--s2) 0}
-.bot{background:var(--white);border:1px solid var(--hair);color:var(--ink);max-width:560px}
-.me{background:var(--lav);border-radius:12px;margin-left:auto;width:fit-content;color:var(--ink)}
+.typer{margin-top:var(--s1)}
 .irow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s1)}
+/* chat: the guide's words are plain text with the small mark; the student's answers are purple-tint pills */
+.msg{margin:var(--s3) 0}
+.msg.bot{display:grid;grid-template-columns:24px minmax(0,1fr);gap:var(--s2);color:var(--ink);font-size:var(--fs-lead);line-height:1.5;max-width:600px}
+.msg.bot .mk{display:block;width:24px;height:24px;position:relative;top:2px}.msg.bot .mk svg{width:24px;height:24px;display:block}
+.msg.bot.cont{margin-top:var(--s1)}.msg.bot.cont .mk{visibility:hidden}
+.msg.me{width:fit-content;max-width:85%;margin-left:auto;background:var(--lav);color:var(--ink);border-radius:999px;padding:var(--s1) var(--s3)}
 /* scores */
 .sc{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 40px;gap:var(--s2);align-items:center;margin:var(--s1) 0}
 .sc b{font-weight:500;color:var(--ink)}.sc .tag{display:block;font-size:14px;color:var(--purple);font-weight:500}
-.bar{height:var(--s1);background:var(--hair)}.bar i{display:block;height:100%;background:var(--body)}.sc.top .bar i{background:var(--purple)}
+.bar{height:var(--s1);background:var(--hair)}.bar i{display:block;height:100%;background:var(--body);transform-origin:left;animation:grow 700ms ease-out both}.sc.top .bar i{background:var(--purple)}
 .sc span.v{font:500 16px var(--mono);color:var(--ink);text-align:right}
 @media (max-width:639px){.sc{grid-template-columns:minmax(0,1fr) 40px}.sc .bar{grid-column:1/-1;order:3}}
 /* home */
-.hero{display:grid;gap:var(--s6);padding-top:var(--s6);padding-bottom:var(--section);align-items:center}
-.lineend{max-width:400px}.lineend svg{width:100%;height:auto;display:block}.motifwrap{width:100%;max-width:480px}.motifwrap svg{width:100%;height:auto;display:block}
-@media (min-width:1024px){.hero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s8)}}
-section.band{padding:var(--section) 0;border-top:1px solid var(--hair)}
-section.band>.wrap>*+*{margin-top:var(--s4)}
-.steps3{display:grid;gap:var(--s4);counter-reset:step}
-.steps3 .st{position:relative;padding-left:var(--s6)}
-.steps3 .st::before{content:"";position:absolute;left:11px;top:var(--s4);bottom:calc(-1 * var(--s4));width:3px;background:var(--purple);border-radius:3px}
-.steps3 .st:last-child::before{display:none}
-.node{position:absolute;left:0;top:var(--s1);width:25px;height:25px;border:3px solid var(--purple);border-radius:50%;background:var(--paper)}
-.node.filled{background:var(--purple)}
-@media (min-width:1024px){.steps3{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s6)}.steps3 .st{padding:var(--s6) 0 0}.steps3 .st::before{left:25px;right:calc(-1 * var(--s6));top:11px;bottom:auto;width:auto;height:3px}.steps3 .node{left:0;top:0}}
-.who{display:grid;gap:var(--s2)}
+.hero{display:grid;gap:var(--s6);padding-top:var(--s4);padding-bottom:var(--s6);align-items:center}
+.motifwrap{width:100%;max-width:480px}.motifwrap svg{width:100%;height:auto;display:block}
+.motifwrap.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1400ms ease-out forwards}
+.motifwrap.draw g path:nth-child(2){animation-delay:120ms}.motifwrap.draw g path:nth-child(3){animation-delay:240ms}.motifwrap.draw g path:nth-child(4){animation-delay:360ms}.motifwrap.draw g path:nth-child(5){animation-delay:480ms}.motifwrap.draw g path:nth-child(6){animation-delay:600ms}
+.motifwrap.draw>svg>path{animation-delay:900ms;animation-duration:1000ms}
+.motifwrap.draw circle{opacity:0;animation:pop 160ms ease-out 1800ms forwards}
+@media (min-width:1024px){.hero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s8);padding-top:var(--s6)}}
+section.band{padding:var(--section) 0 0}
+section.band>.wrap>*+*{margin-top:var(--s3)}
+.who{display:grid;gap:var(--s3)}
 @media (min-width:640px){.who{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1024px){.who{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.parts{display:grid;gap:var(--s2)}
-@media (min-width:640px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1024px){.parts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1024px){.who{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4)}}
 .trust{display:grid;gap:var(--s3)}
 @media (min-width:1024px){.trust{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}}
+.pv-from{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);align-items:center}
 /* report */
 .l-report{gap:var(--s4)}
-.toc{display:none}
-@media (min-width:1024px){.l-report{grid-template-columns:200px minmax(0,1fr)}.toc{display:block;position:sticky;top:var(--s3);align-self:start}.toc ol{list-style:none;padding:0}.toc a{display:flex;align-items:center;min-height:48px;color:var(--body);text-decoration:none;border-bottom:1px solid var(--hair)}.toc a:hover{color:var(--purple)}}
-.rep h2{font:400 var(--fs-head)/1.1 var(--serif);color:var(--ink);margin-top:var(--s6);margin-bottom:var(--s2)}.kicker+h1{margin-top:var(--s1)}h1.display,h1.headline{margin-bottom:var(--s2)}
+.rep>section,.rep>.twocol{margin-top:var(--s6)}.rep>section:first-child{margin-top:0}
+@media (min-width:1024px){.rep>section,.rep>.twocol{margin-top:var(--s8)}}
+.rep h2{font:400 var(--fs-head)/1.1 var(--serif);color:var(--ink);margin-bottom:var(--s2)}
 .rep h2 .label{display:block;margin-bottom:var(--s1)}
 .rep section{scroll-margin-top:var(--s3)}
 .rep .partbody>*+*{margin-top:var(--s2)}
-.path{list-style:none;padding:0;margin:var(--s2) 0;position:relative}
-.path li{position:relative;padding:0 0 var(--s3) var(--s6)}
-.path li::before{content:"";position:absolute;left:11px;top:var(--s3);bottom:0;width:3px;background:var(--purple);border-radius:3px}
-.path li:last-child::before{display:none}
-.path li .node{top:2px}
-.path b{display:block}
-.dates{display:block;font-size:14px;color:var(--body)}
+.hl{display:grid;gap:var(--s4)}
+.hl h1{margin:var(--s1) 0 var(--s2)}
+.fitrow{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);align-items:center}
+@media (min-width:1024px){.hl{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s8);align-items:start}}
+.rep .others h2{font:500 13px/1.4 var(--sans);margin-bottom:var(--s1)}
+.others ul{list-style:none;padding:0}
+.others li{border-top:1px solid var(--hair)}
+.others a{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:var(--s1) 0;color:var(--ink);text-decoration:none}
+.others a b{font:400 24px/1.2 var(--serif)}.others a:hover b{color:var(--purple)}
+.others a span{font-size:14px;color:var(--body)}
+.actions{display:flex;gap:var(--s1);flex-wrap:wrap;margin-top:var(--s3)}
+@media (max-width:639px){.actions{position:fixed;left:0;right:0;bottom:0;margin:0;padding:var(--s1) var(--margin);background:var(--paper);border-top:1px solid var(--hair);z-index:6;flex-wrap:nowrap}.actions .btn{flex:1;padding:0 var(--s1)}.l-report #col{padding-bottom:var(--s12)}}
+/* timeline on the brand line: steps open on tap */
+.track{list-style:none;padding:0;margin:var(--s3) 0 0;position:relative}
+.stp{position:relative}
+.stbtn{display:block;width:100%;text-align:left;background:transparent;border:0;padding:0;color:var(--ink);position:relative;min-height:48px}
+.stbtn .tt{display:block;font:500 var(--fs-body)/1.3 var(--sans);padding-top:var(--s1)}
+.stbtn .tt::after{content:" +";color:var(--purple);font-family:var(--mono)}
+.stbtn[aria-expanded=true] .tt::after{content:" −"}
+.stbtn:hover .tt,.stbtn[aria-expanded=true] .tt{color:var(--purple)}
+.stbtn .nd{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--paper);outline:3px solid var(--purple);outline-offset:-3px;transition:background-color var(--t) ease-out}
+.stbtn[aria-expanded=true] .nd,.stbtn:hover .nd{background:var(--purple)}
+.stp.last .nd{background:var(--purple)}
+.detail{color:var(--body)}
+.detail p{max-width:640px}
+/* phone and tablet: top to bottom */
+.track.v .stp{padding-left:var(--s6);padding-bottom:var(--s1)}
+.track.v .stp::before{content:"";position:absolute;left:7px;top:24px;bottom:-8px;width:3px;background:var(--purple);border-radius:0}
+.track.v .stp.last::before{display:none}
+.track.v .stbtn .nd{left:calc(-1 * var(--s6));top:16px;margin-left:0}
+.track.v .stbtn{padding-left:0}
+.track.v .detail{padding:0 0 var(--s2)}
+@media (min-width:1024px){
+ .track.h{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:var(--s2);margin-top:var(--s4)}
+ .track.h .stp{display:contents}
+ .track.h .stbtn{grid-row:1;padding-top:var(--s4);min-height:96px}
+ .track.h .stbtn .nd{left:0;top:0}
+ .track.h .stbtn::before{content:"";position:absolute;left:16px;right:calc(-1 * var(--s2));top:6px;height:3px;background:var(--purple);border-radius:0}
+ .track.h .stp.last .stbtn::before{display:none}
+ .track.h .detail{grid-row:2;grid-column:1/-1;padding:var(--s3) 0 0;margin-top:var(--s2);border-top:1px solid var(--hair)}
+}
+@media (max-width:1023px){.track.h .stp{padding-left:var(--s6);padding-bottom:var(--s1)}.track.h .stp::before{content:"";position:absolute;left:7px;top:24px;bottom:-8px;width:3px;background:var(--purple);border-radius:0}.track.h .stp.last::before{display:none}.track.h .stbtn .nd{left:calc(-1 * var(--s6));top:16px}.track.h .detail{padding:0 0 var(--s2)}}
+.hint{margin-top:var(--s2)}
+.cmp{display:grid;gap:var(--s4)}
+.cmp>div{border-top:1px solid var(--hair);padding-top:var(--s2)}.cmp>div.main{border-top:3px solid var(--purple)}
+@media (min-width:1024px){.cmp{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s6)}}
+.cmp .area{margin:var(--s1) 0 var(--s2)}
 .kv{width:100%;border-collapse:collapse}.kv th,.kv td{text-align:left;padding:var(--s1) var(--s1) var(--s1) 0;border-bottom:1px solid var(--hair);vertical-align:top}.kv th{font:400 13px/1.4 var(--mono);color:var(--body);width:35%}
 .plist{padding-left:var(--s3)}.plist li+li{margin-top:var(--s1)}
-/* rail and drawer */
+.twocol{display:grid;gap:var(--s6)}
+@media (min-width:1024px){.twocol{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s8)}}
+.dag{color:var(--purple);font-family:var(--mono);text-decoration:none}
+.foots{margin-top:var(--s8);border-top:1px solid var(--hair);padding-top:var(--s2)}
+.foots p+p{margin-top:var(--s1)}
+dialog{border:0;padding:var(--s4);background:var(--paper);color:var(--body);max-width:480px;width:calc(100% - 32px)}
+dialog::backdrop{background:var(--ink);opacity:.5}
+.codebig{font:500 40px/1.3 var(--mono);letter-spacing:.2em;color:var(--ink)}
+/* quiz and the other one-question screens */
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);flex-wrap:wrap}
+.marks{display:flex;gap:var(--s4);margin:var(--s2) 0 var(--s4);max-width:880px}
+.marks .g{display:flex;flex:1;justify-content:space-between}
+.marks i{display:block;flex:0 0 6px;width:6px;height:16px;background:var(--hair);transition:background-color var(--t) ease-out}
+.marks i.on{background:var(--purple)}.marks i.now{background:var(--ink)}
+.qcard{max-width:880px}
+.qstat{font:400 var(--fs-quiz)/1.1 var(--serif);color:var(--ink);margin:var(--s1) 0 var(--s4);max-width:760px}
+.qopts{display:grid;gap:var(--s1)}
+.qopts .opt{display:flex;align-items:center;gap:var(--s2);min-height:64px;font-size:var(--fs-lead);padding:var(--s1) var(--s3)}
+.qopts .opt .k{display:none;font:400 13px/1 var(--mono);color:var(--body)}
+.qopts .opt.fill .k{color:var(--white)}
+@media (min-width:1024px){.qopts{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}.qopts .opt{min-height:96px}.qopts .opt .k{display:inline}}
+.tbopts{display:grid;gap:var(--s2)}
+.tbopts .opt{display:flex;align-items:center;min-height:96px;font:400 var(--fs-lead)/1.4 var(--sans);padding:var(--s2) var(--s3)}
+@media (min-width:1024px){.tbopts{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}.tbopts .opt{min-height:192px;font:400 28px/1.25 var(--serif)}}
+/* check your answers */
+.grp{margin-top:var(--s4);border-top:1px solid var(--hair);padding-top:var(--s2)}
+.ans{margin:var(--s2) 0}
+.ans .label{margin-bottom:var(--s1)}
+.chipx{min-height:48px;padding:var(--s1) var(--s2);border:1px solid var(--muted);background:var(--paper);color:var(--ink);font-weight:500;text-align:left;border-radius:0}
+.chipx:hover{border-color:var(--purple);background:var(--lav)}
+.chipx[aria-expanded=true]{border-color:var(--purple);background:var(--lav)}
+.editor{margin:var(--s1) 0 var(--s2);border-top:1px solid var(--hair);padding-top:var(--s2)}
+/* presenter panel and drawer */
 #why{display:none}
-body.demo #why{display:block;position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--white);border-top:2px solid var(--ink);padding:var(--s3) var(--margin);z-index:9}
+body.demo #why{display:block;position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--paper);border-top:2px solid var(--ink);padding:var(--s3) var(--margin);z-index:9}
 body.demo #why:not(.open){display:none}
 #why h2{font:400 24px/1.2 var(--serif);color:var(--ink)}#why h3{font:500 13px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--purple);margin:var(--s3) 0 var(--s1)}
-#why .kv th{width:40%}#why .bar{height:var(--s1)}
+#why .kv th{width:40%}#why .bar{height:var(--s1)}#why .bar i{animation:none}
 #why .close{display:inline-flex}
-#demobar{display:none}body.demo #demobar{display:block;padding-top:var(--s2)}#demobar .wrap{display:flex;justify-content:flex-end}
+#demobar{display:none}body.demo #demobar{display:block}#demobar .wrap{display:flex;justify-content:flex-end}
 body.nowhy #why,body.nowhy #demobar{display:none!important}
 @media (min-width:1200px){body.demo.rail-chat #layout{grid-template-columns:minmax(0,680px) 360px;justify-content:center}body.demo.rail-chat #col{margin:0}}
-@media (min-width:1200px){body.demo.rail-chat #why{position:sticky;top:var(--s3);left:auto;right:auto;bottom:auto;max-height:calc(100vh - var(--s6));border:1px solid var(--hair);display:block;z-index:1;align-self:start}body.demo.rail-chat #why .close,body.demo.rail-chat #demobar{display:none!important}}
-@media (min-width:1280px){body.demo.rail-report .l-report{grid-template-columns:200px minmax(0,1fr) 360px}body.demo.rail-report #why{position:sticky;top:var(--s3);left:auto;right:auto;bottom:auto;max-height:calc(100vh - var(--s6));border:1px solid var(--hair);display:block;z-index:1;align-self:start}body.demo.rail-report #why .close,body.demo.rail-report #demobar{display:none!important}}
+@media (min-width:1200px){body.demo.rail-chat #why{position:sticky;top:var(--s3);left:auto;right:auto;bottom:auto;max-height:calc(100vh - var(--s6));border:0;border-inline-start:1px solid var(--hair);padding:0 0 0 var(--s3);display:block;z-index:1;align-self:start}body.demo.rail-chat #why .close,body.demo.rail-chat #demobar{display:none!important}}
+@media (min-width:1280px){body.demo.rail-report .l-report{grid-template-columns:minmax(0,1fr) 360px}body.demo.rail-report #why{position:sticky;top:var(--s3);left:auto;right:auto;bottom:auto;max-height:calc(100vh - var(--s6));border:0;border-inline-start:1px solid var(--hair);padding:0 0 0 var(--s3);display:block;z-index:1;align-self:start}body.demo.rail-report #why .close,body.demo.rail-report #demobar{display:none!important}}
 /* reviewer menu (reviewer mode only) */
 #jump{display:none}
 body.reviewer #jump{display:block;position:fixed;left:0;top:0;bottom:0;width:280px;max-width:90vw;overflow:auto;background:var(--white);border-right:2px solid var(--ink);padding:var(--s2);z-index:12}
@@ -169,26 +271,32 @@ body.no-presenter #demobar,body.no-presenter #why,body.no-presenter .dm{display:
 body.no-presenter .foot .row{display:none}
 body:not(.demo) .dm{display:none!important}
 #off{display:none;background:var(--ink);color:var(--white);padding:var(--s1) var(--margin);text-align:center;font-size:14px}body.offline #off{display:block}
-.toast{position:fixed;left:var(--s2);right:var(--s2);bottom:var(--s12);max-width:560px;margin:0 auto;background:var(--ink);color:var(--white);padding:var(--s2);z-index:30}
+.toast{position:fixed;left:var(--s2);right:var(--s2);bottom:var(--s12);max-width:560px;margin:0 auto;background:var(--ink);color:var(--white);padding:var(--s2);z-index:30;animation:msgin 180ms ease-out both}
 /* KB team screen */
 .tbl{width:100%;border-collapse:collapse}.tbl th{font:400 13px/1.4 var(--mono);text-align:left;color:var(--body);border-bottom:2px solid var(--ink);padding:var(--s1)}.tbl td{padding:var(--s2) var(--s1);border-bottom:1px solid var(--hair);vertical-align:top}
-@media (max-width:767px){.tbl thead{display:none}.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}.tbl tr{background:var(--white);border:1px solid var(--hair);padding:var(--s2);margin-bottom:var(--s2)}.tbl td{border:0;padding:var(--s1) 0}.tbl td::before{content:attr(data-label);display:block;font:400 13px/1.4 var(--mono);color:var(--body)}}
+@media (max-width:767px){.tbl thead{display:none}.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}.tbl tr{border-top:1px solid var(--hair);padding:var(--s2) 0;margin-bottom:var(--s1)}.tbl td{border:0;padding:var(--s1) 0}.tbl td::before{content:attr(data-label);display:block;font:400 13px/1.4 var(--mono);color:var(--body)}}
 .tabs{display:flex;gap:var(--s1);flex-wrap:wrap}
-.dots{display:flex;gap:var(--s1)}.dots i{width:var(--s2);height:var(--s2);border:2px solid var(--purple);border-radius:50%}
+.dots{display:flex;gap:var(--s1)}.dots i{width:var(--s2);height:var(--s2);background:var(--purple);border-radius:50%}
+/* printing: the step details that are folded on screen are all shown */
 @media print{
  @page{size:A4;margin:16mm}
  body{background:#FFFFFF;color:var(--ink);font-size:11pt}
- .site,.foot,.toc,#why,#demobar,#jump,#mbtn,#hdr,#dock,#off,.noprint,.skiplink,.rv,.btn,.opts,.toast{display:none!important}
- .layout{display:block!important;padding:0}#col{max-width:none!important;border:0!important;padding:0!important}
- .rep h2{margin-top:var(--s3);break-after:avoid}.rep section{break-inside:avoid-page}.path li,.card,.tile,.sc{break-inside:avoid}
- .node,.bar i,.meter i,.path li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .tile,.note{border:1px solid var(--hair);background:#FFFFFF}
+ .site,.foot,#why,#demobar,#jump,#mbtn,#hdr,#dock,#off,#howpanel,.noprint,.skiplink,.rv,.btn,.opts,.toast,.actions,.others,.hint{display:none!important}
+ .layout{display:block!important;padding:0}#col{max-width:none!important;border:0!important;padding:0!important;animation:none!important}
+ .rep>section{margin-top:var(--s3)!important}.rep h2{break-after:avoid}.rep section{break-inside:auto}.stp,.cmp>div,.sc{break-inside:avoid}
+ .detail[hidden]{display:block!important}
+ .track.h,.track.v{display:block!important}.track .stp{display:block!important;padding-left:var(--s4)!important}.track .stbtn{min-height:0!important;padding:0!important}.track .stbtn::before{display:none!important}.track .detail{border:0!important;padding:0 0 var(--s1)!important;margin:0!important}
+ .stbtn .tt::after{content:""!important}
+ .stbtn .nd{display:none!important}
+ .bar i{animation:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.stbtn .nd{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .cmp{display:block!important}.cmp>div{margin-bottom:var(--s2)}
+ .hl{display:block!important}
 }
 </style></head><body>
 <a class="skiplink" href="#main">Skip to content</a>
 <div id="off" role="status">You are offline. Your answers are saved on this device and will be sent later.</div>
 <header class="site"><div class="wrap"><a class="brand" href="#" id="homelink" aria-label="YaaraLabs, home"><span class="lockup" id="lockupslot"></span><span class="mk" id="markslot"></span></a>
-<nav class="nav" id="nav" aria-label="Main"></nav></div></header>
+<nav class="nav" id="nav" aria-label="Main"></nav></div><div id="howpanel" role="region" aria-label="How it works" hidden></div></header>
 <nav id="jump" aria-label="Reviewer menu: jump to a screen">
 <strong>Reviewer menu</strong><div class="caption">Made-up data only. Not part of the student site. Alt+Shift+R switches demo mode on and off.</div>
 <h2>Student flow</h2>
@@ -238,7 +346,7 @@ body:not(.demo) .dm{display:none!important}
 <button class="btn secondary" id="mbtn" type="button">Menu</button>
 <div id="demobar"><div class="wrap"><button class="btn secondary" id="whybtn" type="button" aria-expanded="false">How it decided</button></div></div>
 <main id="main" tabindex="-1"><div id="layout" class="layout"><div id="col"><div id="hdr"></div><div id="body" aria-live="polite"></div><div id="dock"></div></div><aside id="why" aria-label="How it decided"></aside></div></main>
-<footer class="foot"><div class="wrap"><span id="wordslot"></span><span class="caption">No name or phone needed</span><span class="row"><button class="btn secondary" id="newbtn" type="button">New student</button><a class="btn link" href="https://yaaralabs.ai">yaaralabs.ai</a></span></div></footer>
+<footer class="foot"><div class="wrap"><span id="wordslot"></span><span class="row"><a class="btn link" href="https://yaaralabs.ai">yaaralabs.ai</a></span></div></footer>
 <script>
 /* =====================================================================================
    BLOCK 1 · CONFIG (one place for decisions that are not ours to make)
@@ -1002,39 +1110,60 @@ const chip=(label,cb,cls='')=>h('button',{type:'button',class:'opt '+cls,on:{cli
 const KBN=()=>Object.keys(KB.careers).length;
 function setSlots(){$('#lockupslot').innerHTML=SVG.lockup;$('#markslot').innerHTML=SVG.mark;$('#wordslot').innerHTML=SVG.wordmark;$('#wordslot').setAttribute('role','img');$('#wordslot').setAttribute('aria-label','YaaraLabs')}
 /* page scaffolding: kind = home | chat | card | narrow | report | admin */
-let SCR=0;
+let SCR=0,LASTK=null;const KEYS=[],COL=$('#col');
+const reduced=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Run a screen action later, but only if the student is still on the same screen (a late timer must never change the page). */
 const later=(fn,ms)=>{const id=SCR;setTimeout(()=>{if(SCR===id)fn()},ms)};
-/* The header shows Start and I have a code on the home page only. In the flow it shows where the student is. The distress screen shows neither. */
-function setNav(kind,step){const n=$('#nav');n.innerHTML='';
-  if(kind==='home'){n.append(btn('I have a code',resume,'secondary code'),btn('Start',()=>startChat()))}
-  else if(step)n.append(h('span',{class:'label'},'Part '+step+' of 5'))}
+/* The header (the brand line) shows three "How it works" dots on the home page and a five-dot path in the flow. The distress screen shows neither. */
+const STEPNAMES=['Chat','Check answers','Interests','Reality check','Report'];
+const path5=step=>h('ol',{class:'path5','aria-label':'Progress'},...STEPNAMES.map((n,i)=>{const k=i+1,st=k<step?'done':k===step?'cur':'todo';return h('li',{class:st,'aria-current':k===step?'step':false},h('span',{class:'d','aria-hidden':'true'}),h('span',{class:'vh'},'Step '+k+' of 5, '+n+(k<step?', done':k===step?', current':', to do')))}));
+const HOW=[['One','Tell us where you are','A short chat, about twelve questions. Tap an answer or type your own.'],['Two','Tap what you enjoy','Thirty quick taps about activities and strengths, then a few checks on your idea.'],['Three','Get your pathway','A report with the steps from today to a first job, and two other options.']];
+function howDots(){let open=-1;const hp=$('#howpanel'),w=h('div',{class:'hiw',role:'group','aria-label':'How it works'});
+  const bs=HOW.map((x,i)=>h('button',{type:'button',class:'dotbtn','aria-expanded':'false','aria-controls':'howpanel','aria-label':'How it works, step '+(i+1)+' of 3: '+x[1],on:{click:()=>{open=open===i?-1:i;show()}}},h('i')));
+  const show=()=>{bs.forEach((b,i)=>b.setAttribute('aria-expanded',open===i));hp.hidden=open<0;hp.innerHTML='';if(open>=0){const x=HOW[open];hp.append(h('div',{class:'wrap'},h('p',{class:'label'},'How it works · Step '+x[0]),h('h2',{class:'h3'},x[1]),h('p',{},x[2])))}};
+  w.append(h('span',{class:'label'},'How it works'),...bs);return w}
+function setNav(kind,step){const n=$('#nav'),hp=$('#howpanel');n.innerHTML='';hp.hidden=true;hp.innerHTML='';
+  if(kind==='home')n.append(howDots());
+  else if(step)n.append(h('span',{class:'label'},'Step '+step+' of 5 · '+STEPNAMES[step-1]),path5(step))}
 const hasWork=()=>!!(S.stage||S.quiz.length||Object.keys(S.ans).length>1);
 const leaveTo=fn=>{if(hasWork()&&!window.confirm('Leave this page? The answers you gave so far will be cleared.'))return;fn()};
-function scr({kind='card',label='',prog=null,back=null,code=false,toc=null,step=null,presenter=true}={}){SCR++;setNav(kind,step);document.body.classList.toggle('no-presenter',!presenter);
+function scr({kind='card',label='',back=null,code=false,step=null,presenter=true,quiet=false}={}){SCR++;setNav(kind,step);document.body.classList.toggle('no-presenter',!presenter);
   LAY.className='layout l-'+kind+(kind==='home'?'':' wrap');
   document.body.classList.toggle('rail-chat',kind==='chat');document.body.classList.toggle('rail-report',kind==='report');document.body.classList.toggle('l-chat-page',kind==='chat');
-  const old=$('#toc');if(old)old.remove();
-  B.innerHTML='';D.innerHTML='';H.innerHTML='';window.scrollTo(0,0);closeWhy();
-  if(label||prog!=null||back){const r=h('div',{class:'r'});if(back)r.append(btn('Back',back,'secondary'));r.append(h('div',{class:'lab label'},label));if(code)r.append(h('span',{class:'label muted',title:'Write this down to continue later'},'Code '+RESUME_CODE));H.append(r);if(prog!=null)H.append(h('div',{class:'meter',role:'progressbar','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':Math.round(prog)},h('i',{style:'width:'+prog+'%'})))}
-  if(kind==='report'){const t=h('nav',{class:'toc',id:'toc','aria-label':'Contents'});LAY.insertBefore(t,$('#col'))}
+  KEYS.length=0;COL.style.paddingBottom='';
+  B.innerHTML='';D.innerHTML='';H.innerHTML='';if(!quiet)window.scrollTo(0,0);closeWhy();
+  if(label||back){const r=h('div',{class:'r'});if(back)r.append(btn('Back',back,'link'));r.append(h('div',{class:'lab label'},label));if(code)r.append(h('span',{class:'label muted',title:'Write this down to continue later'},'Code '+RESUME_CODE));H.append(r)}
+  const same=quiet||(kind==='chat'&&LASTK==='chat');LASTK=kind;
+  if(!same&&!reduced()){COL.classList.remove('enter');void COL.offsetWidth;COL.classList.add('enter')}
   $('#main').focus({preventScroll:true})}
-const padFix=()=>{const fixed=getComputedStyle(D).position==='fixed';$('#col').style.paddingBottom=fixed?(D.getBoundingClientRect().height+32)+'px':''};
-const scroll=()=>setTimeout(()=>{padFix();const last=B.lastElementChild;if(!last)return;const dh=D.getBoundingClientRect().height,limit=window.innerHeight-(getComputedStyle(D).position==='static'?0:dh)-16,r=last.getBoundingClientRect();if(r.bottom>limit)window.scrollBy(0,r.bottom-limit);if(r.top<0)window.scrollBy(0,r.top-16)},30);
-const bot=t=>{B.append(h('div',{class:'bub bot',html:t}));S.log.push(['bot',t]);scroll()};
-const me=t=>{B.append(h('div',{class:'bub me'},t));S.log.push(['me',t]);scroll()};
-const replayLog=()=>S.log.forEach(([w,t])=>B.append(w==='bot'?h('div',{class:'bub bot',html:t}):h('div',{class:'bub me'},t)));
+const padFix=()=>{const fixed=getComputedStyle(D).position==='fixed';COL.style.paddingBottom=fixed?(D.getBoundingClientRect().height+32)+'px':''};
+/* keep the newest question and its answers on screen together */
+const scroll=()=>setTimeout(()=>{padFix();const last=B.lastElementChild;if(!last)return;const fixed=getComputedStyle(D).position==='fixed',dh=D.getBoundingClientRect().height,vh=window.innerHeight,lr=last.getBoundingClientRect();
+  const bottom=fixed?lr.bottom:Math.max(lr.bottom,D.childElementCount?D.getBoundingClientRect().bottom:0),need=bottom-(vh-(fixed?dh:0)-16);
+  if(need>0)window.scrollBy(0,need);const top=lr.top-Math.max(0,need);if(top<16)window.scrollBy(0,top-16)},30);
+const mk=()=>h('span',{class:'mk','aria-hidden':'true',html:SVG.mark});
+const botEl=(t,anim,cont)=>h('div',{class:'msg bot'+(cont?' cont':'')+(anim?' new':'')},mk(),h('div',{class:'tx',html:t}));
+const meEl=(t,anim)=>h('div',{class:'msg me'+(anim?' new':'')},t);
+const lastIsBot=()=>{const l=B.lastElementChild;return !!(l&&l.classList.contains('bot'))};
+const bot=t=>{B.append(botEl(t,true,lastIsBot()));S.log.push(['bot',t]);scroll()};
+const me=t=>{B.append(meEl(t,true));S.log.push(['me',t]);scroll()};
+const replayLog=()=>S.log.forEach(([w,t])=>B.append(w==='bot'?botEl(t,false,lastIsBot()):meEl(t,false)));
 function toast(t){const e=h('div',{class:'toast',role:'status'},t);document.body.append(e);setTimeout(()=>e.remove(),2400)}
 function closeWhy(){WHY.classList.remove('open');const b=$('#whybtn');if(b)b.setAttribute('aria-expanded','false')}
+/* fill the tapped card, then run the next step (the fill takes 160 ms, so the next step waits 200 ms; with reduced motion it does not wait) */
+const fillThen=(el,fn)=>{el.classList.add('fill');const id=SCR;setTimeout(()=>{if(SCR===id)fn()},reduced()?0:200)};
 
-/* ---------- "How it decided" panel (demo mode): rail on wide screens, drawer elsewhere ---------- */
-function whyHead(){const d=h('div',{class:'stack'});d.append(h('div',{class:'row'},h('h2',{},'How it decided'),h('span',{class:'sp'}),btn('Close',closeWhy,'secondary close')),h('p',{class:'caption'},'Presenter: start a made-up student'));
+/* ---------- "How it decided" panel (demo mode): explanation first, made-up students at the bottom. Rail on wide screens, drawer elsewhere ---------- */
+function whyTools(){const d=h('div',{class:'stack'});
+  d.append(h('h3',{class:'kicker'},'Start a made-up student'));
   const w=h('div',{class:'opts'});Object.keys(PERSONAS).forEach(k=>w.append(chip(PERSONAS[k].name,()=>startPersona(k))));d.append(w);
-  const w2=h('div',{class:'opts'});[['Distress screen',()=>distress(1)],['Offline on or off',()=>{const on=document.body.classList.toggle('offline');const c=$('#offl');if(c)c.checked=on}],['Team screen',kb],['Priya (Release 2)',()=>showFixed('priya')],['Karthi (Release 2)',()=>showFixed('karthi')],['Start over',()=>leaveTo(home)]].forEach(([l,f])=>w2.append(chip(l,f,'skip')));d.append(w2,
+  const w2=h('div',{class:'opts'});[['Distress screen',()=>distress(1)],['Offline on or off',()=>{const on=document.body.classList.toggle('offline');const c=$('#offl');if(c)c.checked=on}],['Team screen',kb],['Priya (Release 2)',()=>showFixed('priya')],['Karthi (Release 2)',()=>showFixed('karthi')]].forEach(([l,f])=>w2.append(chip(l,f,'skip')));d.append(w2,
    h('p',{class:'caption'},'Typed answers are matched by phrases in this build. Live AI comes with the next build. Alt+Shift+H hides this panel.'));return d}
+function whyHead(){return h('div',{class:'row'},h('h2',{},'How it decided'),h('span',{class:'sp'}),btn('Close',closeWhy,'secondary close'))}
 function whyBars(sc,top){const ord=AO.slice().sort((a,b)=>sc[b]-sc[a]||AO.indexOf(a)-AO.indexOf(b));return h('div',{},...ord.map(a=>h('div',{class:'sc'+(top&&top[0]===a?' top':'')},h('b',{},AN[a],top&&top[0]===a?h('span',{class:'tag'},'Top area'):null),h('div',{class:'bar'},h('i',{style:'width:'+sc[a]+'%'})),h('span',{class:'v'},Math.round(sc[a])))))}
 function renderWhy(mode,data){
   WHY.innerHTML='';WHY.append(whyHead());
+  if(mode==='idle')WHY.append(h('p',{class:'lead',style:'margin-top:var(--s2)'},'Nothing to explain yet. Start a student below, and this panel will show how each answer was used.'));
   const kbn=KBN(),ap=Object.values(KB.careers).filter(c=>c.ap==='approved').length;
   const sec=(t,...k)=>WHY.append(h('h3',{class:'kicker'},t),...k);
   if(mode==='chat'){const t=h('table',{class:'kv'});Object.entries(S.ans).forEach(([k,v])=>{if(k.startsWith('__'))return;t.append(h('tr',{},h('th',{},LABEL[k]||k),h('td',{},Array.isArray(v)?v.map(x=>Array.isArray(x)?x.join(', '):x).join(' · '):v)))});sec('What I understood so far',t);
@@ -1049,27 +1178,43 @@ function renderWhy(mode,data){
     const rt=h('table',{class:'kv'});rt.append(h('tr',{},h('th',{},'Career'),h('th',{},'Rank score'),h('th',{},'Notes')));T.rank.slice(0,6).forEach(x=>rt.append(h('tr',{},h('td',{},x.title+(x.id===R.main.id?' (main)':R.alts.some(a=>a.id===x.id)?' (other)':'')),h('td',{},x.rs.toFixed(1)),h('td',{},(x.conflicts.length?x.conflicts.join(','):'')+(x.adj?' strength '+(x.adj>0?'+':'')+x.adj:'')))));
     sec('4 Which career became main',h('p',{},T.rule),rt,(T.ties.length||T.altTies.length)?h('div',{class:'stack-s'},h('p',{},h('b',{},'When scores were equal')),...T.ties.map(t=>h('p',{class:'caption'},'Main pathway, step '+t.step+' of the tie rule: '+t.text)),...T.altTies.map(t=>h('p',{class:'caption'},'Other pathways, step '+t.step+' of the tie rule: '+t.text))):h('p',{class:'caption'},'No two careers had the same score near the top, so the tie rule was not needed.'),h('p',{class:'caption'},'Rank score = main area score + half the second area score, minus 10 per conflict, plus or minus 5 for strength. Equal scores are decided by the tie rule: (1) for other pathways, a different entrance exam from the main one; (2) fewer clashes with study years and earning, then a shorter route if you need to earn quickly; (3) more liked subjects, then fewer hard ones; (4) lower tie_priority. Never the career ID. '+T.altRule));
     sec('5 Facts used',h('p',{},T.facts.map(f=>f.id+': '+f.status+', approval '+f.approval+', source opened: '+f.opened).join(' · ')),h('p',{class:'caption'},'Report fingerprint '+R.hash+'. The same answers always give the same fingerprint.'))}
-  sec('Fact status',h('p',{class:'note'},ap+' of '+kbn+' careers approved. All rows are drafts waiting for our team to open each source and check it.'))}
+  sec('Fact status',h('p',{class:'note'},ap+' of '+kbn+' careers approved. All rows are drafts waiting for our team to open each source and check it.'));
+  WHY.append(whyTools())}
 
+/* ---------- steps on the brand line (used by the report and the home preview): tap a step to open it ---------- */
+let TLN=0;
+const dagEl=()=>h('span',{class:'dag','aria-hidden':'true'},'†');
+function timeline(steps,dir='v'){
+  const ol=h('ol',{class:'track '+dir,style:'--n:'+steps.length}),pfx='tl'+(++TLN);let open=-1;const btns=[],dets=[];
+  const toggle=i=>{if(open>=0){btns[open].setAttribute('aria-expanded','false');dets[open].hidden=true}
+    open=open===i?-1:i;if(open>=0){btns[open].setAttribute('aria-expanded','true');dets[open].hidden=false}};
+  steps.forEach((s,i)=>{const ex=s.text.includes(EXL),txt=s.text.replace(EXL,'').trim(),did=pfx+'-d'+i;
+    const b=h('button',{type:'button',class:'stbtn','aria-expanded':'false','aria-controls':did,on:{click:()=>toggle(i)}},h('span',{class:'nd','aria-hidden':'true'}),
+      h('span',{class:'tt'},s.title||'Step',ex?[' ',dagEl(),h('span',{class:'vh'},' (see the note at the end)')]:null));
+    const d=h('div',{class:'detail',id:did,hidden:''},h('p',{},txt));btns.push(b);dets.push(d);
+    ol.append(h('li',{class:'stp'+(i===steps.length-1?' last':'')},b,d))});
+  return ol}
 /* ---------- Home ---------- */
 function home(){
   S=fresh();scr({kind:'home'});renderWhy('idle');
   const wrap=(cls,...k)=>h('div',{class:'wrap '+cls},...k);
+  const motif=h('div',{class:'motifwrap',role:'img','aria-label':'Many paths joining into one line',html:SVG.motif});
+  motif.querySelectorAll('path').forEach(p=>p.setAttribute('pathLength','1'));
+  if(!reduced())requestAnimationFrame(()=>motif.classList.add('draw'));
   const hero=wrap('hero',h('div',{class:'stack-l'},h('p',{class:'kicker'},'Career guide for Tamil Nadu students'),
      h('h1',{class:'display',html:'Find your next step, <em>one honest step at a time</em>.'}),
      h('p',{class:'lead'},'Answer a few easy questions, tap what you enjoy, and get a clear map from where you are now to a career. It takes about 15 minutes.'),
-     h('div',{class:'row'},btn('Start',()=>startChat()),btn('I have a code',resume,'secondary')),
-     h('p',{class:'caption',id:'notice'},'No name or phone needed. Your answers are anonymous and used to improve this guide. Our team may review flagged chats without knowing who you are.')),
-     h('div',{class:'motifwrap',role:'img','aria-label':'Many paths joining into one line',html:SVG.motif}));
-  const how=h('section',{class:'band','aria-labelledby':'how'},wrap('',h('p',{class:'kicker'},'How it works'),h('h2',{class:'headline',id:'how'},'Three steps, about fifteen minutes'),h('div',{class:'lineend','aria-hidden':'true',html:SVG.lineEnd}),
-     h('div',{class:'steps3'},...[['One','Tell us where you are','A short chat, about twelve questions. Tap an answer or type your own.'],['Two','Tap what you enjoy','Thirty quick taps about activities and strengths, then a few checks on your idea.'],['Three','Get your pathway','A seven-part report: the steps from today to a first job, and two other options.']].map(([n,t,d],i)=>h('div',{class:'st'},h('span',{class:'node'+(i===2?' filled':''),'aria-hidden':'true'}),h('p',{class:'label'},'Step '+n),h('h3',{class:'headline',style:'font-size:24px'},t),h('p',{},d))))));
+     h('div',{class:'row'},btn('Start',()=>startChat()),btn('I have a code',resume,'link')),
+     h('p',{class:'caption',id:'notice'},'No name or phone needed. Your answers are anonymous and used to improve this guide. Our team may review flagged chats without knowing who you are.')),motif);
+  const pr=personaRun('divya').report,fit=pr.idea?pr.idea.fit:null;
+  const pv=h('section',{class:'band','aria-labelledby':'pvh'},wrap('',h('p',{class:'kicker'},'A real report section'),h('h2',{class:'headline',id:'pvh'},'This is how your pathway will look'),
+     h('div',{class:'fitrow'},h('b',{},'Your main pathway: '+pr.main.title),fit?h('span',{class:'pill'},fit):null),
+     timeline(pr.main.steps,'h'),h('p',{class:'caption hint'},'An example for a made-up student, Divya, in 12th Maths–Biology. Tap a step to read it.')));
   const who=h('section',{class:'band','aria-labelledby':'who'},wrap('',h('p',{class:'kicker'},'Who it is for'),h('h2',{class:'headline',id:'who'},'Students choosing what comes after school'),
-     h('div',{class:'who'},...[['Studying 12th','Which subjects to keep, which exams to prepare for, and a backup path.',null],['Finished 12th','Which courses fit you and where each one leads.',null],['College, years 1 to 3','Skills, projects and a semester plan.','Coming in Release 2'],['Final year','Job or master’s, and the skills to close.','Coming in Release 2']].map(([t,d,r2])=>h('div',{class:'card stack-s'},h('h3',{class:'headline',style:'font-size:24px'},t),h('p',{},d),r2?h('span',{class:'pill'},r2):null)))));
-  const get=h('section',{class:'band','aria-labelledby':'get'},wrap('',h('p',{class:'kicker'},'What you get'),h('h2',{class:'headline',id:'get'},'A seven-part report you can print'),
-     h('div',{class:'parts'},...[['About you','Three lines from your answers.'],['What you enjoy','Your top areas, in plain words.'],['Your career idea, checked','Only if you had one. Honest reasons.'],['Main pathway','Steps from today to a first job.'],['Two other pathways','One from a different area.'],['Your next 3 months','Three things to do.'],['Talk it over','Questions for family or a teacher.']].map(([t,d],i)=>h('div',{class:'tile stack-s'},h('p',{class:'label'},'Part '+(i+1)),h('h3',{style:'font-size:var(--fs-body);color:var(--ink)'},t),h('p',{class:'caption'},d))))));
+     h('div',{class:'who'},...[['Studying 12th','Which subjects to keep, which exams to prepare for, and a backup path.',null],['Finished 12th','Which courses fit you and where each one leads.',null],['College, years 1 to 3','Skills, projects and a semester plan.','Coming in Release 2'],['Final year','Job or master’s, and the skills to close.','Coming in Release 2']].map(([t,d,r2])=>h('div',{class:'card stack-s'},h('h3',{class:'h3'},t),h('p',{},d),r2?h('span',{class:'pill'},r2):null)))));
   const trust=h('section',{class:'band','aria-labelledby':'trust'},wrap('',h('p',{class:'kicker'},'Why you can trust it'),h('h2',{class:'headline',id:'trust'},'Facts come from a checked database, not from the AI'),
-     h('div',{class:'trust'},...[['Checked by our team before release','Every career fact is checked against an official source by a member of our team before it reaches a student. In this demonstration the facts are still drafts waiting for that check.'],['No personal data','We never ask for your name, phone or email. Your answers stay anonymous.'],['No colleges or fees','We do not list colleges, fees or cut-offs. For exam dates we send you to the official website.']].map(([t,d])=>h('div',{class:'stack-s'},h('h3',{class:'headline',style:'font-size:24px'},t),h('p',{},d))))));
-  B.append(hero,how,who,get,trust)}
+     h('div',{class:'trust'},...[['Checked by our team before release','Every career fact is checked against an official source by a member of our team before it reaches a student. In this demonstration the facts are still drafts waiting for that check.'],['No personal data','We never ask for your name, phone or email. Your answers stay anonymous.'],['No colleges or fees','We do not list colleges, fees or cut-offs. For exam dates we send you to the official website.']].map(([t,d])=>h('div',{class:'stack-s'},h('h3',{class:'h3'},t),h('p',{},d))))));
+  B.append(hero,pv,who,trust)}
 
 /* ---------- chat ---------- */
 const GROUPS=Object.keys(Engine.GT);
@@ -1113,13 +1258,19 @@ const ORDER={1:['C2','C3','M','C4','C5','SUBJ','EX1','C6','YRS','EARN'],2:['C2',
 const LABEL={C2:'12th group',C3:'Career idea',C4:'Why this idea',C5:'How sure (1–5)',M:'Marks',SUBJ:'Subjects (enjoy · hardest)',EX1:'Exams',EX4:'Exams you prepare',C6:'Worries',YRS:'Years of study',EARN:'Earning soon',ADM:'Admission',YEAR:'Year',SCORE:'CGPA / score',PLAN3:'After degree',PLAN4:'After college',EXP:'Done outside class',SK:'Skills',PLACE:'Placements',ROLES:'Job roles',EXP4:'Outside class · skills',EARN4:'Earning soon'};
 
 function ideaFromText(t){const m=Engine.matchIdea(t);return{text:Engine.ideaText(t),ids:m.ids,kind:m.kind,via:m.via,pick:m.ids[0]||null}}
-function chatTop(n){scr({kind:'chat',step:1,label:n?'Question '+n+' of up to 12':'Chat',prog:n?n/12*20:0,code:true});renderWhy('chat')}
-function dockSet(widget,onType){setTimeout(padFix,0);D.innerHTML='';if(widget)D.append(widget);if(onType&&!(S.tapAll||(cur&&cur.tapOnly)))D.append(inputRow(onType));else if(S.tapAll||(cur&&cur.tapOnly))D.append(h('p',{class:'caption'},'Buttons only. Tap an answer above.'))}
+function chatTop(n){scr({kind:'chat',step:1,label:n?'Question '+n+' of up to 12':'Chat',code:true});renderWhy('chat')}
+/* The answer area sits directly under the question. On a phone it is docked and at most a third of the screen. Typing is behind "Type instead". */
+function dockSet(widget,onType){setTimeout(padFix,0);D.innerHTML='';if(widget)D.append(widget);
+  const tapOnly=S.tapAll||(cur&&cur.tapOnly);
+  if(onType&&!tapOnly){
+    if(cur&&cur.step&&cur.step.k==='text')D.append(inputRow(onType));
+    else{const t=h('div',{class:'typer'});t.append(btn('Type instead',()=>{t.replaceWith(inputRow(onType));const i=D.querySelector('input');if(i)i.focus();padFix()},'link'));D.append(t)}}}
 function inputRow(onType){
-  const i=h('input',{type:'text','aria-label':'Type your own answer',placeholder:'Or type your own answer',maxlength:200,autocomplete:'off'});
+  const i=h('input',{type:'text','aria-label':'Type your own answer',placeholder:'Type your answer',maxlength:200,autocomplete:'off'});
   const go=()=>{const v=i.value.trim();if(v){i.value='';onType(v)}};i.addEventListener('keydown',e=>e.key==='Enter'&&go());
-  return h('div',{class:'stack-s',style:'margin-top:var(--s2)'},h('div',{class:'irow'},i,btn('Send',go)),h('div',{class:'row'},btn('Buttons only',()=>{S.tapAll=true;dockSet(D.firstChild&&D.firstChild.classList&&D.firstChild.classList.contains('stepwrap')?D.firstChild:null,null)},'secondary')),
-   h('div',{class:'row rv caption'},h('span',{},'Reviewer:'),btn('Simulate 6 minutes',()=>{S.tapAll=true;bot('We have been chatting for 6 minutes, so I will show buttons for the rest. Same questions, no typing.');dockSet(D.firstChild&&D.firstChild.classList&&D.firstChild.classList.contains('stepwrap')?D.firstChild:null,null)},'secondary'),btn('Simulate slow AI',()=>err('ai'),'secondary')))}
+  const sw=()=>D.querySelector('.stepwrap');
+  return h('div',{class:'stack-s typer'},h('div',{class:'irow'},i,btn('Send',go)),h('div',{class:'row'},btn('Buttons only',()=>{S.tapAll=true;dockSet(sw(),null)},'link')),
+   h('div',{class:'row rv caption'},h('span',{},'Reviewer:'),btn('Simulate 6 minutes',()=>{S.tapAll=true;bot('We have been chatting for 6 minutes, so I will show buttons for the rest. Same questions, no typing.');dockSet(sw(),null)},'secondary'),btn('Simulate slow AI',()=>err('ai'),'secondary')))}
 function startChat(opts={}){
   S=Object.assign(fresh(),opts.pre||{});cur=null;chatTop(0);
   bot('Hi. First, where are you right now in your studies?');
@@ -1152,11 +1303,11 @@ function askQ(q,id){
     const wrap=h('div',{class:'stepwrap stack-s'});
     if(st.label)wrap.append(h('p',{class:'label'},st.label));
     if(st.k==='single'){const w=h('div',{class:'opts',role:'group'});st.o.forEach(o=>w.append(chip(o,()=>commit(o))));wrap.append(w)}
-    if(st.k==='multi'){const sel=new Set(),w=h('div',{class:'opts',role:'group'});
+    if(st.k==='multi'){const sel=new Set(),w=h('div',{class:'opts',role:'group'}),done=btn('Done',()=>{if(sel.size)commit([...sel])},'block');done.hidden=true;
       (st.excl!==undefined?st.o.filter(o=>(st.ex||[]).includes(o)||!(vals[st.excl]||[]).includes(o)):st.o).forEach(o=>{const b=chip(o,()=>{if((st.ex||[]).includes(o))return commit([o]);
         (st.ex||[]).forEach(x=>sel.delete(x));if(sel.has(o))sel.delete(o);else{if(sel.size>=st.max)return toast('You can pick '+st.max+'. Tap one to remove it first.');sel.add(o)}
-        [...w.children].forEach(c=>{const on=sel.has(c.textContent);c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on)})});b.setAttribute('aria-pressed','false');w.append(b)});
-      wrap.append(w,btn('Done',()=>{if(!sel.size)return toast('Pick at least one, or choose None or Not sure.');commit([...sel])},'block'))}
+        [...w.children].forEach(c=>{const on=sel.has(c.textContent);c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on)});done.hidden=!sel.size;padFix()});b.setAttribute('aria-pressed','false');w.append(b)});
+      wrap.append(w,done)}
     if(st.k==='text'){const w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,()=>commit(o))));wrap.append(w)}
     if(q.opt)wrap.append(h('div',{class:'opts'},chip('Skip',()=>commit('Skipped'),'skip')));
     dockSet(wrap,onTyped);cur.commit=commit;scroll()}
@@ -1180,7 +1331,7 @@ function askQ(q,id){
     if(m)return commit(cur.step.k==='multi'?[m]:m);
     S.unclear[id]=(S.unclear[id]||0)+1;
     if(S.unclear[id]===1)bot('Sorry, I didn’t catch that. Could you tap one of the buttons?');
-    else{cur.tapOnly=true;dockSet(D.firstChild,null);bot('No problem. Please tap an answer. If you are not sure, tap “Not sure”.')}}}
+    else{cur.tapOnly=true;dockSet(D.querySelector('.stepwrap'),null);bot('No problem. Please tap an answer. If you are not sure, tap “Not sure”.')}}}
 
 function chooseIdea(){
   bot('Which one do you mean?');const w=h('div',{class:'opts stepwrap',role:'group'});
@@ -1198,45 +1349,66 @@ function chatDemo(stage){const k=stage===1?'divya':'arjun';if(stage<3){loadPerso
 function tapDemo(){chatDemo(1);S.tapAll=true;D.innerHTML=''}
 
 /* ---------- confirmation round ---------- */
+/* ---------- check your answers: three groups, answers as chips, tap a chip to change it ---------- */
+const CHECK_GROUPS=[['About you',['C2','M','YEAR','SCORE','SUBJ','EXP','SK','EXP4','PLACE']],['Your idea',['C3','C4','C5','ROLES']],['Your plans',['EX1','EX4','YRS','EARN','EARN4','ADM','PLAN3','PLAN4','C6']]];
 function confirmRound(){
-  scr({kind:'card',step:2,label:'Part 2 of 5 · Check your answers',prog:30,code:true});renderWhy('chat');
-  B.append(h('h1',{class:'headline'},'Here is what I understood'),h('p',{},'Tap Edit on anything that is wrong and fix it with the buttons. You can do this once, then we move on.'));
-  const fmt=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?x.join(', '):x).join(' · '):v;const rows=h('div');B.append(rows);
-  const draw=()=>{rows.innerHTML='';Object.keys(S.ans).forEach(id=>{if(id==='C1')return;const r=h('div',{class:'row',style:'border-bottom:1px solid var(--hair);padding:var(--s1) 0;flex-wrap:nowrap'},h('div',{class:'sp'},h('div',{class:'label'},LABEL[id]||id),h('div',{style:'color:var(--ink)'},(id==='C3'&&S.idea?S.idea.text:fmt(S.ans[id]))||'Not sure')),btn('Edit',()=>edit(id,r),'secondary'));rows.append(r)})};
-  function edit(id,r){const q=Q[id];if(!q)return;const steps=q.steps();let vals=[],i=0;const ed=h('div',{class:'tile stack',style:'margin:var(--s1) 0'});r.after(ed);
+  scr({kind:'card',step:2,label:'Check your answers',code:true});renderWhy('chat');
+  B.append(h('h1',{class:'headline'},'Here is what I understood'),h('p',{class:'lead',style:'margin-top:var(--s2)'},'Tap an answer to change it. Then we move on.'));
+  const fmt=v=>Array.isArray(v)?v.map(x=>Array.isArray(x)?x.join(', '):x).join(' · '):v;const root=h('div');B.append(root);let editing=null;
+  const parts=id=>{ // [[sublabel, [values]]] for one answer
+    const v=S.ans[id];if(id==='C3')return[['',[S.idea?S.idea.text:(fmt(v)||'Not sure')]]];
+    const q=Q[id],st=q?q.steps():[];const arr=Array.isArray(v)?v:[v];
+    if(arr.some(x=>Array.isArray(x))||(st.length>1&&Array.isArray(v)))return arr.map((x,i)=>[(st[i]&&st[i].label||'').replace(/\s*\(.*\)/,'').replace(/:.*$/,''),(Array.isArray(x)?x:[x]).filter(Boolean).map(String)]);
+    return[['',arr.filter(x=>x!==''&&x!=null).map(String)]]};
+  function ansRow(id){const r=h('div',{class:'ans',id:'ans-'+id}),lab=LABEL[id]||id;
+    r.append(h('p',{class:'label'},lab));
+    parts(id).forEach(([sl,vs])=>{if(sl)r.append(h('p',{class:'caption',style:'margin-top:var(--s1)'},sl));const w=h('div',{class:'opts'});(vs.length?vs:['Not sure']).forEach(t=>w.append(h('button',{type:'button',class:'chipx','aria-label':lab+': '+t+'. Tap to change.','aria-expanded':editing===id?'true':'false',on:{click:()=>edit(id,r)}},t)));r.append(w)});return r}
+  function edit(id,r){const q=Q[id];if(!q)return;const old=root.querySelector('.editor');if(old)old.remove();
+    if(editing===id){editing=null;draw();return}editing=id;draw();const row=$('#ans-'+id),steps=q.steps();let vals=[],i=0;const ed=h('div',{class:'editor stack',role:'group','aria-label':'Change: '+(LABEL[id]||id)});row.after(ed);
     const go=()=>{ed.innerHTML='';const st=steps[i];if(st.label)ed.append(h('p',{class:'label'},st.label));
       if(st.k==='text'){const inp=h('input',{type:'text','aria-label':'New answer'});ed.append(inp,btn('Save',()=>fin(inp.value||'Not sure yet'),'block'))}
-      else if(st.k==='multi'){const sel=new Set(),w=h('div',{class:'opts'});(st.excl!==undefined?st.o.filter(o=>(st.ex||[]).includes(o)||!(vals[st.excl]||[]).includes(o)):st.o).forEach(o=>w.append(chip(o,function(){if((st.ex||[]).includes(o)){sel.clear();sel.add(o)}else{(st.ex||[]).forEach(x=>sel.delete(x));sel.has(o)?sel.delete(o):sel.size<st.max&&sel.add(o)}[...w.children].forEach(c=>c.classList.toggle('sel',sel.has(c.textContent)))})));ed.append(w,btn('Save',()=>sel.size&&fin([...sel]),'block'))}
+      else if(st.k==='multi'){const sel=new Set(),w=h('div',{class:'opts'}),sv=btn('Save',()=>sel.size&&fin([...sel]),'block');sv.hidden=true;(st.excl!==undefined?st.o.filter(o=>(st.ex||[]).includes(o)||!(vals[st.excl]||[]).includes(o)):st.o).forEach(o=>w.append(chip(o,function(){if((st.ex||[]).includes(o)){sel.clear();sel.add(o)}else{(st.ex||[]).forEach(x=>sel.delete(x));sel.has(o)?sel.delete(o):sel.size<st.max&&sel.add(o)}[...w.children].forEach(c=>c.classList.toggle('sel',sel.has(c.textContent)));sv.hidden=!sel.size})));ed.append(w,sv)}
       else{const w=h('div',{class:'opts'});st.o.forEach(o=>w.append(chip(o,()=>fin(o))));ed.append(w)}};
-    const fin=v=>{vals.push(v);if(i<steps.length-1){i++;go();return}S.ans[id]=vals.length>1?vals:vals[0];if(id==='C3'){S.idea=S.ans.C3==='Not sure yet'?null:ideaFromText(fmt(S.ans.C3));drawIdea()}ed.remove();draw();renderWhy('chat');toast('Saved. Edits do not count as new questions.')};go()}
-  draw();const ic=h('div');B.append(ic);
-  function drawIdea(){ic.innerHTML='';if(!S.idea)return;const c=h('div',{class:'tile stack',style:'margin-top:var(--s2)'},h('h2',{style:'font:600 18px var(--sans);color:var(--ink)'},'Your career idea: “'+S.idea.text+'”'));
-    if(S.idea.ids.length){c.append(h('p',{class:'caption'},'Which of these do you mean? Tap one.'));const w=h('div',{class:'opts'});const names=[...S.idea.ids.map(Engine.nm),'None of these'];
-      names.forEach((o,i)=>w.append(chip(o,()=>{[...w.children].forEach(c=>c.classList.remove('sel'));w.children[i].classList.add('sel');if(i<S.idea.ids.length){S.idea.pick=S.idea.ids[i]}else{S.idea.pick=null;S.idea.ids=[];S.idea.kind='none';drawIdea()}},i===Math.max(0,S.idea.ids.indexOf(S.idea.pick))?'sel':'')));c.append(w)}
-    else c.append(h('p',{},'That one isn’t in my list yet. I will show the closest careers to your interests and say so honestly. Our team will see the idea, without your name.'));ic.append(c)}
-  drawIdea();
-  if(S.qa.length)B.append(h('div',{class:'tile',style:'margin-top:var(--s2)'},h('p',{class:'label'},'Your questions'),h('p',{},'These will be listed in your report: '+S.qa.map(x=>x[0]).join(' · '))));
-  B.append(btn('Looks right',()=>quiz(0,[]),'block'));B.lastChild.style.marginTop='var(--s3)'}
+    const fin=v=>{vals.push(v);if(i<steps.length-1){i++;go();return}S.ans[id]=vals.length>1?vals:vals[0];if(id==='C3'){S.idea=S.ans.C3==='Not sure yet'?null:ideaFromText(fmt(S.ans.C3))}editing=null;draw();renderWhy('chat');toast('Saved.')};go();const f=ed.querySelector('button,input');if(f)f.focus()}
+  function ideaBox(){if(!S.idea)return null;const c=h('div',{class:'ans stack-s'},h('p',{class:'label'},'Which career do you mean?'));
+    if(S.idea.ids.length){const w=h('div',{class:'opts',role:'group'});const names=[...S.idea.ids.map(Engine.nm),'None of these'];
+      names.forEach((o,i)=>w.append(chip(o,()=>{if(i<S.idea.ids.length){S.idea.pick=S.idea.ids[i]}else{S.idea.pick=null;S.idea.ids=[];S.idea.kind='none'}draw()},i===Math.max(0,S.idea.ids.indexOf(S.idea.pick))&&S.idea.pick?'sel':'')));c.append(w)}
+    else c.append(h('p',{},'That one isn’t in my list yet. I will show the closest careers to your interests and say so honestly. Our team will see the idea, without your name.'));return c}
+  function draw(){root.innerHTML='';const used=new Set();
+    CHECK_GROUPS.forEach(([gt,ids],gi)=>{let list=ids.filter(id=>id in S.ans&&id!=='C1');if(gi===0)list=list.concat(Object.keys(S.ans).filter(id=>id!=='C1'&&!CHECK_GROUPS.some(g=>g[1].includes(id))));list.forEach(id=>used.add(id));if(!list.length)return;
+      const g=h('section',{class:'grp','aria-label':gt},h('h2',{class:'kicker'},gt));list.forEach(id=>g.append(ansRow(id)));if(gi===1){const ib=ideaBox();if(ib)g.append(ib)}root.append(g);
+      if(editing&&list.includes(editing)){/* editor is inserted after its row by edit() */}});
+    if(S.qa.length)root.append(h('section',{class:'grp'},h('h2',{class:'kicker'},'Your questions'),h('p',{style:'margin-top:var(--s1)'},'These will be listed in your report: '+S.qa.map(x=>x[0]).join(' · '))))}
+  draw();
+  B.append(h('div',{style:'margin-top:var(--s4)'},btn('Looks right',()=>quiz(0,[]),'block')))}
 
-/* ---------- quiz, tie-breaker, reality check ---------- */
+/* ---------- quiz, tie-breaker, reality check: one large statement at a time ---------- */
+const marksEl=i=>{const w=h('div',{class:'marks',role:'progressbar','aria-label':'Quiz progress','aria-valuemin':1,'aria-valuemax':30,'aria-valuenow':i+1,'aria-valuetext':'Question '+(i+1)+' of 30'});
+  for(let g=0;g<3;g++){const gr=h('span',{class:'g'});for(let k=0;k<10;k++){const n=g*10+k;gr.append(h('i',{class:n<i?'on':n===i?'now':''}))}w.append(gr)}return w};
+/* options as large cards; keys 1 to 4 pick them on a laptop */
+function optCards(list,cls,onPick,selected){const w=h('div',{class:cls,role:'group'});
+  list.forEach((c,n)=>{const b=h('button',{type:'button',class:'opt'+(selected===c?' sel':'')},h('span',{class:'k label','aria-hidden':'true'},String(n+1)),h('span',{class:'cap'},c));
+    const go=()=>{if(w.dataset.busy)return;w.dataset.busy='1';onPick(c,b)};b.addEventListener('click',go);KEYS.push({k:String(n+1),fn:go});w.append(b)});return w}
 function quiz(i0=0,pre=null){
-  S.quiz=pre?pre.slice(0,i0):[];let i=i0;
-  const draw=()=>{
+  S.quiz=pre?pre.slice(0,i0):[];let i=i0,qscr=-1;
+  const draw=dir=>{
     if(i>=30)return finishQuiz();
     const it=QITEMS[i],isA=it.t==='act';
-    scr({kind:'card',step:3,label:'Part 3 of 5 · Interests · '+(i+1)+' of 30',prog:30+i/30*40,back:i>0?()=>{i--;draw()}:null});
+    scr({kind:'card',step:3,label:'Question '+(i+1)+' of 30',back:i>0?()=>{i--;draw('back')}:null,quiet:qscr>=0});qscr=SCR;
     const part=Engine.scoresOf(S.quiz.concat(Array(30-S.quiz.length).fill(null)));renderWhy('quiz',{sc:part.sc});
     const kindNo=QITEMS.slice(0,i+1).filter(x=>x.t===it.t).length,kindTot=QITEMS.filter(x=>x.t===it.t).length;
-    B.append(h('p',{class:'label'},(isA?'Activity ':'Strength ')+kindNo+' of '+kindTot),
-     h('p',{class:'caption',style:'margin-top:var(--s3)'},isA?'Would you enjoy doing this?':'How good are you at this right now?'),h('h1',{class:'headline',style:'margin:var(--s1) 0 var(--s4)'},it.q));
-    const w=h('div',{class:'opts stackv',role:'group'});it.opts.forEach(c=>w.append(chip(c,()=>{S.quiz[i]=c;i++;draw()},S.quiz[i]===c?'sel':'')));
-    B.append(w,h('p',{class:'caption',style:'margin-top:var(--s3)'},'Go with your first feeling. There are no right or wrong answers.'),
-     h('div',{class:'row',style:'margin-top:var(--s2)'},btn('Pause and come back later',()=>{toast('Saved. Your code works for 7 days.');later(showCode,500)},'secondary'),h('span',{class:'sp'}),btn('Fill the rest',()=>{const p=S.persona?PERSONA_QUIZ(S.persona):PERSONA_QUIZ('divya');while(i<30){S.quiz[i]=p[i];i++}draw()},'secondary dm')))};
+    const card=h('div',{class:'qcard'+(dir&&!reduced()?' slidein':'')},
+     h('p',{class:'label'},(isA?'Activity ':'Strength ')+kindNo+' of '+kindTot+' · '+(isA?'Would you enjoy doing this?':'How good are you at this right now?')),
+     h('h1',{class:'qstat'},it.q));
+    card.append(optCards(it.opts,'qopts',(c,b)=>{S.quiz[i]=c;fillThen(b,()=>{if(reduced()){i++;draw('in');return}card.classList.remove('slidein');card.classList.add('slideout');const id=SCR;setTimeout(()=>{if(SCR===id){i++;draw('in')}},160)})},S.quiz[i]));
+    if(i===0)card.append(h('p',{class:'caption',style:'margin-top:var(--s3)'},'Go with your first feeling. There are no right or wrong answers. On a laptop you can press 1 to 4.'));
+    B.append(marksEl(i),card,
+     h('div',{class:'row',style:'margin-top:var(--s4)'},btn('Pause and come back later',()=>{toast('Saved. Your code works for 7 days.');later(showCode,500)},'link'),h('span',{class:'sp'}),btn('Fill the rest',()=>{const p=S.persona?PERSONA_QUIZ(S.persona):PERSONA_QUIZ('divya');while(i<30){S.quiz[i]=p[i];i++}draw()},'secondary dm')))};
   draw()}
 function tbScreen(a,b,k,tot,cb){
-  scr({kind:'card',step:3,label:'Part 3 of 5 · Quick tie-breaker '+k+' of '+tot,prog:72+k*2});
-  B.append(h('p',{class:'kicker'},'Quick tie-breaker'),h('h1',{class:'headline',style:'margin:var(--s1) 0 var(--s3)'},TBQ));
-  const w=h('div',{class:'opts stackv'});[a,b].forEach(x=>w.append(h('button',{type:'button',class:'opt',on:{click:()=>cb(x)}},h('span',{class:'cap'},TBX[x]))));B.append(w)}
+  scr({kind:'card',step:3,label:'Quick tie-breaker '+k+' of '+tot});
+  B.append(h('p',{class:'kicker'},'Quick tie-breaker'),h('h1',{class:'qstat'},TBQ));
+  const w=h('div',{class:'tbopts',role:'group'});[a,b].forEach((x,n)=>{const bt=h('button',{type:'button',class:'opt'},h('span',{class:'cap'},TBX[x]));const go=()=>{if(w.dataset.busy)return;w.dataset.busy='1';fillThen(bt,()=>cb(x))};bt.addEventListener('click',go);KEYS.push({k:String(n+1),fn:go});w.append(bt)});B.append(w)}
 function finishQuiz(){const sc=Engine.scoresOf(S.quiz).sc;S.plan=Engine.tbPlan(sc);S.tbRes=[];if(!S.plan)return rc();tbRun(S.plan)}
 function tbRun(p){S.tbRes=[];let step=0;const go=()=>{
     if(step<p.pairs.length){const[a,b]=p.pairs[step];tbScreen(a,b,step+1,p.wide?3:1,x=>{S.tbRes.push([x,x===a?b:a]);step++;go()})}
@@ -1248,9 +1420,9 @@ function rc(){
   if(!set)return build();
   const qs=set.qs;let j=0,ans=[];
   const d=()=>{if(j>=qs.length){S.rcRes={career:set.career,answers:ans};return build()}
-    scr({kind:'card',step:4,label:'Part 4 of 5 · Reality check · '+(j+1)+' of '+qs.length,prog:80+j/qs.length*10,back:j>0?()=>{j--;ans.pop();d()}:null});
-    B.append(h('p',{class:'kicker'},'Reality check · '+Engine.nm(set.career)),h('h1',{class:'headline',style:'margin:var(--s1) 0 var(--s3)'},qs[j].q));
-    const w=h('div',{class:'opts stackv'});['Yes','Not sure','No'].forEach(o=>w.append(chip(o,()=>{ans[j]=o;j++;d()})));B.append(w,rvnote('Draft questions from the wave-1 sets. Our team confirms them.'))};d()}
+    scr({kind:'card',step:4,label:'Reality check · '+(j+1)+' of '+qs.length,back:j>0?()=>{j--;ans.pop();d()}:null});
+    B.append(h('p',{class:'kicker'},'Reality check · '+Engine.nm(set.career)),h('h1',{class:'qstat'},qs[j].q));
+    B.append(optCards(['Yes','Not sure','No'],'qopts rc3',(o,b)=>fillThen(b,()=>{ans[j]=o;j++;d()})),rvnote('Draft questions from the wave-1 sets. Our team confirms them.'))};d()}
 function build(){
   scr({kind:'narrow',step:5,label:'Part 5 of 5 · Your report',prog:95});
   B.append(h('h1',{class:'headline'},'Making your pathway'),h('p',{class:'lead',style:'margin-top:var(--s2)'},'This usually takes less than half a minute. Your answers are saved.'),h('div',{class:'dots','aria-hidden':'true',style:'margin-top:var(--s3)'},h('i'),h('i'),h('i')));
@@ -1258,40 +1430,58 @@ function build(){
 
 /* ---------- report ---------- */
 function showReport(first){const p=curInput();const res=Engine.run(p);LAST={res,p};if(first){RUNS.length=0}RUNS.push(res.report.hash);renderReport(res.report,{trace:res.trace,res})}
-function pathItem(s,filled){return h('li',{},h('span',{class:'node'+(filled?' filled':''),'aria-hidden':'true'}),h('b',{},s.title?s.title:'Step'),s.text.replace(EXL,'').trim(),s.text.includes(EXL)?h('span',{class:'dates'},EXL):null)}
+const stepText=(steps,t)=>{const s=steps.find(x=>x.title===t);return s?s.text:null};
+const noEx=t=>t.replace(EXL,'').trim();
+const withDag=t=>t.includes(EXL)?[noEx(t),' ',dagEl(),h('span',{class:'vh'},' (see the note at the end)')]:t;
+function codeDialog(){const dlg=h('dialog',{'aria-labelledby':'codeh'});
+  dlg.append(h('h2',{class:'headline',id:'codeh'},'Your code'),h('p',{class:'codebig',style:'margin:var(--s2) 0'},RESUME_CODE),h('p',{},'Come back any time in 7 days. Open the guide, choose “I have a code” and type it in.'),h('div',{class:'row',style:'margin-top:var(--s3)'},btn('Copy code',()=>toast('Copied. Write it down or take a photo.'),'secondary'),btn('Close',()=>dlg.close?dlg.close():dlg.removeAttribute('open'))));
+  dlg.addEventListener('click',e=>{if(e.target===dlg&&dlg.close)dlg.close()});return dlg}
 function reportBody(r,opts={}){
-  const c=h('div',{class:'rep'});let pn=0;const toc=[];
-  c.append(h('p',{class:'kicker'},'Your pathway'),h('h1',{class:'display',style:'font-size:var(--fs-head)'},'Your path'));
-  if(opts.r2)c.append(h('p',{class:'tile',style:'margin-top:var(--s2)'},h('span',{class:'pill'},'Coming in Release 2'),' This is a sample report. College stages are not in Release 1.'));
-  c.append(h('p',{class:'tile',style:'margin-top:var(--s2)'},'Facts in this demonstration are drafts. Our team checks every fact against an official source before release.'));
-  const part=(t,...k)=>{const n=++pn,id='part-'+n;toc.push([id,t]);c.append(h('section',{id,'aria-labelledby':id+'-h'},h('h2',{id:id+'-h'},h('span',{class:'label'},'Part '+n),t),h('div',{class:'partbody'},...k.filter(x=>x!=null&&x!==false))))};
-  part('About you',h('ul',{class:'plist'},...r.about.map(x=>h('li',{},x))));
-  part('What you enjoy',...r.top.map((x,i)=>h('div',{class:'sc'+(i===0?' top':'')},h('b',{},x.name,i===0?h('span',{class:'tag'},'Top area'):null),h('div',{class:'bar'},h('i',{style:'width:'+x.score+'%'})),h('span',{class:'v'},x.score))),
-    r.wide?h('p',{},'Your interests are wide. Many areas appeal to you, so the pathways below come from different areas.'):null,
-    r.worth.length?h('p',{},'Worth exploring: '+r.worth.join(' and ')+'. You have not tried '+(r.worth.length>1?'these':'this')+' yet, so it is too early to say.'):null);
-  if(r.idea)part('Your career idea, checked',h('div',{class:'tile stack'},h('span',{class:'pill'},r.idea.fit),...r.idea.lines.map(l=>h('p',{},l))));
-  c.append(h('div',{class:'brk rv caption'},'End of phone screen 1'));
-  const last=r.main.steps.length-1;
-  part('Main pathway: '+r.main.title,h('ol',{class:'path'},...r.main.steps.map((s,i)=>pathItem(s,s.title==='First job'))),r.main.note?h('p',{class:'caption'},r.main.note):null,r.main.rcNote?h('p',{class:'caption'},r.main.rcNote):null,
-    r.later?h('p',{},h('b',{},'Later option: '),r.later):null,
-    r.sem?h('div',{class:'stack'},h('h3',{style:'font:600 18px var(--sans);color:var(--ink)'},'Semester plan'),h('table',{class:'kv'},...r.sem.map(([a,b])=>h('tr',{},h('th',{},a),h('td',{},b)))),h('h3',{style:'font:600 18px var(--sans);color:var(--ink)'},'Kinds of internship to look for'),h('ul',{class:'plist'},...r.intern.map(x=>h('li',{},x)))):null);
-  c.append(h('div',{class:'brk rv caption'},'End of phone screen 2'));
-  part('Two other pathways',...r.alts.map(a=>h('div',{class:'card stack-s'},h('div',{class:'row'},h('h3',{style:'font:600 18px var(--sans);color:var(--ink)'},a.title),h('span',{class:'pill'},AN[a.area])),h('ol',{class:'path'},...a.steps.map(s=>pathItem(s,s.title==='First job'))),a.note?h('p',{class:'caption'},a.note):null)));
-  part('Your next 3 months',h('ol',{class:'plist'},...r.next.map(x=>h('li',{},x.replace(EXL,'').trim(),x.includes(EXL)?h('span',{class:'dates'},EXL):null))),r.worries.length?h('ul',{class:'plist caption'},...r.worries.map(w=>h('li',{},w))):null);
-  part('Talk it over',h('ul',{class:'plist'},...r.talk.map(x=>h('li',{},x))));
-  if(r.qs&&r.qs.length){const id='part-q';toc.push([id,'Your questions']);c.append(h('section',{id},h('h2',{},'Your questions'),h('div',{class:'partbody'},...r.qs.map(([q,a])=>h('p',{},h('b',{},q+' '),a.replace(EXL,'').trim(),a.includes(EXL)?h('span',{class:'dates'},EXL):null)))))}
-  c.append(h('p',{class:'caption',style:'margin-top:var(--s6)'},'Facts come from our knowledge base. Exam dates change every year, so always check the official website. These are ideas to explore, not predictions.'));
-  c.toc=toc;return c}
-function fillToc(toc){const t=$('#toc');if(!t)return;t.append(h('p',{class:'label'},'Contents'),h('ol',{},...toc.map(([id,l])=>h('li',{},h('a',{href:'#'+id,on:{click:e=>{e.preventDefault();const s=document.getElementById(id);s.scrollIntoView();s.setAttribute('tabindex','-1');s.focus({preventScroll:true})}}},l.replace(/^Main pathway: .*/,'Main pathway'))))))}
+  const c=h('div',{class:'rep'});let anyEx=false;const mark=t=>{if(t.includes(EXL))anyEx=true;return t};
+  [r.main.steps,...r.alts.map(a=>a.steps)].flat().forEach(s=>mark(s.text));r.next.forEach(mark);(r.qs||[]).forEach(([q,a])=>mark(a));
+  /* headline: main pathway, fit label, the two other options beside it */
+  const dlg=codeDialog();
+  const fit=r.idea,ideaMain=fit&&fit.cid===r.main.id;
+  const actions=h('div',{class:'actions noprint'},btn('Save as PDF',()=>window.print()),btn('Your code',()=>{if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')},'secondary'));
+  const left=h('div',{},opts.r2?h('p',{class:'caption',style:'margin-bottom:var(--s2)'},h('span',{class:'pill'},'Coming in Release 2'),' This is a sample report. College stages are not in Release 1.'):null,
+    h('p',{class:'kicker'},'Your pathway'),h('h1',{class:'display',html:'Your main pathway: <em>'+esc(r.main.title)+'</em>'}),
+    h('div',{class:'fitrow'},fit?[h('span',{class:'pill'},fit.fit),h('span',{class:'caption'},ideaMain?'for your idea':'for your idea, '+Engine.nm(fit.cid))]:h('span',{class:'caption'},'Chosen from your interests. Top area: '+(r.top[0]?r.top[0].name:''))),
+    r.main.note?h('p',{class:'lead',style:'margin-top:var(--s2)'},r.main.note):null,actions,dlg);
+  const right=h('aside',{class:'others','aria-labelledby':'oth'},h('h2',{id:'oth',class:'kicker'},'Two other options'),h('ul',{},...r.alts.map((a,i)=>h('li',{},h('a',{href:'#alt-'+i,on:{click:e=>{e.preventDefault();const s=document.getElementById('alt-'+i);s.scrollIntoView();s.setAttribute('tabindex','-1');s.focus({preventScroll:true})}}},h('b',{},a.title),h('span',{class:'caption'},AN[a.area]))))));
+  c.append(h('section',{class:'hl','aria-label':'Headline'},left,right));
+  const sec=(id,t,...k)=>c.append(h('section',{id,'aria-labelledby':id+'-h'},h('h2',{id:id+'-h'},t),h('div',{class:'partbody'},...k.filter(x=>x!=null&&x!==false))));
+  /* main pathway: a timeline on the brand line, steps open on tap */
+  sec('main','Your main pathway',timeline(r.main.steps,'h'),h('p',{class:'caption hint'},'Tap a step to read the details.'),
+    r.main.rcNote?h('p',{class:'caption'},r.main.rcNote):null,r.later?h('p',{},h('b',{},'Later option: '),r.later):null,
+    r.sem?h('div',{class:'stack'},h('h3',{class:'h3'},'Semester plan'),h('table',{class:'kv'},...r.sem.map(([a,b])=>h('tr',{},h('th',{},a),h('td',{},b)))),h('h3',{class:'h3'},'Kinds of internship to look for'),h('ul',{class:'plist'},...r.intern.map(x=>h('li',{},x)))):null);
+  /* three pathways side by side on a laptop */
+  const facts=s=>{const rows=[['Exam or admission',stepText(s,'Entrance exam')||stepText(s,'Admission')],['Course',stepText(s,'Join the course')],['First job',stepText(s,'First job')]].filter(x=>x[1]);
+    return h('dl',{class:'stack-s',style:'margin:0'},...rows.flatMap(([k,v])=>[h('dt',{class:'label'},k),h('dd',{style:'margin:0 0 var(--s1)'},withDag(v))]))};
+  const col=(cls,id,tag,title,area,steps,more)=>h('div',{class:cls,id},h('p',{class:'kicker'},tag),h('h3',{class:'h3',style:'margin-top:var(--s1)'},title),h('p',{class:'caption area'},area),facts(steps),more);
+  c.append(h('section',{id:'compare','aria-labelledby':'compare-h'},h('h2',{id:'compare-h'},'Compare your three pathways'),h('div',{class:'cmp'},
+    col('main','main-col','Main pathway',r.main.title,AN[r.main.area],r.main.steps,h('p',{style:'margin-top:var(--s2)'},h('a',{href:'#main'},'See the full timeline'))),
+    ...r.alts.map((a,i)=>col('','alt-'+i,'Other option '+(i+1),a.title,AN[a.area],a.steps,h('div',{style:'margin-top:var(--s2)'},timeline(a.steps,'v'),a.note?h('p',{class:'caption',style:'margin-top:var(--s1)'},a.note):null))))));
+  if(r.idea)sec('idea','Your career idea, checked',...r.idea.lines.map(l=>h('p',{},l)));
+  c.append(h('div',{class:'twocol'},
+    h('section',{id:'enjoy','aria-labelledby':'enjoy-h'},h('h2',{id:'enjoy-h'},'What you enjoy'),h('div',{class:'partbody'},...r.top.map((x,i)=>h('div',{class:'sc'+(i===0?' top':''),style:'--d:'+(i*120)+'ms'},h('b',{},x.name,i===0?h('span',{class:'tag'},'Top area'):null),h('div',{class:'bar'},h('i',{style:'width:'+x.score+'%;animation-delay:'+(i*120)+'ms'})),h('span',{class:'v'},x.score))),
+      r.wide?h('p',{},'Your interests are wide. Many areas appeal to you, so the pathways above come from different areas.'):null,
+      r.worth.length?h('p',{},'Worth exploring: '+r.worth.join(' and ')+'. You have not tried '+(r.worth.length>1?'these':'this')+' yet, so it is too early to say.'):null)),
+    h('section',{id:'about','aria-labelledby':'about-h'},h('h2',{id:'about-h'},'About you'),h('ul',{class:'plist'},...r.about.map(x=>h('li',{},x))))));
+  sec('next','Your next 3 months',h('ol',{class:'plist'},...r.next.map(x=>h('li',{},withDag(x)))),r.worries.length?h('ul',{class:'plist caption'},...r.worries.map(w=>h('li',{},w))):null);
+  sec('talk','Talk it over',h('ul',{class:'plist'},...r.talk.map(x=>h('li',{},x))));
+  if(r.qs&&r.qs.length)sec('part-q','Your questions',...r.qs.map(([q,a])=>h('p',{},h('b',{},q+' '),withDag(a))));
+  /* the notes, each said once */
+  c.append(h('div',{class:'foots'},anyEx?h('p',{id:'fn'},h('span',{class:'dag','aria-hidden':'true'},'† '),EXL):null,
+    h('p',{class:'caption'},'Draft: the facts in this demonstration are not yet checked by our team against official sources. These are ideas to explore, not predictions.')));
+  return c}
 function renderReport(r,o={}){
   scr({kind:'report',step:5});if(o.trace)renderWhy('report',{trace:o.trace,report:r});else renderWhy('idle');
   if(o.fixed){const tabs=h('div',{class:'tabs noprint',style:'margin-bottom:var(--s2)'});['priya','karthi'].forEach(k=>tabs.append(chip(FIXED[k].name+' (Release 2)',()=>showFixed(k),o.key===k?'sel':'')));B.append(tabs)}
-  const body=reportBody(r,{r2:o.fixed});B.append(body);fillToc(body.toc);
+  const body=reportBody(r,{r2:o.fixed});B.append(body);
   const rate=q=>{const w=h('div',{class:'opts'});['1','2','3','4','5'].forEach(v=>w.append(chip(v,()=>{[...w.children].forEach(b=>b.classList.remove('sel'));w.children[+v-1].classList.add('sel');toast('Thanks.')})));return h('div',{class:'stack-s'},h('b',{},q),w)};
-  B.append(h('div',{class:'card stack noprint',style:'margin-top:var(--s6)'},rate('Does this report sound like you? 1 means not at all, 5 means a lot.'),rate('How clear are you about your next step now? 1 to 5.')),
-   h('div',{class:'tile noprint',style:'margin-top:var(--s2)'},h('b',{},'Come back any time in 7 days. '),'Your resume code is ',h('span',{class:'label',style:'color:var(--ink)'},RESUME_CODE),'.'));
+  B.append(h('div',{class:'stack rule noprint',style:'margin-top:var(--s6)'},rate('Does this report sound like you? 1 means not at all, 5 means a lot.'),rate('How clear are you about your next step now? 1 to 5.')));
   if(o.res)B.append(h('div',{class:'dm noprint',style:'margin-top:var(--s2)'},btn('Run again',()=>{const r2=Engine.run(LAST.p);RUNS.push(r2.report.hash);const same=r2.report.hash===RUNS[0];renderReport(r2.report,{trace:r2.trace,res:r2});toast(same?'Same answers, same report. Fingerprint '+r2.report.hash:'Different report: '+r2.report.hash)},'secondary block')));
-  B.append(h('div',{class:'row noprint',style:'margin-top:var(--s2)'},btn('Print or save as PDF',()=>window.print()),btn('New student',()=>{if(window.confirm('Clear this device for the next student? The answers on it will be deleted.')){home();toast('Cleared for the next student.')}},'secondary')))}
+  B.append(h('div',{class:'row noprint',style:'margin-top:var(--s4)'},btn('New student',()=>{if(window.confirm('Clear this device for the next student? The answers on it will be deleted.')){home();toast('Cleared for the next student.')}},'secondary')))}
 function printView(r,o){renderReport(r,o);setTimeout(()=>window.print(),150)}
 function showFixed(k){renderReport(fixedReport(k),{fixed:true,key:k})}
 
@@ -1383,10 +1573,9 @@ $('#offl').onchange=e=>document.body.classList.toggle('offline',e.target.checked
 $('#brk').onchange=e=>document.body.classList.toggle('nobrk',!e.target.checked);
 $('#homelink').onclick=e=>{e.preventDefault();leaveTo(home)};
 $('#whybtn').onclick=()=>{const o=WHY.classList.toggle('open');$('#whybtn').setAttribute('aria-expanded',o)};
-$('#newbtn').onclick=()=>{if(window.confirm('Clear this device for the next student? The answers on it will be deleted.')){home();toast('Cleared. Ready for the next student.')}};
 /* Student view is the default. Presenter controls need ?demo=1 in the address. The reviewer menu and notes need ?reviewer=1. */
 if(/[?&]demo=1/.test(location.search))document.body.classList.add('demo');
 if(/[?&]reviewer=1/.test(location.search))document.body.classList.add('reviewer');
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWhy();if(!/[?&](demo|reviewer)=1/.test(location.search))return;if(e.altKey&&e.shiftKey&&e.code==='KeyR')document.body.classList.toggle('reviewer');if(e.altKey&&e.shiftKey&&e.code==='KeyH')document.body.classList.toggle('nowhy')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWhy();if(KEYS.length&&!e.altKey&&!e.ctrlKey&&!e.metaKey){const t=document.activeElement&&document.activeElement.tagName;if(t!=='INPUT'&&t!=='TEXTAREA'){const k=KEYS.find(x=>x.k===e.key);if(k){e.preventDefault();k.fn()}}}if(!/[?&](demo|reviewer)=1/.test(location.search))return;if(e.altKey&&e.shiftKey&&e.code==='KeyR')document.body.classList.toggle('reviewer');if(e.altKey&&e.shiftKey&&e.code==='KeyH')document.body.classList.toggle('nowhy')});
 setSlots();if(Engine.KB_PROBLEMS.length){scr({kind:'narrow'});B.append(h('h1',{class:'headline'},'The career data cannot be loaded'),h('p',{class:'lead',style:'margin:var(--s2) 0'},'Fix these rows in careers.csv, rebuild with build_data.py, and reload:'),h('ul',{class:'plist'},...Engine.KB_PROBLEMS.map(m=>h('li',{},m))))}else home();
 </script></body></html>

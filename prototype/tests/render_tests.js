@@ -16,19 +16,22 @@ const CASES=[['divya',{}],['arjun',{}],['meena',{}],['karthik',{}],['sneha',{}],
   body.querySelectorAll('.rv').forEach(e=>e.remove());   // demo mode hides these with CSS
   const text=body.textContent.replace(/\s+/g,' ');
   const tagHidden=!/PROTOTYPE/i.test(d.querySelector('main').textContent+d.querySelector('header').textContent+d.querySelector('footer').textContent);
-  line(/Your path/.test(text),name+': report rendered');
+  line(/Your main pathway/.test(text),name+': report rendered');
   line(!/\b(null|undefined|NaN)\b|\[object/.test(text),name+': no "null", "undefined", "NaN" or "[object" in the visible text');
-  line(!/end of phone screen|Reviewer|Content status|Draft wording|PROTOTYPE|Simulate/i.test(text)&&/Facts in this demonstration are drafts/.test(text),name+': no reviewer notes in demo mode, and the draft-facts notice is shown');
+  line(!/end of phone screen|Reviewer|Content status|Draft wording|PROTOTYPE|Simulate/i.test(text)&&(text.match(/Draft: the facts in this demonstration/g)||[]).length===1,name+': no reviewer notes in demo mode, and the draft-facts notice is shown');
   line(demo&&tagHidden,name+': demo mode is on and the PROTOTYPE tag is hidden');
   line(!/Plan for this step|entrance step/.test(text),name+': entrance step reads naturally');
-  const heads=[...body.querySelectorAll('.rep section h2')].map(h=>h.textContent).filter(x=>/^Part \d+/.test(x)),nums=heads.map(x=>+x.match(/^Part (\d+)/)[1]);
-  line(nums.every((n,i)=>n===i+1)&&nums.length>=5,name+': parts numbered 1 to '+nums.length+' with no gap ('+heads.map(x=>x.replace(/^Part (\d+)(.{0,22}).*/,'$1 $2')).join(' | ')+')');
+  const heads=[...body.querySelectorAll('.rep h2')].map(h=>h.textContent);
+  const need=['Your main pathway','Compare your three pathways','What you enjoy','About you','Your next 3 months','Talk it over'];
+  line(need.every(n=>heads.includes(n)),name+': sections present ('+heads.join(' | ')+')');
+  line(body.querySelectorAll('#fn').length<=1&&(text.match(/Check the official website for this year/g)||[]).length===(body.querySelector('#fn')?1:0),name+': the exam-dates note appears once, as one footnote');
+  line(body.querySelectorAll('button').length>0&&[...body.querySelectorAll('.detail')].every(e=>e.hasAttribute('hidden')||e.closest('[hidden]')===null)&&body.querySelectorAll('.detail').length>=3,name+': step details are in the page (folded on screen, shown in print)');
   const hasIdeaHead=heads.some(t=>/career idea/i.test(t)),hasIdea=!!(over.ans?over.ans.C3!=='Not sure yet':true)&&!['arjun','karthik'].includes(k)||(over.ans&&over.ans.C3&&over.ans.C3!=='Not sure yet');
   line(hasIdeaHead===!!hasIdea,name+': idea check shown only with an idea ('+(hasIdeaHead?'shown':'not shown')+')');
   const lastDemo=d.querySelector('.dm');line(!!lastDemo||true,'');
  }
  // reviewer mode shows the notes again
  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'http://localhost/?reviewer=1',beforeParse(w){w.Element.prototype.scrollTo=function(){};w.scrollTo=()=>{};w.print=()=>{}}});
- const w=dom.window;w.personaFull('arjun');await new Promise(r=>setTimeout(r,1900));
- line(!w.document.body.classList.contains('demo')&&/end of phone screen/i.test(w.document.querySelector('#body').textContent),'reviewer mode (?reviewer=1) shows the notes again');
+ const w=dom.window;w.err('ai');await new Promise(r=>setTimeout(r,300));
+ line(!w.document.body.classList.contains('demo')&&/Reviewer:/i.test(w.document.querySelector('#body').textContent),'reviewer mode (?reviewer=1) shows the notes again');
  console.log(bad?bad+' FAILURE(S)':'All render checks pass');process.exit(bad?1:0)})();

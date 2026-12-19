@@ -1,4 +1,4 @@
-# Prototype (draft 4: a responsive website)
+# Prototype (round 3: the draft 4 redesign, a responsive website)
 
 One static file: `index.html`. No AI key, no build step and **no outside requests**: the three fonts (Instrument Serif, Hanken Grotesk, JetBrains Mono, all SIL Open Font License, Latin subset) are embedded as base64 (`tools/build_fonts.py`, files in `assets/fonts`). Open it in a browser, or run `python3 -m http.server` in this folder.
 
@@ -25,3 +25,5 @@ Tests (in `tests/`):
 - `node prototype/tests/style_scan.js`: design-system rules in the source. No packages.
 - `node prototype/tests/render_tests.js`: report text as a student sees it. Needs `jsdom`.
 - `node prototype/tests/browser_tests.js` and `node prototype/tests/flow_tests.js`: real browser, 7 widths, every screen, contrast, focus, A4 print, click-through. Need `playwright` and Chromium.
+
+Round 3 (Part C of the draft 4 review): fewer boxes (borders only on things you can tap), five-dot progress path and "How it works" dots on the brand line, a live report preview on the home page, plain chat with the Y mark and answer pills, one large statement per quiz card (keys 1 to 4), chips on the check screen, a report with a headline, a timeline whose steps open on tap, and three pathways side by side. Transitions are 160 ms and `prefers-reduced-motion` switches all animation off. Printing shows every folded step.

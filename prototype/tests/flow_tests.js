@@ -10,7 +10,7 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
   await p.goto(FILE,{waitUntil:'domcontentloaded'});await p.waitForTimeout(500);
   const txt=()=>p.evaluate('document.querySelector("#body").innerText');
   const click=async t=>{await p.getByRole('button',{name:t,exact:true}).first().click();await p.waitForTimeout(350)};
-  const type=async t=>{await p.fill('#dock input[type=text]',t);await p.keyboard.press('Enter');await p.waitForTimeout(450)};
+  const type=async t=>{if(!await p.locator('#dock input[type=text]').count())await p.getByRole('button',{name:'Type instead'}).click();await p.fill('#dock input[type=text]',t);await p.keyboard.press('Enter');await p.waitForTimeout(450)};
   await click('Start');
   await type('12th, bio maths, I want to be a doctor');
   line(/filled in 3 answers/.test(await txt()),label+': one typed sentence fills 3 answers');
@@ -26,8 +26,8 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
     await p.waitForTimeout(700)}
   line(/Here is what I understood/.test(await txt()),label+': reached the check-your-answers card');
   await click('Looks right');await click('Fill the rest');
-  for(let i=0;i<14&&!/Your path/.test(await p.evaluate('document.querySelector("#body").innerText'));i++){const o=p.locator('#body .opts .opt').first();if(await o.count())await o.click();await p.waitForTimeout(1700)}
-  line(/Your path/.test(await txt()),label+': a report is shown after the quiz');
+  for(let i=0;i<14&&!/Your main pathway/.test(await p.evaluate('document.querySelector("#body").innerText'));i++){const o=p.locator('#body .opt').first();if(await o.count())await o.click();await p.waitForTimeout(1700)}
+  line(/Your main pathway/.test(await txt()),label+': a report is shown after the quiz');
   const first=await p.evaluate('RUNS[0]');
   await click('Run again');const toast=await p.evaluate('document.querySelector(".toast")&&document.querySelector(".toast").innerText');
   line(/Same answers, same report/.test(toast||''),label+': Run again gives the same report ('+toast+')');
@@ -54,9 +54,9 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
  for(const[w,h2]of[[1024,768],[1280,860],[1440,900],[390,800]]){
   const p=await b.newPage({viewport:{width:w,height:h2}});await p.goto(FILE,{waitUntil:'domcontentloaded'});await p.waitForTimeout(400);
   const lab='scroll '+w+'x'+h2;
-  const vis=()=>p.evaluate(`(()=>{const H=innerHeight,r=e=>e.getBoundingClientRect();const bots=[...document.querySelectorAll('#body .bub')],last=bots[bots.length-1],dock=document.querySelector('#dock'),opts=[...dock.querySelectorAll('button,input')];
+  const vis=()=>p.evaluate(`(()=>{const H=innerHeight,r=e=>e.getBoundingClientRect();const bots=[...document.querySelectorAll('#body .msg.bot')],last=bots[bots.length-1],dock=document.querySelector('#dock'),opts=[...dock.querySelectorAll('button,input')];
     const dr=r(dock);const lb=last?r(last):null;
-    return{y:scrollY,hasDock:dock.children.length>0,lastTop:lb&&lb.top,lastBottom:lb&&lb.bottom,dockTop:dr.top,dockBottom:dr.bottom,optsIn:opts.every(o=>{const q=r(o);return q.top>=-0.5&&q.bottom<=H+0.5}),firstTop:bots[0]?r(bots[0]).top:null,H,n:bots.length}})()`);
+    return{y:scrollY,hasDock:dock.children.length>0,lastTop:lb&&lb.top,lastBottom:lb&&lb.bottom,dockTop:dr.top,dockBottom:dr.bottom,optsIn:opts.every(o=>{const q=r(o);return q.top>=-0.5&&q.bottom<=H+0.5})||(dock.scrollHeight>dock.clientHeight&&dr.height<=H/3+1),dockH:dr.height,firstTop:bots[0]?r(bots[0]).top:null,H,n:bots.length}})()`);
   const okView=async(what)=>{const v=await vis();line(v.lastTop>=0&&v.lastBottom<=v.dockTop+1&&v.dockBottom<=v.H+1&&v.optsIn,lab+': '+what+': the newest question ('+Math.round(v.lastTop)+' to '+Math.round(v.lastBottom)+') and its answers (from '+Math.round(v.dockTop)+') are both on screen of '+v.H+' px, scroll '+Math.round(v.y));return v};
   await p.getByRole('button',{name:'Start',exact:true}).first().click();await p.waitForTimeout(500);
   const v0=await okView('after Start');line(v0.y===0||v0.firstTop>=0,lab+': after Start the page opens at the top, first message at '+Math.round(v0.firstTop)+' px');
@@ -69,7 +69,7 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
   line(await p.evaluate('getComputedStyle(document.querySelector("#whybtn")).position==="static"'),lab+': the "How it decided" button sits in the page and does not float');
   await p.evaluate("personaFull('arjun')");await p.waitForTimeout(400);
   const fl2=await p.evaluate(`[...document.querySelectorAll('body *')].filter(e=>{const c=getComputedStyle(e);return(c.position==='fixed'||c.position==='sticky')&&c.display!=='none'&&e.getBoundingClientRect().width>0}).map(e=>(e.id||e.className||e.tagName)+':'+getComputedStyle(e).position)`);
-  line(fl2.every(x=>/^(toc|why):sticky/.test(x)),lab+': on the report only the contents list and the rail are sticky, and they sit beside the text (found '+fl2.join(', ')+')');
+  line(fl2.every(x=>/^(actions|why)/.test(x)),lab+': on the report only the phone action bar and the rail are fixed or sticky, and they sit beside the text (found '+fl2.join(', ')+')');
   // the "Lead and sell" score row of Arjun is readable: no other element overlaps it
   const ov=await p.evaluate(`(()=>{const rows=[...document.querySelectorAll('.sc')];let bad=0;for(const r of rows){const q=r.getBoundingClientRect();const x=q.left+q.width/2,y=q.top+q.height/2;if(q.height===0||y<0||y>innerHeight)continue;const top=document.elementFromPoint(x,y);if(top&&!r.contains(top))bad++}return bad})()`);
   line(ov===0,lab+': score rows are not covered by anything');
@@ -82,13 +82,13 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
   line(await hasBtn('Start')&&await hasBtn('I have a code'),'home page header: Start and I have a code');
   await st.getByRole('button',{name:'Start',exact:true}).first().click();await st.waitForTimeout(500);
   line(!await hasBtn('Start'),'during the flow the header has no Start button');
-  line(/Part 1 of 5/.test(await st.evaluate('document.querySelector("#nav").innerText')),'during the flow the header shows the progress ("'+await st.evaluate('document.querySelector("#nav").innerText')+'")');
+  line(/Step 1 of 5/.test(await st.evaluate('document.querySelector("#nav").innerText')),'during the flow the header shows the progress ("'+await st.evaluate('document.querySelector("#nav").innerText')+'")');
   await st.getByRole('button',{name:'Studying 12th',exact:true}).click();await st.waitForTimeout(700);await st.getByRole('button',{name:'4',exact:true}).click();await st.waitForTimeout(700);
   let dlg=null;st.removeAllListeners('dialog');st.on('dialog',d=>{dlg=d.message();d.dismiss()});
   await st.click('#homelink');await st.waitForTimeout(300);
   line(!!dlg&&/cleared/i.test(dlg)&&/Question 2/.test(await st.evaluate('document.querySelector("#hdr").innerText')),'tapping the logo mid-flow asks first, and staying keeps the answers ("'+dlg+'")');
   st.removeAllListeners('dialog');st.on('dialog',d=>d.accept());await st.evaluate('distress(2)');await st.waitForTimeout(200);
-  line(!await hasBtn('Start')&&!await hasBtn('I have a code')&&!/Part \d/.test(await st.evaluate('document.querySelector("#nav").innerText')),'distress screen: no Start, no progress, no presenter controls');
+  line(!await hasBtn('Start')&&!await hasBtn('I have a code')&&!/Step \d/.test(await st.evaluate('document.querySelector("#nav").innerText')),'distress screen: no Start, no progress, no presenter controls');
   await st.evaluate("personaFull('divya')");await st.waitForTimeout(300);
   line(!await hasBtn('Run again')&&!await hasBtn('Fill the rest')&&!await shown('#why'),'student report: no Run again, no presenter panel');
   await st.keyboard.press('Alt+Shift+R');line(!await shown('#jump'),'Alt+Shift+R does nothing in the student view');
@@ -103,7 +103,7 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
   line(await rv.evaluate('getComputedStyle(document.querySelector("#mbtn")).display!=="none"'),'?reviewer=1 shows the Menu button');await rv.close()}
  // chat details from the review (items 1, 4, 5, 6 of Part B and the matching rule)
  {const c=await b.newPage({viewport:{width:1280,height:900}});c.on('dialog',d=>d.accept());await c.goto(FILE,{waitUntil:'domcontentloaded'});await c.waitForTimeout(300);
-  const type=async x=>{await c.fill('#dock input[type=text]',x);await c.keyboard.press('Enter');await c.waitForTimeout(500)};
+  const type=async x=>{if(!await c.locator('#dock input[type=text]').count())await c.getByRole('button',{name:'Type instead'}).click();await c.fill('#dock input[type=text]',x);await c.keyboard.press('Enter');await c.waitForTimeout(500)};
   await c.getByRole('button',{name:'Start',exact:true}).first().click();await c.waitForTimeout(400);
   await type('12th, bio maths, I want to be a doctor');await c.waitForTimeout(600);await c.getByRole('button',{name:'Skip',exact:true}).click();await c.waitForTimeout(900);
   line(/Question 2 of up to 12/.test(await c.evaluate('document.querySelector("#hdr").innerText')),'the counter counts only questions actually asked: after a typed sentence fills 3 answers the next question is "'+(await c.evaluate('document.querySelector("#hdr").innerText')).match(/Question \d+ of up to 12/)+'"');
@@ -112,7 +112,7 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
   const second=await c.evaluate('[...document.querySelectorAll("#dock .opt")].map(o=>o.textContent.trim())');
   line(!second.includes('Biology')&&second.includes('Physics')&&second.includes('None')&&second.includes('Not sure'),'the "hardest" list leaves out the subject picked as enjoyed (Biology), keeps None and Not sure ('+second.join(', ')+')');
   await c.evaluate("loadPersona('divya');confirmRound()");await c.waitForTimeout(300);
-  const row=await c.evaluate('[...document.querySelectorAll("#body .row")].find(r=>/Career idea/.test(r.innerText)).innerText');
+  const row=await c.evaluate('[...document.querySelectorAll("#body .ans")].find(r=>/Career idea/.test(r.innerText)).innerText');
   line(/doctor/.test(row)&&!/want to be/i.test(row),'check your answers: "Career idea" shows only the idea ('+row.replace(/\s+/g,' ').trim()+')');
   await c.evaluate("startChat();S.stage=1;S.ans={C1:'Studying 12th',C2:'Maths–Biology'};S.asked=S.shown=2;nextQ()");await c.waitForTimeout(400);await type('engineer');await c.waitForTimeout(500);
   const opts=await c.evaluate('[...document.querySelectorAll("#dock .opt")].map(o=>o.textContent.trim())');
@@ -132,4 +132,66 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
  {const q=await b.newPage({viewport:{width:1280,height:900}});await q.goto(FILE,{waitUntil:'domcontentloaded'});await q.waitForTimeout(300);
   await q.evaluate("QITEMS.reverse();loadPersona('divya');quiz(0,[])");const l1=await q.evaluate('document.querySelector("#body").innerText');
   const first=await q.evaluate('QITEMS[0].q');line(/Strength 1 of 10/.test(l1)&&l1.includes(first),'quiz order follows the CSV: with the order reversed, the first card is a strength ("'+(l1.match(/Strength \d+ of \d+/)||[''])[0]+'")');await q.close()}
+
+ // round 3 (the redesign): each line of Part C of the brief
+ for(const[lab,vp]of[['laptop 1440',{width:1440,height:900}],['phone 390',{width:390,height:800}]]){
+  const p=await b.newPage({viewport:vp});p.on('dialog',d=>d.accept());await p.goto(BASE,{waitUntil:'domcontentloaded'});await p.waitForTimeout(500);
+  const ev=x=>p.evaluate(x);
+  line(await ev("document.querySelectorAll('#nav .dotbtn').length===3&&[...document.querySelectorAll('button')].filter(b=>b.textContent.trim()==='Start').length===1"),lab+': home has three "How it works" dots on the brand line and one main button');
+  line(await ev("document.querySelectorAll('.motifwrap.draw').length===1&&getComputedStyle(document.querySelector('.motifwrap path')).animationName==='draw'"),lab+': the motif draws itself in');
+  line(await ev("document.querySelectorAll('#body .stbtn').length>=5&&!document.querySelector('.tile')"),lab+': home shows a live preview of a real report section (and no tiles)');
+  await p.evaluate("loadPersona('divya');quiz(0,[])");await p.waitForTimeout(300);
+  line(await ev("document.querySelectorAll('.path5 li').length===5&&document.querySelectorAll('.marks i').length===30&&document.querySelectorAll('.marks .g').length===3"),lab+': five-dot path in the header, 30 quiz marks in three groups');
+  const cols=await ev("getComputedStyle(document.querySelector('.qopts')).gridTemplateColumns.split(' ').length");
+  line(cols===(vp.width>=1024?2:1),lab+': quiz options '+(vp.width>=1024?'2 x 2':'stacked')+' ('+cols+' column)');
+  line(await ev("getComputedStyle(document.querySelector('.qstat')).fontFamily.includes('Instrument Serif')"),lab+': one large serif statement');
+  const q0=await ev("QITEMS[0].q");
+  if(vp.width>=1024){await p.keyboard.press('2');await p.waitForTimeout(700);line(await ev("S.quiz[0]==='Okay'&&document.querySelector('.marks i.now')===document.querySelectorAll('.marks i')[1]"),lab+': key 2 answers "Okay" and the card moves on')}
+  else{await p.locator('.qopts .opt').nth(1).click();await p.waitForTimeout(250);line(await ev("document.querySelector('.qopts .opt.fill')!==null||S.quiz[0]==='Okay'"),lab+': a tapped option fills purple, then the card moves on');await p.waitForTimeout(500)}
+  line(await ev("S.quiz[0]==='Okay'&&document.querySelector('.qstat').textContent!==QITEMS[0].q"),lab+': the next statement is shown');
+  await p.evaluate("loadPersona('divya');confirmRound()");await p.waitForTimeout(300);
+  line(await ev("document.querySelectorAll('.grp').length===3&&document.querySelectorAll('.chipx').length>=6&&![...document.querySelectorAll('#body button')].some(b=>b.textContent.trim()==='Edit')"),lab+': check your answers has three groups, chips and no Edit buttons');
+  await p.locator('.chipx').first().click();await p.waitForTimeout(200);
+  line(await ev("!!document.querySelector('.editor .opt')"),lab+': tapping a chip opens its choices');
+  await p.evaluate("personaFull('divya')");await p.waitForTimeout(900);
+  line(await ev("document.querySelectorAll('#body button').length&&[...document.querySelectorAll('#body button')].filter(b=>b.textContent.trim()==='New student').length===1&&[...document.querySelectorAll('#body button')].filter(b=>b.textContent.trim()==='Save as PDF').length===1"),lab+': report has one New student and one Save as PDF');
+  line(await ev("document.querySelectorAll('#fn').length===1&&document.querySelectorAll('.foots .caption').length===1&&/Draft/.test(document.querySelector('.foots .caption').textContent)"),lab+': one footnote for exam dates and one draft line at the foot');
+  line(await ev("document.querySelectorAll('.cmp>div').length===3&&document.querySelector('.hl h1').textContent.startsWith('Your main pathway: ')&&document.querySelectorAll('.others li').length===2"),lab+': headline with the main pathway and the two other options, and three pathways compared');
+  const cm=await ev("getComputedStyle(document.querySelector('.cmp')).gridTemplateColumns.split(' ').length");line(cm===(vp.width>=1024?3:1),lab+': pathways '+(vp.width>=1024?'side by side':'stacked'));
+  const tx=await ev("(()=>{const a=document.querySelectorAll('#main .stbtn')[0].getBoundingClientRect(),c=document.querySelectorAll('#main .stbtn')[1].getBoundingClientRect();return c.left>a.left+20?'h':'v'})()");
+  line(tx===(vp.width>=1024?'h':'v'),lab+': timeline runs '+(vp.width>=1024?'left to right':'top to bottom'));
+  const d0=await ev("document.querySelector('#main .detail').hidden");await p.locator('#main .stbtn').first().click();await p.waitForTimeout(100);
+  line(d0===true&&await ev("!document.querySelector('#main .detail').hidden&&document.querySelector('#main .stbtn').getAttribute('aria-expanded')==='true'"),lab+': step details are folded and open on tap (aria-expanded)');
+  await p.locator('#main .stbtn').first().focus();await p.keyboard.press('Enter');await p.waitForTimeout(100);
+  line(await ev("document.querySelector('#main .detail').hidden"),lab+': the Enter key closes and opens a step too');
+  line(await ev("(()=>{const f=getComputedStyle(document.querySelector('.actions')).position;return "+(vp.width<640?"f==='fixed'":"f==='static'")+"})()"),lab+': '+(vp.width<640?'sticky bottom bar with Save as PDF and Your code':'actions sit in the headline'));
+  line(await ev("document.querySelectorAll('.bar i').length>0&&getComputedStyle(document.querySelector('.bar i')).animationName==='grow'"),lab+': interest bars fill in');
+  await p.locator('.actions .btn.secondary').click();await p.waitForTimeout(200);line(await ev("document.querySelector('dialog').open&&document.querySelector('.codebig').textContent===RESUME_CODE"),lab+': Your code opens the code');
+  await p.keyboard.press('Escape');
+  await p.emulateMedia({media:'print'});
+  line(await ev("[...document.querySelectorAll('.detail')].every(d=>getComputedStyle(d).display!=='none')"),lab+': printing shows every folded step detail');
+  await p.emulateMedia({media:'screen'});
+  await p.emulateMedia({reducedMotion:'reduce'});await p.evaluate("personaFull('divya')");await p.waitForTimeout(100);
+  line(await ev("parseFloat(getComputedStyle(document.querySelector('.bar i')).animationDuration)<0.01"),lab+': prefers-reduced-motion switches the animations off');
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.evaluate("startChat()");await p.waitForTimeout(400);
+  line(await ev("document.querySelectorAll('.msg.bot .mk').length>=1&&getComputedStyle(document.querySelector('.msg.bot')).backgroundColor==='rgba(0, 0, 0, 0)'"),lab+': bot text is plain with the small Y mark');
+  await p.getByRole('button',{name:'Studying 12th',exact:true}).click();await p.waitForTimeout(800);
+  line(await ev("(()=>{const m=document.querySelector('.msg.me'),r=m.getBoundingClientRect();return getComputedStyle(m).borderRadius.startsWith('999')&&r.right>innerWidth*0.6})()"),lab+': the answer is a purple-tint pill on the right');
+  await p.getByRole('button',{name:'Skip',exact:true}).click();await p.waitForTimeout(900);
+  line(await ev("!document.querySelector('#dock input')&&!!document.querySelector('#dock .typer .btn.link')"),lab+': the text box is behind a "Type instead" link');
+  if(vp.width<640)line(await ev("document.querySelector('#dock').getBoundingClientRect().height<=innerHeight/3+1"),lab+': the answer area is at most a third of the screen');
+  else line(await ev("(()=>{const q=[...document.querySelectorAll('.msg.bot')].pop().getBoundingClientRect(),d=document.querySelector('#dock').getBoundingClientRect();return d.top-q.bottom<80&&getComputedStyle(document.querySelector('#dock')).position==='static'})()"),lab+': the options sit directly under the question');
+  await p.evaluate("loadPersona('divya');delete S.ans.EX1;chatTop(S.shown);replayLog();cur=null;S.ans.C2&&askQ(Q.SUBJ,'SUBJ')");await p.waitForTimeout(500);
+  line(await ev("[...document.querySelectorAll('#dock button')].filter(b=>b.textContent==='Done'&&!b.hidden).length===0"),lab+': "Done" is hidden until something is picked');
+  await p.locator('#dock .opt[aria-pressed]').first().click();await p.waitForTimeout(100);
+  line(await ev("[...document.querySelectorAll('#dock button')].filter(b=>b.textContent==='Done'&&!b.hidden).length===1"),lab+': "Done" appears after a pick');
+  await p.evaluate("distress(1)");await p.waitForTimeout(200);
+  line(await ev("[...document.querySelectorAll('button,a')].filter(b=>b.getBoundingClientRect().width>0&&/New student/.test(b.textContent)).length===0"),lab+': the distress screen does not offer New student');
+  await p.evaluate("personaFull('divya')");await p.waitForTimeout(500);
+  line(await ev("document.documentElement.scrollWidth<=innerWidth"),lab+': no sideways scrolling on the report');
+  await p.close()}
+ for(const w of [320,1440]){const p=await b.newPage({viewport:{width:w,height:800}});await p.goto(BASE,{waitUntil:'domcontentloaded'});await p.waitForTimeout(400);
+  const bad2=[];for(const js of ['home()',"personaFull('divya')","loadPersona('divya');confirmRound()","loadPersona('divya');quiz(3,PERSONA_QUIZ('divya'))","distress(2)"]){await p.evaluate(js);await p.waitForTimeout(200);bad2.push(await p.evaluate("document.documentElement.scrollWidth>innerWidth"))}
+  line(bad2.every(x=>!x),'no sideways scrolling at '+w+' px on home, report, check, quiz and distress');await p.close()}
  await b.close();console.log(bad?bad+' FAILURE(S)':'All flow checks pass');process.exit(bad?1:0)})();
