@@ -179,8 +179,9 @@ def test_valid_approval_publishes_bumps_snapshot_and_supersedes(owner, admin, st
     assert student.execute("SELECT kb_current_snapshot()").fetchone()[0] == 1
 
     # An edit is a new draft version; v1 stays live until v2 is approved.
-    admin.execute("""INSERT INTO careers (id, version, title, main_area, what_the_work_is, created_by, updated_by)
-                     VALUES ('CA_TEST', 2, 'Second', 'HLT', 'Test work.', %s, %s)""",
+    admin.execute("""INSERT INTO careers (id, version, title, main_area, what_the_work_is, created_by, updated_by,
+                                          tie_priority)
+                     VALUES ('CA_TEST', 2, 'Second', 'HLT', 'Test work.', %s, %s, 1)""",
                   (team["editor"], team["editor"]))
     admin.commit()
     student.rollback()
@@ -223,7 +224,7 @@ def test_reject_keeps_row_out_of_live_view(owner, admin, student, team):
 
 def test_live_view_filters_by_release(owner, admin, student, team):
     make_career(owner, team["editor"], cid="CA_R1", release="R1")
-    make_career(owner, team["editor"], cid="CA_R2", release="R2")
+    make_career(owner, team["editor"], cid="CA_R2", release="R2", tie_priority=2)
     owner.commit()
     approve(admin, team["fc_a"], "careers", "CA_R1", 1)
     approve(admin, team["fc_a"], "careers", "CA_R2", 1)
