@@ -1,0 +1,367 @@
+alias_id,alias_text,maps_to_career_ids,note,status,ai_drafted,facts_approval,source_url_opened,checked_on,checked_by,ranks
+AL_YOUTUBER,YouTuber,CA_VIDEO_EDITOR|CA_DIGITAL_MARKETER|CA_JOURNALIST,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,,
+AL_ENTREPRENEUR,Entrepreneur / business owner,CA_BUSINESS_ANALYST|CA_MARKETING_EXEC|CA_SALES_EXEC,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,,
+AL_ACTOR,Actor,CA_VIDEO_EDITOR|CA_ANIMATOR|CA_JOURNALIST,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,,
+AL_CONTENT_CREATOR,Social media content creator,CA_DIGITAL_MARKETER|CA_VIDEO_EDITOR|CA_GRAPHIC_DESIGNER,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,,
+AL_IAS,IAS / IPS officer,CA_CIVIL_SERVICES,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,,
+AL_WIREMAN,Wireman / electrical technician,CA_ELECTRICIAN|CA_DIPLOMA_ELEC,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,,
+AL_MECHANIC,Mechanic,CA_MOTOR_MECHANIC|CA_FITTER|CA_RAC_TECH,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,,
+AL_AC_MECHANIC,AC mechanic,CA_RAC_TECH,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,,
+AL_TECHNICIAN,Technician,CA_DIPLOMA_ELEC|CA_DIPLOMA_MECH|CA_ELECTRICIAN,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,,
+AL_SITE_SUPERVISOR,Site supervisor / mestri,CA_DIPLOMA_CIVIL,"Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,no,,,
+AL_R1_3D_ARTIST,3d artist,CA_ANIMATOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_AASIRIYAR,aasiriyar,CA_TEACHER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ACCOUNTANT,accountant,CA_ACCOUNTS_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ACCOUNTS,accounts,CA_ACCOUNTS_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ACCOUNTS_JOB,accounts job,CA_ACCOUNTS_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ACCOUNTS_OFFICER,accounts officer,CA_CA,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ADVERTISING,advertising,CA_DIGITAL_MARKETER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ADVOCATE,advocate,CA_LAWYER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_AGRI,agri,CA_AGRI_OFFICER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_AGRICULTURAL_OFFICER,agricultural officer,CA_AGRI_OFFICER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_AGRICULTURE,agriculture,CA_AGRI_OFFICER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_AIR_FORCE,air force,CA_ARMED_FORCES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ANALYTICS,analytics,CA_DATA_ANALYST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ANCHOR,anchor,CA_JOURNALIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ANIMAL_DOCTOR,animal doctor,CA_VET,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ANIMATION,animation,CA_ANIMATOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ANIMATOR,animator,CA_ANIMATOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_APP_DESIGN,app design,CA_UX_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_APP_DEVELOPER,app developer,CA_MOBILE_DEV|CA_SOFTWARE_DEV,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping Order changed in draft 4 fixes (YAA-44).",draft,true,pending,,,,1|2
+AL_R1_ARCHITECT,architect,CA_ARCHITECT,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ARCHITECTURE,architecture,CA_ARCHITECT,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ARMY,army,CA_ARMED_FORCES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ARMY_OFFICER,army officer,CA_ARMED_FORCES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_AUDITOR,auditor,CA_CA,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_AUTO_MECHANIC,auto mechanic,CA_MOTOR_MECHANIC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_AUTOMOBILE,automobile,CA_MOTOR_MECHANIC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_AUTOMOBILE_ENGINEER,automobile engineer,CA_MECH_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_B_ARCH,b.arch,CA_ARCHITECT,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_B_COM_JOB,b.com job,CA_ACCOUNTS_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_B_PHARM,b.pharm,CA_PHARMACIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_B_SC_NURSING,b.sc nursing,CA_NURSE,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BANK_CLERK,bank clerk,CA_BANK_PO,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BANK_JOB,bank job,CA_BANK_PO,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BANK_OFFICER,bank officer,CA_BANK_PO,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BANK_PO,bank po,CA_BANK_PO,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BANKING,banking,CA_BANK_PO,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BARCH,barch,CA_ARCHITECT,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BDE,bde,CA_SALES_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BDS,bds,CA_DENTIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BIKE_MECHANIC,bike mechanic,CA_MOTOR_MECHANIC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BIOLOGIST,biologist,CA_RESEARCH_SCI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BIOTECH,biotech,CA_BIOTECH,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BIOTECHNOLOGIST,biotechnologist,CA_BIOTECH,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BIOTECHNOLOGY,biotechnology,CA_BIOTECH,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BOOKKEEPER,bookkeeper,CA_ACCOUNTS_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BPHARM,bpharm,CA_PHARMACIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BPT,bpt,CA_PHYSIO,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BSC_NURSING,bsc nursing,CA_NURSE,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BSW,bsw,CA_SOCIAL_WORKER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BUILDING_DESIGNER,building designer,CA_ARCHITECT,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BUILDING_ENGINEER,building engineer,CA_CIVIL_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BUSINESS_ANALYST,business analyst,CA_BUSINESS_ANALYST|CA_DATA_ANALYST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping Order changed in draft 4 fixes (YAA-44).",draft,true,pending,,,,1|2
+AL_R1_BUSINESS_DEVELOPMENT,business development,CA_SALES_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_BVSC,bvsc,CA_VET,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CA,ca,CA_CA,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CA_COURSE,ca course,CA_CA,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CAR_MECHANIC,car mechanic,CA_MOTOR_MECHANIC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CARTOONIST,cartoonist,CA_ANIMATOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CATERING,catering,CA_HOTEL_MANAGER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CHARTERED_ACCOUNTANT,chartered accountant,CA_CA,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CHEF,chef,CA_HOTEL_MANAGER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CHEMIST,chemist,CA_CHEMIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CHEMIST_RESEARCH,chemist research,CA_RESEARCH_SCI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CHEMISTRY,chemistry,CA_CHEMIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CHIP_DESIGN,chip design,CA_ECE_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CIVIL,civil,CA_CIVIL_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CIVIL_ENGINEER,civil engineer,CA_CIVIL_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CIVIL_ENGINEERING,civil engineering,CA_CIVIL_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CIVIL_SERVICES,civil services,CA_CIVIL_SERVICES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CLIMATE,climate,CA_ENV_CONSULTANT,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CODER,coder,CA_SOFTWARE_DEV,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CODING,coding,CA_SOFTWARE_DEV,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_COLLECTOR,collector,CA_CIVIL_SERVICES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_COMMUNICATION_ENGINEER,communication engineer,CA_ECE_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_COMPANY_SECRETARY,company secretary,CA_COMPANY_SEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_COMPLIANCE,compliance,CA_COMPANY_SEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_COMPUTER_ENGINEER,computer engineer,CA_SOFTWARE_DEV,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CONSTABLE,constable,CA_POLICE_SI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CONSTRUCTION_ENGINEER,construction engineer,CA_CIVIL_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_COOK,cook,CA_HOTEL_MANAGER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_COP,cop,CA_POLICE_SI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_COUNSELLOR,counsellor,CA_COUNSELLOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_COUNSELOR,counselor,CA_COUNSELLOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CRUISE,cruise,CA_HOTEL_MANAGER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CS,cs,CA_COMPANY_SEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CS_COURSE,cs course,CA_COMPANY_SEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CYBER_SECURITY,cyber security,CA_CYBERSEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_CYBERSECURITY,cybersecurity,CA_CYBERSEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DATA_ANALYST,data analyst,CA_DATA_ANALYST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DATA_ANALYTICS,data analytics,CA_DATA_ANALYST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DATA_SCIENCE,data science,CA_DATA_ANALYST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DATA_SCIENTIST,data scientist,CA_DATA_ANALYST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DEFENCE,defence,CA_ARMED_FORCES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DENTAL,dental,CA_DENTIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DENTAL_SURGEON,dental surgeon,CA_DENTIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DENTIST,dentist,CA_DENTIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DESIGN,design,CA_GRAPHIC_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DESIGNER,designer,CA_GRAPHIC_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DEVELOPER,developer,CA_SOFTWARE_DEV,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DIGITAL_MARKETER,digital marketer,CA_DIGITAL_MARKETER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DIGITAL_MARKETING,digital marketing,CA_DIGITAL_MARKETER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DOCTOR,doctor,CA_DOCTOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DR,dr,CA_DOCTOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_DRDO_SCIENTIST,drdo scientist,CA_RESEARCH_SCI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_EB_WORK,eb work,CA_ELECTRICIAN,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ECE,ece,CA_ECE_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ECOLOGY,ecology,CA_ENV_CONSULTANT,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ELECTRICAL_WORK,electrical work,CA_ELECTRICIAN,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ELECTRICIAN,electrician,CA_ELECTRICIAN,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ELECTRONICS,electronics,CA_ECE_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ELECTRONICS_ENGINEER,electronics engineer,CA_ECE_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_EMBEDDED_ENGINEER,embedded engineer,CA_ECE_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ENVIRONMENT,environment,CA_ENV_CONSULTANT,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ENVIRONMENTAL_SCIENTIST,environmental scientist,CA_ENV_CONSULTANT,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ENVIRONMENTALIST,environmentalist,CA_ENV_CONSULTANT,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ETHICAL_HACKER,ethical hacker,CA_CYBERSEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_EV_TECHNICIAN,ev technician,CA_MOTOR_MECHANIC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_FARMER,farmer,CA_AGRI_OFFICER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_FARMING,farming,CA_AGRI_OFFICER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_GAME_ARTIST,game artist,CA_ANIMATOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_GENETIC_ENGINEERING,genetic engineering,CA_BIOTECH,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_GOVERNMENT_OFFICER,government officer,CA_CIVIL_SERVICES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_GRAPHIC_DESIGNER,graphic designer,CA_GRAPHIC_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_HACKER,hacker,CA_CYBERSEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_HACKING,hacking,CA_CYBERSEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_HORTICULTURE,horticulture,CA_HORTICULTURIST|CA_AGRI_OFFICER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping Order changed in draft 4 fixes (YAA-44).",draft,true,pending,,,,1|2
+AL_R1_HOSPITALITY,hospitality,CA_HOTEL_MANAGER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_HOTEL_MANAGEMENT,hotel management,CA_HOTEL_MANAGER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_HOTEL_MANAGER,hotel manager,CA_HOTEL_MANAGER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_HR,hr,CA_HR_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_HR_EXECUTIVE,hr executive,CA_HR_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_HR_MANAGER,hr manager,CA_HR_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_HUMAN_RESOURCES,human resources,CA_HR_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_IAS_OFFICER,ias officer,CA_CIVIL_SERVICES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_IBPS,ibps,CA_BANK_PO,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_INDUSTRIAL_CHEMIST,industrial chemist,CA_CHEMIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_IPS,ips,CA_CIVIL_SERVICES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_ISRO_SCIENTIST,isro scientist,CA_RESEARCH_SCI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_IT_FIELD,it field,CA_SOFTWARE_DEV,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_IT_JOB,it job,CA_SOFTWARE_DEV,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_JOURNALISM,journalism,CA_JOURNALIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_JOURNALIST,journalist,CA_JOURNALIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_JUDGE,judge,CA_LAWYER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_LAB_CHEMIST,lab chemist,CA_CHEMIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_LAW,law,CA_LAWYER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_LAWYER,lawyer,CA_LAWYER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_LECTURER,lecturer,CA_TEACHER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_LEGAL,legal,CA_LAWYER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_LLB,llb,CA_LAWYER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_LOGO_DESIGN,logo design,CA_GRAPHIC_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MACHINE_DESIGN,machine design,CA_MECH_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MARKETING,marketing,CA_MARKETING_EXEC|CA_DIGITAL_MARKETER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping Order changed in draft 4 fixes (YAA-44).",draft,true,pending,,,,1|2
+AL_R1_MARKETING_EXECUTIVE,marketing executive,CA_MARKETING_EXEC|CA_SALES_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping Order changed in draft 4 fixes (YAA-44).",draft,true,pending,,,,1|2
+AL_R1_MARUTHUVAR,maruthuvar,CA_DOCTOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MBBS,mbbs,CA_DOCTOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MECH,mech,CA_MECH_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MECHANICAL,mechanical,CA_MECH_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MECHANICAL_ENGINEER,mechanical engineer,CA_MECH_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MECHANICAL_ENGINEERING,mechanical engineering,CA_MECH_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MEDIA,media,CA_JOURNALIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MEDICAL,medical,CA_DOCTOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MEDICAL_SHOP,medical shop,CA_PHARMACIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MEDICINE,medicine,CA_DOCTOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MICROBIOLOGIST,microbiologist,CA_BIOTECH,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MICROBIOLOGY,microbiology,CA_BIOTECH,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MILITARY,military,CA_ARMED_FORCES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MIS,mis,CA_DATA_ANALYST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_MSW,msw,CA_SOCIAL_WORKER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_NAVY,navy,CA_ARMED_FORCES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_NDA,nda,CA_ARMED_FORCES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_NETWORK_SECURITY,network security,CA_CYBERSEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_NEWS,news,CA_JOURNALIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_NEWS_READER,news reader,CA_JOURNALIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_NGO,ngo,CA_SOCIAL_WORKER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_NURSE,nurse,CA_NURSE,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_NURSING,nursing,CA_NURSE,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PHARMA,pharma,CA_PHARMACIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PHARMACIST,pharmacist,CA_PHARMACIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PHARMACY,pharmacy,CA_PHARMACIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PHYSICIAN,physician,CA_DOCTOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PHYSICIST,physicist,CA_RESEARCH_SCI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PHYSIO,physio,CA_PHYSIO,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PHYSIOTHERAPIST,physiotherapist,CA_PHYSIO,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PHYSIOTHERAPY,physiotherapy,CA_PHYSIO,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PILOT_AIR_FORCE,pilot air force,CA_ARMED_FORCES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_POLICE,police,CA_POLICE_SI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_POLICE_OFFICER,police officer,CA_POLICE_SI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_POLLUTION_CONTROL,pollution control,CA_ENV_CONSULTANT,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_POSTER_DESIGN,poster design,CA_GRAPHIC_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PRODUCT_DESIGNER,product designer,CA_UX_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PROFESSOR,professor,CA_TEACHER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PROGRAMMER,programmer,CA_SOFTWARE_DEV,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PSYCHIATRIST,psychiatrist,CA_COUNSELLOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PSYCHOLOGIST,psychologist,CA_COUNSELLOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_PSYCHOLOGY,psychology,CA_COUNSELLOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_QC_CHEMIST,qc chemist,CA_CHEMIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_RECRUITER,recruiter,CA_HR_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_REPORTER,reporter,CA_JOURNALIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_RESEARCH,research,CA_RESEARCH_SCI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_RESEARCHER,researcher,CA_RESEARCH_SCI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SALES,sales,CA_SALES_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SALES_EXECUTIVE,sales executive,CA_SALES_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SALESMAN,salesman,CA_SALES_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SCHOOL_TEACHER,school teacher,CA_TEACHER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SCIENTIST,scientist,CA_RESEARCH_SCI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SECURITY_ANALYST,security analyst,CA_CYBERSEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SEO,seo,CA_DIGITAL_MARKETER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SI,si,CA_POLICE_SI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SITE_ENGINEER,site engineer,CA_CIVIL_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SOCIAL_MEDIA_MARKETING,social media marketing,CA_DIGITAL_MARKETER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SOCIAL_SERVICE,social service,CA_SOCIAL_WORKER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SOCIAL_WORK,social work,CA_SOCIAL_WORKER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SOCIAL_WORKER,social worker,CA_SOCIAL_WORKER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SOFTWARE_DEVELOPER,software developer,CA_SOFTWARE_DEV,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SOFTWARE_ENGINEER,software engineer,CA_SOFTWARE_DEV,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SOLAR_TECHNICIAN,solar technician,CA_ELECTRICIAN,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SOLDIER,soldier,CA_ARMED_FORCES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SPORTS_PHYSIO,sports physio,CA_PHYSIO,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_STAFF_NURSE,staff nurse,CA_NURSE,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_STRUCTURAL_ENGINEER,structural engineer,CA_CIVIL_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SUB_INSPECTOR,sub inspector,CA_POLICE_SI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_SURGEON,surgeon,CA_DOCTOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_TALLY,tally,CA_ACCOUNTS_EXEC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_TANUVAS,tanuvas,CA_VET,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_TEACHER,teacher,CA_TEACHER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_TEACHING,teaching,CA_TEACHER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_TEETH_DOCTOR,teeth doctor,CA_DENTIST,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_THERAPIST,therapist,CA_COUNSELLOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_TNAU,tnau,CA_AGRI_OFFICER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_TNPSC_GROUP_1,tnpsc group 1,CA_CIVIL_SERVICES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_TNUSRB,tnusrb,CA_POLICE_SI,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_TUTOR,tutor,CA_TEACHER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_UI_DESIGNER,ui designer,CA_UX_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_UI_UX,ui ux,CA_UX_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_UI_UX_2,ui/ux,CA_UX_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_UPSC,upsc,CA_CIVIL_SERVICES,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_UX_DESIGNER,ux designer,CA_UX_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_VAKEEL,vakeel,CA_LAWYER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_VEHICLE_MECHANIC,vehicle mechanic,CA_MOTOR_MECHANIC,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_VET,vet,CA_VET,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_VETERINARIAN,veterinarian,CA_VET,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_VETERINARY_DOCTOR,veterinary doctor,CA_VET,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_VFX,vfx,CA_ANIMATOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_VISCOM,viscom,CA_GRAPHIC_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_VISUAL_COMMUNICATION,visual communication,CA_GRAPHIC_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_VISUAL_EFFECTS,visual effects,CA_ANIMATOR,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_VLSI,vlsi,CA_ECE_ENG,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_WEB_DESIGNER,web designer,CA_UX_DESIGNER,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_R1_WEB_DEVELOPER,web developer,CA_WEB_DEV|CA_SOFTWARE_DEV,"Release 1 pack. Alias, not a career. Fact checker to confirm the mapping Order changed in draft 4 fixes (YAA-44).",draft,true,pending,,,,1|2
+AL_D4_ENGINEER,engineer,CA_MECH_ENG|CA_CIVIL_ENG|CA_ELEC_ENG,"Draft 4 fixes. Matches the three careers whose title says engineer and that are common first choices. Software and ECE have their own words. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2|3
+AL_D4_ENGINEERING,engineering,CA_MECH_ENG|CA_CIVIL_ENG|CA_ELEC_ENG,"Draft 4 fixes. Same as engineer Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2|3
+AL_D4_IAS,ias,CA_CIVIL_SERVICES,"Draft 4 fixes. Plain word, same career as the older row IAS / IPS officer Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_GOVERNMENT_JOB,government job,CA_TNPSC_OFFICER|CA_CIVIL_SERVICES|CA_POLICE_SI,"Draft 4 fixes. Pack word. Wave-1 careers that are government posts Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2|3
+AL_D4_GOVT_JOB,govt job,CA_TNPSC_OFFICER|CA_CIVIL_SERVICES|CA_POLICE_SI,"Draft 4 fixes. Pack word. Wave-1 careers that are government posts Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2|3
+AL_D4_SARKARI_JOB,sarkari job,CA_TNPSC_OFFICER|CA_CIVIL_SERVICES|CA_POLICE_SI,"Draft 4 fixes. Pack word. Wave-1 careers that are government posts Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2|3
+AL_D4_TNPSC,tnpsc,CA_TNPSC_OFFICER,"Draft 4 fixes. Pack word Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_TNPSC_OFFICER,tnpsc officer,CA_TNPSC_OFFICER,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_TNPSC_EXAM,tnpsc exam,CA_TNPSC_OFFICER,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_GROUP_1,group 1,CA_TNPSC_OFFICER,"Draft 4 fixes. Group 1 is a TNPSC exam Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_GROUP_2,group 2,CA_TNPSC_OFFICER,"Draft 4 fixes. Group 2 is a TNPSC exam Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_GROUP_4,group 4,CA_TNPSC_OFFICER,"Draft 4 fixes. Pack word. Group 4 is a TNPSC exam for state posts; the Group 4 exam itself is not yet in wave-1 exams Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_VAO,vao,CA_TNPSC_OFFICER,"Draft 4 fixes. Pack word. State government post filled through TNPSC Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_JUNIOR_ASSISTANT,junior assistant,CA_TNPSC_OFFICER,"Draft 4 fixes. Pack word. State government post filled through TNPSC Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_AI,ai,CA_SOFTWARE_DEV|CA_DATA_ANALYST,"Draft 4 fixes. Pack word for a wave-2 career. Nearest wave-1 careers, build software and work with data Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_AI_ENGINEER,ai engineer,CA_SOFTWARE_DEV|CA_DATA_ANALYST,"Draft 4 fixes. Pack word for a wave-2 career. Nearest wave-1 careers Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_ARTIFICIAL_INTELLIGENCE,artificial intelligence,CA_SOFTWARE_DEV|CA_DATA_ANALYST,"Draft 4 fixes. Pack word for a wave-2 career. Nearest wave-1 careers Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_MACHINE_LEARNING,machine learning,CA_SOFTWARE_DEV|CA_DATA_ANALYST,"Draft 4 fixes. Pack word for a wave-2 career. Nearest wave-1 careers Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_ML_ENGINEER,ml engineer,CA_SOFTWARE_DEV|CA_DATA_ANALYST,"Draft 4 fixes. Pack word for a wave-2 career. Nearest wave-1 careers Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_PE_TEACHER,pe teacher,CA_TEACHER,"Draft 4 fixes. Pack word. A PE teacher is a school teacher Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_PT_TEACHER,pt teacher,CA_TEACHER,"Draft 4 fixes. Pack word. A PT teacher is a school teacher Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_SPORTS_TEACHER,sports teacher,CA_TEACHER,"Draft 4 fixes. Pack word. A sports teacher is a school teacher Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_BUSINESS,business,CA_SALES_EXEC|CA_MARKETING_EXEC|CA_BUSINESS_ANALYST,"Draft 4 fixes. Same mapping as the existing Entrepreneur / business owner row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2|3
+AL_D4_BUSINESSMAN,businessman,CA_SALES_EXEC|CA_MARKETING_EXEC|CA_BUSINESS_ANALYST,"Draft 4 fixes. Same mapping as the existing Entrepreneur / business owner row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2|3
+AL_D4_OWN_BUSINESS,own business,CA_SALES_EXEC|CA_MARKETING_EXEC|CA_BUSINESS_ANALYST,"Draft 4 fixes. Same mapping as the existing Entrepreneur / business owner row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2|3
+AL_D4_SHOP_OWNER,shop owner,CA_SALES_EXEC|CA_MARKETING_EXEC|CA_BUSINESS_ANALYST,"Draft 4 fixes. Same mapping as the existing Entrepreneur / business owner row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2|3
+AL_D4_STARTUP,startup,CA_SALES_EXEC|CA_MARKETING_EXEC|CA_BUSINESS_ANALYST,"Draft 4 fixes. Same mapping as the existing Entrepreneur / business owner row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2|3
+AL_D4_CONTENT_CREATOR,content creator,CA_VIDEO_EDITOR|CA_DIGITAL_MARKETER,"Draft 4 fixes. Pack word, same careers as the YouTuber row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_INFLUENCER,influencer,CA_VIDEO_EDITOR|CA_DIGITAL_MARKETER,"Draft 4 fixes. Pack word, same careers as the YouTuber row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_INSTAGRAM,instagram,CA_VIDEO_EDITOR|CA_DIGITAL_MARKETER,"Draft 4 fixes. Pack word, same careers as the YouTuber row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_REELS,reels,CA_VIDEO_EDITOR|CA_DIGITAL_MARKETER,"Draft 4 fixes. Pack word, same careers as the YouTuber row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_VLOGGER,vlogger,CA_VIDEO_EDITOR|CA_DIGITAL_MARKETER,"Draft 4 fixes. Pack word, same careers as the YouTuber row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_STREAMER,streamer,CA_VIDEO_EDITOR|CA_DIGITAL_MARKETER,"Draft 4 fixes. Pack word, same careers as the YouTuber row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_YOUTUBE,youtube,CA_VIDEO_EDITOR|CA_DIGITAL_MARKETER,"Draft 4 fixes. Pack word, same careers as the YouTuber row Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1|2
+AL_D4_FRONTEND_DEVELOPER,frontend developer,CA_WEB_DEV,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FULL_STACK_DEVELOPER,full stack developer,CA_WEB_DEV,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_WEBSITE_DEVELOPER,website developer,CA_WEB_DEV,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_HTML,html,CA_WEB_DEV,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_ANDROID_DEVELOPER,android developer,CA_MOBILE_DEV,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_IOS_DEVELOPER,ios developer,CA_MOBILE_DEV,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_MOBILE_DEVELOPER,mobile developer,CA_MOBILE_DEV,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_MOBILE_APP,mobile app,CA_MOBILE_DEV,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_ELECTRICAL_ENGINEER,electrical engineer,CA_ELEC_ENG,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_EEE,eee,CA_ELEC_ENG,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_ELECTRICAL_ENGINEERING,electrical engineering,CA_ELEC_ENG,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_POWER_ENGINEER,power engineer,CA_ELEC_ENG,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_STATISTICIAN,statistician,CA_STATISTICIAN,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_STATISTICS,statistics,CA_STATISTICIAN,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_BSC_STATISTICS,bsc statistics,CA_STATISTICIAN,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_STATS,stats,CA_STATISTICIAN,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FORENSIC,forensic,CA_FORENSIC,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FORENSIC_SCIENTIST,forensic scientist,CA_FORENSIC,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FORENSIC_SCIENCE,forensic science,CA_FORENSIC,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FORENSICS,forensics,CA_FORENSIC,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_CRIME_LAB,crime lab,CA_FORENSIC,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_SPECIAL_EDUCATOR,special educator,CA_SPECIAL_EDUCATOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_SPECIAL_TEACHER,special teacher,CA_SPECIAL_EDUCATOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_SPECIAL_EDUCATION,special education,CA_SPECIAL_EDUCATOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_SPECIAL_NEEDS_TEACHER,special needs teacher,CA_SPECIAL_EDUCATOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FINANCIAL_ANALYST,financial analyst,CA_FIN_ANALYST,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FINANCE,finance,CA_FIN_ANALYST,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FINANCE_JOB,finance job,CA_FIN_ANALYST,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_INVESTMENT_ANALYST,investment analyst,CA_FIN_ANALYST,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_HORTICULTURIST,horticulturist,CA_HORTICULTURIST,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_NURSERY,nursery,CA_HORTICULTURIST,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_GARDENING,gardening,CA_HORTICULTURIST,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FLOWER_FARMING,flower farming,CA_HORTICULTURIST,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FOOD_TECHNOLOGIST,food technologist,CA_FOOD_TECH,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FOOD_TECHNOLOGY,food technology,CA_FOOD_TECH,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FOOD_PROCESSING,food processing,CA_FOOD_TECH,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FOOD_SCIENCE,food science,CA_FOOD_TECH,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_WELDER,welder,CA_WELDER,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_WELDING,welding,CA_WELDER,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_ARC_WELDING,arc welding,CA_WELDER,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FABRICATION,fabrication,CA_WELDER,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_ITI_WELDER,iti welder,CA_WELDER,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_COMPUTER_OPERATOR,computer operator,CA_COMPUTER_OPERATOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_COPA,copa,CA_COMPUTER_OPERATOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_DATA_ENTRY,data entry,CA_COMPUTER_OPERATOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_DATA_ENTRY_OPERATOR,data entry operator,CA_COMPUTER_OPERATOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_TYPIST,typist,CA_COMPUTER_OPERATOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_BRAND_MANAGER,brand manager,CA_MARKETING_EXEC,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_MARKETING_MANAGER,marketing manager,CA_MARKETING_EXEC,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_MARKETING_JOB,marketing job,CA_MARKETING_EXEC,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_BUSINESS_ANALYSIS,business analysis,CA_BUSINESS_ANALYST,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_IT_BUSINESS_ANALYST,it business analyst,CA_BUSINESS_ANALYST,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_PROCESS_ANALYST,process analyst,CA_BUSINESS_ANALYST,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FITTER,fitter,CA_FITTER,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_ITI_FITTER,iti fitter,CA_FITTER,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_MACHINE_FITTER,machine fitter,CA_FITTER,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FITTING_WORK,fitting work,CA_FITTER,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_AC_TECHNICIAN,ac technician,CA_RAC_TECH,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_REFRIGERATION_TECHNICIAN,refrigeration technician,CA_RAC_TECH,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FRIDGE_MECHANIC,fridge mechanic,CA_RAC_TECH,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_RAC_TECHNICIAN,rac technician,CA_RAC_TECH,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_DIPLOMA_MECHANICAL,diploma mechanical,CA_DIPLOMA_MECH,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_MECHANICAL_TECHNICIAN,mechanical technician,CA_DIPLOMA_MECH,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_POLYTECHNIC_MECHANICAL,polytechnic mechanical,CA_DIPLOMA_MECH,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_DIPLOMA_CIVIL,diploma civil,CA_DIPLOMA_CIVIL,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_CIVIL_SUPERVISOR,civil supervisor,CA_DIPLOMA_CIVIL,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_POLYTECHNIC_CIVIL,polytechnic civil,CA_DIPLOMA_CIVIL,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_DIPLOMA_EEE,diploma eee,CA_DIPLOMA_ELEC,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_ELECTRICAL_DIPLOMA,electrical diploma,CA_DIPLOMA_ELEC,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_POLYTECHNIC_EEE,polytechnic eee,CA_DIPLOMA_ELEC,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_VIDEO_EDITOR,video editor,CA_VIDEO_EDITOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_VIDEO_EDITING,video editing,CA_VIDEO_EDITOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
+AL_D4_FILMMAKER,filmmaker,CA_VIDEO_EDITOR,"Draft 4 fixes. Alias, not a career. Fact checker to confirm the mapping",draft,true,pending,,,,1
