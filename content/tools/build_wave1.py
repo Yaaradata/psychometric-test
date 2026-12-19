@@ -1,6 +1,7 @@
 import csv, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from data_wave1 import *
+from data_subjects import SUBJ, SUBJECT_VOCAB
 out = os.path.join(os.path.dirname(__file__), "..", "wave1")
 os.makedirs(out, exist_ok=True)
 # Every row carries the same review columns.
@@ -13,10 +14,10 @@ def grp(g):
         for u in MAP.get(t,[t]):
             if u not in o: o.append(u)
     return "|".join(o)
-def w(name, head, rows):
+def w(name, head, rows, extra_head=(), extra=None):
     with open(os.path.join(out,name+".csv"),"w",newline="",encoding="utf-8") as f:
-        cw = csv.writer(f); cw.writerow(head+REV)
-        for r in rows: cw.writerow(list(r)+rev())
+        cw = csv.writer(f); cw.writerow(head+REV+list(extra_head))
+        for r in rows: cw.writerow(list(r)+rev()+(list(extra(r)) if extra else []))
     print(name, len(rows))
 
 w("entrance_exams",["exam_id","name","conducting_body","used_for","subjects_tested","eligibility_basics","source_name","source_url","dates_note"],
@@ -25,8 +26,22 @@ w("courses",["course_id","name","level","duration_years","eligible_12th_groups",
 SK_SRC="National Qualifications Register / Naan Mudhalvan (link to portal; no course list copied)"
 w("skills",["skill_id","name","interest_area","where_to_learn","source_name","source_url"],
   [s+("Naan Mudhalvan, NSQF courses, or free online courses (portal link only)",SK_SRC,"https://nqr.gov.in") for s in SKILLS])
+# YAA-40: subjects_used and tie_priority (appended after the review columns)
+GROUPS_ALL=6  # ALL = MATHS_BIO, MATHS_CS, PURE_SCI_BIO, COMMERCE, ARTS, VOCATIONAL
+def _breadth(r):
+    g=r[4].split("|"); return GROUPS_ALL if "ALL" in g else len(g)
+_rows=[(x[0],x[1],x[2],x[3],grp(x[4]),x[5],x[6],x[7],x[8],"to_lookup",x[9],x[10],x[11],*SRC.get(x[0],("National Career Service","https://www.ncs.gov.in")),"R1") for x in C]
+for k,(sv,_) in SUBJ.items():
+    for t in filter(None,sv.split("|")): assert t in SUBJECT_VOCAB,(k,t)
+assert set(SUBJ)=={r[0] for r in _rows}
+# Rule: wider 12th-group eligibility first, then more course routes (course_ids), then career_id only to make the draft numbers distinct.
+_order=sorted(_rows,key=lambda r:(-_breadth(r),-len(r[10].split("|")),r[0]))
+TIE={r[0]:i+1 for i,r in enumerate(_order)}
 w("careers",["career_id","title","main_area","second_area","eligible_12th_groups","what_the_work_is","a_day_in_the_job","typical_start","years_until_earning","nco_code","course_ids","exam_ids","skill_ids","source_name","source_url","release"],
-  [(x[0],x[1],x[2],x[3],grp(x[4]),x[5],x[6],x[7],x[8],"to_lookup",x[9],x[10],x[11],*SRC.get(x[0],("National Career Service","https://www.ncs.gov.in")),"R1") for x in C])
+  _rows,["subjects_used","tie_priority"],lambda r:(SUBJ[r[0]][0],TIE[r[0]]))
+with open(os.path.join(out,"careers_subjects_basis.csv"),"w",newline="",encoding="utf-8") as f:
+    cw=csv.writer(f); cw.writerow(["career_id","subjects_used","basis"]+REV)
+    for r in _rows: cw.writerow([r[0],SUBJ[r[0]][0],SUBJ[r[0]][1]]+rev())
 steps=[]
 for x in C:
     cid,title,_,_,_,_,_,start,_,courses,exams,skills,focus,during,first,growth = x
