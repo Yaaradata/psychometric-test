@@ -12,3 +12,6 @@ Copies of the private claude.ai documents the brief refers to, so agents can rea
 | career_test_schema.sql | PostgreSQL 16 schema + sample seed rows for the prototype |
 | demo-brief.md | Demo brief (19 Dec): draft 3 / Demo A and Demo B plan, must-do changes, personas, checklist |
 | prototype/05_prototype_vazhi.html | Earlier prototype (05), from the claude.ai page "Vazhi career pathway guide": pathway rules and careers to move into draft 3 |
+| draft4-design-brief.md | Draft 4 (19 Dec): responsive website in the YaaraLabs design system; presentation only, engine unchanged |
+| data/interest_items.csv | Approved quiz wording: 20 activities + 10 strengths |
+| data/tie_breakers.csv | Approved tie-breaker statements, one per interest area |
