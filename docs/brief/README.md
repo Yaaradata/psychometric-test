@@ -11,3 +11,4 @@ Copies of the private claude.ai documents the brief refers to, so agents can rea
 | prototype/canvas.json | Canvas layout index for the prototype |
 | career_test_schema.sql | PostgreSQL 16 schema + sample seed rows for the prototype |
 | demo-brief.md | Demo brief (19 Dec): draft 3 / Demo A and Demo B plan, must-do changes, personas, checklist |
+| prototype/05_prototype_vazhi.html | Earlier prototype (05), from the claude.ai page "Vazhi career pathway guide": pathway rules and careers to move into draft 3 |
