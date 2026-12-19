@@ -11,7 +11,7 @@ console.log('== 1. Personas: run twice, same report');
 const R={};
 for(const k of Object.keys(PERSONAS)){const a=personaRun(k),b=personaRun(k);R[k]=a.report;line(a.report.hash===b.report.hash&&text(a.report)===text(b.report),k+' twice -> identical (fingerprint '+a.report.hash+')')}
 
-{const BASE={divya:'65028e2a',arjun:'f2b4887a',meena:'5ce3cb57',karthik:'4fffe8b3',sneha:'4bde44f9'};for(const k of Object.keys(BASE))line(R[k].hash===BASE[k],k+' fingerprint '+R[k].hash+' equals the draft 3 baseline '+BASE[k]+' (changes only if the data or the rules change)')}
+{const BASE={divya:'65028e2a',arjun:'f2b4887a',meena:'5ce3cb57',karthik:'4fffe8b3',sneha:'4bde44f9'};console.log('INFO fingerprints against the part B baseline (changed by the tie rule of 19 Dec, see regress.js for what changed): '+Object.keys(BASE).map(k=>k+' '+BASE[k]+' -> '+R[k].hash+(BASE[k]===R[k].hash?' (same)':' (changed)')).join('; '))}
 console.log('\n== 2. Changing one answer changes the report');
 const CH={divya:{ans:{C2:'Commerce'}},arjun:{ans:{C2:'Arts'}},meena:{ans:{C3:'I want to be a lawyer'}},karthik:{ans:{C2:'Commerce'}},sneha:{ans:{C5:'2'}}};
 for(const k of Object.keys(PERSONAS)){const x=personaRun(k,CH[k]).report;const same=x.hash===R[k].hash;
@@ -74,9 +74,43 @@ console.log('\n== 4b. Wording across all careers (a/an, capitals, acronyms)');
  line(bad.length===0,n+' rendered texts for '+Object.keys(KB.careers).length+' careers x 2 stages: '+bad.length+' wording problems'+(bad.length?'\n   '+bad.slice(0,8).join('\n   '):''));
  const d=Engine.textFor('CA_DOCTOR',1).join(' ');line(/a doctor \(MBBS\)/.test(d),'Doctor next step reads "a doctor (MBBS)"')}
 
+console.log('\n== 4c. Tie rule (19 Dec 2026): steps, order, and no dependence on career IDs');
+{const E=Engine,mk=(id,c,cf=[])=>({id,c:Object.assign({ex:[],y:3,su:[],tp:50,t:id},c),cf,rs:100});
+ const P=(o={})=>Object.assign({earn:'In a few years is fine',liked:[],hard:[]},o);
+ const first=(a,b,p,mc)=>{const d=E.tieDetail(a,b,p,mc);return[d.step,d.v<0?'a':'b']};
+ const main={ex:['EX_NEET_UG']};
+ let r=first(mk('A',{ex:['EX_NEET_UG'],tp:1}),mk('B',{ex:[],tp:2}),P(),main);line(r[0]===1&&r[1]==='b','step 1 (alternatives only): the career with a different entrance exam from the main pathway comes first, even with a worse tie_priority');
+ r=first(mk('A',{ex:['EX_NEET_UG'],tp:1}),mk('B',{ex:[],tp:2}),P(),null);line(r[0]===4&&r[1]==='a','step 1 is skipped for the main career: the same pair is decided at step 4 (tie_priority)');
+ r=first(mk('A',{tp:1},['long_study']),mk('B',{tp:2},[]),P(),null);line(r[0]===2&&r[1]==='b','step 2: fewer conflicts first');
+ r=first(mk('A',{y:5,tp:1}),mk('B',{y:3,tp:2}),P({earn:'Yes, quickly'}),null);line(r[0]===2&&r[1]==='b','step 2: if earn soon is "Yes, quickly", the shorter route first');
+ r=first(mk('A',{y:5,tp:1}),mk('B',{y:3,tp:2}),P(),null);line(r[0]===4&&r[1]==='a','step 2: route length does not matter when the student did not say "Yes, quickly"');
+ r=first(mk('A',{y:null,tp:1}),mk('B',{y:9,tp:2}),P({earn:'Yes, quickly'}),null);line(r[0]===2&&r[1]==='b','step 2: a blank duration counts as longest');
+ r=first(mk('A',{su:['Biology'],tp:2}),mk('B',{su:['Maths'],tp:1}),P({liked:['Biology']}),null);line(r[0]===3&&r[1]==='a','step 3: more of the liked subjects used comes first');
+ r=first(mk('A',{su:['Physics'],tp:1}),mk('B',{su:['Biology'],tp:2}),P({hard:['Physics']}),null);line(r[0]===3&&r[1]==='b','step 3: then fewer of the hard subjects (subjects used)');
+ r=first(mk('A',{ex:['EX_NEET_UG'],tp:1}),mk('B',{ex:['EX_TNEA'],tp:2}),P({hard:['Physics']}),null);line(r[0]===3&&r[1]==='b','step 3: hard subjects also count the subjects the entrance exam tests (NEET tests Physics)');
+ r=first(mk('A',{su:['Maths'],ex:['EX_JEE_MAIN'],tp:1}),mk('B',{su:[],tp:2}),P({hard:['Maths']}),null);line(r[0]===3&&r[1]==='b','step 3: "Maths" matches "Mathematics" in an exam');
+ r=first(mk('A',{su:['Biology'],tp:1},['long_study']),mk('B',{su:['Biology','Chemistry'],tp:9},[]),P({liked:['Biology','Chemistry']}),null);line(r[0]===2,'order: step 2 decides before step 3, even when step 3 and step 4 would say the opposite');
+ r=first(mk('A',{su:['Biology'],tp:9}),mk('B',{su:[],tp:1}),P({liked:['Biology']}),null);line(r[0]===3&&r[1]==='a','order: step 3 decides before step 4');
+ r=first(mk('A',{tp:7}),mk('B',{tp:8}),P(),null);line(r[0]===4&&r[1]==='a','step 4: lower tie_priority first');
+ r=first(mk('ZZZ',{tp:1}),mk('AAA',{tp:2}),P(),null);line(r[1]==='a','the career ID never decides (ZZZ with tie_priority 1 beats AAA with 2)')}
+{const L2=require('./load.js');const vm=require('vm');
+ const run=(mod)=>{const h2=mod(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8')),a0=h2.indexOf('/*CONFIG:BEGIN*/'),b0=h2.indexOf('/*SAMPLES:END*/');
+   return vm.runInNewContext(h2.slice(a0,b0)+';(()=>{const strip=o=>JSON.parse(JSON.stringify(o,(k,v)=>k==="id"||k==="cid"||k==="hash"?undefined:v));const out={};for(const k of Object.keys(PERSONAS)){const r=personaRun(k);out[k]=strip({report:r.report,rank:r.trace.rank.map(x=>({title:x.title,rs:x.rs})),ties:r.trace.ties.map(x=>x.text),alt:r.trace.altTies.map(x=>x.text)})}return JSON.stringify(out)})()',{console})};
+ const base=run(x=>x);
+ // shuffle the order of the careers in the data
+ const shuffled=run(h2=>{const m=h2.match(/"careers":(\{[\s\S]*?\}\}),"aliases"/);const obj=JSON.parse(m[1]);const ent=Object.entries(obj);let s=12345;const rnd=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;for(let i=ent.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ent[i],ent[j]]=[ent[j],ent[i]]}return h2.replace(m[1],JSON.stringify(Object.fromEntries(ent)))});
+ line(shuffled===base,'shuffling the order of the careers in the data changes no result');
+ // rename every career ID so that the alphabetical order is reversed
+ const renamed=run(h2=>{const ids=[...new Set(h2.match(/\bCA_[A-Z0-9_]+\b/g))].sort();const map={};ids.forEach((id,i)=>map[id]='CA_'+String(9000-i).padStart(5,'0'));return h2.replace(/\bCA_[A-Z0-9_]+\b/g,m=>map[m])});
+ line(renamed===base,'renaming every career ID (alphabetical order reversed) changes no result')}
+{const {spawnSync}=require('child_process');const sf=path.join(__dirname,'saved_results.json'),before=fs.readFileSync(sf,'utf8');
+ const r=spawnSync(process.execPath,[path.join(__dirname,'regress.js')],{encoding:'utf8'});
+ line(fs.readFileSync(sf,'utf8')===before,'regression command never changes the saved results ('+(r.status===1?'it listed changes and stopped with exit code 1':'exit code '+r.status)+')');
+ const ac=spawnSync(process.execPath,[path.join(__dirname,'accept_results.js')],{encoding:'utf8'});line(ac.status===2&&fs.readFileSync(sf,'utf8')===before,'accepting new results needs a separate deliberate command and flag (refused without it)')}
+{const d=personaRun('divya').trace;line(d.ties.length+d.altTies.length>0&&[...d.ties,...d.altTies].every(x=>/scored the same/.test(x.text)&&!/CA_[A-Z]/.test(x.text)),'panel: each tie is explained in plain words, naming the step that decided it ('+[...d.ties,...d.altTies].map(x=>'step '+x.step).join(', ')+')')}
 console.log('\n== 5. Results against the demo brief (targets, not invariants)');
 const isItiOrDiploma=id=>{const c=KB.careers[id];return c.ex.some(e=>['EX_ITI_ADM','EX_POLY_ADM'].includes(e))||/\(diploma\)/i.test(c.t)};
-const T={divya:r=>[r.main.id==='CA_DOCTOR','main is Doctor'],divya2:r=>[r.idea&&r.idea.fit==='Partial fit','idea check is Partial fit'],divya3:r=>[['CA_PHYSIO','CA_COUNSELLOR'].every(x=>r.alts.some(a=>a.id===x)),'other options are physiotherapist and psychologist/counsellor (got '+r.alts.map(a=>a.title).join(' + ')+')'],
+const T={divya:r=>[r.main.id==='CA_DOCTOR','main is Doctor'],divya2:r=>[r.idea&&r.idea.fit==='Partial fit','idea check is Partial fit'],divya3:r=>[(r.alts.some(a=>a.id==='CA_NURSE')||r.alts.some(a=>a.id==='CA_PHYSIO'))&&r.alts.some(a=>a.id==='CA_COUNSELLOR'),'other options are Nurse or Physiotherapist, plus Psychologist (Usha, 19 Dec) (got '+r.alts.map(a=>a.title).join(' + ')+')'],
  arjun:r=>[!r.idea,'no idea check'],arjun2:r=>[['CA_ACCOUNTS_EXEC','CA_CA'].includes(r.main.id),'an accounts route first: Accounts executive or Chartered accountant (got main '+r.main.title+'; Bank officer is the same interest area but is not an accounts route)'],arjun3:r=>[r.main.id==='CA_CA'||r.alts.some(a=>a.id==='CA_CA'),'CA is the main pathway or an option (got alts '+r.alts.map(a=>a.title).join(' + ')+')'],
  meena:r=>[['CA_VIDEO_EDITOR','CA_DIGITAL_MARKETER','CA_JOURNALIST'].includes(r.main.id),'YouTuber mapped to a real career (main '+r.main.title+')'],
  karthik:r=>[isItiOrDiploma(r.main.id),'main is an ITI or diploma career (got '+r.main.title+')'],

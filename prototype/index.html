@@ -690,7 +690,7 @@ const titleVariants=c=>{const t=c.t.toLowerCase(),out=new Set();out.add(norm(t.r
 function matchIdea(text){const n=norm(text);if(!n)return{ids:[],kind:'none',via:''};
   let best=null;for(const a of aliasRows())if(has(n,a.t)&&(!best||a.t.length>best.t.length))best=a;
   const hits=[];for(const[id,c]of Object.entries(KB.careers))for(const v of titleVariants(c))if(has(n,v)){hits.push({id,l:v.length});break}
-  if(hits.length&&(!best||Math.max(...hits.map(h=>h.l))>=best.t.length)){hits.sort((a,b)=>b.l-a.l||(a.id<b.id?-1:1));return{ids:hits.map(h=>h.id),kind:'career',via:'title'}}
+  if(hits.length&&(!best||Math.max(...hits.map(h=>h.l))>=best.t.length)){hits.sort((a,b)=>b.l-a.l||(KB.careers[a.id].t<KB.careers[b.id].t?-1:KB.careers[a.id].t>KB.careers[b.id].t?1:0));return{ids:hits.map(h=>h.id),kind:'career',via:'title'}}
   if(best)return{ids:best.ids,kind:best.ids.length?'alias':'none',via:best.src+':'+best.t};
   return{ids:[],kind:'none',via:''}}
 function ideaText(t){return String(t).replace(/^.*?\b(want to (?:be|become)|wanna be|become|dream of being|aim to be|to be)\s+(a |an |the )?/i,'').replace(/[.!]+$/,'').trim()||t}
@@ -776,11 +776,40 @@ function ideaFit(cid,p,sc){const c=KB.careers[cid],A=sc[c.m],concerns=[],why=[];
   const hc=p.marks==='Below 60'&&c.ex.some(e=>HIGH_COMP.includes(e));
   let fit=!ok?'low':(A>=67&&concerns.length===0)?'strong':(A<40||concerns.length>=3)?'low':'partial';
   return{fit,A,area:c.m,concerns,eligible:ok,hardHit,rcNo,highComp:hc,years:c.y}}
+/* ---- tie rule (Usha's decision, 19 Dec 2026; replaces "career_id ascending"). The rank score itself is unchanged.
+   When rank scores are equal, compare in this order and stop at the first difference:
+   1 (alternatives only) the career that does not need the same entrance exam as the main pathway comes first;
+   2 fewer conflicts with the student's study years and earn-soon answer; if earn soon is "Yes, quickly", the shorter route first (a blank length counts as longest);
+   3 more of the student's liked subjects used, then fewer of their hard subjects tested;
+   4 lower tie_priority (a unique number set by our team). Never the career ID. No AI. ---- */
+const nsub=x=>{const n=norm(x);return/^maths?$/.test(n)?'mathematics':n};
+function tieFacts(c,p){const su=c.su.map(nsub),ex=norm(c.ex.map(e=>KB.exams[e]?KB.exams[e].subj:'').join(' '));
+  const liked=p.liked.filter(x=>su.includes(nsub(x))).length;
+  const hard=p.hard.filter(x=>{const k=nsub(x);return su.includes(k)||has(ex,k)||(k==='mathematics'&&(has(ex,'maths')||has(ex,'math')))}).length;
+  return{liked,hard}}
+function tieDetail(a,b,p,mainC){ // v < 0: a first. step = which rule step decided (0 = no difference)
+  if(mainC){const sa=a.c.ex.some(e=>mainC.ex.includes(e)),sb=b.c.ex.some(e=>mainC.ex.includes(e));if(sa!==sb)return{v:sa?1:-1,step:1,first:sa?b:a,second:sa?a:b}}
+  if(a.cf.length!==b.cf.length){const f=a.cf.length<b.cf.length;return{v:f?-1:1,step:2,sub:'conflicts',first:f?a:b,second:f?b:a}}
+  if(p.earn==='Yes, quickly'){const ya=a.c.y==null?Infinity:a.c.y,yb=b.c.y==null?Infinity:b.c.y;if(ya!==yb){const f=ya<yb;return{v:f?-1:1,step:2,sub:'duration',first:f?a:b,second:f?b:a}}}
+  const fa=tieFacts(a.c,p),fb=tieFacts(b.c,p);
+  if(fa.liked!==fb.liked){const f=fa.liked>fb.liked;return{v:f?-1:1,step:3,sub:'liked',first:f?a:b,second:f?b:a,x:f?fa:fb,y:f?fb:fa}}
+  if(fa.hard!==fb.hard){const f=fa.hard<fb.hard;return{v:f?-1:1,step:3,sub:'hard',first:f?a:b,second:f?b:a,x:f?fa:fb,y:f?fb:fa}}
+  if(a.c.tp!==b.c.tp){const f=a.c.tp<b.c.tp;return{v:f?-1:1,step:4,first:f?a:b,second:f?b:a}}
+  return{v:0,step:0}}
+const tieCmp=(a,b,p,mainC)=>tieDetail(a,b,p,mainC).v;
+function tieWhy(d){const A=d.first.c.t,B=d.second.c.t,yr=x=>x.c.y==null?'length not known, counted as longest':'about '+x.c.y+(x.c.y===1?' year':' years');
+  if(d.step===1)return A+' and '+B+' scored the same. '+A+' does not need the same entrance exam as the main pathway, and '+B+' does, so '+A+' came first.';
+  if(d.step===2&&d.sub==='conflicts')return A+' and '+B+' scored the same. '+A+' clashes less with your study years and earning answers ('+d.first.cf.length+' against '+d.second.cf.length+'), so it came first.';
+  if(d.step===2)return A+' and '+B+' scored the same. You need to earn quickly, so the shorter route came first: '+A+' ('+yr(d.first)+') before '+B+' ('+yr(d.second)+').';
+  if(d.step===3&&d.sub==='liked')return A+' and '+B+' scored the same. '+A+' uses more of the subjects you like ('+d.x.liked+' against '+d.y.liked+'), so it came first.';
+  if(d.step===3)return A+' and '+B+' scored the same. '+A+' tests fewer of the subjects you find hard ('+d.x.hard+' against '+d.y.hard+'), so it came first.';
+  return A+' and '+B+' scored the same and matched on every earlier step. The lower tie_priority set by our team decided: '+A+' ('+d.first.c.tp+') before '+B+' ('+d.second.c.tp+').'}
+function tieNotes(list,p,mainC,upto=8){const out=[];for(let i=0;i<Math.min(list.length,upto)-1;i++){if(list[i].rs!==list[i+1].rs)continue;const d=tieDetail(list[i],list[i+1],p,mainC);if(d.step)out.push({step:d.step,text:tieWhy(d)})}return out}
 function rankCareers(p,sc,st){const out=[];
   for(const[id,c]of Object.entries(KB.careers)){if(!eligible(c,p.group))continue;
     const cf=conflicts(c,p),adj=st[c.m]==='Strong'?5:st[c.m]==='Not yet'?-5:0,rs=sc[c.m]+0.5*(c.s?sc[c.s]:0)-10*cf.length+adj;
     out.push({id,c,rs,cf,adj})}
-  return out.sort((a,b)=>b.rs-a.rs||(a.id<b.id?-1:1))}
+  return out.sort((a,b)=>b.rs-a.rs||tieCmp(a,b,p,null))}
 function pickMain(p,sc,rank){let r={main:null,rule:'',idea:null};
   const top=rank[0];
   if(p.idea&&p.idea.ids&&p.idea.ids.length){const cid=p.idea.pick&&p.idea.ids.includes(p.idea.pick)?p.idea.pick:p.idea.ids[0];
@@ -790,10 +819,10 @@ function pickMain(p,sc,rank){let r={main:null,rule:'',idea:null};
     else{r.main=top.id;r.rule='Fit is low and your sureness is '+(p.conf==null?'not known':p.conf+' of 5')+', so the best-ranked career is the main pathway and your idea stays in part 3.'}}
   else{r.main=top.id;r.rule=p.idea&&p.idea.text?'Your idea is not in our list yet, so the best-ranked career is the main pathway.':'No career idea, so the best-ranked career is the main pathway.'}
   return r}
-function pickAlts(main,rank,wide){const mm=KB.careers[main].m,rest=rank.filter(x=>x.id!==main);let a1,a2;
+function pickAlts(main,rank,wide,p){const mm=KB.careers[main].m,mc=KB.careers[main],rest=rank.filter(x=>x.id!==main).sort((x,y)=>y.rs-x.rs||tieCmp(x,y,p,mc));let a1,a2;
   if(wide){a1=rest.find(x=>x.c.m!==mm)||rest[0];a2=rest.find(x=>x.c.m!==mm&&x.c.m!==a1.c.m&&x!==a1)||rest.find(x=>x!==a1)}
   else{a1=rest[0];a2=a1.c.m!==mm?rest[1]:rest.find(x=>x.c.m!==mm)||rest[1]}
-  return[a1,a2]}
+  return[a1,a2,rest]}
 
 /* ---- the report ---- */
 const stepsFor=(cid,stage)=>(KB.steps[cid]||[]).filter(s=>!(stage===2&&s.ty==='12th'));
@@ -824,7 +853,7 @@ function ideaPart(p,sc,pm,rank){
 function run(p){
   const{sc,never,strengths}=scoresOf(p.quiz),order=areaOrder(sc,p.tb);const wide=p.tb.length===3;
   const top=topAreas(sc,order),worth=worthOf(never,top);
-  const rank=rankCareers(p,sc,strengths),pm=pickMain(p,sc,rank),alts=pickAlts(pm.main,rank,wide);
+  const rank=rankCareers(p,sc,strengths),pm=pickMain(p,sc,rank),alts3=pickAlts(pm.main,rank,wide,p),alts=[alts3[0],alts3[1]],restSorted=alts3[2];
   const mc=KB.careers[pm.main],stage=p.stage;
   const st=stepsFor(pm.main,stage).map(renderStep);
   const ip=ideaPart(p,sc,pm,rank);
@@ -843,6 +872,7 @@ function run(p){
   const trace={answers:{stage,group:p.groupLabel,marks:p.marks,liked:p.liked,hard:p.hard,idea:p.idea&&p.idea.text,source:p.source,conf:p.conf,worries:p.worries,exams:p.exams,years:p.years,earn:p.earn},
     scores:sc,never,strengths,order,wide,top,worth,idea:pm.idea,rule:pm.rule,
     rank:rank.slice(0,8).map(x=>({id:x.id,title:x.c.t,area:x.c.m,second:x.c.s,rs:x.rs,conflicts:x.cf,adj:x.adj})),
+    ties:pm.main===rank[0].id?tieNotes(rank,p,null,2):[],altTies:tieNotes(restSorted,p,KB.careers[pm.main],Math.max(restSorted.indexOf(alts[0]),restSorted.indexOf(alts[1]))+2),
     altRule:'Alternative 1 is the next-best ranked career. Alternative 2 is the best-ranked career from a different area than the main pathway.',
     facts:[pm.main,...alts.map(x=>x.id)].map(id=>({id,status:KB.careers[id].st,approval:KB.careers[id].ap,opened:KB.careers[id].op}))};
   rep.hash=hash(JSON.stringify(rep));return{report:rep,trace,main:pm.main}}
@@ -853,7 +883,7 @@ function rcSet(p){ // reality check: idea career set, else the top-ranked career
 const words=r=>{const t=[];const w=s=>t.push(String(s));r.about.forEach(w);r.top.forEach(x=>w(x.name));if(r.worth.length)w('Worth exploring '+r.worth.join(' and '));if(r.idea)r.idea.lines.concat(r.idea.fit).forEach(w);
   w(r.main.title);r.main.steps.forEach(s=>w(s.title+' '+s.text));if(r.main.note)w(r.main.note);r.alts.forEach(a=>{w(a.title);a.steps.forEach(s=>w(s.title+' '+s.text));if(a.note)w(a.note)});r.next.forEach(w);r.worries.forEach(w);r.talk.forEach(w);return t.join(' ').split(/\s+/).filter(Boolean).length};
 const textFor=(cid,stage)=>[...stepsFor(cid,stage).map(x=>{const r=renderStep(x);return r.title+': '+r.text}),...shortSteps(cid,stage).map(x=>x.text),...nextActions(cid,stage)];
-return{kbProblems,KB_PROBLEMS,textFor,fixArticles,GT,GLAB,scoresOf,areaOrder,tbPlan,topAreas,worthOf,matchIdea,ideaText,distressLevel,distressKind,answerQuestion,inputFromAnswers,run,rcSet,words,hash,ideaFit,rankCareers,nm,clean,withExl,eligible,FIT}})();
+return{tieCmp,tieDetail,tieFacts,kbProblems,KB_PROBLEMS,textFor,fixArticles,GT,GLAB,scoresOf,areaOrder,tbPlan,topAreas,worthOf,matchIdea,ideaText,distressLevel,distressKind,answerQuestion,inputFromAnswers,run,rcSet,words,hash,ideaFit,rankCareers,nm,clean,withExl,eligible,FIT}})();
 /*ENGINE:END*/
 
 /* =====================================================================================
@@ -930,7 +960,8 @@ const chip=(label,cb,cls='')=>h('button',{type:'button',class:'opt '+cls,on:{cli
 const KBN=()=>Object.keys(KB.careers).length;
 function setSlots(){$('#lockupslot').innerHTML=SVG.lockup;$('#markslot').innerHTML=SVG.mark;$('#wordslot').innerHTML=SVG.wordmark;$('#wordslot').setAttribute('role','img');$('#wordslot').setAttribute('aria-label','YaaraLabs')}
 /* page scaffolding: kind = home | chat | card | narrow | report | admin */
-function scr({kind='card',label='',prog=null,back=null,code=false,toc=null}={}){
+let SCR=0;
+function scr({kind='card',label='',prog=null,back=null,code=false,toc=null}={}){SCR++;
   LAY.className='layout l-'+kind+(kind==='home'?'':' wrap');
   document.body.classList.toggle('rail-chat',kind==='chat');document.body.classList.toggle('rail-report',kind==='report');document.body.classList.toggle('l-chat-page',kind==='chat');
   const old=$('#toc');if(old)old.remove();
@@ -965,7 +996,7 @@ function renderWhy(mode,data){
     if(T.idea){const f=T.idea.fit;sec('3 Idea check',h('p',{},Engine.nm(T.idea.cid)+': '+Engine.FIT[f.fit]+'. Area score '+Math.round(f.A)+(f.concerns.length?'. Concerns: '+f.concerns.join(', '):'. No concerns')+(f.eligible?'':'. Group not eligible')),h('p',{class:'caption'},'Strong needs a score of 67 or more and no concerns. Low is below 40, 3 or more concerns, or not eligible. Otherwise partial.'))}
     else sec('3 Idea check',h('p',{},T.answers.idea?'Idea not in our list yet.':'No idea given, so there is no idea check.'));
     const rt=h('table',{class:'kv'});rt.append(h('tr',{},h('th',{},'Career'),h('th',{},'Rank score'),h('th',{},'Notes')));T.rank.slice(0,6).forEach(x=>rt.append(h('tr',{},h('td',{},x.title+(x.id===R.main.id?' (main)':R.alts.some(a=>a.id===x.id)?' (other)':'')),h('td',{},x.rs.toFixed(1)),h('td',{},(x.conflicts.length?x.conflicts.join(','):'')+(x.adj?' strength '+(x.adj>0?'+':'')+x.adj:'')))));
-    sec('4 Which career became main',h('p',{},T.rule),rt,h('p',{class:'caption'},'Rank score = main area score + half the second area score, minus 10 per conflict, plus or minus 5 for strength. Ties go to the lower career ID. '+T.altRule));
+    sec('4 Which career became main',h('p',{},T.rule),rt,(T.ties.length||T.altTies.length)?h('div',{class:'stack-s'},h('p',{},h('b',{},'When scores were equal')),...T.ties.map(t=>h('p',{class:'caption'},'Main pathway, step '+t.step+' of the tie rule: '+t.text)),...T.altTies.map(t=>h('p',{class:'caption'},'Other pathways, step '+t.step+' of the tie rule: '+t.text))):h('p',{class:'caption'},'No two careers had the same score near the top, so the tie rule was not needed.'),h('p',{class:'caption'},'Rank score = main area score + half the second area score, minus 10 per conflict, plus or minus 5 for strength. Equal scores are decided by the tie rule: (1) for other pathways, a different entrance exam from the main one; (2) fewer clashes with study years and earning, then a shorter route if you need to earn quickly; (3) more liked subjects, then fewer hard ones; (4) lower tie_priority. Never the career ID. '+T.altRule));
     sec('5 Facts used',h('p',{},T.facts.map(f=>f.id+': '+f.status+', approval '+f.approval+', source opened: '+f.opened).join(' · ')),h('p',{class:'caption'},'Report fingerprint '+R.hash+'. The same answers always give the same fingerprint.'))}
   sec('Fact status',h('p',{class:'note'},ap+' of '+kbn+' careers approved. All rows are drafts waiting for our team to open each source and check it.'))}
 
@@ -1164,7 +1195,7 @@ function rc(){
 function build(){
   scr({kind:'narrow',label:'Part 5 of 5 · Your report',prog:95});
   B.append(h('h1',{class:'headline'},'Making your pathway'),h('p',{class:'lead',style:'margin-top:var(--s2)'},'This usually takes less than half a minute. Your answers are saved.'),h('div',{class:'dots','aria-hidden':'true',style:'margin-top:var(--s3)'},h('i'),h('i'),h('i')));
-  setTimeout(()=>showReport(true),1500)}
+  const id=SCR;setTimeout(()=>{if(SCR===id)showReport(true)},1500)}
 
 /* ---------- report ---------- */
 function showReport(first){const p=curInput();const res=Engine.run(p);LAST={res,p};if(first){RUNS.length=0}RUNS.push(res.report.hash);renderReport(res.report,{trace:res.trace,res})}
@@ -1263,7 +1294,7 @@ function kb(){
   B.append(h('h1',{class:'headline'},'Approve queue'),h('p',{class:'note',style:'margin:var(--s2) 0'},'Real status from the wave-1 files: '+KBN()+' careers, 0 approved. Every row is a draft until a team member opens its source and checks the facts. One approval from our team is enough, and every approval is logged. The buttons here are a demo and save nothing.'),tabs,
    h('table',{class:'tbl',style:'margin-top:var(--s2)'},h('thead',{},h('tr',{},...['Career or row','Source','Status','Source opened','Actions'].map(t=>h('th',{},t)))),tbody));draw()}
 /* ---------- self-check: personas, run twice, change one answer, distress ---------- */
-const DEMO_EXPECT={divya:{idea:'Partial fit',main:'CA_DOCTOR',alts:['CA_PHYSIO','CA_COUNSELLOR']},arjun:{noIdea:true,mainIn:['CA_ACCOUNTS_EXEC','CA_CA']},meena:{mainIn:['CA_VIDEO_EDITOR','CA_DIGITAL_MARKETER','CA_JOURNALIST']},karthik:{noIdea:true,iti:true},sneha:{main:'CA_SOFTWARE_DEV',idea:'Low fit',alts:['CA_UX_DESIGNER']}};
+const DEMO_EXPECT={divya:{idea:'Partial fit',main:'CA_DOCTOR',altsAny:[['CA_NURSE','CA_PHYSIO'],['CA_COUNSELLOR']]},arjun:{noIdea:true,mainIn:['CA_ACCOUNTS_EXEC','CA_CA']},meena:{mainIn:['CA_VIDEO_EDITOR','CA_DIGITAL_MARKETER','CA_JOURNALIST']},karthik:{noIdea:true,iti:true},sneha:{main:'CA_SOFTWARE_DEV',idea:'Low fit',alts:['CA_UX_DESIGNER']}};
 function selfCheck(){
   const out=[];
   for(const k of Object.keys(PERSONAS)){const a=personaRun(k),b=personaRun(k),R=a.report,e=DEMO_EXPECT[k];
@@ -1271,7 +1302,7 @@ function selfCheck(){
     if(e.main&&R.main.id!==e.main)issues.push('main '+R.main.id+' not '+e.main);if(e.mainIn&&!e.mainIn.includes(R.main.id))issues.push('main '+R.main.id+' not in '+e.mainIn.join('/'));if(e.iti){const c=KB.careers[R.main.id];if(!(c.ex.some(x=>['EX_ITI_ADM','EX_POLY_ADM'].includes(x))||/\(diploma\)/i.test(c.t)))issues.push('main '+R.main.id+' is not an ITI or diploma career')}
     if(e.mainArea&&R.main.area!==e.mainArea)issues.push('main area '+R.main.area+' not '+e.mainArea);
     if(e.idea&&(!R.idea||R.idea.fit!==e.idea))issues.push('idea check '+(R.idea?R.idea.fit:'none')+' not '+e.idea);if(e.noIdea&&R.idea)issues.push('idea part shown with no idea');
-    (e.alts||[]).forEach(x=>{if(!R.alts.some(y=>y.id===x))issues.push('alt '+x+' missing')});
+    (e.alts||[]).forEach(x=>{if(!R.alts.some(y=>y.id===x))issues.push('alt '+x+' missing')});(e.altsAny||[]).forEach(g=>{if(!g.some(x=>R.alts.some(y=>y.id===x)))issues.push('alt '+g.join(' or ')+' missing')});
     if(!R.alts.some(x=>x.area!==R.main.area))issues.push('no alt from another area');
     const w=Engine.words(R);if(w>450)issues.push(w+' words');
     out.push((issues.length?'MISS ':'OK   ')+k+': main '+R.main.title+', alts '+R.alts.map(x=>x.title).join(' + ')+(R.idea?', idea '+R.idea.fit:', no idea')+', '+w+' words'+(issues.length?'  <- '+issues.join('; '):''))}

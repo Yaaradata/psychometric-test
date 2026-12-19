@@ -11,9 +11,11 @@ Demo mode is on by default (reviewer menu, notes, simulate buttons hidden; the "
 | Quiz and tie-breaker wording, word for word | `QUIZ_CONTENT` block, generated: `python3 -I prototype/tools/build_quiz.py` from `data/interest_items.csv` and `data/tie_breakers.csv` |
 | Logo, signal motif, signal line end (unchanged SVG files) | `ASSETS` block, generated: `python3 -I prototype/tools/build_assets.py` from `assets/` |
 | Worry lines, "talk it over" library, nicknames (drafts for team approval) | `CONTENT` block |
-| Pathway rules (tech spec 6.3 to 6.6) | `ENGINE` block |
+| Pathway rules (tech spec 6.3 to 6.6) and the tie rule of 19 Dec 2026 | `ENGINE` block |
 | Made-up students | `PERSONAS` block |
 | Screens (presentation only) | `BLOCK 7` |
+
+Persona regression: `node prototype/tests/regress.js` runs all personas and the two Release 2 samples on the current rules and data, compares them with `tests/saved_results.json`, and lists every change as persona, field, before, after. It never saves anything. Saving new results is a separate, deliberate step: `node prototype/tests/accept_results.js --i-have-reviewed-the-changes --note "who reviewed and why"`.
 
 Tests (in `tests/`):
 - `node prototype/tests/run_tests.js`: rules, personas, fingerprints, distress sentences, wording, quiz text. No packages.
