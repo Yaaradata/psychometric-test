@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS rating;
+DROP TABLE IF EXISTS report;
+DROP TABLE IF EXISTS pathway_result;
+DROP TABLE IF EXISTS interest_score;
+DROP TABLE IF EXISTS quiz_response;
+DROP TABLE IF EXISTS profile;
+DROP TABLE IF EXISTS confirmation_round;
+DROP TABLE IF EXISTS slot_state;
+DROP TABLE IF EXISTS turn;
+DROP TABLE IF EXISTS session_event;
+DROP TABLE IF EXISTS session;
+DROP FUNCTION IF EXISTS session_touch();
