@@ -37,6 +37,10 @@ line(NEW.every(id=>KB.careers[id])&&Object.keys(KB.careers).length===59,'KB: 59 
 line(NEW.every(id=>KB.careers[id].st==='draft'&&KB.careers[id].ap==='pending'),'KB: the 9 new rows are drafts, approval pending');
 line(KB.careers.CA_CA.y===4.5&&KB.careers.CA_COMPANY_SEC.y===5,'KB: CA is 4.5 years and Company secretary 5 years (no longer unknown)');
 {const v=personaRun('karthik',{ans:{C2:'Vocational'}}).trace.rank.map(x=>x.id);line(NEW.some(id=>v.includes(id)),'ITI/diploma careers are eligible and ranked for a Vocational student');const c=personaRun('karthik',{ans:{C2:'Commerce'}}).trace.rank.map(x=>x.id);line(!['CA_DIPLOMA_MECH','CA_DIPLOMA_CIVIL','CA_DIPLOMA_ELEC'].some(id=>c.includes(id))&&NEW.slice(0,6).some(id=>c.includes(id)),'diploma careers are not offered to a Commerce student; ITI careers (open to all) are');}
+{const csv=fs.readFileSync(path.join(__dirname,'..','data','interest_items.csv'),'utf8').trim().split('\n').slice(1).map(l=>{const m=l.match(/^([^,]+),([^,]+),([^,]+),(\d+),"(.*)","(.*)"$/);return{id:m[1],kind:m[2],a:m[3],n:+m[4],q:m[5],opts:m[6].split('|')}}).sort((x,y)=>x.n-y.n);
+ line(csv.length===30&&csv.every((r,i)=>QITEMS[i].id===r.id&&QITEMS[i].q===r.q&&QITEMS[i].a===r.a&&JSON.stringify(QITEMS[i].opts)===JSON.stringify(r.opts)),'Quiz: all 30 ids, texts, order and options equal interest_items.csv word for word');
+ const tb=fs.readFileSync(path.join(__dirname,'..','data','tie_breakers.csv'),'utf8').trim().split('\n').slice(1).map(l=>l.match(/^([A-Z]+),"(.*)","(.*)"$/));
+ const{TBX}=L;line(tb.length===10&&tb.every(m=>TBX[m[1]]===m[3]),'Tie-breakers: all 10 statements equal tie_breakers.csv word for word')}
 line(QITEMS.length===30&&QITEMS.filter(i=>i.t==='act').length===20,'Quiz: 20 activities + 10 strengths');
 const sc=Engine.scoresOf(L.quizVec({HLT:'L',PPL:'H'},{})).sc;line(Object.values(sc).every(v=>[0,25,50,75,100].includes(v)),'Quiz: scores can only be 0, 25, 50, 75 or 100');
 
