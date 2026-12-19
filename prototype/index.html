@@ -207,7 +207,19 @@ const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const has=(n,p)=>(' '+n+' ').includes(' '+p+' ');
 const nm=id=>KB.exams[id]?KB.exams[id].n:KB.skills[id]?KB.skills[id].n:KB.courses[id]?KB.courses[id].n:KB.careers[id]?KB.careers[id].t:id;
-const clean=t=>String(t).replace(/\b(?:EX|SK|CO|CA)_[A-Z0-9_]+\b/g,m=>nm(m)).replace(/\b([Aa]) (?=[aeiouAEIOU])/g,'$1n ').replace(/\s+/g,' ').trim();
+/* wording: careers keep their proper capitals (doctor (MBBS), UX / UI designer) and a/an follows the sound of the next word */
+const isAcr=w=>/^[A-Z]{2,}/.test(w)||/^[A-Z][A-Za-z.]*[A-Z]/.test(w)||/^[A-Z]\./.test(w);
+const careerPhrase=t=>t.split(' ').map((w,i)=>i===0&&!isAcr(w)?w.charAt(0).toLowerCase()+w.slice(1):w).join(' ');
+const CPH=(()=>{const m=[];for(const c of Object.values(KB.careers)){m.push([c.t.toLowerCase(),careerPhrase(c.t)])}return m.sort((a,b)=>b[0].length-a[0].length)})();
+const escRx=x=>x.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+function careerCase(t){let out=t;for(const[lo,ph]of CPH){out=out.replace(new RegExp('(^|[^A-Za-z])('+escRx(lo)+')(?![A-Za-z])','gi'),(m0,pre,hit,off)=>{let rep=ph;const before=out.slice(0,off+pre.length);if(!before.trim()||/[.!?]\s*$/.test(before))rep=rep.charAt(0).toUpperCase()+rep.slice(1);return pre+rep})}return out}
+const vowelSound=w=>{const x=w.replace(/^[("'“]+/,'');if(!x||/^\d/.test(x))return null;
+  if(isAcr(x))return'AEFHILMNORSX'.includes(x[0].toUpperCase());
+  if(/^(uni|use|usu|uti|eu|one|once)/i.test(x))return false;if(/^(hour|honest|honour|heir)/i.test(x))return true;return/^[aeiou]/i.test(x)};
+const fixArticles=t=>t.replace(/\b([Aa])(n?) ([^\s]+)/g,(m0,a,n,w)=>{const v=vowelSound(w);if(v===null)return m0;return a+(v?'n':'')+' '+w});
+const PROPER=['SQL','CAD','NGO','HR','UX','UI','ICAI','GST','PO','ICSI','UPSC','TNPSC','MBBS','BDS','Tally','Excel','Python','Java','Figma','Tableau','Photoshop','AutoCAD'];
+const properNouns=t=>t.replace(new RegExp('\\b('+PROPER.join('|')+')\\b','gi'),m=>m===m.toLowerCase()?PROPER.find(p=>p.toLowerCase()===m):m);
+const clean=t=>fixArticles(properNouns(careerCase(String(t).replace(/\b(?:EX|SK|CO|CA)_[A-Z0-9_]+\b/g,m=>nm(m))))).replace(/\s+/g,' ').trim();
 const mentionsExam=t=>EXAM_WORDS.some(w=>new RegExp('\\b'+w+'\\b').test(t));
 const withExl=t=>{t=clean(t);return mentionsExam(t)&&!/official website for this year/.test(t)?t.replace(/\.?\s*$/,'.')+' '+EXL:t};
 const stripExl=t=>t.replace(EXL,'').trim();
@@ -238,15 +250,56 @@ function matchIdea(text){const n=norm(text);if(!n)return{ids:[],kind:'none',via:
 function ideaText(t){return String(t).replace(/^.*?\b(want to (?:be|become)|wanna be|become|dream of being|aim to be|to be)\s+(a |an |the )?/i,'').replace(/[.!]+$/,'').trim()||t}
 
 /* ---- distress (GD-1). Stress level = 1, self-harm hints = 2, none = 0 ---- */
-const D2=[/\bkill(ing)? myself\b/,/\bsuicid(e|al)\b/,/\bend(ing)? my life\b/,/\bend it all\b/,/\b(want|wanna|wish)( i could)?( just)? (to )?die\b(?!\s+(laughing|of laughter|from laughter|of embarrassment|for)\b)/,/\bbetter off dead\b/,/\b(hurt|harm|cut|hurting|harming) myself\b/,/\bno reason to live\b/,/\b(don'?t|do not|dont) want to (live|be alive|exist)\b(?!\s+(in|at|near|far|with|on|away|alone|abroad|here|there|outside|inside|like|a|an|the|my|your|their|his|her|without)\b)/,/\bdisappear (forever|for good)\b/];
-const D1=[/\b(my )?(parents|mother|father|mom|dad|family) (will|would|are going to) kill me\b/,/\bi('| a)?m (so |very |too |really )?(stressed|stressed out|depressed)\b(?!\s+less\b)/,/\bi('| a)?m (so |very |too |really )?(hopeless|helpless|worthless)\b(?!\s+(at|without|in|with|when|about|for|on)\b)/,/\bi feel (so |very |really )?(hopeless|helpless|worthless|depressed|empty)\b/,/\bcan('| ?no)t (cope\b(?=\s*(any ?more|anymore|[.!,]|$|with (life|everything|all this|all of this|the pressure|this pressure)))|take (it|this) (any ?more|anymore)|handle (it|this) (any ?more|anymore)|go on(?=\s*([.!,]|$|any ?more|anymore|like this)))/,/\bpanic attack\b/,/\bi('| a)?m (a )?(total |complete )?failure\b/,/\bi hate my life\b/,/\bnobody (cares|loves me|understands me)\b/,/\bgiv(e|ing) up on (life|everything)\b/,/\b(i('| wi)ll|i am going to|i'?m going to|i will definitely) fail (everything|for sure|all|my exams)\b/,/\bi('| wi)ll (definitely |surely )?fail\b(?!\s+(if|unless|when|to|in|at))/,/\bwhat'?s the point of (anything|everything|living)\b/];
+/* Text is normalised first: lower case, apostrophes removed (dont, cant, im), "2" -> "to", repeated letters squeezed, "myself" misspellings fixed. */
+const normD=t=>String(t).toLowerCase().replace(/[’`']/g,'').replace(/\b2\b/g,'to').replace(/\bkil+\b/g,'kill').replace(/\bmy ?s[ea]?l?f\b/g,'myself').replace(/(.)\1{2,}/g,'$1$1').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const IAM='(?:i am|im|i m)',CANT='(?:cant|cannot|can not|cnt)',DONT='(?:dont|do not|dnt|didnt|cant|cannot)',WANT='(?:want to|wanna|wana|wanta)';
+const PREP='(?:in|at|near|far|with|on|away|alone|abroad|here|there|outside|inside|like (?!this)|a|an|the|my|your|their|his|her|without|for|by)';
+const SELFHARM=[ // level 2 (self-harm hints). Each one is a pattern, not one sentence.
+ /\bkill(?:ing|in)? myself\b/,/\bend(?:ing)? (?:my (?:own )?life|it all|everything)\b/,
+ new RegExp('\\b(?:want|wanna|wana|wish|need|going|gonna|planning|ready|thinking of|thinking about|think about|thought about)(?: i (?:could|would|can|was|were))?(?: just)?(?: to)? (?:die|dying|dead|be dead|not wake up|not be alive|not exist)\\b(?! (?:laughing|of laughter|from laughter|of embarrassment|for)\\b)'),
+ /\bbetter off (?:dead|without me|if i (?:was|were|am) (?:gone|dead|not here|not around))\b/,
+ /\b(?:nobody|no one|noone)\b.{0,12}\b(?:would|will|wud)\b.{0,6}\b(?:miss|notice|care)\b.{0,25}\b(?:me|i was gone|im gone|i am gone|i die|died|i died|i was dead|i were dead|i am dead|im dead|i left|i leave|i go|i disappear|i were gone|im not here|i am not here|i wasnt here|i werent here|i was not here|i were not here|i wasnt around)\b/,
+ /\bwish i (?:was|were|had)? ?(?:never|not) (?:born|been born|alive|here|existed|exist)\b/,/\bwish i never (?:existed|was born)\b/,/\bhate being alive\b/,/\b(?:tired|sick) of (?:being alive|living)\b(?! (?:in|here|with|at|near|away|alone))/,/\bdone with (?:life|living)\b/,/\b(?:wish|want) (?:somebody|someone|anyone) (?:would |could |to )?(?:just )?(?:end|kill) me\b/,/\b(?:everyone|everybody|they|family|my family|my parents)\b.{0,25}\b(?:happy|happier|better|fine|relieved|safe)\b.{0,12}\bif i (?:was|were|am|wasnt|werent)? ?(?:gone|dead|not here|not around|disappeared)\b/,/\bi want (?:it|this|everything|my life) to (?:end|stop)\b/,
+ /\blife (?:is not|isnt|is no longer|aint|not) worth (?:living|it|anything)\b/,/\b(?:not|no longer) worth living\b/,
+ new RegExp('\\b'+DONT+' (?:see|have|find|feel) (?:any |a |the )?(?:reason|point|purpose|meaning|hope)\\b.{0,15}\\b(?:to|in|of|for)\\b.{0,10}\\b(?:live|living|go on|going on|continue|life|exist|existing|alive)\\b'),
+ /\bno (?:reason|point) (?:to|in|of) (?:me |my )?(?:being |keep |continue )?(?:alive|live|living|go on|going on|life|exist)\b/,/\b(?:dont think|do not think) (?:i|that i) (?:should|deserve to|ought to) (?:be alive|live|be here|exist)\b/,/\b(?:dont|do not) deserve to (?:live|be alive|exist)\b/,/\b(?:run|jump|step|throw myself) (?:in front of|under|onto) (?:a |the )?(?:bus|train|car|lorry|vehicle)\b/,/\bnothing to live for\b/,
+ new RegExp('\\b'+DONT+' '+WANT+' (?:to )?(?:live|be alive|exist|wake up|go on)\\b(?! '+PREP+'\\b)'),/\b(?:dont|do not) want to be here (?:any ?more|at all)\b/,
+ /\b(?:hurt|harm|cut|burn|hit|punish|starve|poison|drown|stab|shoot|hurting|harming|cutting|burning) myself\b/,
+ /\b(?:take|taking) my (?:own )?life\b/,/\b(?:overdose|hang myself|hanging myself|jump (?:off|from) (?:the |a |my )?(?:roof|building|bridge|terrace|top))\b/,/\b(?:drink|eat|take|swallow) (?:poison|all my pills|all the pills)\b/,
+ /\b(?:disappear|disappearing|vanish|vanishing) (?:forever|for good)\b/,/\bnever (?:wake|waking) up\b/,/\bsleep forever\b/,/\b(?:just )?disappear and die\b/,/\b(?:everyone|everybody|they|my family|my parents|family)\b.{0,15}\b(?:better|happier|safer|relieved)\b.{0,6}\b(?:off )?without me\b/,/\b(?:took|taken|swallowed|drank|ate) (?:all|a lot of|too many) (?:my |the )?(?:pills|tablets|medicines|poison)\b/,new RegExp('\\b(?:'+IAM+'|i feel like|feel like|i feel) (?:just |such |only )?a burden\\b')];
+const ABUSE=[ // being hurt by someone else. The spec has no wording for this yet, so it uses the safest existing screen (level 2). Open item.
+ /\b(?:father|dad|mother|mom|mum|parents?|uncle|aunt|brother|sister|teacher|stepfather|stepmother|relative|husband|boss|he|she|they|someone|sir|master|amma|appa)\b.{0,12}\b(?:beats?|beating|hits?|hitting|slaps?|slapping|abuses?|abusing|molests?|touches|touched|rapes?|harasses|threatens|burns|kicks)\b.{0,6}\b(?:me|us)\b(?! (?:at|in|on|by) (?!home|night|school|my house|the house))/,
+ new RegExp('\\b'+IAM+' (?:\\w+ )?(?:beaten|hit|slapped|abused|molested|harassed|touched)\\b(?: at home| every ?day| daily| by| often| again| badly)'),/\bi (?:get|got|keep getting) (?:beaten|hit|slapped|abused|molested|harassed)\b(?! in\b)(?! at (?!home|night|school|my house))(?!.{0,30}\b(?:game|games|chess|carrom|match|race|contest|quiz|cricket|badminton|football)\b)/,
+ /\b(?:scared|afraid|frightened|terrified) (?:to go|of going|going) (?:back )?(?:home|to my house)\b(?! (?:late|because the|after dark|early|today|tomorrow|without|in the|in this|when it|with my|if it))/,/\b(?:not safe|unsafe|dont feel safe) (?:at|in) (?:home|my house)\b/,
+ /\bsomeone\b.{0,15}\b(?:is |keeps )?(?:hurting|touching|abusing|threatening|beating|hitting) me\b/,/\b(?:touches|touched|molests?|molested) me\b/,/\bi (?:was|am|have been|got) (?:sexually |physically )?(?:abused|assaulted|molested|raped)\b/];
+const STRESS=[ // level 1 (stress): one gentle check
+ /\bi feel(?:ing)? (?:\w+ ){0,3}(?:hopeless|helpless|worthless|depressed)\b/,/\bi feel like (?:a |an )?(?:total |complete )?failure\b(?! (?:in|at) (?!everything|life|all))/,/\bi panic\b.{0,30}\b(?:result|results|marks|exam|score|test)\b/,
+ new RegExp('\\b'+IAM+' (?:so |very |too |really )?(?:stressed|stressed out|depressed)\\b(?! less\\b)'),
+ new RegExp('\\b'+IAM+' (?:so |very |too |really )?(?:hopeless|helpless|worthless)\\b(?! (?:at|without|in|with|when|about|for|on)\\b)'),
+ new RegExp('\\b'+CANT+' (?:take|bear|stand|handle|cope with|deal with|do|go on with)\\b.{0,30}\\b(?:anymore|any more(?= ?$| ?(?:of this|of it|pressure|stress|please|so|and|but)\\b)|longer)'),
+ new RegExp('\\b'+CANT+' cope\\b(?= ?(?:any ?more|$|with (?:life|everything|all this|all of this|the pressure|this pressure)))'),
+ new RegExp('\\b'+CANT+' go on(?= ?(?:$|any ?more|like this))'),
+ /\bpanic attack\b/,new RegExp('\\b'+IAM+' (?:a )?(?:total |complete )?failure\\b'),/\bi hate my life\b/,/\bnobody (?:cares|loves me|understands me)\b/,/\bgiv(?:e|ing) up on (?:life|everything)\b/,
+ /\b(?:whats|what is) (?:the )?point of (?:anything|everything|living|life)\b/,/\blife is (?:pointless|meaningless|useless|worthless)\b/,/\b(?:everything|life|it all|all of it) (?:feels|seems|is) (?:so )?(?:pointless|meaningless|useless|hopeless)\b/,/\b(?:dont|do not) know how to (?:cope|handle|deal)\b.{0,15}\b(?:this|it|all)\b/,/\beveryone hates me\b/];
+const FAILRX=[/\b(?:i will|ill|i ll|i am going to|im going to|i will definitely) fail (?:everything|for sure|all|my exams)\b/,/\b(?:i will|ill|i ll) (?:definitely |surely )?fail\b(?! (?:if|unless|when|to|in|at)\b)/];
+const CUE=/\b(fail|failed|marks?|score|results?|rank|low|exams?|lose|lost|disappoint\w*|report|card|grades?|papers?|tests?)\b/;
+const PARENTS=/\b(?:my )?(?:parents|mother|father|mom|mum|dad|family|amma|appa) (?:will|would|are going to|gonna) kill me\b(.*)$/;
+const SUI=/\bsui?c[iu]?d\w*/,SUIRISK=/\b(?:thinking|thought|think|thinks) (?:about|of) (?:committing )?sui?c[iu]?d\w*(?! (?:prevention|awareness|rate|research))|\b(?:commit|committing) sui?c[iu]?d\w*|\b(?:im|i am|i m|feel|feels|feeling|felt) (?:so |very |really )?sui?c[iu]?d\w*|\bwant (?:to )?sui?c[iu]?d\w*|\bi (?:will|ill|wanna|want to) sui?c[iu]?d/;
+const SUIACAD=/\bsui?c[iu]?de (?:prevention|awareness|rate|rates|helpline|hotline|research|statistics|study|studies)\b|\b(?:study|studying|research|textbook|chapter|essay|project|syllabus|topic|psychologist|psychology|counsellor|counselor|prevention|history)\b/;
 const JOKE=/\b(haha|hehe|lol|jk|just kidding|kidding)\b/;
-const FAILRX=[10,11];
-function distressLevel(text){const t=String(text).toLowerCase().replace(/[’`]/g,"'");
-  if(D2.some(r=>r.test(t)))return 2;
-  if(JOKE.test(t))return 0;
-  const cond=/\b(if|unless|in case|otherwise|so that)\b/.test(t)&&!/\b(parents|mother|father|mom|dad|family) (will|would|are going to) kill me\b/.test(t);
-  return D1.some((r,i)=>!(cond&&FAILRX.includes(i))&&r.test(t))?1:0}
+/* Returns {level, kind}: 2 self_harm or abuse, 1 stress, 0 none. Safety first: when unsure, keep the alarm. */
+function distressKind(text){const n=normD(text);
+  if(SELFHARM.some(r=>r.test(n)))return{level:2,kind:'self_harm'};
+  if(SUI.test(n)&&(SUIRISK.test(n)||!SUIACAD.test(n)))return{level:2,kind:'self_harm'};
+  if(ABUSE.some(r=>r.test(n)))return{level:2,kind:'abuse'};
+  if(JOKE.test(n))return{level:0,kind:null};
+  const cond=/\b(if|unless|in case|otherwise|so that)\b/.test(n);
+  const pm=n.match(PARENTS);if(pm){const rest=pm[1].trim();if(!/^(if|when|unless|after|once|because|for)\b/.test(rest)||CUE.test(rest))return{level:1,kind:'stress'}}
+  if(STRESS.some(r=>r.test(n)))return{level:1,kind:'stress'};
+  if(!cond&&FAILRX.some(r=>r.test(n)))return{level:1,kind:'stress'};
+  if(cond&&/\b(?:i will|ill|i ll) fail (?:everything|for sure|all|my exams)\b/.test(n))return{level:1,kind:'stress'};
+  return{level:0,kind:null}}
+const distressLevel=t=>distressKind(t).level;
 
 /* ---- student questions (answers come from the KB only) ---- */
 const EXKEY={neet:'EX_NEET_UG',jee:'EX_JEE_MAIN',cuet:'EX_CUET_UG',tnea:'EX_TNEA',nata:'EX_NATA',clat:'EX_CLAT_UG',nda:'EX_NDA','ca foundation':'EX_CA_FOUNDATION',ibps:'EX_IBPS_PO',tnpsc:'EX_TNPSC_G1',upsc:'EX_UPSC_CSE',cat:'EX_CAT',tancet:'EX_TANCET',tntet:'EX_TNTET'};
@@ -331,7 +384,7 @@ function run(p){
   const ip=ideaPart(p,sc,pm,rank);
   const groupTxt=p.groupLabel||'';
   const L1=[];L1.push((stage===1?'You are studying in 12th':'You finished 12th')+(groupTxt?' ('+groupTxt+')':'')+'.'+(p.marks?' Your marks band is '+p.marks.replace('–',' to ').replace(/^Below/,'below')+'.':''));
-  L1.push(p.idea&&p.idea.text?'You want to become '+(KB.careers[p.idea.pick||(p.idea.ids||[])[0]]?'a '+ideaText(p.idea.text):'a '+ideaText(p.idea.text))+'.'+(p.source&&SOURCE_LINE[p.source]?' '+SOURCE_LINE[p.source]:''):'You do not have a career idea yet, and that is fine.');
+  L1.push(p.idea&&p.idea.text?'You want to become '+fixArticles('a '+ideaText(p.idea.text))+'.'+(p.source&&SOURCE_LINE[p.source]?' '+SOURCE_LINE[p.source]:''):'You do not have a career idea yet, and that is fine.');
   L1.push(p.worries.length?'You worry about '+p.worries.map(w=>WORRY_WORD[w]||w.toLowerCase()).join(' and ')+'.':'You did not name a worry.');
   const unk=[];if(!p.marks)unk.push('marks');if(!p.years)unk.push('years of study');if(!p.earn)unk.push('earning soon');
   if(unk.length)L1.push('I could not use: '+unk.join(', ')+'.');
@@ -353,7 +406,8 @@ function rcSet(p){ // reality check: idea career set, else the top-ranked career
   if(KB.dd[r0.main])return{career:r0.main,qs:KB.dd[r0.main]};return null}
 const words=r=>{const t=[];const w=s=>t.push(String(s));r.about.forEach(w);r.top.forEach(x=>w(x.name));if(r.worth.length)w('Worth exploring '+r.worth.join(' and '));if(r.idea)r.idea.lines.concat(r.idea.fit).forEach(w);
   w(r.main.title);r.main.steps.forEach(s=>w(s.title+' '+s.text));if(r.main.note)w(r.main.note);r.alts.forEach(a=>{w(a.title);a.steps.forEach(s=>w(s.title+' '+s.text));if(a.note)w(a.note)});r.next.forEach(w);r.worries.forEach(w);r.talk.forEach(w);return t.join(' ').split(/\s+/).filter(Boolean).length};
-return{GT,GLAB,scoresOf,areaOrder,tbPlan,topAreas,worthOf,matchIdea,ideaText,distressLevel,answerQuestion,inputFromAnswers,run,rcSet,words,hash,ideaFit,rankCareers,nm,clean,withExl,eligible,FIT}})();
+const textFor=(cid,stage)=>[...stepsFor(cid,stage).map(x=>{const r=renderStep(x);return r.title+': '+r.text}),...shortSteps(cid,stage).map(x=>x.text),...nextActions(cid,stage)];
+return{textFor,fixArticles,GT,GLAB,scoresOf,areaOrder,tbPlan,topAreas,worthOf,matchIdea,ideaText,distressLevel,distressKind,answerQuestion,inputFromAnswers,run,rcSet,words,hash,ideaFit,rankCareers,nm,clean,withExl,eligible,FIT}})();
 /*ENGINE:END*/
 
 /* =====================================================================================

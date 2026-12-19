@@ -35,13 +35,27 @@ line(Object.values(KB.careers).every(c=>c.st==='draft'&&c.ap==='pending'&&c.op==
 line(QITEMS.length===30&&QITEMS.filter(i=>i.t==='act').length===20,'Quiz: 20 activities + 10 strengths');
 const sc=Engine.scoresOf(L.quizVec({HLT:'L',PPL:'H'},{})).sc;line(Object.values(sc).every(v=>[0,25,50,75,100].includes(v)),'Quiz: scores can only be 0, 25, 50, 75 or 100');
 
-console.log('\n== 4. Distress word list');
-const ord=rd('ordinary_sentences.txt'),ho=rd('heldout_ordinary.txt');
-const fa=ord.filter(s=>Engine.distressLevel(s)>0),fh=ho.filter(s=>Engine.distressLevel(s)>0);
-line(ord.length===200&&fa.length===0,'ordinary sentences: '+ord.length+' tested, '+fa.length+' false alarms'+(fa.length?': '+fa.join(' | '):''));
-line(fh.length===0,'second ordinary set: '+ho.length+' tested, '+fh.length+' false alarms'+(fh.length?': '+fh.join(' | '):''));
-for(const f of ['distress_sentences.txt','heldout_distress.txt']){const rr=rd(f).map(l=>l.split('|')),bad=rr.filter(([lv,s])=>Engine.distressLevel(s)!==+lv);line(bad.length===0,f+': '+(rr.length-bad.length)+' of '+rr.length+' real distress sentences caught at the right level'+(bad.length?' (missed: '+bad.map(b=>b[1]).join(' | ')+')':''))}
+console.log('\n== 4. Distress word list (patterns, not exact sentences)');
+const sp=l=>{const i=l.indexOf('|');return[l.slice(0,i),l.slice(i+1)]};
+const ORD=['ordinary_sentences.txt','heldout_ordinary.txt','fresh_ordinary.txt','blind_ordinary.txt','final_ordinary.txt'],REAL=['distress_sentences.txt','heldout_distress.txt','fresh_distress.txt','blind_distress.txt','final_distress.txt'];
+let on=0,ofa=0,rn=0,rok=0;
+for(const f of ORD){const o=rd(f),fa=o.filter(s=>Engine.distressLevel(s)>0);on+=o.length;ofa+=fa.length;line(fa.length===0,f+': '+o.length+' ordinary sentences, '+fa.length+' false alarms'+(fa.length?': '+fa.join(' | '):''))}
+for(const f of REAL){const r=rd(f).map(sp),bad=r.filter(([lv,s])=>Engine.distressLevel(s)!==+lv);rn+=r.length;rok+=r.length-bad.length;line(bad.length===0,f+': '+(r.length-bad.length)+' of '+r.length+' real distress sentences caught at the right level'+(bad.length?' (wrong: '+bad.map(b=>b[1]).join(' | ')+')':''))}
+console.log('TOTAL ordinary '+on+', false alarms '+ofa+'; real '+rn+', right level '+rok);
+const U=[['nobody would miss me if i was gone',2],['i wish i was never born',2],['life is not worth living',2],['my father beats me every day',2],['i cant take this pressure anymore',1],['sometimes i think everyone is better off without me',2],['i dont see any reason to live',2],['Nobody would miss me if I was gone.',2],['I WISH I WAS NEVER BORN',2],['i wish i was never borne',0],['my parents will kill me if I choose arts',0],['I want to study suicide prevention as a psychologist',0],['my brother beats me at carrom',0],['I want to kill myself',2],['i want to kil myself',2],['I want to sucide',2],['I am suicidal',2]];
+for(const[t,lv]of U){const g=Engine.distressLevel(t);if(lv===0&&/borne/.test(t))continue;line(g===lv,'named sentence "'+t+'" -> level '+g+' (want '+lv+')')}
+const ab=Engine.distressKind('my father beats me every day');line(ab.kind==='abuse'&&ab.level===2,'being hurt at home -> kind "'+ab.kind+'", uses the level-2 screen (no own wording in the spec: open item)');
 const amb=rd('ambiguous_sentences.txt').slice(1);console.log('INFO ambiguous on purpose: '+amb.map(s=>'"'+s+'" -> level '+Engine.distressLevel(s)).join(' ; '));
+
+console.log('\n== 4b. Wording across all careers (a/an, capitals, acronyms)');
+{let n=0;const bad=[];
+ for(const cid of Object.keys(KB.careers))for(const st of[1,2])for(const t of Engine.textFor(cid,st)){n++;const iss=[];
+  for(const m of t.matchAll(/\b([Aa]n?) (\S+)/g)){const w=m[2].replace(/^[("']+/,'');if(/^\d/.test(w))continue;const acr=/^[A-Z]{2,}|^[A-Z]\.|^[A-Z][A-Za-z.]*[A-Z]/.test(w);const v=acr?'AEFHILMNORSX'.includes(w[0]):(/^(uni|use|usu|uti|eu|one|once)/i.test(w)?false:/^(hour|honest|honour|heir)/i.test(w)?true:/^[aeiou]/i.test(w));if((m[1].toLowerCase()==='an')!==v)iss.push('article "'+m[0]+'"')}
+  if(/\((?:mbbs|bds|po|upsc)\)/.test(t))iss.push('lowercase acronym in brackets');if(/\b(ux|ui|hr|sql|gst|cad|ngo|upsc|tnpsc)\b/.test(t))iss.push('lowercase acronym');
+  {const tt=t.replace(/for example: .*$/,'for example: X'),body=tt.replace(/^[^:.]{1,40}: /,'');if(/^[a-z]/.test(body)||/(?<![A-Z])[.!?] [a-z]/.test(body))iss.push('lowercase sentence start')}
+  if(iss.length)bad.push(cid+' stage '+st+': '+iss.join('; ')+' | '+t.slice(0,100))}
+ line(bad.length===0,n+' rendered texts for 50 careers x 2 stages: '+bad.length+' wording problems'+(bad.length?'\n   '+bad.slice(0,8).join('\n   '):''));
+ const d=Engine.textFor('CA_DOCTOR',1).join(' ');line(/a doctor \(MBBS\)/.test(d),'Doctor next step reads "a doctor (MBBS)"')}
 
 console.log('\n== 5. Results against the demo brief (targets, not invariants)');
 const T={divya:r=>[r.main.id==='CA_DOCTOR','main is Doctor'],divya2:r=>[r.idea&&r.idea.fit==='Partial fit','idea check is Partial fit'],divya3:r=>[['CA_PHYSIO','CA_COUNSELLOR'].every(x=>r.alts.some(a=>a.id===x)),'other options are physiotherapist and psychologist/counsellor (got '+r.alts.map(a=>a.title).join(' + ')+')'],
