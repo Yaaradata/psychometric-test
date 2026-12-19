@@ -88,7 +88,7 @@ main{display:block;min-height:60vh}main:focus{outline:none}
 #hdr .lab{flex:1 1 200px;min-width:0}
 #hdr .meter{margin-top:var(--s2)}
 #dock{background:var(--paper)}
-.l-chat #dock{position:sticky;bottom:0;border-top:1px solid var(--hair);padding:var(--s2) 0;margin-top:var(--s3)}
+.l-chat #dock{position:sticky;bottom:0;border-top:1px solid var(--hair);padding:var(--s2) 0;margin-top:var(--s3);max-height:50vh;overflow:auto}
 @media (max-width:639px){.l-chat #dock{position:fixed;left:0;right:0;bottom:0;padding:var(--s2);max-height:55vh;overflow:auto;z-index:5}.l-chat #col{padding-bottom:var(--s12)}.l-chat #dock:empty{display:none}}
 #dock:empty{display:none}
 .bub{max-width:100%;padding:var(--s2);margin:var(--s2) 0}
@@ -126,7 +126,7 @@ section.band>.wrap>*+*{margin-top:var(--s4)}
 .l-report{gap:var(--s4)}
 .toc{display:none}
 @media (min-width:1024px){.l-report{grid-template-columns:200px minmax(0,1fr)}.toc{display:block;position:sticky;top:var(--s3);align-self:start}.toc ol{list-style:none;padding:0}.toc a{display:flex;align-items:center;min-height:48px;color:var(--body);text-decoration:none;border-bottom:1px solid var(--hair)}.toc a:hover{color:var(--purple)}}
-.rep h2{font:400 var(--fs-head)/1.1 var(--serif);color:var(--ink);margin-top:var(--s6)}
+.rep h2{font:400 var(--fs-head)/1.1 var(--serif);color:var(--ink);margin-top:var(--s6);margin-bottom:var(--s2)}.kicker+h1{margin-top:var(--s1)}h1.display,h1.headline{margin-bottom:var(--s2)}
 .rep h2 .label{display:block;margin-bottom:var(--s1)}
 .rep section{scroll-margin-top:var(--s3)}
 .rep .partbody>*+*{margin-top:var(--s2)}
@@ -146,14 +146,11 @@ body.demo #why:not(.open){display:none}
 #why h2{font:400 24px/1.2 var(--serif);color:var(--ink)}#why h3{font:500 13px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--purple);margin:var(--s3) 0 var(--s1)}
 #why .kv th{width:40%}#why .bar{height:var(--s1)}
 #why .close{display:inline-flex}
-#whybtn{display:none}
-body.demo #whybtn{display:inline-flex;position:fixed;right:var(--s2);bottom:var(--s2);z-index:8}
-body.demo.l-chat-page #whybtn{display:none}
-.whyinline{display:none}body.demo .whyinline{display:inline-flex}
-body.nowhy #why,body.nowhy #whybtn{display:none!important}
+#demobar{display:none}body.demo #demobar{display:block;padding-top:var(--s2)}#demobar .wrap{display:flex;justify-content:flex-end}
+body.nowhy #why,body.nowhy #demobar{display:none!important}
 @media (min-width:1200px){body.demo.rail-chat #layout{grid-template-columns:minmax(0,680px) 360px;justify-content:center}body.demo.rail-chat #col{margin:0}}
-@media (min-width:1200px){body.demo.rail-chat #why{position:sticky;top:var(--s3);left:auto;right:auto;bottom:auto;max-height:calc(100vh - var(--s6));border:1px solid var(--hair);display:block;z-index:1;align-self:start}body.demo.rail-chat #why .close,body.demo.rail-chat .whyinline{display:none!important}}
-@media (min-width:1280px){body.demo.rail-report .l-report{grid-template-columns:200px minmax(0,1fr) 360px}body.demo.rail-report #why{position:sticky;top:var(--s3);left:auto;right:auto;bottom:auto;max-height:calc(100vh - var(--s6));border:1px solid var(--hair);display:block;z-index:1;align-self:start}body.demo.rail-report #why .close,body.demo.rail-report #whybtn{display:none!important}}
+@media (min-width:1200px){body.demo.rail-chat #why{position:sticky;top:var(--s3);left:auto;right:auto;bottom:auto;max-height:calc(100vh - var(--s6));border:1px solid var(--hair);display:block;z-index:1;align-self:start}body.demo.rail-chat #why .close,body.demo.rail-chat #demobar{display:none!important}}
+@media (min-width:1280px){body.demo.rail-report .l-report{grid-template-columns:200px minmax(0,1fr) 360px}body.demo.rail-report #why{position:sticky;top:var(--s3);left:auto;right:auto;bottom:auto;max-height:calc(100vh - var(--s6));border:1px solid var(--hair);display:block;z-index:1;align-self:start}body.demo.rail-report #why .close,body.demo.rail-report #demobar{display:none!important}}
 /* reviewer menu (reviewer mode only) */
 #jump{display:none}
 body:not(.demo) #jump{display:block;position:fixed;left:0;top:0;bottom:0;width:280px;max-width:90vw;overflow:auto;background:var(--white);border-right:2px solid var(--ink);padding:var(--s2);z-index:12}
@@ -174,7 +171,7 @@ body:not(.demo) .dm{display:none!important}
 @media print{
  @page{size:A4;margin:16mm}
  body{background:#FFFFFF;color:var(--ink);font-size:11pt}
- .site,.foot,.toc,#why,#whybtn,#jump,#mbtn,#hdr,#dock,#off,.noprint,.skiplink,.rv,.btn,.opts,.toast{display:none!important}
+ .site,.foot,.toc,#why,#demobar,#jump,#mbtn,#hdr,#dock,#off,.noprint,.skiplink,.rv,.btn,.opts,.toast{display:none!important}
  .layout{display:block!important;padding:0}#col{max-width:none!important;border:0!important;padding:0!important}
  .rep h2{margin-top:var(--s3);break-after:avoid}.rep section{break-inside:avoid-page}.path li,.card,.tile,.sc{break-inside:avoid}
  .node,.bar i,.meter i,.path li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -232,8 +229,8 @@ body:not(.demo) .dm{display:none!important}
 <pre id="chk" class="caption" style="white-space:pre-wrap"></pre>
 </nav>
 <button class="btn secondary" id="mbtn" type="button">Menu</button>
+<div id="demobar"><div class="wrap"><button class="btn secondary" id="whybtn" type="button" aria-expanded="false">How it decided</button></div></div>
 <main id="main" tabindex="-1"><div id="layout" class="layout"><div id="col"><div id="hdr"></div><div id="body" aria-live="polite"></div><div id="dock"></div></div><aside id="why" aria-label="How it decided"></aside></div></main>
-<button class="btn secondary" id="whybtn" type="button" aria-expanded="false">How it decided</button>
 <footer class="foot"><div class="wrap"><span id="wordslot"></span><span class="caption">No name or phone needed</span><span class="row"><button class="btn secondary" id="newbtn" type="button">New student</button><a class="btn link" href="https://yaaralabs.ai">yaaralabs.ai</a></span></div></footer>
 <script>
 /* =====================================================================================
@@ -966,10 +963,11 @@ function scr({kind='card',label='',prog=null,back=null,code=false,toc=null}={}){
   document.body.classList.toggle('rail-chat',kind==='chat');document.body.classList.toggle('rail-report',kind==='report');document.body.classList.toggle('l-chat-page',kind==='chat');
   const old=$('#toc');if(old)old.remove();
   B.innerHTML='';D.innerHTML='';H.innerHTML='';window.scrollTo(0,0);closeWhy();
-  if(label||prog!=null||back){const r=h('div',{class:'r'});if(back)r.append(btn('Back',back,'secondary'));r.append(h('div',{class:'lab label'},label));if(code)r.append(h('span',{class:'label muted',title:'Write this down to continue later'},'Code '+RESUME_CODE));if(kind==='chat')r.append(btn('How it decided',()=>{const o=WHY.classList.toggle('open');},'secondary whyinline'));H.append(r);if(prog!=null)H.append(h('div',{class:'meter',role:'progressbar','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':Math.round(prog)},h('i',{style:'width:'+prog+'%'})))}
+  if(label||prog!=null||back){const r=h('div',{class:'r'});if(back)r.append(btn('Back',back,'secondary'));r.append(h('div',{class:'lab label'},label));if(code)r.append(h('span',{class:'label muted',title:'Write this down to continue later'},'Code '+RESUME_CODE));H.append(r);if(prog!=null)H.append(h('div',{class:'meter',role:'progressbar','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':Math.round(prog)},h('i',{style:'width:'+prog+'%'})))}
   if(kind==='report'){const t=h('nav',{class:'toc',id:'toc','aria-label':'Contents'});LAY.insertBefore(t,$('#col'))}
   $('#main').focus({preventScroll:true})}
-const scroll=()=>setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'auto'}),30);
+const padFix=()=>{const fixed=getComputedStyle(D).position==='fixed';$('#col').style.paddingBottom=fixed?(D.getBoundingClientRect().height+32)+'px':''};
+const scroll=()=>setTimeout(()=>{padFix();const last=B.lastElementChild;if(!last)return;const dh=D.getBoundingClientRect().height,limit=window.innerHeight-(getComputedStyle(D).position==='static'?0:dh)-16,r=last.getBoundingClientRect();if(r.bottom>limit)window.scrollBy(0,r.bottom-limit);if(r.top<0)window.scrollBy(0,r.top-16)},30);
 const bot=t=>{B.append(h('div',{class:'bub bot',html:t}));S.log.push(['bot',t]);scroll()};
 const me=t=>{B.append(h('div',{class:'bub me'},t));S.log.push(['me',t]);scroll()};
 const replayLog=()=>S.log.forEach(([w,t])=>B.append(w==='bot'?h('div',{class:'bub bot',html:t}):h('div',{class:'bub me'},t)));
@@ -1063,7 +1061,7 @@ const LABEL={C2:'12th group',C3:'Career idea',C4:'Why this idea',C5:'How sure (1
 
 function ideaFromText(t){const m=Engine.matchIdea(t);return{text:Engine.ideaText(t),ids:m.ids,kind:m.kind,via:m.via,pick:m.ids[0]||null}}
 function chatTop(n){scr({kind:'chat',label:n?'Question '+n+' of up to 12':'Chat',prog:n?n/12*20:0,code:true});renderWhy('chat')}
-function dockSet(widget,onType){D.innerHTML='';if(widget)D.append(widget);if(onType&&!(S.tapAll||(cur&&cur.tapOnly)))D.append(inputRow(onType));else if(S.tapAll||(cur&&cur.tapOnly))D.append(h('p',{class:'caption'},'Buttons only. Tap an answer above.'))}
+function dockSet(widget,onType){setTimeout(padFix,0);D.innerHTML='';if(widget)D.append(widget);if(onType&&!(S.tapAll||(cur&&cur.tapOnly)))D.append(inputRow(onType));else if(S.tapAll||(cur&&cur.tapOnly))D.append(h('p',{class:'caption'},'Buttons only. Tap an answer above.'))}
 function inputRow(onType){
   const i=h('input',{type:'text','aria-label':'Type your own answer',placeholder:'Or type your own answer',maxlength:200,autocomplete:'off'});
   const go=()=>{const v=i.value.trim();if(v){i.value='';onType(v)}};i.addEventListener('keydown',e=>e.key==='Enter'&&go());

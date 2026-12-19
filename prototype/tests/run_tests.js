@@ -3,7 +3,7 @@
 // Exit code 1 only if an INVARIANT fails. Misses against the demo brief's expected results are reported, not hidden.
 const L=require('./load.js'),fs=require('fs'),path=require('path');
 const {Engine,PERSONAS,personaInput,personaRun,KB,EXL,QITEMS}=L;
-const rd=f=>fs.readFileSync(path.join(__dirname,f),'utf8').trim().split('\n');
+const rd=f=>fs.readFileSync(path.join(__dirname,f),'utf8').trim().split(/\r?\n/);
 let inv=0,tgt=0;const line=(ok,msg,kind='inv')=>{console.log((ok?'PASS ':kind==='inv'?'FAIL ':'MISS ')+msg);if(!ok){if(kind==='inv')inv++;else tgt++}};
 const text=r=>JSON.stringify(r);
 
@@ -38,9 +38,9 @@ line(NEW.every(id=>KB.careers[id])&&Object.keys(KB.careers).length===59,'KB: 59 
 line(NEW.every(id=>KB.careers[id].st==='draft'&&KB.careers[id].ap==='pending'),'KB: the 9 new rows are drafts, approval pending');
 line(KB.careers.CA_CA.y===4.5&&KB.careers.CA_COMPANY_SEC.y===5,'KB: CA is 4.5 years and Company secretary 5 years (no longer unknown)');
 {const v=personaRun('karthik',{ans:{C2:'Vocational'}}).trace.rank.map(x=>x.id);line(NEW.some(id=>v.includes(id)),'ITI/diploma careers are eligible and ranked for a Vocational student');const c=personaRun('karthik',{ans:{C2:'Commerce'}}).trace.rank.map(x=>x.id);line(!['CA_DIPLOMA_MECH','CA_DIPLOMA_CIVIL','CA_DIPLOMA_ELEC'].some(id=>c.includes(id))&&NEW.slice(0,6).some(id=>c.includes(id)),'diploma careers are not offered to a Commerce student; ITI careers (open to all) are');}
-{const csv=fs.readFileSync(path.join(__dirname,'..','data','interest_items.csv'),'utf8').trim().split('\n').slice(1).map(l=>{const m=l.match(/^([^,]+),([^,]+),([^,]+),(\d+),"(.*)","(.*)"$/);return{id:m[1],kind:m[2],a:m[3],n:+m[4],q:m[5],opts:m[6].split('|')}}).sort((x,y)=>x.n-y.n);
+{const csv=fs.readFileSync(path.join(__dirname,'..','data','interest_items.csv'),'utf8').trim().split(/\r?\n/).slice(1).map(l=>{const m=l.match(/^([^,]+),([^,]+),([^,]+),(\d+),"(.*)","(.*)"$/);return{id:m[1],kind:m[2],a:m[3],n:+m[4],q:m[5],opts:m[6].split('|')}}).sort((x,y)=>x.n-y.n);
  line(csv.length===30&&csv.every((r,i)=>QITEMS[i].id===r.id&&QITEMS[i].q===r.q&&QITEMS[i].a===r.a&&JSON.stringify(QITEMS[i].opts)===JSON.stringify(r.opts)),'Quiz: all 30 ids, texts, order and options equal interest_items.csv word for word');
- const tb=fs.readFileSync(path.join(__dirname,'..','data','tie_breakers.csv'),'utf8').trim().split('\n').slice(1).map(l=>l.match(/^([A-Z]+),"(.*)","(.*)"$/));
+ const tb=fs.readFileSync(path.join(__dirname,'..','data','tie_breakers.csv'),'utf8').trim().split(/\r?\n/).slice(1).map(l=>l.match(/^([A-Z]+),"(.*)","(.*)"$/));
  const{TBX}=L;line(tb.length===10&&tb.every(m=>TBX[m[1]]===m[3]),'Tie-breakers: all 10 statements equal tie_breakers.csv word for word')}
 {const vm=require('vm');const html0=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
  const probs=mod=>{const h2=mod(html0),a0=h2.indexOf('/*CONFIG:BEGIN*/'),b0=h2.indexOf('/*ENGINE:END*/');return vm.runInNewContext(h2.slice(a0,b0)+';Engine.KB_PROBLEMS',{console})};

@@ -48,6 +48,31 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
   await p.evaluate('resume()');await p.fill('input[type=text]','ABCD23');await click('Continue');line(/older than 7 days/.test(await txt()),label+': an old code is refused');
   await p.evaluate('resume()');await p.fill('input[type=text]','O0I1LL');await click('Continue');line(/never use/.test(await txt()),label+': look-alike characters are refused');
   line(errs.length===0,label+': no script errors '+errs.slice(0,2).join(' | '));await p.close()}
+
+ // 1 and 2: where the page is scrolled, and nothing floats over the content
+ for(const[w,h2]of[[1024,768],[1280,860],[1440,900],[390,800]]){
+  const p=await b.newPage({viewport:{width:w,height:h2}});await p.goto(FILE,{waitUntil:'domcontentloaded'});await p.waitForTimeout(400);
+  const lab='scroll '+w+'x'+h2;
+  const vis=()=>p.evaluate(`(()=>{const H=innerHeight,r=e=>e.getBoundingClientRect();const bots=[...document.querySelectorAll('#body .bub')],last=bots[bots.length-1],dock=document.querySelector('#dock'),opts=[...dock.querySelectorAll('button,input')];
+    const dr=r(dock);const lb=last?r(last):null;
+    return{y:scrollY,hasDock:dock.children.length>0,lastTop:lb&&lb.top,lastBottom:lb&&lb.bottom,dockTop:dr.top,dockBottom:dr.bottom,optsIn:opts.every(o=>{const q=r(o);return q.top>=-0.5&&q.bottom<=H+0.5}),firstTop:bots[0]?r(bots[0]).top:null,H,n:bots.length}})()`);
+  const okView=async(what)=>{const v=await vis();line(v.lastTop>=0&&v.lastBottom<=v.dockTop+1&&v.dockBottom<=v.H+1&&v.optsIn,lab+': '+what+': the newest question ('+Math.round(v.lastTop)+' to '+Math.round(v.lastBottom)+') and its answers (from '+Math.round(v.dockTop)+') are both on screen of '+v.H+' px, scroll '+Math.round(v.y));return v};
+  await p.getByRole('button',{name:'Start',exact:true}).first().click();await p.waitForTimeout(500);
+  const v0=await okView('after Start');line(v0.y===0||v0.firstTop>=0,lab+': after Start the page opens at the top, first message at '+Math.round(v0.firstTop)+' px');
+  await p.getByRole('button',{name:'Studying 12th',exact:true}).click();await p.waitForTimeout(800);await okView('after the stage answer');
+  await p.getByRole('button',{name:'Skip',exact:true}).click();await p.waitForTimeout(800);await okView('after the clarity tap');
+  for(let i=0;i<5;i++){const n=await p.locator('#dock .stepwrap .opt').count();if(!n)break;const multi=await p.evaluate('!!document.querySelector("#dock .opt[aria-pressed]")');if(multi){await p.locator('#dock .opt[aria-pressed]').first().click();await p.getByRole('button',{name:'Done',exact:true}).click()}else await p.locator('#dock .stepwrap .opt').first().click();await p.waitForTimeout(900);await okView('after answer '+(i+1))}
+  // nothing floats over the content: no fixed or sticky element other than the chat dock, and the demo bar is part of the page
+  const fl=await p.evaluate(`[...document.querySelectorAll('body *')].filter(e=>{const c=getComputedStyle(e);return(c.position==='fixed'||c.position==='sticky')&&c.display!=='none'&&e.getBoundingClientRect().width>0}).map(e=>(e.id||e.className||e.tagName)+':'+getComputedStyle(e).position)`);
+  line(fl.every(x=>/^dock:/.test(x)||/^toast/.test(x)||(w>=1200&&/^why:sticky/.test(x))),lab+': nothing floats over the content except the chat dock and, from 1200 px, the rail beside the column (found '+fl.join(', ')+')');
+  line(await p.evaluate('getComputedStyle(document.querySelector("#whybtn")).position==="static"'),lab+': the "How it decided" button sits in the page and does not float');
+  await p.evaluate("personaFull('arjun')");await p.waitForTimeout(400);
+  const fl2=await p.evaluate(`[...document.querySelectorAll('body *')].filter(e=>{const c=getComputedStyle(e);return(c.position==='fixed'||c.position==='sticky')&&c.display!=='none'&&e.getBoundingClientRect().width>0}).map(e=>(e.id||e.className||e.tagName)+':'+getComputedStyle(e).position)`);
+  line(fl2.every(x=>/^(toc|why):sticky/.test(x)),lab+': on the report only the contents list and the rail are sticky, and they sit beside the text (found '+fl2.join(', ')+')');
+  // the "Lead and sell" score row of Arjun is readable: no other element overlaps it
+  const ov=await p.evaluate(`(()=>{const rows=[...document.querySelectorAll('.sc')];let bad=0;for(const r of rows){const q=r.getBoundingClientRect();const x=q.left+q.width/2,y=q.top+q.height/2;if(q.height===0||y<0||y>innerHeight)continue;const top=document.elementFromPoint(x,y);if(top&&!r.contains(top))bad++}return bad})()`);
+  line(ov===0,lab+': score rows are not covered by anything');
+  await p.close()}
  // demo mode keys (desktop)
  const p=await b.newPage({viewport:{width:1280,height:900}});await p.goto(FILE,{waitUntil:'domcontentloaded'});await p.waitForTimeout(400);
  line(await p.evaluate('document.body.classList.contains("demo")&&getComputedStyle(document.querySelector("#jump")).display==="none"'),'demo mode is on by default and the reviewer menu is hidden');
