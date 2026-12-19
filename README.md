@@ -22,7 +22,7 @@ make up
 **Metric views:** `v_metric_*` views in the `careerguide` database (created by the Observability task, a sibling under YAA-29; not on main yet). Once there: `make psql`, then `\dv v_metric_*` and `select * from v_metric_<name>;`. Views hold aggregates only.
 **CI:** `.github/workflows/stack.yml` builds the images, starts db + migrate + seed, runs migrate up, down, up, starts the app profile when `api/` and `app/` exist and runs `scripts/check-origin.sh`, and checks `.env.example` has names only (`scripts/check-env-example.sh`). `db.yml` runs the schema tests.
 
-### PUBLIC_ORIGIN decision (CTO review of PR #2)
+### PUBLIC_ORIGIN decision (YAA-91, PR #10; raised in CTO review of PR #2)
 The architecture default `https://localhost:3000` cannot work: `web` is plain HTTP, so the browser sends `Origin: http://localhost:3000` and every non-GET would get `403 ORIGIN_REJECTED`. **Chosen: compose default `PUBLIC_ORIGIN=http://localhost:3000` with `COOKIE_SECURE=false`**, not a Caddy TLS proxy. Why: the bind address is localhost, which is the exact condition C14 allows `COOKIE_SECURE=false` for (the api refuses to start otherwise); a TLS proxy adds a container and a local CA to trust for no gain on one laptop. Phones on the LAN need TLS (see architecture section 8). `docs/architecture.md` section 12 is updated to match.
 
 ### KB seed status

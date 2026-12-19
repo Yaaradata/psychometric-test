@@ -1,13 +1,25 @@
 #!/usr/bin/env bash
-# Acceptance check: a browser-style POST with the default Origin is not rejected with ORIGIN_REJECTED.
-# Needs the app profile up (make up-app). Uses the Origin the compose default sets for PUBLIC_ORIGIN.
+# Acceptance check for C8. Needs the app profile up (make up-app).
+#  1. POST with the default Origin must NOT be rejected (no 403, no ORIGIN_REJECTED).
+#  2. POST with a foreign Origin MUST get HTTP 403 with ORIGIN_REJECTED in the body.
 set -euo pipefail
 HOST="${WEB_BIND_HOST:-127.0.0.1}"
 ORIGIN="${PUBLIC_ORIGIN:-http://localhost:3000}"
-out=$(curl -sS -o /tmp/origin.body -w '%{http_code}' -X POST "http://${HOST}:3000/api/sessions" \
-  -H "Origin: ${ORIGIN}" -H 'Content-Type: application/json' -d '{}')
-echo "POST /api/sessions with Origin ${ORIGIN} -> HTTP ${out}"
-if grep -q ORIGIN_REJECTED /tmp/origin.body; then echo "FAIL: ORIGIN_REJECTED"; exit 1; fi
-bad=$(curl -sS -o /tmp/origin2.body -w '%{http_code}' -X POST "http://${HOST}:3000/api/sessions" \
-  -H 'Origin: http://evil.example' -H 'Content-Type: application/json' -d '{}')
-echo "POST with a foreign Origin -> HTTP ${bad} (expected 403 ORIGIN_REJECTED)"
+URL="http://${HOST}:3000/api/sessions"
+b1=$(mktemp); b2=$(mktemp)
+trap 'rm -f "$b1" "$b2"' EXIT
+
+post() { curl -sS -o "$1" -w '%{http_code}' -X POST "$URL" -H "Origin: $2" -H 'Content-Type: application/json' -d '{}'; }
+
+ok=$(post "$b1" "$ORIGIN")
+echo "default Origin ${ORIGIN} -> HTTP ${ok}"
+if [ "$ok" = 403 ] || grep -q ORIGIN_REJECTED "$b1"; then
+  echo "FAIL: default Origin was rejected"; exit 1
+fi
+
+bad=$(post "$b2" "http://evil.example")
+echo "foreign Origin -> HTTP ${bad}"
+if [ "$bad" != 403 ] || ! grep -q ORIGIN_REJECTED "$b2"; then
+  echo "FAIL: foreign Origin must get 403 ORIGIN_REJECTED"; exit 1
+fi
+echo "origin check OK"

@@ -299,7 +299,7 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `PUBLIC_ORIGIN` | api | no | `http://localhost:3000` | Expected `Origin` on non-GET requests (C8). Must equal what the browser shows: the local compose serves plain HTTP on localhost, so the default is `http://` (YAA-91; use `https://…` only behind a TLS proxy) |
 | `TRUSTED_PROXY` | api | no | the `web` service address | Only peer whose `X-Forwarded-For` (one hop) is honoured (C8) |
 | `ADMIN_ALLOWED_CIDRS` | api | no | `127.0.0.1/32,::1/128` | Admin routes 404 elsewhere (C7) |
-| `COOKIE_SECURE` | api | no | `true` in the api; `false` in the local compose |  `false` allowed only when `WEB_BIND_HOST` is localhost; startup refuses otherwise (C14). Browsers accept `Secure` cookies on `http://localhost`, so keep `true` if you can; the compose uses `false` because the `Secure` flag on plain HTTP is not honoured by every browser/webview |
+| `COOKIE_SECURE` | api | no | `true` in the api; `false` in the local compose | `false` allowed only when `WEB_BIND_HOST` is localhost; startup refuses otherwise (C14). Browsers accept `Secure` cookies on `http://localhost`, so keep `true` if you can; the compose uses `false` because the `Secure` flag on plain HTTP is not honoured by every browser/webview |
 | `WEB_BIND_HOST` | compose, api | no | `127.0.0.1` | Host address the `web` port is published on |
 | `AI_ENABLED` | api | no | `true` | Kill switch → tap-only/template (C6) |
 | `AI_GLOBAL_HOURLY_CALL_LIMIT` | api | no | `2000` | Global hourly breaker (C6) |
