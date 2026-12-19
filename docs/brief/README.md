@@ -16,3 +16,5 @@ Copies of the private claude.ai documents the brief refers to, so agents can rea
 | data/interest_items.csv | Approved quiz wording: 20 activities + 10 strengths |
 | data/tie_breakers.csv | Approved tie-breaker statements, one per interest area |
 | tie-rule-decision.md | Tie-breaking order for career ranking (19 Dec), plus the persona regression check |
+| kb-merge-decision.md | One career list (wave-1, 59) filled from Usha's R1 pack; ID mapping; flagged rows |
+| data/career-fact-check-sheet-flagged.xlsx | Fact-check sheet with 10 rows flagged by Usha (last column) |
