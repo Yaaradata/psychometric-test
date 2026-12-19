@@ -30,11 +30,22 @@ def years(t):
     return min(vals) if vals else None
 
 KB = {'meta': {'source': 'content/kb-wave1 @ ' + commit, 'status': 'ALL ROWS ARE DRAFT. Facts approval pending (our team). source_url_opened = no for every row.'}}
+# tie_priority and subjects_used are required (tie rule, decision of 19 Dec 2026). Stop with a clear message if the sheet is wrong.
+_rows = rd('careers')
+_missing = [r['career_id'] for r in _rows if not (r.get('tie_priority') or '').strip().isdigit()]
+if _missing: sys.exit('careers.csv: tie_priority is missing or not a whole number for: ' + ', '.join(_missing))
+_seen = {}
+for r in _rows:
+    t = int(r['tie_priority'])
+    if t in _seen: sys.exit('careers.csv: tie_priority %d is used twice (%s and %s). It must be unique.' % (t, _seen[t], r['career_id']))
+    _seen[t] = r['career_id']
+_nosub = [r['career_id'] for r in _rows if 'subjects_used' not in r]
+if _nosub: sys.exit('careers.csv: the subjects_used column is missing')
 careers = {}
-for r in rd('careers'):
+for r in _rows:
     careers[r['career_id']] = dict(t=r['title'], m=r['main_area'], s=r['second_area'], g=sp(r['eligible_12th_groups']), work=r['what_the_work_is'],
         yt=r['years_until_earning'], y=years(r['years_until_earning']), co=sp(r['course_ids']), ex=sp(r['exam_ids']), sk=sp(r['skill_ids']),
-        src=r['source_name'], url=r['source_url'], st=r['status'], ap=r['facts_approval'], op=r['source_url_opened'])
+        su=sp(r['subjects_used']), tp=int(r['tie_priority']), src=r['source_name'], url=r['source_url'], st=r['status'], ap=r['facts_approval'], op=r['source_url_opened'])
 KB['careers'] = careers
 KB['aliases'] = [dict(id=r['alias_id'], t=r['alias_text'], ids=sp(r['maps_to_career_ids']), st=r['status']) for r in rd('career_aliases')]
 steps, n1, n2 = {}, {}, {}

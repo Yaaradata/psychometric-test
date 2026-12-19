@@ -42,6 +42,13 @@ line(KB.careers.CA_CA.y===4.5&&KB.careers.CA_COMPANY_SEC.y===5,'KB: CA is 4.5 ye
  line(csv.length===30&&csv.every((r,i)=>QITEMS[i].id===r.id&&QITEMS[i].q===r.q&&QITEMS[i].a===r.a&&JSON.stringify(QITEMS[i].opts)===JSON.stringify(r.opts)),'Quiz: all 30 ids, texts, order and options equal interest_items.csv word for word');
  const tb=fs.readFileSync(path.join(__dirname,'..','data','tie_breakers.csv'),'utf8').trim().split('\n').slice(1).map(l=>l.match(/^([A-Z]+),"(.*)","(.*)"$/));
  const{TBX}=L;line(tb.length===10&&tb.every(m=>TBX[m[1]]===m[3]),'Tie-breakers: all 10 statements equal tie_breakers.csv word for word')}
+{const vm=require('vm');const html0=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ const probs=mod=>{const h2=mod(html0),a0=h2.indexOf('/*CONFIG:BEGIN*/'),b0=h2.indexOf('/*ENGINE:END*/');return vm.runInNewContext(h2.slice(a0,b0)+';Engine.KB_PROBLEMS',{console})};
+ const tpOf=id=>{const m=html0.match(new RegExp('"'+id+'":\\{[^}]*?"tp":(\\d+)'));return m[1]};
+ line(probs(x=>x).length===0,'KB check: the current data has a unique tie_priority on every career');
+ const d=tpOf('CA_DOCTOR'),dd=tpOf('CA_DENTIST');
+ const dup=probs(x=>x.replace('"tp":'+d,'"tp":'+dd));line(dup.some(m=>/tie_priority \d+ is used twice/.test(m)),'KB check: a repeated tie_priority stops loading with a clear message ("'+(dup[0]||'')+'")');
+ const mis=probs(x=>x.replace(/("CA_DOCTOR":\{[^}]*?)"tp":\d+/,'$1"tp":null'));line(mis.some(m=>/tie_priority is missing/.test(m)&&/CA_DOCTOR/.test(m)),'KB check: a missing tie_priority stops loading with a clear message ("'+(mis[0]||'')+'")')}
 line(QITEMS.length===30&&QITEMS.filter(i=>i.t==='act').length===20,'Quiz: 20 activities + 10 strengths');
 const sc=Engine.scoresOf(L.quizVec({HLT:'L',PPL:'H'},{})).sc;line(Object.values(sc).every(v=>[0,25,50,75,100].includes(v)),'Quiz: scores can only be 0, 25, 50, 75 or 100');
 
