@@ -8,7 +8,7 @@ const CASES=[['divya',{}],['arjun',{}],['meena',{}],['karthik',{}],['sneha',{}],
  ['meena',{ans:{C3:'Not sure yet'}},'meena with no idea'],['divya',{ans:{C3:'Not sure yet'}},'divya with no idea'],['sneha',{ans:{C3:'I want to be a cricketer'}},'sneha with an idea that is not in our list'],['arjun',{ans:{C3:'I want to be a chartered accountant'}},'arjun with an idea']];
 (async()=>{
  for(const[k,over,label]of CASES){
-  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'http://localhost/',beforeParse(w){w.Element.prototype.scrollTo=function(){};w.scrollTo=()=>{};w.print=()=>{}}});
+  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'http://localhost/?demo=1',beforeParse(w){w.Element.prototype.scrollTo=function(){};w.scrollTo=()=>{};w.print=()=>{}}});
   const w=dom.window,d=w.document,name=label||k;
   w.personaFull(k,over);await new Promise(r=>setTimeout(r,1900));
   const body=d.querySelector('#body').cloneNode(true);

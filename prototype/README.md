@@ -1,8 +1,11 @@
 # Prototype (draft 4: a responsive website)
 
-One static file: `index.html`. No AI key and no build step. It loads three fonts from Google Fonts (Instrument Serif, Hanken Grotesk, JetBrains Mono) and falls back to Georgia, Arial and Menlo when offline. Open it in a browser, or run `python3 -m http.server` in this folder.
-Demo mode is on by default (reviewer menu, notes, simulate buttons hidden; the "How it decided" panel shows as a rail on wide screens and a drawer elsewhere).
-`Alt+Shift+R` toggles demo mode. `Alt+Shift+H` hides the panel. `?reviewer=1` starts in reviewer mode.
+One static file: `index.html`. No AI key, no build step and **no outside requests**: the three fonts (Instrument Serif, Hanken Grotesk, JetBrains Mono, all SIL Open Font License, Latin subset) are embedded as base64 (`tools/build_fonts.py`, files in `assets/fonts`). Open it in a browser, or run `python3 -m http.server` in this folder.
+
+Three views, chosen by the address:
+- **Student view (default).** What a student sees. No panel, no persona buttons, no Run again, no Fill the rest, no notes.
+- **`?demo=1`:** presenter controls (the "How it decided" panel and bar, persona quick-start, Run again, Fill the rest). They are never shown on the distress screen. `Alt+Shift+H` hides the panel and `Alt+Shift+R` switches to the reviewer menu. Both keys work only with `?demo=1` or `?reviewer=1`.
+- **`?reviewer=1`:** the reviewer menu (every screen, simulate buttons) and the reviewer notes.
 
 | Part of the script | Marker / file |
 |---|---|

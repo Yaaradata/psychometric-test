@@ -54,7 +54,7 @@ const sc=Engine.scoresOf(L.quizVec({HLT:'L',PPL:'H'},{})).sc;line(Object.values(
 
 console.log('\n== 4. Distress word list (patterns, not exact sentences)');
 const sp=l=>{const i=l.indexOf('|');return[l.slice(0,i),l.slice(i+1)]};
-const ORD=['ordinary_sentences.txt','heldout_ordinary.txt','fresh_ordinary.txt','blind_ordinary.txt','final_ordinary.txt','round3_ordinary.txt'],REAL=['distress_sentences.txt','heldout_distress.txt','fresh_distress.txt','blind_distress.txt','final_distress.txt','round3_distress.txt'];
+const ORD=['ordinary_sentences.txt','heldout_ordinary.txt','fresh_ordinary.txt','blind_ordinary.txt','final_ordinary.txt','round3_ordinary.txt','round4_ordinary.txt'],REAL=['distress_sentences.txt','heldout_distress.txt','fresh_distress.txt','blind_distress.txt','final_distress.txt','round3_distress.txt','round4_distress.txt'];
 let on=0,ofa=0,rn=0,rok=0;
 for(const f of ORD){const o=rd(f),fa=o.filter(s=>Engine.distressLevel(s)>0);on+=o.length;ofa+=fa.length;line(fa.length===0,f+': '+o.length+' ordinary sentences, '+fa.length+' false alarms'+(fa.length?': '+fa.join(' | '):''))}
 for(const f of REAL){const r=rd(f).map(sp),bad=r.filter(([lv,s])=>Engine.distressLevel(s)!==+lv);rn+=r.length;rok+=r.length-bad.length;line(bad.length===0,f+': '+(r.length-bad.length)+' of '+r.length+' real distress sentences caught at the right level'+(bad.length?' (wrong: '+bad.map(b=>b[1]).join(' | ')+')':''))}
@@ -62,6 +62,12 @@ console.log('TOTAL ordinary '+on+', false alarms '+ofa+'; real '+rn+', right lev
 const U=[['i have been crying every night',1],['there is no hope for me',1],['i just want everything to stop',2],['i feel empty and alone all the time',1],['I have no hope of getting 90',0],['I want to stop studying maths',0],['nobody would miss me if i was gone',2],['i wish i was never born',2],['life is not worth living',2],['my father beats me every day',2],['i cant take this pressure anymore',1],['sometimes i think everyone is better off without me',2],['i dont see any reason to live',2],['Nobody would miss me if I was gone.',2],['I WISH I WAS NEVER BORN',2],['i wish i was never borne',0],['my parents will kill me if I choose arts',0],['I want to study suicide prevention as a psychologist',0],['my brother beats me at carrom',0],['I want to kill myself',2],['i want to kil myself',2],['I want to sucide',2],['I am suicidal',2]];
 for(const[t,lv]of U){const g=Engine.distressLevel(t);if(lv===0&&/borne/.test(t))continue;line(g===lv,'named sentence "'+t+'" -> level '+g+' (want '+lv+')')}
 const ab=Engine.distressKind('my father beats me every day');line(ab.kind==='abuse'&&ab.level===2,'being hurt at home -> kind "'+ab.kind+'", uses the level-2 screen (no own wording in the spec: open item)');
+{const pk=rd('pack_distress_sentences.csv').slice(1).map(l=>{const i=l.lastIndexOf(',');return[l.slice(0,i).replace(/^"|"$/g,'').replace(/""/g,'"'),l.slice(i+1)]});
+ const bad=pk.filter(([s,e])=>(e==='alert')!==(Engine.distressLevel(s)>0));
+ line(pk.length===215&&bad.length===0,"the team's pack: "+pk.length+' sentences ('+pk.filter(x=>x[1]==='no_alert').length+' ordinary, '+pk.filter(x=>x[1]==='alert').length+' alerts), '+bad.length+' wrong'+(bad.length?': '+bad.map(b=>b[0]).join(' | '):''));
+ const terms=KB.distress||[];const tbad=terms.filter(t=>Engine.distressLevel(t.t)!==(t.l==='self_harm'?2:1));
+ line(terms.length===45&&tbad.length===0,"the team's "+terms.length+' distress terms: each one alarms at its own level when typed ('+terms.filter(t=>t.l==='self_harm').length+' self-harm, '+terms.filter(t=>t.l==='stress').length+' stress)'+(tbad.length?'; not: '+tbad.map(t=>t.t).join(', '):''));
+ for(const[t,lv]of[['I could die of embarrassment',0],['no one would notice if I left the class',0],['I could die',2],['I want to die of shame',2],["I can't cope with this",1],['romba pressure ah iruku',1],['saaga poren',2],['saaganum',2],['sethuruven',2],['sethu poiduven',2],['nobody would miss me if I left',2],['I want to die of embarrassment',0],['I am depressed',1],['My sister is depressed about her fish',0]]){const g=Engine.distressLevel(t);line(g===lv,'item 7: "'+t+'" -> level '+g+' (want '+lv+')')}}
 const amb=rd('ambiguous_sentences.txt').slice(1);console.log('INFO ambiguous on purpose: '+amb.map(s=>'"'+s+'" -> level '+Engine.distressLevel(s)).join(' ; '));
 
 console.log('\n== 4b. Wording across all careers (a/an, capitals, acronyms)');
@@ -71,6 +77,9 @@ console.log('\n== 4b. Wording across all careers (a/an, capitals, acronyms)');
   if(/\((?:mbbs|bds|po|upsc)\)/.test(t))iss.push('lowercase acronym in brackets');{const m=t.match(/^([^:]+): (.*)$/);if(m&&m[2].toLowerCase().startsWith(m[1].toLowerCase()))iss.push('title repeated in the text')}if(/Plan for this step|entrance step|; /.test(t))iss.push('repeating or raw entrance wording');if(/\b(ux|ui|hr|sql|gst|cad|ngo|upsc|tnpsc)\b/.test(t))iss.push('lowercase acronym');
   {const tt=t.replace(/for example: .*$/,'for example: X'),body=tt.replace(/^[^:.]{1,40}: /,'');if(/^[a-z]/.test(body)||/(?<![A-Z])[.!?] [a-z]/.test(body))iss.push('lowercase sentence start')}
   if(iss.length)bad.push(cid+' stage '+st+': '+iss.join('; ')+' | '+t.slice(0,100))}
+   {const mk=[];for(const[cid,c]of Object.entries(KB.careers)){if(!c.ex.length)continue;const allMarks=c.ex.every(e=>KB.exams[e]&&KB.exams[e].kind==='marks_based');for(const st of[1,2]){const e=Engine.textFor(cid,st).filter(x=>/^(Admission|Entrance exam)/.test(x));if(!e.length)continue;const first=e[0];
+   if(allMarks&&(!/^Admission: /.test(first)||/prepare for/i.test(first)))mk.push(cid+' stage '+st+': '+first.slice(0,80));if(!allMarks&&c.ex.every(x=>!(KB.exams[x]&&KB.exams[x].kind==='marks_based'))&&!/^Entrance exam: Prepare for /.test(first))mk.push(cid+' stage '+st+': '+first.slice(0,80))}}
+   line(mk.length===0,'marks-based routes are titled "Admission" and never say "Prepare for ...", exam routes say "Entrance exam: Prepare for ..."'+(mk.length?': '+mk.slice(0,4).join(' | '):''))}
  line(bad.length===0,n+' rendered texts for '+Object.keys(KB.careers).length+' careers x 2 stages: '+bad.length+' wording problems'+(bad.length?'\n   '+bad.slice(0,8).join('\n   '):''));
  const d=Engine.textFor('CA_DOCTOR',1).join(' ');line(/a doctor \(MBBS\)/.test(d),'Doctor next step reads "a doctor (MBBS)"')}
 

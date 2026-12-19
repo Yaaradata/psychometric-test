@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Click-through checks in a real browser: the typed sentence, student question, distress flows, the full chat to a report, Run again, resume and demo-mode keys.
 let chromium;try{({chromium}=require('playwright'))}catch(e){console.log('SKIPPED: playwright is not installed');process.exit(0)}
-const path=require('path');const FILE='file://'+path.join(__dirname,'..','index.html');
+const path=require('path');const BASE='file://'+path.join(__dirname,'..','index.html'),FILE=BASE+'?demo=1';   // presenter view; the student view is tested below
 let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
 (async()=>{
  const b=await chromium.launch({args:(process.env.PW_LAUNCH_ARGS||'--no-sandbox --disable-gpu --disable-dev-shm-usage').split(' ')});
@@ -73,11 +73,62 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
   const ov=await p.evaluate(`(()=>{const rows=[...document.querySelectorAll('.sc')];let bad=0;for(const r of rows){const q=r.getBoundingClientRect();const x=q.left+q.width/2,y=q.top+q.height/2;if(q.height===0||y<0||y>innerHeight)continue;const top=document.elementFromPoint(x,y);if(top&&!r.contains(top))bad++}return bad})()`);
   line(ov===0,lab+': score rows are not covered by anything');
   await p.close()}
- // demo mode keys (desktop)
- const p=await b.newPage({viewport:{width:1280,height:900}});await p.goto(FILE,{waitUntil:'domcontentloaded'});await p.waitForTimeout(400);
- line(await p.evaluate('document.body.classList.contains("demo")&&getComputedStyle(document.querySelector("#jump")).display==="none"'),'demo mode is on by default and the reviewer menu is hidden');
- await p.keyboard.press('Alt+Shift+R');line(await p.evaluate('!document.body.classList.contains("demo")&&getComputedStyle(document.querySelector("#jump")).display==="none"'),'Alt+Shift+R leaves demo mode');
- await p.click('#mbtn');line(await p.evaluate('getComputedStyle(document.querySelector("#jump")).display==="block"'),'reviewer mode: the Menu button opens the reviewer menu');
- await p.keyboard.press('Alt+Shift+R');await p.evaluate("home()");
- await p.keyboard.press('Alt+Shift+H');line(await p.evaluate('getComputedStyle(document.querySelector("#why")).display==="none"'),'Alt+Shift+H hides the panel');
+ // student view (the default), presenter view (?demo=1) and reviewer view (?reviewer=1)
+ {const st=await b.newPage({viewport:{width:1280,height:900}});const errs2=[];st.on('pageerror',e=>errs2.push(e.message));st.on('dialog',d=>d.accept());await st.goto(BASE,{waitUntil:'domcontentloaded'});await st.waitForTimeout(400);
+  const shown=sel=>st.evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.display!=='none'&&c.visibility!=='hidden'})()`);
+  const hasBtn=async n=>(await st.getByRole('button',{name:n,exact:true}).count())>0&&await st.evaluate(`[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==${JSON.stringify(n)}&&b.getBoundingClientRect().width>0&&getComputedStyle(b).display!=='none')`);
+  line(!await shown('#why')&&!await shown('#demobar')&&!await shown('#jump')&&!await shown('#mbtn'),'student view is the default: no panel, no presenter bar, no reviewer menu');
+  line(await hasBtn('Start')&&await hasBtn('I have a code'),'home page header: Start and I have a code');
+  await st.getByRole('button',{name:'Start',exact:true}).first().click();await st.waitForTimeout(500);
+  line(!await hasBtn('Start'),'during the flow the header has no Start button');
+  line(/Part 1 of 5/.test(await st.evaluate('document.querySelector("#nav").innerText')),'during the flow the header shows the progress ("'+await st.evaluate('document.querySelector("#nav").innerText')+'")');
+  await st.getByRole('button',{name:'Studying 12th',exact:true}).click();await st.waitForTimeout(700);await st.getByRole('button',{name:'4',exact:true}).click();await st.waitForTimeout(700);
+  let dlg=null;st.removeAllListeners('dialog');st.on('dialog',d=>{dlg=d.message();d.dismiss()});
+  await st.click('#homelink');await st.waitForTimeout(300);
+  line(!!dlg&&/cleared/i.test(dlg)&&/Question 2/.test(await st.evaluate('document.querySelector("#hdr").innerText')),'tapping the logo mid-flow asks first, and staying keeps the answers ("'+dlg+'")');
+  st.removeAllListeners('dialog');st.on('dialog',d=>d.accept());await st.evaluate('distress(2)');await st.waitForTimeout(200);
+  line(!await hasBtn('Start')&&!await hasBtn('I have a code')&&!/Part \d/.test(await st.evaluate('document.querySelector("#nav").innerText')),'distress screen: no Start, no progress, no presenter controls');
+  await st.evaluate("personaFull('divya')");await st.waitForTimeout(300);
+  line(!await hasBtn('Run again')&&!await hasBtn('Fill the rest')&&!await shown('#why'),'student report: no Run again, no presenter panel');
+  await st.keyboard.press('Alt+Shift+R');line(!await shown('#jump'),'Alt+Shift+R does nothing in the student view');
+  line(errs2.length===0,'student view: no script errors '+errs2.join(' | '));await st.close()}
+ {const dm=await b.newPage({viewport:{width:1280,height:900}});await dm.goto(BASE+'?demo=1',{waitUntil:'domcontentloaded'});await dm.waitForTimeout(400);
+  line(await dm.evaluate('document.body.classList.contains("demo")&&getComputedStyle(document.querySelector("#jump")).display==="none"&&getComputedStyle(document.querySelector("#demobar")).display!=="none"'),'?demo=1 shows the presenter bar and hides the reviewer menu');
+  await dm.evaluate('distress(1)');await dm.waitForTimeout(200);
+  line(await dm.evaluate('["#demobar","#why"].every(s=>getComputedStyle(document.querySelector(s)).display==="none")'),'?demo=1: presenter controls are hidden on the distress screen');
+  await dm.keyboard.press('Alt+Shift+R');await dm.evaluate('home()');await dm.click('#mbtn');line(await dm.evaluate('getComputedStyle(document.querySelector("#jump")).display==="block"'),'?demo=1: Alt+Shift+R switches to the reviewer menu');
+  await dm.keyboard.press('Alt+Shift+R');await dm.keyboard.press('Alt+Shift+H');line(await dm.evaluate('getComputedStyle(document.querySelector("#why")).display==="none"'),'?demo=1: Alt+Shift+H hides the panel');await dm.close()}
+ {const rv=await b.newPage({viewport:{width:1280,height:900}});await rv.goto(BASE+'?reviewer=1',{waitUntil:'domcontentloaded'});await rv.waitForTimeout(400);
+  line(await rv.evaluate('getComputedStyle(document.querySelector("#mbtn")).display!=="none"'),'?reviewer=1 shows the Menu button');await rv.close()}
+ // chat details from the review (items 1, 4, 5, 6 of Part B and the matching rule)
+ {const c=await b.newPage({viewport:{width:1280,height:900}});c.on('dialog',d=>d.accept());await c.goto(FILE,{waitUntil:'domcontentloaded'});await c.waitForTimeout(300);
+  const type=async x=>{await c.fill('#dock input[type=text]',x);await c.keyboard.press('Enter');await c.waitForTimeout(500)};
+  await c.getByRole('button',{name:'Start',exact:true}).first().click();await c.waitForTimeout(400);
+  await type('12th, bio maths, I want to be a doctor');await c.waitForTimeout(600);await c.getByRole('button',{name:'Skip',exact:true}).click();await c.waitForTimeout(900);
+  line(/Question 2 of up to 12/.test(await c.evaluate('document.querySelector("#hdr").innerText')),'the counter counts only questions actually asked: after a typed sentence fills 3 answers the next question is "'+(await c.evaluate('document.querySelector("#hdr").innerText')).match(/Question \d+ of up to 12/)+'"');
+  await c.evaluate("startChat();S.stage=1;S.ans={C1:'Studying 12th',C2:'Maths–Biology',C3:'Not sure yet',M:'75–90'};S.asked=S.shown=4;nextQ()");await c.waitForTimeout(500);
+  await c.locator('#dock .opt',{hasText:'Biology'}).first().click();await c.getByRole('button',{name:'Done',exact:true}).click();await c.waitForTimeout(700);
+  const second=await c.evaluate('[...document.querySelectorAll("#dock .opt")].map(o=>o.textContent.trim())');
+  line(!second.includes('Biology')&&second.includes('Physics')&&second.includes('None')&&second.includes('Not sure'),'the "hardest" list leaves out the subject picked as enjoyed (Biology), keeps None and Not sure ('+second.join(', ')+')');
+  await c.evaluate("loadPersona('divya');confirmRound()");await c.waitForTimeout(300);
+  const row=await c.evaluate('[...document.querySelectorAll("#body .row")].find(r=>/Career idea/.test(r.innerText)).innerText');
+  line(/doctor/.test(row)&&!/want to be/i.test(row),'check your answers: "Career idea" shows only the idea ('+row.replace(/\s+/g,' ').trim()+')');
+  await c.evaluate("startChat();S.stage=1;S.ans={C1:'Studying 12th',C2:'Maths–Biology'};S.asked=S.shown=2;nextQ()");await c.waitForTimeout(400);await type('engineer');await c.waitForTimeout(500);
+  const opts=await c.evaluate('[...document.querySelectorAll("#dock .opt")].map(o=>o.textContent.trim())');
+  line(/few careers/.test(await c.evaluate('document.querySelector("#body").innerText'))&&opts.length>=4&&opts.includes('None of these'),'a word that fits several careers offers a choice ('+opts.join(' | ')+')');
+  await c.evaluate("startChat();S.stage=1;S.ans={C1:'Studying 12th',C2:'Maths–Biology'};S.asked=S.shown=2;nextQ()");await c.waitForTimeout(400);await type('I want to be a veterinary doctor');
+  line(/Veterinarian/.test(await c.evaluate('document.querySelector("#body").innerText'))&&!/Doctor \(MBBS\)/.test(await c.evaluate('document.querySelector("#body").innerText')),'"veterinary doctor" finds Veterinarian, not Doctor (MBBS)');
+  await c.close()}
+ // fonts are embedded and the page makes no outside request at all, even when offline
+ {const ctx=await b.newContext({offline:true,viewport:{width:1280,height:900}});const o=await ctx.newPage();const reqs=[];o.on('request',r=>reqs.push(r.url()));o.on('requestfailed',r=>reqs.push('FAILED '+r.url()));
+  await o.goto(BASE,{waitUntil:'load'});await o.waitForTimeout(600);await o.evaluate("startChat()");await o.waitForTimeout(400);await o.evaluate("personaFull('divya')");await o.waitForTimeout(500);
+  const outside=reqs.filter(u=>!/^(file:|data:|about:)/.test(u));
+  line(outside.length===0,'offline: the page makes no outside request ('+reqs.length+' requests, all to the file itself or data: addresses'+(outside.length?'; outside: '+outside.join(', '):'')+')');
+  const fonts=await o.evaluate(`(async()=>{await document.fonts.ready;const f=[...document.fonts].map(x=>x.family.replace(/"/g,'')+' '+x.status);return{faces:f,sans:document.fonts.check('16px "Hanken Grotesk"'),serif:document.fonts.check('16px "Instrument Serif"'),mono:document.fonts.check('13px "JetBrains Mono"'),used:getComputedStyle(document.querySelector('h1')).fontFamily}})()`);
+  line(fonts.sans&&fonts.serif&&fonts.mono&&fonts.faces.every(x=>/loaded/.test(x)||/unloaded/.test(x))&&fonts.faces.some(x=>/Instrument Serif loaded/.test(x))&&fonts.faces.some(x=>/Hanken Grotesk loaded/.test(x)),'offline: Instrument Serif, Hanken Grotesk and JetBrains Mono are loaded from the file ('+fonts.faces.filter(x=>/loaded/.test(x)).join(', ')+')');
+  await ctx.close()}
+ // quiz order follows the CSV whatever it says, and the counters follow the kind
+ {const q=await b.newPage({viewport:{width:1280,height:900}});await q.goto(FILE,{waitUntil:'domcontentloaded'});await q.waitForTimeout(300);
+  await q.evaluate("QITEMS.reverse();loadPersona('divya');quiz(0,[])");const l1=await q.evaluate('document.querySelector("#body").innerText');
+  line(/Strength 1 of 10/.test(l1)&&/The only|Knowing about plants|Knowing/.test(l1),'quiz order follows the CSV: with the order reversed, the first card is a strength ("'+(l1.match(/Strength \d+ of \d+/)||[''])[0]+'")');await q.close()}
  await b.close();console.log(bad?bad+' FAILURE(S)':'All flow checks pass');process.exit(bad?1:0)})();
