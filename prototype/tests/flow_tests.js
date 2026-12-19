@@ -130,5 +130,5 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
  // quiz order follows the CSV whatever it says, and the counters follow the kind
  {const q=await b.newPage({viewport:{width:1280,height:900}});await q.goto(FILE,{waitUntil:'domcontentloaded'});await q.waitForTimeout(300);
   await q.evaluate("QITEMS.reverse();loadPersona('divya');quiz(0,[])");const l1=await q.evaluate('document.querySelector("#body").innerText');
-  line(/Strength 1 of 10/.test(l1)&&/The only|Knowing about plants|Knowing/.test(l1),'quiz order follows the CSV: with the order reversed, the first card is a strength ("'+(l1.match(/Strength \d+ of \d+/)||[''])[0]+'")');await q.close()}
+  const first=await q.evaluate('QITEMS[0].q');line(/Strength 1 of 10/.test(l1)&&l1.includes(first),'quiz order follows the CSV: with the order reversed, the first card is a strength ("'+(l1.match(/Strength \d+ of \d+/)||[''])[0]+'")');await q.close()}
  await b.close();console.log(bad?bad+' FAILURE(S)':'All flow checks pass');process.exit(bad?1:0)})();

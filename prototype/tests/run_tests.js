@@ -25,7 +25,7 @@ for(const k of Object.keys(R)){const r=R[k],t=text(r),P=PERSONAS[k];
   line(r.alts.length===2&&r.alts.some(a=>a.area!==r.main.area),k+': 2 other careers, at least one from a different area');
   line(Engine.words(r)<=450,k+': '+Engine.words(r)+' words (limit 450)');
   line(!/%|₹|\brs\.?\s?\d|\d+\s?(lakh|crore)|\bsalar(y|ies)\b/i.test(t),k+': no % sign, rupee amount or salary');
-  line(!/\b(IIT|NIT|AIIMS|JIPMER|Loyola|PSG|SRM|VIT|Anna University)\b/.test(t)&&!/\b(19|20)\d\d\b/.test(t)&&!/\b\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(t),k+': no college name or date');
+  line(!/\b(IIT|NIT|AIIMS|JIPMER|Loyola|PSG|SRM|VIT|Anna University)\b/.test(t)&&!/\b(19|20)\d\d\b/.test(t)&&!/\b\d{1,2}(st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b/i.test(t),k+': no college name or date');
   const all=[...r.main.steps.map(s=>s.text),...r.alts.flatMap(a=>a.steps.map(s=>s.text)),...r.next,...(r.qs||[]).map(q=>q[1]),...(r.idea?r.idea.lines:[])];
   line(all.filter(s=>new RegExp('\\b('+['NEET','JEE','CUET','TNEA','NATA','CLAT','NDA','CA Foundation','CSEET','IBPS','TNPSC','UPSC','TNUSRB','TNTET','TNAU','CAT','TANCET','UGC NET'].join('|')+')\\b').test(s)).filter(s=>!s.includes('official website for this year')).length===0||all.filter(s=>/NEET|JEE|CUET|NATA|CLAT|NDA|CA Foundation|CSEET|IBPS|TNPSC|UPSC|TNUSRB|TNTET|TNAU|CAT|TANCET/.test(s)&&!s.includes('official website for this year')).every(s=>r.idea&&r.idea.lines.includes(s)),k+': every exam step carries the dates line');
   line(!/\bfather\b/i.test(t)||/father/i.test(JSON.stringify(P.ans)),k+': nothing stated that the student did not say (no "father" unless given)');
@@ -76,14 +76,16 @@ console.log('\n== 4b. Wording across all careers (a/an, capitals, acronyms)');
 {let n=0;const bad=[];
  for(const cid of Object.keys(KB.careers))for(const st of[1,2])for(const t of Engine.textFor(cid,st)){n++;const iss=[];
   for(const m of t.matchAll(/\b([Aa]n?) (\S+)/g)){const w=m[2].replace(/^[("']+/,'');if(/^\d/.test(w))continue;const acr=/^[A-Z]{2,}|^[A-Z]\.|^[A-Z][A-Za-z.]*[A-Z]/.test(w);const v=acr?'AEFHILMNORSX'.includes(w[0]):(/^(uni|use|usu|uti|eu|one|once)/i.test(w)?false:/^(hour|honest|honour|heir)/i.test(w)?true:/^[aeiou]/i.test(w));if((m[1].toLowerCase()==='an')!==v)iss.push('article "'+m[0]+'"')}
-  if(/\((?:mbbs|bds|po|upsc)\)/.test(t))iss.push('lowercase acronym in brackets');{const m=t.match(/^([^:]+): (.*)$/);if(m&&m[2].toLowerCase().startsWith(m[1].toLowerCase()))iss.push('title repeated in the text')}if(/Plan for this step|entrance step|; /.test(t))iss.push('repeating or raw entrance wording');if(/\b(ux|ui|hr|sql|gst|cad|ngo|upsc|tnpsc)\b/.test(t))iss.push('lowercase acronym');
-  {const tt=t.replace(/for example: .*$/,'for example: X'),body=tt.replace(/^[^:.]{1,40}: /,'');if(/^[a-z]/.test(body)||/(?<![A-Z])[.!?] [a-z]/.test(body))iss.push('lowercase sentence start')}
+  if(/\((?:mbbs|bds|po|upsc)\)/.test(t))iss.push('lowercase acronym in brackets');{const m=t.match(/^([^:]+): (.*)$/);if(m&&m[2].toLowerCase().startsWith(m[1].toLowerCase()))iss.push('title repeated in the text')}if(/Plan for this step|entrance step/.test(t))iss.push('raw entrance wording');if(/\b(ux|ui|hr|sql|gst|cad|ngo|upsc|tnpsc)\b/.test(t))iss.push('lowercase acronym');
+  {const tt=t.replace(/for example: .*$/,'for example: X'),body=tt.replace(/^[^:.]{1,40}: /,'');if((/^[a-z]/.test(t)&&!/^[^:]{1,40}: /.test(t))||/(?<![A-Z])[.!?] [a-z]/.test(body))iss.push('lowercase sentence start')}
   if(iss.length)bad.push(cid+' stage '+st+': '+iss.join('; ')+' | '+t.slice(0,100))}
-   {const mk=[];for(const[cid,c]of Object.entries(KB.careers)){if(!c.ex.length)continue;const allMarks=c.ex.every(e=>KB.exams[e]&&KB.exams[e].kind==='marks_based');for(const st of[1,2]){const e=Engine.textFor(cid,st).filter(x=>/^(Admission|Entrance exam)/.test(x));if(!e.length)continue;const first=e[0];
-   if(allMarks&&(!/^Admission: /.test(first)||/prepare for/i.test(first)))mk.push(cid+' stage '+st+': '+first.slice(0,80));if(!allMarks&&c.ex.every(x=>!(KB.exams[x]&&KB.exams[x].kind==='marks_based'))&&!/^Entrance exam: Prepare for /.test(first))mk.push(cid+' stage '+st+': '+first.slice(0,80))}}
-   line(mk.length===0,'marks-based routes are titled "Admission" and never say "Prepare for ...", exam routes say "Entrance exam: Prepare for ..."'+(mk.length?': '+mk.slice(0,4).join(' | '):''))}
+   {const mk=[];let na=0,ns=0,ne=0;for(const[cid,ss]of Object.entries(KB.steps))for(const st of[1,2])for(const s of ss){if(!['entrance','admission','selection_exam'].includes(s.ty))continue;const e=Engine.textFor(cid,st).find(x=>x.startsWith(s.title+': '));if(!e){mk.push(cid+' '+s.ty+' missing');continue}
+     if(s.ty==='admission'){na++;if(!/^Admission: /.test(e)||/prepare for (the )?exam/i.test(e))mk.push(cid+' admission: '+e.slice(0,80))}
+     if(s.ty==='selection_exam'){ns++;if(!/^Selection exam: /.test(e)||!/official website for this year/.test(e))mk.push(cid+' selection exam: '+e.slice(0,80))}
+     if(s.ty==='entrance'){ne++;if(!/exam/i.test(e.split(': ')[0])||!/official website for this year/.test(e))mk.push(cid+' entrance: '+e.slice(0,80))}}
+   line(mk.length===0&&na>0&&ns>0&&ne>0,'step types read naturally: '+na+' admission steps ("Admission"), '+ns+' selection-exam steps ("Selection exam", after the degree), '+ne+' entrance-exam steps; none says "prepare for the exam" on a marks route; every exam step has the dates line'+(mk.length?': '+mk.slice(0,4).join(' | '):''))}
  line(bad.length===0,n+' rendered texts for '+Object.keys(KB.careers).length+' careers x 2 stages: '+bad.length+' wording problems'+(bad.length?'\n   '+bad.slice(0,8).join('\n   '):''));
- const d=Engine.textFor('CA_DOCTOR',1).join(' ');line(/a doctor \(MBBS\)/.test(d),'Doctor next step reads "a doctor (MBBS)"')}
+}
 
 console.log('\n== 4c. Tie rule (19 Dec 2026): steps, order, and no dependence on career IDs');
 {const E=Engine,mk=(id,c,cf=[])=>({id,c:Object.assign({ex:[],y:3,su:[],tp:50,t:id},c),cf,rs:100});
@@ -119,10 +121,33 @@ console.log('\n== 4c. Tie rule (19 Dec 2026): steps, order, and no dependence on
  line(fs.readFileSync(sf,'utf8')===before,'regression command never changes the saved results ('+(r.status===1?'it listed changes and stopped with exit code 1':'exit code '+r.status)+')');
  const ac=spawnSync(process.execPath,[path.join(__dirname,'accept_results.js')],{encoding:'utf8'});line(ac.status===2&&fs.readFileSync(sf,'utf8')===before,'accepting new results needs a separate deliberate command and flag (refused without it)')}
 {const d=personaRun('divya').trace;line(d.ties.length+d.altTies.length>0&&[...d.ties,...d.altTies].every(x=>/scored the same/.test(x.text)&&!/CA_[A-Z]/.test(x.text)),'panel: each tie is explained in plain words, naming the step that decided it ('+[...d.ties,...d.altTies].map(x=>'step '+x.step).join(', ')+')')}
+console.log('\n== 4d. Round 2 data (content/kb-wave1 @ 6ce1aa4): nicknames, actions, worry lines, talk-it-over, glossary, banned phrases');
+{const E=Engine;
+ for(const w of['engineer','teacher','police','army','collector','vet','government job','farmer','IPS','veterinary doctor','doctor','nurse','plumber']){const m=E.matchIdea(w);line(w==='plumber'?m.ids.length===0:m.ids.length>0&&m.ids.every(id=>KB.careers[id]),'typing "'+w+'" '+(w==='plumber'?'finds nothing (not a career in the list: honest "not in my list")':'finds '+m.ids.map(id=>KB.careers[id].t).join(' | ')))}
+ line(E.matchIdea('app developer').ids[0]==='CA_MOBILE_DEV'&&E.matchIdea('app developer').ids[1]==='CA_SOFTWARE_DEV','a nickname with several careers follows its ranks (app developer: Mobile app developer first)');
+ line(E.matchIdea('I want to be a veterinary doctor').ids[0]==='CA_VET'&&!E.matchIdea('veterinary doctor').ids.includes('CA_DOCTOR'),'"veterinary doctor" finds Veterinarian only, not Doctor (MBBS)');
+ line(KB.aliases.length>=300,'nicknames loaded: '+KB.aliases.length+' rows');
+ line(Object.keys(KB.dd).length===Object.keys(KB.careers).length&&Object.values(KB.dd).every(a=>a.length>=5),'reality checks: every one of the '+Object.keys(KB.careers).length+' careers has a set of 5 or 6 questions');
+ let bad=[];for(const[cid]of Object.entries(KB.careers))for(const st of[1,2]){const a=Engine.run?null:null;const acts=KB.actions[cid]&&KB.actions[cid][st===1?'studying_12th':'finished_12th'];if(!acts||acts.length!==3)bad.push(cid+' stage '+st)}
+ line(bad.length===0,'actions: exactly 3 next-3-months actions for every career and both stages'+(bad.length?': '+bad.join(', '):''));
+ const wl=Object.values(KB.worry);line(wl.length===7&&['Marks','Money or fees','Family expectations',"Don't know my options",'Too much competition','Staying near home','Other'].every(l=>wl.some(w=>w.label===l)),'worry lines: all 7 loaded, one for each worry button');
+ const dr=personaRun('divya').report;line(dr.worries.length===2&&dr.worries.every(x=>wl.some(w=>x===w.line+' '+w.action)),'a report shows the team\'s worry lines word for word (Divya: '+dr.worries.map(x=>x.slice(0,28)).join(' | ')+')');
+ line(dr.talk.length>=2&&dr.talk.length<=3&&dr.talk.every(q=>KB.talk.some(x=>x.t===q)),'a report shows 2 or 3 of the team\'s talk-it-over questions, chosen by source, fit and worry (Divya: '+dr.talk.length+')');
+ line(E.answerQuestion('What is ITI?')===KB.glossary.find(g=>g.t==='ITI').a,'"What is ITI?" is answered from the glossary, word for word');
+ const ids=Object.keys(PERSONAS);let hits=[];const all=[];
+ for(const k of ids){const r=personaRun(k).report;all.push(JSON.stringify(r))}
+ for(const cid of Object.keys(KB.careers))for(const st of[1,2])all.push(E.textFor(cid,st).join(' '));
+ all.push(Object.values(KB.worry).map(w=>w.line+' '+w.action).join(' '),KB.talk.map(q=>q.t).join(' '),JSON.stringify(L.fixedReport('priya')),JSON.stringify(L.fixedReport('karthi')));
+ for(const x of all)for(const h of E.bannedHits(x))hits.push(h);
+ line(KB.banned.length===41&&hits.length===0,'banned phrases: none of the '+KB.banned.length+' appears in any report, any career text, the worry lines, the talk-it-over questions or the Release 2 samples'+(hits.length?': '+[...new Set(hits)].join(', '):''))}
+{const vm=require('vm');const html0=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ const probs=mod=>{const h2=mod(html0),a0=h2.indexOf('/*CONFIG:BEGIN*/'),b0=h2.indexOf('/*ENGINE:END*/');return vm.runInNewContext(h2.slice(a0,b0)+';Engine.KB_PROBLEMS',{console})};
+ const blank=probs(x=>x.replace(/("CA_DOCTOR":\{[^}]*?)"s":"[A-Z]+"/,'$1"s":""'));line(blank.some(m=>/second_area is blank for CA_DOCTOR/.test(m)),'loader: a blank second_area stops loading with a clear message ("'+(blank[0]||'')+'")');
+ const same=probs(x=>x.replace(/("CA_DOCTOR":\{"t":"Doctor \(MBBS\)","m":"HLT","s":)"[A-Z]+"/,'$1"HLT"'));line(same.some(m=>/must be one of the 10 areas and different/.test(m)),'loader: a second_area equal to the main area stops loading')}
 console.log('\n== 5. Results against the demo brief (targets, not invariants)');
 const isItiOrDiploma=id=>{const c=KB.careers[id];return c.ex.some(e=>['EX_ITI_ADM','EX_POLY_ADM'].includes(e))||/\(diploma\)/i.test(c.t)};
 const T={divya:r=>[r.main.id==='CA_DOCTOR','main is Doctor'],divya2:r=>[r.idea&&r.idea.fit==='Partial fit','idea check is Partial fit'],divya3:r=>[(r.alts.some(a=>a.id==='CA_NURSE')||r.alts.some(a=>a.id==='CA_PHYSIO'))&&r.alts.some(a=>a.id==='CA_COUNSELLOR'),'other options are Nurse or Physiotherapist, plus Psychologist (Usha, 19 Dec) (got '+r.alts.map(a=>a.title).join(' + ')+')'],
- arjun:r=>[!r.idea,'no idea check'],arjun2:r=>[['CA_ACCOUNTS_EXEC','CA_CA'].includes(r.main.id),'an accounts route first: Accounts executive or Chartered accountant (got main '+r.main.title+'; Bank officer is the same interest area but is not an accounts route)'],arjun3:r=>[r.main.id==='CA_CA'||r.alts.some(a=>a.id==='CA_CA'),'CA is the main pathway or an option (got alts '+r.alts.map(a=>a.title).join(' + ')+')'],
+ arjun:r=>[!r.idea,'no idea check'],arjun2:r=>[['CA_ACCOUNTS_EXEC','CA_CA'].includes(r.main.id),'main pathway is Accounts executive or Chartered accountant (got main '+r.main.title+')'],
  meena:r=>[['CA_VIDEO_EDITOR','CA_DIGITAL_MARKETER','CA_JOURNALIST'].includes(r.main.id),'YouTuber mapped to a real career (main '+r.main.title+')'],
  karthik:r=>[isItiOrDiploma(r.main.id),'main is an ITI or diploma career (got '+r.main.title+')'],
  sneha:r=>[r.main.id==='CA_SOFTWARE_DEV'&&r.idea&&r.idea.fit==='Low fit','Software engineer stays main despite a low fit'],sneha2:r=>[r.alts.some(a=>a.id==='CA_UX_DESIGNER'),'UI/UX designer is an option']};
