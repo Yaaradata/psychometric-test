@@ -42,18 +42,12 @@ w("careers",["career_id","title","main_area","second_area","eligible_12th_groups
 with open(os.path.join(out,"careers_subjects_basis.csv"),"w",newline="",encoding="utf-8") as f:
     cw=csv.writer(f); cw.writerow(["career_id","subjects_used","basis"]+REV)
     for r in _rows: cw.writerow([r[0],SUBJ[r[0]][0],SUBJ[r[0]][1]]+rev())
-# YAA-42: admission on 12th marks is a route, not an exam. Student-facing text must not say "prepare for the exam" for these.
-MARKS_ROUTES={"EX_TANUVAS_ADMISSION","EX_TNDALU_ADMISSION","EX_TNAU_ADM"}
-_EXNAME={e[0]:e[1] for e in EXAMS}
-def has_marks_route(exams): return any(e in MARKS_ROUTES for e in exams.split("|") if e)
-def route_labels(exams): return "; ".join((_EXNAME[e] if e in MARKS_ROUTES else "entrance exam: "+_EXNAME[e]) for e in exams.split("|"))
 steps=[]
 for x in C:
     cid,title,_,_,_,_,_,start,_,courses,exams,skills,focus,during,first,growth = x
     s=[("12th","Now in 12th",focus,"",""),]
     n=1
-    if exams and has_marks_route(exams): s.append(("entrance","How you get admission","How seats are filled: "+route_labels(exams)+". Check the official website for this year's dates.","",exams))
-    elif exams: s.append(("entrance","Prepare for the entrance step","Plan for this step: "+"; ".join(exams.split("|"))+". Check the official website for this year's dates.","",exams))
+    if exams: s.append(("entrance","Prepare for the entrance step","Plan for this step: "+"; ".join(exams.split("|"))+". Check the official website for this year's dates.","",exams))
     s.append(("course","Join the course",start+".",courses,""))
     s.append(("during_study","During your course",during,"",""))
     s.append(("skills","Build these skills","See the linked skills.",skills,""))
@@ -63,8 +57,7 @@ for x in C:
         steps.append((f"{cid}_S{i}",cid,i,t,ti,tx,ref if t in("course","skills") else "",ex if t=="entrance" else "","Written by our team from the linked sources",SRC.get(cid,("","https://www.ncs.gov.in"))[1]))
 for x in C:
     cid,title=x[0],x[1]; skills=x[11]; exams=x[10]; start=x[7]
-    if has_marks_route(exams): ex="Look up the official admission pages for: "+route_labels(exams)+". Note the entry rules and the 12th subjects that count. Check the official website for this year's dates."
-    else: ex=("Look up the official page for "+", ".join(exams.split("|"))+" and note the eligibility rules. Check the official website for this year's dates.") if exams else "Look up the official page of the body that runs this course and note the entry rules."
+    ex=("Look up the official page for "+", ".join(exams.split("|"))+" and note the eligibility rules. Check the official website for this year's dates.") if exams else "Look up the official page of the body that runs this course and note the entry rules."
     sets=(("stage1",[("Talk to someone working as a "+title.lower()+" about a normal day.",""),(ex,exams),("Try one small activity linked to this career, for example: "+x[13].split(".")[0].lower()+".",""),("Talk it over with family or a teacher using the questions in your report.","")]),
           ("stage2",[("List the courses on your path ("+start+") and check which are open to your 12th group.",""),(ex,exams),("Pick one skill from the linked skills and start learning it.",""),("Talk it over with family or a teacher before you apply.","")]))
     for stg,acts in sets:
