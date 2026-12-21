@@ -19,3 +19,9 @@ jobs:
           node-version: 20
       - run: node prototype/tests/run_tests.js
       - run: node prototype/tests/style_scan.js
+      - name: Browser tests (flow_tests)
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+          node prototype/tests/flow_tests.js | tee flow.log
+          if grep -q '^SKIPPED' flow.log; then echo "flow_tests was skipped"; exit 1; fi

@@ -164,6 +164,8 @@ console.log('\n== 4e. "Other" (YAA-49): written matching rules, report lines, ba
   line(nr('history economics').length===0||nr('history economics').every(x=>x==='Arts'),'nearest: only real groups are ever offered');
   const rc=E.run(personaInput('divya',{ans:{C2:MC}})).report,ro=E.run(personaInput('divya',{ans:{C2:'Other: maths physics chemistry'}})).report;
   line(!JSON.stringify(rc).match(/Some careers need a certain 12th group|closed to you/)&&JSON.stringify(ro).match(/Some careers need a certain 12th group/),'after confirming Maths–Computer Science the report has no "closed because of Other" line; with Other it has');
+  {const ENG=['CA_MECH_ENG','CA_CIVIL_ENG','CA_ELEC_ENG','CA_ECE_ENG'],rk=c2=>personaRun('karthik',{ans:{C2:c2}}).trace.rank.map(x=>x.id);
+   line(ENG.some(i=>rk(MC).includes(i))&&!ENG.some(i=>rk('Other: maths physics chemistry').includes(i)),'after confirming Maths–Computer Science an engineering career is ranked; with Other it is not');}
  }
  const base=k=>personaInput(k,{ans:{C2:'Other: home science'}});
  const r1=E.run(base('divya')).report,txt=JSON.stringify(r1);
