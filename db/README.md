@@ -5,7 +5,9 @@ Owner: Data Architect (YAA-25 / YAA-37). Data model and grants: [`docs/data-mode
 - `migrations/000N_*.up.sql` / `.down.sql`: ordered, reversible plain-SQL migrations (the source of truth).
 - `alembic/`: thin Alembic wrapper; each revision runs the matching SQL file (`alembic upgrade head`).
 - `seed/dev_seed.sql`: fake, draft-only dev data.
-- `tests/`: pytest suite (approval trigger, grants, privacy, flow rules, up/down, career tie-rule columns).
+- `queries/metrics.sql`: saved debug queries over `ai_call` (by job, slot, latency, validation failures, fallback). Run in psql on a local database: `psql "$DATABASE_URL" -f db/queries/metrics.sql` (`-v window="'7 days'"` changes the time window).
+- Migration 0009 adds the `v_metric_*` success-measure views (aggregates only, readable by `app_admin` only); `GET /api/admin/metrics` reads them. Definitions: [`docs/metrics.md`](../docs/metrics.md).
+- `tests/`: pytest suite (approval trigger, grants, privacy, flow rules, up/down, career tie-rule columns, metric views).
 
 ## Run locally (throwaway database only)
 
