@@ -1,0 +1,125 @@
+# One-command local run: `make up` (see README runbook). Test data only; one team laptop.
+# Defaults follow docs/architecture.md section 8 (C7, C9, C14). Values come from .env
+# (git-ignored); `make up` fills empty secrets first (scripts/init-env.sh).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    # No `ports:` on purpose: the database is never published (section 8).
+    environment:
+      POSTGRES_DB: careerguide
+      POSTGRES_USER: careerguide
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make up (it fills .env) or set POSTGRES_PASSWORD}
+    # C9: no statement or parameter text in the logs.
+    command: >
+      postgres
+      -c log_statement=none
+      -c log_min_error_statement=panic
+      -c log_parameter_max_length_on_error=0
+      -c log_parameter_max_length=0
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U careerguide -d careerguide"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+    networks: [internal]
+
+  # One-shot: alembic upgrade head, set runtime role logins, load the KB seed.
+  migrate:
+    build: { context: ., dockerfile: deploy/migrate.Dockerfile }
+    restart: "no"
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      # Owner URL goes only to this step (C1).
+      DATABASE_URL: ${DATABASE_URL:?}
+      DATABASE_URL_STUDENT: ${DATABASE_URL_STUDENT:?}
+      DATABASE_URL_ADMIN: ${DATABASE_URL_ADMIN:?}
+      KB_SEED: ${KB_SEED:-dev}
+    logging: *logging
+    networks: [internal]
+
+  # --- App services: profile "app" (make up-app). Needs api/ and app/ on main. ---
+  api:
+    profiles: ["app"]
+    build: { context: ./api, dockerfile: ../deploy/api.Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    environment:
+      APP_ENV: ${APP_ENV:-prod}
+      APP_RELEASE: ${APP_RELEASE:-R1}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:3000}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      WEB_BIND_HOST: ${WEB_BIND_HOST:-127.0.0.1}
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-web}
+      ADMIN_ALLOWED_CIDRS: ${ADMIN_ALLOWED_CIDRS:-127.0.0.1/32,::1/128}
+      DATABASE_URL_STUDENT: ${DATABASE_URL_STUDENT:?}
+      DATABASE_URL_ADMIN: ${DATABASE_URL_ADMIN:?}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      RESUME_CODE_PEPPER: ${RESUME_CODE_PEPPER:?}
+      RATE_LIMIT_KEY: ${RATE_LIMIT_KEY:?}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?}
+      AI_ENABLED: ${AI_ENABLED:-true}
+      AI_GLOBAL_HOURLY_CALL_LIMIT: ${AI_GLOBAL_HOURLY_CALL_LIMIT:-2000}
+      AI_CALL_CAP: ${AI_CALL_CAP:-20}
+      AI_TIMEOUT_CONVERSATION_S: ${AI_TIMEOUT_CONVERSATION_S:-8}
+      AI_TIMEOUT_REPORT_S: ${AI_TIMEOUT_REPORT_S:-30}
+      OPENROUTER_MODEL_CONVERSATION: ${OPENROUTER_MODEL_CONVERSATION:-}
+      OPENROUTER_MODEL_REPORT: ${OPENROUTER_MODEL_REPORT:-}
+      OPENROUTER_PROVIDER_ALLOWLIST: ${OPENROUTER_PROVIDER_ALLOWLIST:-}
+      RESUME_GLOBAL_ALERT_THRESHOLD: ${RESUME_GLOBAL_ALERT_THRESHOLD:-200}
+      MAX_STUDENT_BODY_BYTES: ${MAX_STUDENT_BODY_BYTES:-16384}
+      MAX_TEXT_CHARS: ${MAX_TEXT_CHARS:-500}
+      MAX_IMPORT_BYTES: ${MAX_IMPORT_BYTES:-2097152}
+      OTEL_TRACES_EXPORTER: none
+    user: "10001:10001"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+    networks: [internal, edge]   # edge: the only outbound call is OpenRouter (section 4.4)
+
+  web:
+    profiles: ["app"]
+    build:
+      context: ./app
+      dockerfile: ../deploy/web.Dockerfile
+      args: { API_ORIGIN: "http://api:8000" }
+    restart: unless-stopped
+    depends_on: { api: { condition: service_healthy } }
+    environment:
+      APP_ENV: ${APP_ENV:-prod}
+    # The only published port (section 8).
+    ports: ["${WEB_BIND_HOST:-127.0.0.1}:3000:3000"]
+    user: "10001:10001"
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+    networks: [internal, edge]
+
+volumes:
+  pgdata:
+
+networks:
+  internal: { internal: true }   # db and migrate: no route out at all
+  edge: {}
