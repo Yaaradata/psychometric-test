@@ -24,6 +24,7 @@ dev = [
   "mypy>=1.11",
   "PyYAML>=6",
   "types-PyYAML",
+  "alembic>=1.13,<2",  # tests/test_kb_load_db.py migrates a throwaway database
 ]
 
 [tool.setuptools.packages.find]
