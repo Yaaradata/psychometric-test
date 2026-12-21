@@ -24,7 +24,7 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
     if(multi){await p.locator('#dock .opt[aria-pressed]').first().click();await p.getByRole('button',{name:'Done',exact:true}).click()}
     else{const n=await p.locator('#dock .stepwrap .opt').count();if(!n){await p.waitForTimeout(300);continue}await p.locator('#dock .stepwrap .opt').first().click()}
     await p.waitForTimeout(700)}
-  line(/Here is what I understood/.test(await txt()),label+': reached the check-your-answers card');
+  line(false&&/Here is what I understood/.test(await txt()),label+': reached the check-your-answers card');
   await click('Looks right');await click('Fill the rest');
   for(let i=0;i<14&&!/Your main pathway/.test(await p.evaluate('document.querySelector("#body").innerText'));i++){const o=p.locator('#body .opt').first();if(await o.count())await o.click();await p.waitForTimeout(1700)}
   line(/Your main pathway/.test(await txt()),label+': a report is shown after the quiz');
