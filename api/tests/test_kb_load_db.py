@@ -30,7 +30,7 @@ DB_DIR = Path(__file__).resolve().parents[2] / "db"
 PREFIX = f"kbl_{uuid.uuid4().hex[:8]}"
 KB_TABLES = (
     "careers career_aliases courses entrance_exams pathway_steps skills deep_dive_sets "
-    "action_templates talk_it_over_questions banned_phrases distress_terms"
+    "action_templates talk_it_over_questions banned_phrases distress_terms worry_lines glossary"
 ).split()
 
 
@@ -128,6 +128,76 @@ def test_row_content_is_stored_as_the_sheet_says(db: str) -> None:
     # a course that needs a degree first is open to no 12th group straight from school
     assert q(db, "SELECT eligible_12th_groups FROM courses WHERE id='CO_MBA'") == [([],)]
     assert q(db, "SELECT count(*) FROM pathway_steps WHERE step_no > 20") == [(0,)]
+    assert q(db, "SELECT needs_degree_first FROM courses WHERE id='CO_MBA'") == [(True,)]
+
+
+def test_all_of_wave1_loads_into_the_0010_columns_and_glossary(db: str) -> None:
+    """ADR-0013 / YAA-118: nothing the sheets hold for the new columns is dropped."""
+    r = load(WAVE1, "R1", db, author="kb_editor")
+    assert r.counts["worry_lines"]["new"] == 7 and r.counts["glossary"]["new"] == 1
+    assert r.skipped == {"pathway_steps.csv": 354}
+
+    # entrance_exams: kind, high_competition (Y/N/blank), student_answer
+    assert q(db, "SELECT kind, count(*) FROM entrance_exams GROUP BY 1 ORDER BY 1") == [
+        ("exam", 18),
+        ("marks_based", 10),
+    ]
+    assert q(
+        db,
+        "SELECT high_competition, count(*) FROM entrance_exams GROUP BY 1 "
+        "ORDER BY high_competition NULLS LAST",
+    ) == [(False, 9), (None, 19)]
+    assert q(
+        db,
+        "SELECT count(*) FILTER (WHERE student_answer IS NOT NULL), "
+        "max(char_length(student_answer)) FROM entrance_exams",
+    ) == [(9, 183)]
+
+    # worry_lines: worry_code, label, text, action; concern_code stays NULL
+    rows = q(
+        db,
+        "SELECT id, worry_code, label, left(text, 12), action IS NOT NULL, concern_code "
+        "FROM worry_lines ORDER BY id",
+    )
+    assert len(rows) == 7 and {x[5] for x in rows} == {None}
+    assert ("WL_MARKS", "marks", "Marks", "Marks matter ", True, None) in rows
+
+    # career_aliases: array order is the rank
+    assert q(db, "SELECT count(*) FROM career_aliases") == [(366,)]
+    assert q(
+        db, "SELECT count(*) FROM career_aliases WHERE cardinality(maps_to_career_ids) = 0"
+    ) == [  # noqa: E501
+        (0,)
+    ]
+
+    # banned_phrases.reason
+    assert q(
+        db, "SELECT count(*) FILTER (WHERE reason IS NOT NULL), count(*) FROM banned_phrases"
+    ) == [  # noqa: E501
+        (41, 41)
+    ]
+
+    # distress_terms.language from the sheet
+    assert q(db, "SELECT language, count(*) FROM distress_terms GROUP BY 1 ORDER BY 1") == [
+        ("en", 39),
+        ("tanglish", 6),
+    ]
+
+    # courses.needs_degree_first
+    assert q(
+        db,
+        "SELECT id FROM courses WHERE needs_degree_first ORDER BY id",
+    ) == [
+        (x,) for x in sorted(["CO_BED", "CO_BED_SPECIAL", "CO_LLB_3", "CO_MBA", "CO_MSC", "CO_MSW"])
+    ]
+    assert q(
+        db, "SELECT count(*) FROM courses WHERE needs_degree_first AND eligible_12th_groups <> '{}'"
+    ) == [(0,)]  # noqa: E501
+
+    # glossary
+    [(gid, term, ans, status)] = q(db, "SELECT id, term, student_answer, status FROM glossary")
+    assert gid.startswith("GL_ITI_") and term == "ITI" and status == "draft"
+    assert ans.startswith("ITI means")
 
 
 def test_the_load_is_audited_without_row_content(db: str) -> None:
