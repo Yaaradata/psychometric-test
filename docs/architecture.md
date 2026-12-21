@@ -311,5 +311,5 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `MAX_STUDENT_BODY_BYTES`, `MAX_TEXT_CHARS`, `MAX_IMPORT_BYTES` | api | no | `16384`, `500`, `2097152` | Input limits (C5); lowering is allowed, raising needs a security review |
 | `OTEL_TRACES_EXPORTER` | api | no | `none` | No exporter in this build (ADR-0007) |
 | `POSTGRES_PASSWORD` | db (compose only) | yes | generated | Owner password of the local `db` container; `make up` generates it and builds `DATABASE_URL` from it (YAA-91) |
-| `KB_SEED` | migrate (compose only) | no | `dev` | `dev` loads `db/seed/dev_seed.sql` (draft rows only) once; `none` loads nothing. Approved-KB loader pending (YAA-59) |
+| `KB_SEED` | migrate (compose only) | no | `dev` | `dev` loads `db/seed/dev_seed.sql` (draft rows only) once; `none` loads nothing. The KB CSV loader (`python -m app.kb.load`, YAA-59) loads `content/` as drafts; it is not called by the compose seed yet |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | none | — | — | Reserved, unused (ADR-0007) |

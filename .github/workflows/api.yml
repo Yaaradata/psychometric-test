@@ -2,10 +2,10 @@ name: api
 
 on:
   pull_request:
-    paths: ["api/**", "db/**", ".github/workflows/api.yml"]
+    paths: ["api/**", "db/**", "content/wave1/**", ".github/workflows/api.yml"]
   push:
     branches: [main]
-    paths: ["api/**", "db/**", ".github/workflows/api.yml"]
+    paths: ["api/**", "db/**", "content/wave1/**", ".github/workflows/api.yml"]
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      # Used only by tests/test_session_store_pg.py (migrates a scratch database, runs as app_student).
+      # Used by tests/test_session_store_pg.py and tests/test_kb_load_db.py (each migrates a scratch database, runs as app_student).
       TEST_DATABASE_URL: postgresql://postgres:ci-throwaway@localhost:5432/postgres
     defaults:
       run:
