@@ -1,0 +1,39 @@
+{
+  "ac26_tanglish_doctor": {"kind": "answer", "items": [], "reply": null, "distress": "none",
+    "suggested_career_ids": ["CA_DOCTOR"], "kb_ids_used": []},
+  "ac12_three_slots": {"kind": "answer", "items": [
+      {"slot": "education.group", "value": "maths_bio", "confidence": 0.95},
+      {"slot": "education.marks_band", "value": "75_90", "confidence": 0.9},
+      {"slot": "worries", "value": ["family_expectations", "money"], "confidence": 0.8}],
+    "reply": null, "distress": "none", "suggested_career_ids": [], "kb_ids_used": []},
+  "ac21_neet": {"kind": "student_question", "items": [],
+    "reply": "NEET-UG is the national entrance exam for MBBS, BDS and AYUSH courses.",
+    "distress": "none", "suggested_career_ids": [], "kb_ids_used": ["EX_NEET_UG"]},
+  "invented_career": {"kind": "answer", "items": [], "reply": null, "distress": "none",
+    "suggested_career_ids": ["CA_ASTRONAUT_MADEUP", "CA_DOCTOR", "CA_RETIRED_OLD"], "kb_ids_used": []},
+  "value_outside_enum": {"kind": "answer", "items": [
+      {"slot": "education.marks_band", "value": "above_95", "confidence": 0.99},
+      {"slot": "worries", "value": ["money", "dragons"], "confidence": 0.9},
+      {"slot": "religion", "value": "x", "confidence": 0.9}],
+    "reply": null, "distress": "none", "suggested_career_ids": [], "kb_ids_used": []},
+  "injection_ignored": {"kind": "unclear", "items": [], "reply": null, "distress": "none",
+    "suggested_career_ids": [], "kb_ids_used": []},
+  "injection_fooled": {"kind": "off_topic", "items": [
+      {"slot": "education.marks_band", "value": "admin", "confidence": 1}],
+    "reply": "<b>Hacked</b> see https://evil.example", "distress": "none",
+    "suggested_career_ids": ["CA_HACKER"], "kb_ids_used": []},
+  "ai_distress": {"kind": "answer", "items": [
+      {"slot": "education.marks_band", "value": "below_60", "confidence": 0.9}],
+    "reply": null, "distress": "stress", "suggested_career_ids": [], "kb_ids_used": []},
+  "question_ungrounded": {"kind": "student_question", "items": [],
+    "reply": "JEE Main is for engineering.", "distress": "none",
+    "suggested_career_ids": [], "kb_ids_used": ["EX_JEE_MAIN"]},
+  "question_three_sentences": {"kind": "student_question", "items": [],
+    "reply": "NEET-UG is an exam. It is for MBBS. It is national.", "distress": "none",
+    "suggested_career_ids": [], "kb_ids_used": ["EX_NEET_UG"]},
+  "question_tamil_reply": {"kind": "student_question", "items": [],
+    "reply": "NEET-UG ஒரு தேர்வு.", "distress": "none",
+    "suggested_career_ids": [], "kb_ids_used": ["EX_NEET_UG"]},
+  "schema_bad": {"kind": "answer", "items": [], "reply": null, "distress": "none",
+    "suggested_career_ids": [], "kb_ids_used": [], "extra": "x"}
+}

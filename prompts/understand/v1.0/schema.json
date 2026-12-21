@@ -1,0 +1,31 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "items", "reply", "distress", "suggested_career_ids", "kb_ids_used"],
+  "properties": {
+    "kind": {"enum": ["answer", "dont_know", "student_question", "off_topic", "unclear"]},
+    "items": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slot", "value", "confidence"],
+        "properties": {
+          "slot": {"type": "string"},
+          "value": {
+            "anyOf": [
+              {"type": "string"},
+              {"type": "array", "items": {"type": "string"}, "maxItems": 3}
+            ]
+          },
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "reply": {"type": ["string", "null"], "maxLength": 300},
+    "distress": {"enum": ["none", "stress", "self_harm"]},
+    "suggested_career_ids": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
+    "kb_ids_used": {"type": "array", "maxItems": 3, "items": {"type": "string"}}
+  }
+}
