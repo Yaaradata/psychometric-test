@@ -1,8 +1,8 @@
 """Redacting JSON logger (C9). One JSON line per request, replacing the uvicorn access log.
 
 Never logged: bodies, query strings, cookies, auth headers, codes, tokens, raw IPs. As a second
-lock, every message and exception text passes through `scrub`, which masks e-mail addresses and
-phone-like digit runs.
+lock, every message passes through `scrub`: the safety masker (`app.safety.masker.mask`, ADR-0009)
+and then this module's own e-mail / phone patterns, all replaced with `[hidden]`.
 """
 
 from __future__ import annotations
@@ -14,6 +14,8 @@ import sys
 from datetime import UTC, datetime
 from typing import Any
 
+from app.safety.masker import HIDDEN, mask
+
 _EMAIL = re.compile(r"[^\s@/=&?\"']{1,64}@[^\s@/=&?\"']{1,255}")
 _PHONE = re.compile(r"(?<![A-Za-z0-9])\+?\d[\d\s().-]{7,}\d")
 
@@ -22,7 +24,7 @@ ERROR_LOGGER = "app.error"
 
 
 def scrub(text: str) -> str:
-    return _PHONE.sub("[phone]", _EMAIL.sub("[email]", text))
+    return _PHONE.sub(HIDDEN, _EMAIL.sub(HIDDEN, str(mask(text))))
 
 
 class JsonFormatter(logging.Formatter):
