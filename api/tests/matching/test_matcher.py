@@ -163,3 +163,27 @@ async def test_empty_and_symbol_only_ideas_are_unmatched(
 ) -> None:
     for idea in ("", "   ", "???"):
         assert not (await matcher.find(idea)).matched
+
+
+async def test_fuzzy_returns_top_three_by_score_then_title() -> None:
+    from tests.matching.fakes import similarity
+
+    careers = {
+        "Z1": "Mechanical engineer",
+        "Z2": "Mechanical engineering lead",
+        "Z3": "Mechanic engineer",
+        "Z4": "Electrician",
+    }
+    s = FakeMatchStore(
+        careers, [Alias("mechanical engineer", ("Z1",))]
+    )  # same career again: no repeat
+    q = "mechanical enginer"
+    scores = {c: similarity(t.casefold(), q) for c, t in careers.items()}
+    passing = {c for c, v in scores.items() if v >= 0.45}
+    assert {"Z1", "Z2", "Z3"} <= passing and scores["Z1"] > scores["Z3"] and "Z4" not in passing
+    r = await CareerMatcher(s).find(q)
+    assert r.kind == "fuzzy"
+    expected = sorted(passing, key=lambda c: (-scores[c], careers[c]))[:MAX_IDS]
+    assert list(r.career_ids) == expected
+    assert len(set(r.career_ids)) == len(r.career_ids) <= MAX_IDS
+    assert r.career_ids[0] == "Z1"

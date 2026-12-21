@@ -133,10 +133,12 @@ class CareerMatcher:
                 scored.append((h.similarity, h, ids))
         if not scored:
             return MatchResult((), "none")
-        top = max(s for s, _, _ in scored)
-        best = [_Cand(h.name, ids) for s, h, ids in scored if s == top]
-        merged = _merge(best, live)
-        return MatchResult(tuple(merged[:MAX_IDS]), "fuzzy", best[0].name)
+        # Top 3 distinct careers: best similarity first, then career title (never ID).
+        scored.sort(key=lambda t: (-t[0], live[t[2][0]].casefold(), live[t[2][0]]))
+        top: list[str] = []
+        for _, _, hit_ids in scored:
+            top.extend(i for i in hit_ids if i not in top)
+        return MatchResult(tuple(top[:MAX_IDS]), "fuzzy", scored[0][1].name)
 
 
 def _merge(cands: list[_Cand], live: dict[str, str]) -> list[str]:
