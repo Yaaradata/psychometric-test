@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import ipaddress
 import logging
+import socket
 import time
 import uuid
 from typing import Any
@@ -62,12 +63,42 @@ def client_ip(
     return peer
 
 
+class TrustedProxies:
+    """Literal networks plus service names resolved through DNS, cached for 30 s (C8).
+
+    A name that cannot be resolved trusts nothing, so the fail-closed rule applies.
+    """
+
+    TTL = 30.0
+
+    def __init__(self, networks: list[IPNetwork], hosts: list[str]) -> None:
+        self._networks = networks
+        self._hosts = hosts
+        self._resolved: list[IPNetwork] = []
+        self._at = float("-inf")
+
+    def networks(self) -> list[IPNetwork]:
+        if self._hosts and time.monotonic() - self._at > self.TTL:
+            found: list[IPNetwork] = []
+            for host in self._hosts:
+                try:
+                    for info in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM):
+                        found.append(ipaddress.ip_network(info[4][0], strict=False))
+                except (OSError, ValueError):
+                    continue
+            self._resolved = found
+            self._at = time.monotonic()
+        return self._networks + self._resolved
+
+
 class RequestSafetyMiddleware:
     def __init__(self, app: ASGIApp, settings: Settings) -> None:
         self.app = app
         self.s = settings
         self.admin_nets = settings.admin_networks()
-        self.trusted = settings.trusted_proxy_networks()
+        self.trusted = TrustedProxies(
+            settings.trusted_proxy_networks(), settings.trusted_proxy_hosts()
+        )
         self.origin = settings.public_origin.rstrip("/")
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
@@ -129,7 +160,7 @@ class RequestSafetyMiddleware:
         if self.s.app_env == "prod" and _header(scope, b"x-session") is not None:
             return error_response(401, "UNAUTHENTICATED", rid)  # C14
         if is_admin_path(path):
-            ip = client_ip(scope, self.trusted)
+            ip = client_ip(scope, self.trusted.networks())
             if ip is None or not any(ip in net for net in self.admin_nets):
                 return error_response(404, "NOT_FOUND", rid)  # C7: same as an unknown route
         if method not in _SAFE_METHODS:

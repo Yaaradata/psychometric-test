@@ -7,6 +7,7 @@ secret stops startup with a validation error that names the variable, not its va
 from __future__ import annotations
 
 import ipaddress
+import re
 from functools import lru_cache
 from typing import Literal
 
@@ -63,11 +64,29 @@ class Settings(BaseSettings):
     def admin_networks(self) -> list[IPNetwork]:
         return _parse_networks(self.admin_allowed_cidrs, "ADMIN_ALLOWED_CIDRS")
 
+    def _proxy_parts(self) -> list[str]:
+        return [p.strip() for p in self.trusted_proxy.split(",") if p.strip()]
+
     def trusted_proxy_networks(self) -> list[IPNetwork]:
-        return _parse_networks(self.trusted_proxy, "TRUSTED_PROXY")
+        """Literal IPs/CIDRs in TRUSTED_PROXY. Names (e.g. compose service `web`) are in hosts."""
+        literal = [p for p in self._proxy_parts() if not _is_hostname(p)]
+        return _parse_networks(",".join(literal), "TRUSTED_PROXY")
+
+    def trusted_proxy_hosts(self) -> list[str]:
+        return [p for p in self._proxy_parts() if _is_hostname(p)]
 
 
 IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
+
+
+_HOSTNAME = re.compile(
+    r"^(?=.*[A-Za-z])[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9-]+)*$"
+)
+
+
+def _is_hostname(value: str) -> bool:
+    # IPv6 literals contain ":" and so never match; plain IPv4/CIDR have no letters.
+    return bool(_HOSTNAME.match(value))
 
 
 def _parse_networks(value: str, name: str) -> list[IPNetwork]:

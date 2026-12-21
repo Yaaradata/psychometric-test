@@ -363,3 +363,21 @@ def test_422_path_does_not_echo_client_chosen_keys(c: TestClient) -> None:
     )
     assert r.status_code in (200, 422)
     assert "asha" not in r.text
+
+
+def test_trusted_proxy_may_be_a_service_name(env: pytest.MonkeyPatch) -> None:
+    # "localhost" stands in for the compose service name; it resolves to 127.0.0.1 / ::1.
+    app = make_app(env, TRUSTED_PROXY="localhost", ADMIN_ALLOWED_CIDRS="192.0.2.0/24")
+    proxy = TestClient(app, client=("127.0.0.1", 1))
+    assert proxy.get("/api/admin/ping", headers={"X-Forwarded-For": "192.0.2.7"}).status_code == 200
+    assert (
+        proxy.get("/api/admin/ping", headers={"X-Forwarded-For": "203.0.113.9"}).status_code == 404
+    )
+
+
+def test_unresolvable_proxy_name_trusts_nothing(env: pytest.MonkeyPatch) -> None:
+    app = make_app(env, TRUSTED_PROXY="no-such-host.invalid", ADMIN_ALLOWED_CIDRS="192.0.2.0/24")
+    r = TestClient(app, client=("127.0.0.1", 1)).get(
+        "/api/admin/ping", headers={"X-Forwarded-For": "192.0.2.7"}
+    )
+    assert r.status_code == 404
