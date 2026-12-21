@@ -19,9 +19,9 @@ def approved_count(conn) -> int:
                for t in kb_tables(conn))
 
 
-def test_there_are_21_kb_tables_each_with_a_live_view(owner):
+def test_there_are_22_kb_tables_each_with_a_live_view(owner):
     tables = kb_tables(owner)
-    assert len(tables) == 21
+    assert len(tables) == 22   # 21 from 0003 + glossary from 0010 (ADR-0013)
     views = {r[0] for r in owner.execute(
         "SELECT viewname FROM pg_views WHERE schemaname = 'public' AND viewname LIKE 'kb_live_%'")}
     assert views == {f"kb_live_{t}" for t in tables}
