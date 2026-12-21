@@ -455,3 +455,9 @@ def test_cli_without_database_url_or_author_explains(
     monkeypatch.delenv("KB_LOADER_AUTHOR", raising=False)
     assert main([str(WAVE1), "--release", "R1"]) == 1
     assert "Name the draft author" in capsys.readouterr().err
+
+
+def test_approve_all_is_refused_for_any_env_other_than_dev_or_test() -> None:
+    for env in ("staging", ""):
+        with pytest.raises(LoadError, match="needs APP_ENV=dev or test"):
+            load(WAVE1, "R1", "postgresql://unused", author="a", approve_as="b", app_env=env)

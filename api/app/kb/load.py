@@ -241,9 +241,12 @@ def load(
     with tracer.start_as_current_span("kb.load") as span:
         span.set_attribute("kb.release", release)
         span.set_attribute("kb.dry_run", database_url is None)
-        if approve_as and app_env == "prod":
+        if approve_as and app_env not in ("dev", "test"):
             raise LoadError(
-                ["--approve-all-as is for local testing only and is refused when APP_ENV=prod."]
+                [
+                    "--approve-all-as is for local testing only and is refused when APP_ENV=prod "
+                    "(it needs APP_ENV=dev or test)."
+                ]
             )
         if approve_as and database_url is None:
             raise LoadError(
