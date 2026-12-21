@@ -1,0 +1,38 @@
+/* YaaraLabs tokens from prototype/index.html @73562b5: eight colours, square corners, no shadows or gradients. */
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/hanken-grotesk.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-italic.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/jetbrains-mono.woff2) format("woff2")}
+
+:root{--paper:#FBF9FD;--white:#FFFFFF;--lav:#F4EDFB;--hair:#E3DCEB;--ink:#1A0F24;--body:#4A3D58;--muted:#7A6F88;--purple:#9333EA;
+--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s6:48px;--s8:64px;--s12:96px;
+--margin:var(--s2);--gutter:var(--s2);--section:var(--s6);
+--serif:"Instrument Serif",Georgia,serif;--sans:"Hanken Grotesk",Arial,sans-serif;--mono:"JetBrains Mono",Menlo,monospace;
+--fs-body:16px;--fs-lead:18px;--fs-head:30px;--fs-display:40px;--fs-quiz:32px;
+--t:160ms}
+@media (min-width:640px){:root{--margin:var(--s4)}}
+@media (min-width:1024px){:root{--margin:var(--s6);--gutter:var(--s3);--section:var(--s12);--fs-body:17px;--fs-lead:20px;--fs-head:40px;--fs-display:64px;--fs-quiz:48px}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--body);font:400 var(--fs-body)/1.55 var(--sans);overflow-wrap:anywhere}
+img,svg{max-width:100%}
+h1,h2,h3,p,ul,ol{margin:0}
+a{color:var(--purple);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skiplink{position:absolute;left:var(--s2);top:-100px;background:var(--white);color:var(--ink);padding:var(--s1) var(--s2);border:2px solid var(--purple);z-index:20}
+.skiplink:focus{top:var(--s1)}
+.wrap{width:100%;max-width:calc(1200px + 2 * var(--margin));margin:0 auto;padding:0 var(--margin)}
+.eyebrow{font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--purple)}
+.display{font:400 var(--fs-display)/1.1 var(--serif);color:var(--ink)}
+.lead{font-size:var(--fs-lead);max-width:36em}
+.hero{padding:var(--section) 0;display:grid;gap:var(--s3)}
+.btn{display:inline-block;min-height:48px;padding:12px var(--s3);border:2px solid var(--purple);background:var(--purple);color:var(--white);font-weight:600;text-decoration:none;transition:background-color var(--t) ease-out,color var(--t) ease-out}
+.btn:hover{background:var(--white);color:var(--purple)}
+.btn.ghost{background:var(--white);color:var(--purple)}
+.btn.ghost:hover{background:var(--lav)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
