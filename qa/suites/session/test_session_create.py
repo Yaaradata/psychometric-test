@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from conftest import ORIGIN, Harness
+from harness import ORIGIN, Harness
 
 ALPHABET = set("ABCDEFGHJKMNPQRSTUVWXYZ23456789")  # no I, L, O, 0, 1
 

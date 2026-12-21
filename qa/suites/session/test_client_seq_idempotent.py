@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from conftest import Harness
+from harness import Harness
 
 
 @pytest.mark.ac("AC-05")

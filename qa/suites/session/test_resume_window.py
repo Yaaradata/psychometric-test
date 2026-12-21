@@ -7,7 +7,7 @@ from datetime import timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from conftest import Harness
+from harness import Harness
 
 
 def _answered_five(h: Harness) -> None:
