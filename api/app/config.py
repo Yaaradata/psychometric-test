@@ -6,6 +6,8 @@ secret stops startup with a validation error that names the variable, not its va
 
 from __future__ import annotations
 
+import ipaddress
+import re
 from functools import lru_cache
 from typing import Literal
 
@@ -53,7 +55,50 @@ class Settings(BaseSettings):
         # C14: COOKIE_SECURE=false only when the web port is bound to localhost.
         if not self.cookie_secure and self.web_bind_host not in _LOCALHOST:
             raise ValueError("COOKIE_SECURE=false is only allowed when WEB_BIND_HOST is localhost")
+        # C7/C8: bad network settings stop startup rather than silently opening admin routes.
+        admin, proxy = self.admin_networks(), self.trusted_proxy_networks()
+        if any(a.overlaps(p) for a in admin for p in proxy):
+            raise ValueError("ADMIN_ALLOWED_CIDRS must not overlap TRUSTED_PROXY")
         return self
+
+    def admin_networks(self) -> list[IPNetwork]:
+        return _parse_networks(self.admin_allowed_cidrs, "ADMIN_ALLOWED_CIDRS")
+
+    def _proxy_parts(self) -> list[str]:
+        return [p.strip() for p in self.trusted_proxy.split(",") if p.strip()]
+
+    def trusted_proxy_networks(self) -> list[IPNetwork]:
+        """Literal IPs/CIDRs in TRUSTED_PROXY. Names (e.g. compose service `web`) are in hosts."""
+        literal = [p for p in self._proxy_parts() if not _is_hostname(p)]
+        return _parse_networks(",".join(literal), "TRUSTED_PROXY")
+
+    def trusted_proxy_hosts(self) -> list[str]:
+        return [p for p in self._proxy_parts() if _is_hostname(p)]
+
+
+IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
+
+
+_HOSTNAME = re.compile(
+    r"^(?=.*[A-Za-z])[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9-]+)*$"
+)
+
+
+def _is_hostname(value: str) -> bool:
+    # IPv6 literals contain ":" and so never match; plain IPv4/CIDR have no letters.
+    return bool(_HOSTNAME.match(value))
+
+
+def _parse_networks(value: str, name: str) -> list[IPNetwork]:
+    out: list[IPNetwork] = []
+    for part in (p.strip() for p in value.split(",")):
+        if not part:
+            continue
+        try:
+            out.append(ipaddress.ip_network(part, strict=False))
+        except ValueError:
+            raise ValueError(f"{name} must be a comma-separated list of IPs or CIDRs") from None
+    return out
 
 
 @lru_cache
