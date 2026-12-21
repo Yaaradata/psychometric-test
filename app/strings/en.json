@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "title": "Vazhi career guide | YaaraLabs",
+    "description": "Find career pathways that fit you, after Class 12."
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content"
+  },
+  "landing": {
+    "eyebrow": "Career guide",
+    "title": "Find the pathway that fits you",
+    "lead": "Answer a few short questions and see career pathways that fit your strengths and interests.",
+    "start": "Start",
+    "resume": "Continue with my code"
+  }
+}

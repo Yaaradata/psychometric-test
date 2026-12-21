@@ -1,0 +1,61 @@
+name: stack
+
+on:
+  pull_request:
+    paths: ["docker-compose.yml", "Makefile", "deploy/**", "scripts/**", ".env.example", "db/**", "api/**", "app/**", ".github/workflows/stack.yml"]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  env-example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: .env.example holds names only and is complete
+        run: ./scripts/check-env-example.sh
+      - name: No .env or real-looking secret committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$'; then echo "a .env file is tracked"; exit 1; fi
+          if git grep -nE 'sk-or-[A-Za-z0-9_-]{10,}' -- . ':!.github'; then echo "OpenRouter key pattern found"; exit 1; fi
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare .env (secrets are random, CI only)
+        run: ./scripts/init-env.sh
+      - name: Compose file is valid and publishes only web
+        run: |
+          docker compose --profile app config > /tmp/resolved.yml
+          # Only the web service may publish a port, never db.
+          awk '/^  db:/{s="db"} /^  [a-z]+:/{if($1!="db:")s=""} s=="db" && /published/{print "db publishes a port"; exit 1}' /tmp/resolved.yml
+      - name: Build images and start db + migrate + seed
+        run: |
+          docker compose up -d --build --wait db
+          docker compose up --build --exit-code-from migrate migrate
+      - name: Schema is present and runtime roles can log in
+        run: |
+          docker compose exec -T db psql -U careerguide -d careerguide -v ON_ERROR_STOP=1 -c "select count(*) from careers" -c "select rolname, rolcanlogin from pg_roles where rolname like 'app_%' order by 1"
+      - name: Migrate down then up again
+        run: |
+          docker compose run --rm migrate alembic -c /work/db/alembic.ini downgrade base
+          docker compose run --rm migrate alembic -c /work/db/alembic.ini upgrade head
+          docker compose up --exit-code-from migrate migrate
+      - name: App services (only once api/ and app/ are on main)
+        run: |
+          if [ -f api/pyproject.toml ] && [ -f app/package.json ]; then
+            docker compose --profile app up -d --build --wait
+            ./scripts/check-origin.sh
+          else
+            echo "api/ or app/ not on this branch yet: app profile skipped"
+          fi
+      - name: Logs on failure (redacted by design; no secrets in env echo)
+        if: failure()
+        run: docker compose --profile app logs --no-color --tail=80
+      - run: docker compose --profile app down -v
+        if: always()

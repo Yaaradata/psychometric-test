@@ -90,7 +90,7 @@ These are the 21 tables in `KbTableName`. Each has the ADR-0008 columns: `id, ve
 
 | Table | Specific columns |
 |---|---|
-| `careers` | title (trigram index), main/second area, `eligible_12th_groups`, what_the_work_is, a_day_in_the_job, typical_start, years_until_earning, nco_code, course/exam/skill ids, **`subjects_used`** (text[]) and **`tie_priority`** (int) from 0007 (see §2.3.1) |
+| `careers` | title (trigram index), main area and **second area** (both required; `second_area` must differ from `main_area`; the loader rejects a blank one and migration 0008 enforces it in the DB, see ADR-0004), `eligible_12th_groups`, what_the_work_is, a_day_in_the_job, typical_start, years_until_earning, nco_code, course/exam/skill ids, **`subjects_used`** (text[]) and **`tie_priority`** (int) from 0007 (see §2.3.1) |
 | `career_aliases` | **new:** alias_text (trigram index), `maps_to_career_ids` (1–3), note |
 | `courses` | name, aliases, level, duration_years, eligible groups, entrance_exam_ids, regulator_or_body |
 | `entrance_exams` | name, conducting_body, used_for, subjects_tested, eligibility_basics, dates_note (defaults to "Check the official website…") |
