@@ -1,0 +1,43 @@
+{
+  "good": {
+    "slot": "education.marks_band",
+    "text": "What marks do you think you will get in 12th?"
+  },
+  "words_26": {
+    "slot": "education.marks_band",
+    "text": "Could you kindly tell us roughly which marks you are hoping to get when all of your Class twelve exams are finally over and done with?"
+  },
+  "two_questions": {
+    "slot": "education.marks_band",
+    "text": "How are you feeling? What marks do you expect in 12th?"
+  },
+  "adds_option": {
+    "slot": "education.marks_band",
+    "text": "Do you expect \"Distinction\" or 'First class' marks in 12th?"
+  },
+  "adds_list": {
+    "slot": "education.marks_band",
+    "text": "Are your marks low, medium, or excellent?"
+  },
+  "wrong_slot": {
+    "slot": "education.stream",
+    "text": "What marks do you expect in 12th?"
+  },
+  "extra_key": {
+    "slot": "education.marks_band",
+    "text": "What marks do you expect in 12th?",
+    "note": "x"
+  },
+  "new_number": {
+    "slot": "education.marks_band",
+    "text": "Will you get above 95 in 12th?"
+  },
+  "banned": {
+    "slot": "education.marks_band",
+    "text": "Will you surely get a guaranteed seat with your marks?"
+  },
+  "no_question_mark": {
+    "slot": "education.marks_band",
+    "text": "Tell me your expected marks in 12th."
+  }
+}
