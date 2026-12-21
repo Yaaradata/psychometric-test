@@ -67,6 +67,14 @@ async def engine(db_url: str) -> AsyncIterator[AsyncEngine]:
 
 
 @pytest_asyncio.fixture
+async def admin(db_url: str) -> AsyncIterator[AsyncEngine]:
+    """Superuser, only to read `session_event` (app_student has INSERT only on it)."""
+    eng = create_async_engine(db_url.replace("postgresql://", "postgresql+psycopg://", 1))
+    yield eng
+    await eng.dispose()
+
+
+@pytest_asyncio.fixture
 async def store(engine: AsyncEngine) -> PgSessionStore:
     return PgSessionStore(engine)
 
@@ -87,7 +95,7 @@ async def _new(store: PgSessionStore, n: int = 0) -> tuple[bytes, bytes, Session
 
 
 async def test_create_maps_columns_and_writes_created_event(
-    store: PgSessionStore, engine: AsyncEngine
+    store: PgSessionStore, engine: AsyncEngine, admin: AsyncEngine
 ) -> None:
     t, c, row = await _new(store, 1)
     assert row.state == "NEW" and row.mode == "ai" and row.release == "R1"
@@ -95,7 +103,7 @@ async def test_create_maps_columns_and_writes_created_event(
     by_t, by_c = await store.by_token(t), await store.by_code(c)
     assert by_t is not None and by_t.id == row.id
     assert by_c is not None and by_c.id == row.id
-    assert await _events(engine, row.id) == ["created"]
+    assert await _events(admin, row.id) == ["created"]
     async with engine.connect() as conn:
         exp = (
             await conn.execute(text("SELECT expires_at FROM session WHERE id=:i"), {"i": row.id})
@@ -117,7 +125,7 @@ async def test_create_collision_returns_none_and_leaves_no_row_or_event(
 
 
 async def test_rotate_clears_revoked_slides_expiry_and_kills_old_token(
-    store: PgSessionStore, engine: AsyncEngine
+    store: PgSessionStore, engine: AsyncEngine, admin: AsyncEngine
 ) -> None:
     t, _, row = await _new(store, 3)
     await store.revoke(row.id, T0)
@@ -133,17 +141,17 @@ async def test_rotate_clears_revoked_slides_expiry_and_kills_old_token(
             await conn.execute(text("SELECT expires_at FROM session WHERE id=:i"), {"i": row.id})
         ).scalar_one()
     assert exp == later + timedelta(days=7)
-    assert await _events(engine, row.id) == ["created", "token_revoked", "resumed_by_code"]
+    assert await _events(admin, row.id) == ["created", "token_revoked", "resumed_by_code"]
 
 
 async def test_revoke_writes_one_event_and_is_idempotent(
-    store: PgSessionStore, engine: AsyncEngine
+    store: PgSessionStore, engine: AsyncEngine, admin: AsyncEngine
 ) -> None:
     t, _, row = await _new(store, 4)
     await store.revoke(row.id, T0)
     await store.revoke(row.id, T0)
     assert await store.by_token(t) is None
-    assert await _events(engine, row.id) == ["created", "token_revoked"]
+    assert await _events(admin, row.id) == ["created", "token_revoked"]
 
 
 async def test_advance_is_conditional_and_slides_expiry(
@@ -163,13 +171,15 @@ async def test_advance_is_conditional_and_slides_expiry(
     assert exp == when + timedelta(days=7)
 
 
-async def test_mark_expired_runs_once(store: PgSessionStore, engine: AsyncEngine) -> None:
+async def test_mark_expired_runs_once(
+    store: PgSessionStore, engine: AsyncEngine, admin: AsyncEngine
+) -> None:
     t, _, row = await _new(store, 6)
     await store.mark_expired(row.id, T0)
     await store.mark_expired(row.id, T0)
     got = await store.by_token(t)
     assert got is not None and got.state == "EXPIRED"
-    assert await _events(engine, row.id) == ["created", "expired"]
+    assert await _events(admin, row.id) == ["created", "expired"]
 
 
 async def test_app_student_cannot_delete_sessions(engine: AsyncEngine) -> None:
