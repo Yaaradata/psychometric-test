@@ -48,6 +48,11 @@ ADMIN = {
     "interest_area": {"SELECT"},
     "twelfth_group": {"SELECT"},
 }
+# 0009: the metric views are readable by app_admin only (YAA-92).
+METRIC_VIEWS = {"v_metric_completion", "v_metric_time_taken", "v_metric_ai_pass_rate", "v_metric_determinism",
+                "v_metric_fallback_mix", "v_metric_fallback_sessions", "v_metric_ai_calls_per_student",
+                "v_metric_ai_cap", "v_metric_ai_hourly", "v_metric_ai_breaker", "v_metric_ratings",
+                "v_metric_unmatched_ideas", "v_metric_missing_degrees", "v_metric_security_events"}
 # RC3: app_admin reads ai_call through a column list only (no table-level SELECT).
 ADMIN_AI_CALL_COLUMNS = {
     "id", "job", "slot", "attempt", "model_requested", "model_used", "provider_used", "prompt_version",
@@ -93,7 +98,8 @@ def test_grants_are_exactly_as_specified(owner):
     kb = [r[0] for r in owner.execute("SELECT table_name FROM kb_tables")]
     student_expected = dict(STUDENT, **{f"kb_live_{t}": {"SELECT"} for t in kb})
     admin_expected = dict(ADMIN, **{t: {"SELECT", "INSERT", "UPDATE"} for t in kb},
-                          **{f"kb_live_{t}": {"SELECT"} for t in kb})
+                          **{f"kb_live_{t}": {"SELECT"} for t in kb},
+                          **{v: {"SELECT"} for v in METRIC_VIEWS})
     assert table_grants(owner, "app_student") == student_expected
     assert table_grants(owner, "app_admin") == admin_expected
     assert column_only_updates(owner, "app_student") == STUDENT_COLUMN_UPDATES

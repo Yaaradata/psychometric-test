@@ -215,4 +215,4 @@ No column stores a name, phone, email, address, gender, caste, religion, income,
 ## 6. Open points (for the BA's next Q&A round; nothing here blocks the build)
 1. `distress_flag.outcome` (in the flagged-sessions response) is **not stored**. Recording continue/later after the pause would need a link back to the flag, which C10 forbids. Options: drop `outcome` from the API, or count outcomes only in `session_event` (`distress_resume` + reason). Proposal: the latter.
 2. Purge rules for `turn`, `profile` and expired sessions wait on DP-3 (pilot gate P4). Proposal: `app_admin` gets a DELETE on `session` (cascades) once the rule is decided.
-3. `v_metric_*` views (architecture §7) belong to the Observability/Backend work. They must expose aggregates only and be granted to `app_admin` by SELECT on the view.
+3. `v_metric_*` views (architecture §7): done in migration 0009 (YAA-92), see [metrics.md](metrics.md). Aggregates only, `SELECT` for `app_admin` only. Migration 0009 also adds `determinism_replay` for the nightly replay job (BE8/BE14), with no grants yet.
