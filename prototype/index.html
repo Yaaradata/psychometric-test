@@ -921,6 +921,15 @@ function matchGroup(text){
   if(T(/ (arts|humanities|history|geography|political science|pure arts|tamil literature|sociology|psychology) /)&&!maths&&!bio)return'Arts';
   return null}
 
+/* ---- "Other" 12th group, second step: when no rule fires, offer the group(s) that share the most subjects with what the student named. Never picks by itself: the student taps. No AI. Returns 0, 1 or 2 keys of GT. ---- */
+const NEAR_SUBJ={'Maths–Biology':['physics','chemistry','maths','biology'],'Maths–Computer Science':['physics','chemistry','maths','computer science'],'Pure Science (Biology, no Maths)':['physics','chemistry','botany','zoology','biology'],'Commerce':['accountancy','commerce','economics','business maths','computer applications'],'Arts':['history','geography','economics','political science']};
+const NEAR_RX={physics:/ (physics|phy) /,chemistry:/ (chemistry|chem) /,maths:/ (maths|math|mathematics) /,biology:/ (biology|bio) /,botany:/ botany /,zoology:/ zoology /,'computer science':/ (computer science|computer sci|comp sci|cs) /,accountancy:/ (accountancy|accounts|accounting) /,commerce:/ commerce /,economics:/ (economics|eco) /,'business maths':/ business (maths|mathematics) /,'computer applications':/ computer applications? /,history:/ history /,geography:/ geography /,'political science':/ political science /};
+function nearestGroups(text){
+  const n=' '+norm(text).replace(/\bp\s?c\s?m\b/g,' physics chemistry maths ')+' ';
+  const sc=Object.entries(NEAR_SUBJ).map(([g,list])=>[g,list.filter(x=>NEAR_RX[x].test(n)).length]);
+  const best=Math.max(...sc.map(x=>x[1]));if(best<2)return[];
+  const top=sc.filter(x=>x[1]===best).map(x=>x[0]);return top.length<=2?top:[]}
+
 /* ---- from the chat answers to one profile input ---- */
 function inputFromAnswers({stage,ans,idea,quiz,tb,rc,qs}){
   const flat=v=>Array.isArray(v)?v.flat():v==null?[]:[v];const real=a=>a.filter(x=>!['None','Not sure','Skipped'].includes(x));
@@ -1070,7 +1079,7 @@ const bannedHits=t=>(KB.banned||[]).filter(b=>new RegExp('(^|[^a-z0-9])'+b.toLow
 const words=r=>{const t=[];const w=s=>t.push(String(s));r.about.forEach(w);r.top.forEach(x=>w(x.name));if(r.worth.length)w('Worth exploring '+r.worth.join(' and '));if(r.idea)r.idea.lines.concat(r.idea.fit).forEach(w);
   w(r.main.title);r.main.steps.forEach(s=>w(s.title+' '+s.text));if(r.main.note)w(r.main.note);r.alts.forEach(a=>{w(a.title);a.steps.forEach(s=>w(s.title+' '+s.text));if(a.note)w(a.note)});r.next.forEach(w);r.worries.forEach(w);r.talk.forEach(w);return t.join(' ').split(/\s+/).filter(Boolean).length};
 const textFor=(cid,stage)=>[...stepsFor(cid,stage).map(x=>{const r=renderStep(x);return r.title+': '+r.text}),...shortSteps(cid,stage).map(x=>x.text),...nextActions(cid,stage)];
-return{matchGroup,bannedHits,tieCmp,tieDetail,tieFacts,kbProblems,KB_PROBLEMS,textFor,fixArticles,GT,GLAB,scoresOf,areaOrder,tbPlan,topAreas,worthOf,matchIdea,ideaText,distressLevel,distressKind,answerQuestion,inputFromAnswers,run,rcSet,words,hash,ideaFit,rankCareers,nm,clean,withExl,eligible,FIT}})();
+return{matchGroup,nearestGroups,bannedHits,tieCmp,tieDetail,tieFacts,kbProblems,KB_PROBLEMS,textFor,fixArticles,GT,GLAB,scoresOf,areaOrder,tbPlan,topAreas,worthOf,matchIdea,ideaText,distressLevel,distressKind,answerQuestion,inputFromAnswers,run,rcSet,words,hash,ideaFit,rankCareers,nm,clean,withExl,eligible,FIT}})();
 /*ENGINE:END*/
 
 /* =====================================================================================
@@ -1287,7 +1296,11 @@ function otherFlow(id,v,ui,done){
       const d=Engine.distressLevel(t);if(d)return distress(d,()=>{if(ui.again)ui.again();else ask()});
       if(Engine.bannedHits(t).length){ui.say('Thanks. I will keep it as it is.');return done(put(v,null))}
       const m=oq.group&&S.stage<3?Engine.matchGroup(t):null;
-      if(!m){ui.say(oq.group&&S.stage<3?'Thanks. I will keep it as Other, with your words, so a teacher can look at it.':'Thanks. I have noted it.');return done(put(v,t))}
+      if(!m){const near=oq.group&&S.stage<3?Engine.nearestGroups(t):[];
+        if(near.length){ui.say(near.length>1?'I could not match that exactly. The nearest groups are '+near[0]+' and '+near[1]+'. Is one of these yours?':'I could not match that exactly. The nearest group is '+near[0]+'. Is that yours?');
+          const keep=()=>{ui.you('None of these');ui.say('Okay. I will keep it as Other, with your words.');done(put(v,t))};
+          return ui.mount(h('div',{class:'opts stepwrap',role:'group'},...near.map(g=>chip(g,()=>{ui.you(g);done(g)})),chip('None of these',keep)))}
+        ui.say(oq.group&&S.stage<3?'Thanks. I will keep it as Other, with your words, so a teacher can look at it.':'Thanks. I have noted it.');return done(put(v,t))}
       ui.say('That sounds like '+m+'. Is that right?');
       const w=h('div',{class:'opts stepwrap',role:'group'},chip('Yes',()=>{ui.you('Yes');done(m)}),chip('No',()=>{ui.you('No');ui.say('Okay. I will keep it as Other, with your words.');done(put(v,t))}));
       ui.mount(w)};
