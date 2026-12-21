@@ -23,7 +23,7 @@ def test_ac68_every_kb_banned_phrase_is_caught(
     for p in banned:
         text = f"Nursing is a good path. {p.capitalize()} here. Talk to your teacher."
         assert G.banned_hits(text, banned), p
-        assert G.safe_or_none(text, rules) is None, p
+        assert G.safe_or_none(text, rules, container_ids=()) is None, p
 
 
 @pytest.mark.parametrize(
@@ -52,8 +52,8 @@ def test_banned_variants(text: str, rules: GuardrailRules) -> None:
     ],
 )
 def test_ordinary_report_text_passes(text: str, rules: GuardrailRules) -> None:
-    assert G.check_output(text, rules) == []
-    assert G.safe_or_none(text, rules) == text
+    assert G.check_output(text, rules, container_ids=()) == []
+    assert G.safe_or_none(text, rules, container_ids=()) == text
 
 
 def test_banned_phrase_is_whole_words_only(rules: GuardrailRules) -> None:
@@ -149,9 +149,11 @@ def test_word_and_char_budget(rules: GuardrailRules) -> None:
     text = "one two three four five six"
     assert G.word_count(text) == 6
     assert G.word_count("You can’t-stop B.Sc. Nursing") == 5
-    assert [x.code for x in G.check_output(text, rules, max_words=5)] == ["words"]
-    assert [x.code for x in G.check_output(text, rules, max_chars=10)] == ["chars"]
-    assert G.check_output(text, rules, max_words=6, max_chars=27) == []
+    assert [x.code for x in G.check_output(text, rules, max_words=5, container_ids=())] == ["words"]
+    assert [x.code for x in G.check_output(text, rules, max_chars=10, container_ids=())] == [
+        "chars"
+    ]
+    assert G.check_output(text, rules, max_words=6, max_chars=27, container_ids=()) == []
 
 
 # ---- the exam dates line ----
@@ -165,13 +167,13 @@ def test_exam_line_inserted_after_every_exam_sentence(rules: GuardrailRules) -> 
         f"You may also try JEE Main. {EXAM_DATES_LINE}"
     )
     assert G.exam_line_violations(out, rules.exam_names) == []
-    assert G.check_output(out, rules) == []
+    assert G.check_output(out, rules, container_ids=()) == []
     # idempotent
     assert G.insert_exam_dates_line(out, rules.exam_names) == out
 
 
 def test_missing_exam_line_is_a_violation(rules: GuardrailRules) -> None:
-    v = G.check_output("Write NEET after 12th. Then study MBBS.", rules)
+    v = G.check_output("Write NEET after 12th. Then study MBBS.", rules, container_ids=())
     assert [str(x) for x in v] == ["exam_line:NEET"]
 
 

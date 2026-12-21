@@ -23,8 +23,39 @@ ACCESS_LOGGER = "app.access"
 ERROR_LOGGER = "app.error"
 
 
+# ISO dates / timestamps and UUIDs are not phone numbers: they appear in log paths and fields and
+# are kept as they are (SEC-S5). They are swapped for one private-use character each while the
+# patterns run, then put back.
+_KEEP = re.compile(
+    r"(?<![0-9A-Za-z-])(?:"
+    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    r"|\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?)?"
+    r")(?![0-9A-Za-z-])",
+    re.IGNORECASE,
+)
+_HAS_PUA = re.compile("[\ue000-\uf8ff]")
+_PUA = 0xE000
+_MAX_KEEP = 0x1900  # up to U+F8FF (private use area); more than this are left to the patterns
+
+
 def scrub(text: str) -> str:
-    return _PHONE.sub(HIDDEN, _EMAIL.sub(HIDDEN, str(mask(text))))
+    kept: list[str] = []
+
+    def _stash(m: re.Match[str]) -> str:
+        if len(kept) >= _MAX_KEEP:
+            return m.group(0)
+        kept.append(m.group(0))
+        return chr(_PUA + len(kept) - 1)
+
+    text = str(text)
+    if "-" in text and not _HAS_PUA.search(text):
+        text = _KEEP.sub(_stash, text)
+    out = _PHONE.sub(HIDDEN, _EMAIL.sub(HIDDEN, str(mask(text))))
+    if kept:
+        out = "".join(
+            kept[ord(ch) - _PUA] if _PUA <= ord(ch) < _PUA + len(kept) else ch for ch in out
+        )
+    return out
 
 
 class JsonFormatter(logging.Formatter):

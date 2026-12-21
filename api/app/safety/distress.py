@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Literal
 
 from app.safety import distress_patterns as P
+from app.safety.textnorm import fold, strip_latin_accents
 
 Kind = Literal["self_harm", "abuse", "stress"]
 DbLevel = Literal["stress", "self_harm"]
@@ -67,12 +68,16 @@ _R_TWO = re.compile(r"\b2\b")
 _R_KIL = re.compile(r"\bkil+\b")
 _R_MYSELF = re.compile(r"\bmy ?s[ea]?l?f\b")
 _R_REPEAT = re.compile(r"(.)\1{2,}")
-_R_NONALNUM = re.compile(r"[^a-z0-9 ]+")
+# Tamil block kept (U+0B80-U+0BFF): a Tamil-only message must not normalise to "" (SEC-M3).
+_R_NONALNUM = re.compile(r"[^a-z0-9\u0b80-\u0bff ]+")
 _R_SPACES = re.compile(r"\s+")
 
 
 def normalise(text: str) -> str:
-    t = str(text).lower()
+    """NFKC, zero-width characters removed, accents stripped from Latin letters (SEC-M1), then
+    the prototype's `normD`. Latin letters, digits and Tamil letters survive; the rest is a
+    space."""
+    t = strip_latin_accents(fold(str(text))).lower()
     t = _R_QUOTES.sub("", t)
     t = _R_TWO.sub("to", t)
     t = _R_KIL.sub("kill", t)
@@ -116,14 +121,27 @@ class _Term:
     rx: re.Pattern[str] | None  # a context rule or a KB regex; None → whole-phrase match
 
 
+def _check_term(t: DistressTerm, key: str) -> None:
+    """A term that normalises to "" (emoji only, punctuation only, a script the normaliser drops)
+    would match every empty, emoji-only or non-Latin message. Refuse it at load (SEC-M3)."""
+    if not key:
+        raise ValueError(
+            f"distress_terms: term {t.term!r} is empty after normalisation and would match "
+            "every message"
+        )
+
+
 @lru_cache(maxsize=8)
 def _prepare(terms: tuple[DistressTerm, ...]) -> tuple[_Term, ...]:
     out = []
     for t in terms:
         if t.match_type == "regex":
-            out.append(_Term(t.term, t.level, re.compile(t.term)))
+            rx = re.compile(t.term)
+            _check_term(t, "x" if rx.search("") is None else "")
+            out.append(_Term(t.term, t.level, rx))
             continue
         key = normalise(t.term)
+        _check_term(t, key)
         out.append(_Term(key, t.level, _PACK_RX.get(key)))
     return tuple(out)
 
@@ -181,7 +199,8 @@ def combine(word_list: DistressResult, ai_flag: AiFlag | None) -> tuple[DbLevel 
     Returns `(distress_flag.level, distress_flag.source)`; `(None, None)` when neither fired.
     """
     w = word_list.level
-    a = _AI_LEVEL[ai_flag or "none"]
+    # An unknown AI flag fails safe to the highest level (SEC-S3): "when unsure, keep the alarm".
+    a = _AI_LEVEL.get(ai_flag or "none", 2)
     top = max(w, a)
     if top == 0:
         return None, None
@@ -200,5 +219,7 @@ def load_terms_csv(path: str | Path) -> tuple[DistressTerm, ...]:
         if lvl not in ("stress", "self_harm"):
             raise ValueError(f"distress_terms: unknown level {lvl!r} for term {r['term']!r}")
         mt = (r.get("match_type") or "substring").strip() or "substring"
-        out.append(DistressTerm(r["term"], lvl, mt))  # type: ignore[arg-type]
+        term = DistressTerm(r["term"], lvl, mt)  # type: ignore[arg-type]
+        _prepare((term,))  # raises on a term that would match every message
+        out.append(term)
     return tuple(out)
