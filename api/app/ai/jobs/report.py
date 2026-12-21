@@ -1,0 +1,241 @@
+"""Job 4: `report` (ai-call-design §7, tech spec FR-44, FR-45, §8.1-8.3, ADR-0005).
+
+The model only words the 7 parts from the input document the report writer built from the container
+(IDs resolved to approved KB text). Code checks every reply; any failure, or a timeout, retries once
+if it can still finish within the 35 s bound, and otherwise the report writer's template report from
+the same container is used. Never raises for a model problem: the report never blocks.
+
+The hook for BE12: `run_report(doc, gateway=..., recorder=..., rules=..., template=...)`, where
+`template()` returns the template report's parts for the same document.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+import time
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from app.ai.types import INVALID, OK, CallRecord, Gateway, Recorder
+from app.safety.guardrails import (
+    GuardrailRules,
+    banned_hits,
+    check_output,
+    insert_exam_dates_line,
+    word_count,
+)
+
+JOB = "report"
+VERSION = "1.0"
+PROMPT_DIR = Path(__file__).resolve().parents[4] / "prompts" / JOB / f"v{VERSION}"
+PARTS = ("part1", "part2", "part3", "part4", "part5", "part6", "part7", "semester_plan")
+TOTAL_WORDS = 450  # parts 1-7 (§8.1)
+FALLBACK_TEMPLATE = "template"  # ai_call.fallback (§9)
+TIMEOUT = "timeout"  # ai_call.status (§9)
+SOURCE_AI, SOURCE_TEMPLATE = "ai", "template"  # report.source
+
+# Named in the report system prompt (ai-call-design §7) on top of the KB `banned_phrases` list.
+PROMPT_BANNED = ("best career", "guaranteed", "you can't", "you cannot", "not for people like you")
+
+# Telling the student to drop a low-fit idea (AC-42). The KB banned phrases catch the fixed
+# phrases; this catches the wording around "your idea / dream / plan / it".
+_DROP = re.compile(
+    r"\b(?:drop|give up|giving up|quit|abandon|forget about|forget|let go of|move on from|"
+    r"stop (?:thinking about|chasing|pursuing|dreaming of)|rethink|reconsider|walk away from)\s+"
+    r"(?:on\s+)?(?:(?:your|this|that|the)\s+(?:own\s+)?(?:idea|dream|plan|goal|choice|wish|career)\b|it\b)",
+    re.I,
+)
+_WRONG = re.compile(
+    r"\b(?:wrong|bad|poor|unrealistic|not realistic)\s+(?:choice|idea|fit|option)\b|"
+    r"\bnot (?:meant|right|suited) for you\b|\b(?:choose|pick) something else\b",
+    re.I,
+)
+
+
+class Part(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(max_length=1200)
+    ids_used: list[str]
+
+
+class ReportOutput(BaseModel):
+    """Mirrors prompts/report/v1.0/schema.json (a contract test keeps them equal)."""
+
+    model_config = ConfigDict(extra="forbid")
+    part1: Part
+    part2: Part
+    part3: Part | None
+    part4: Part
+    part5: Part
+    part6: Part
+    part7: Part
+    semester_plan: Part | None
+
+
+@dataclass(frozen=True, slots=True)
+class ReportResult:
+    source: str  # ai | template
+    parts: Mapping[str, Part | None]
+
+
+@dataclass(frozen=True, slots=True)
+class Timing:
+    """ADR-0005: 30 s per attempt, retry after 3 s, the student sees a report within 35 s. The
+    deadline keeps a margin for filling the template; a retry needs `min_retry_s` left."""
+
+    deadline_s: float = 34.0
+    attempt_s: float = 30.0
+    retry_delay_s: float = 3.0
+    min_retry_s: float = 8.0
+
+
+def load_prompt() -> tuple[str, dict[str, Any]]:
+    return (
+        (PROMPT_DIR / "system.md").read_text(encoding="utf-8"),
+        json.loads((PROMPT_DIR / "schema.json").read_text(encoding="utf-8")),
+    )
+
+
+def container_ids(doc: Mapping[str, Any]) -> frozenset[str]:
+    """Every KB ID and code in the input document: the only IDs a part may use."""
+    found: set[str] = set()
+
+    def walk(node: Any) -> None:
+        if isinstance(node, Mapping):
+            for k, v in node.items():
+                if k in ("id", "career_id", "code") and isinstance(v, str):
+                    found.add(v)
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    walk(doc)
+    found.update(
+        x for x in doc.get("interests", {}).get("worth_exploring", []) if isinstance(x, str)
+    )
+    return frozenset(found)
+
+
+def finalise(out: ReportOutput, rules: GuardrailRules) -> dict[str, Part | None]:
+    """Insert the exam dates line where code must (§7); checks run on what will be shown."""
+    parts: dict[str, Part | None] = {}
+    for name in PARTS:
+        p: Part | None = getattr(out, name)
+        parts[name] = (
+            None
+            if p is None
+            else Part(
+                text=insert_exam_dates_line(p.text.strip(), rules.exam_names), ids_used=p.ids_used
+            )
+        )
+    return parts
+
+
+def validate(
+    parts: Mapping[str, Part | None], doc: Mapping[str, Any], rules: GuardrailRules
+) -> list[str]:
+    """Job checks (§7, §8.3). Empty list = the AI report may be shown."""
+    errs: list[str] = []
+    allowed = container_ids(doc)
+    budgets: Mapping[str, int] = doc["word_budgets"]
+    idea = doc.get("idea")
+    for name, expected in (("part3", idea), ("semester_plan", doc.get("semester_plan"))):
+        if (parts[name] is None) != (expected is None):
+            errs.append(f"presence:{name}")
+    total = 0
+    for name in PARTS:
+        p = parts[name]
+        if p is None:
+            continue
+        n = word_count(p.text)
+        if name != "semester_plan":
+            total += n
+        errs += [
+            f"{name}:{v}"
+            for v in check_output(
+                p.text, rules, max_words=budgets[name], ids_used=p.ids_used, container_ids=allowed
+            )
+        ]
+        errs += [f"{name}:banned_phrase:{h}" for h in banned_hits(p.text, PROMPT_BANNED)]
+    if total > TOTAL_WORDS:
+        errs.append(f"words_total:{total}>{TOTAL_WORDS}")
+    p5 = parts["part5"]
+    for alt in doc.get("alternatives", []):
+        if p5 is not None and not re.search(re.escape(alt["title"]), p5.text, re.I):
+            errs.append(f"part5:missing_alternative:{alt['career_id']}")
+    p6 = parts["part6"]
+    actions = {a["id"] for a in doc.get("next_actions", [])}
+    if p6 is not None and actions and set(p6.ids_used) & actions != actions:
+        errs.append("part6:actions:" + ",".join(sorted(actions - set(p6.ids_used))))
+    if idea is not None:
+        for name in PARTS:
+            p = parts[name]
+            m = p is not None and (_DROP.search(p.text) or _WRONG.search(p.text))
+            if m:
+                errs.append(f"{name}:drop_it:{m.group(0)[:40]}")
+    return errs
+
+
+async def run_report(
+    doc: Mapping[str, Any],
+    *,
+    gateway: Gateway,
+    recorder: Recorder,
+    rules: GuardrailRules,
+    template: Callable[[], Mapping[str, Part | None]],
+    timing: Timing | None = None,
+) -> ReportResult:
+    """Word the report with AI, or return the template report. Ends within `timing.deadline_s`."""
+    timing = timing or Timing()
+    start = time.monotonic()
+    system, schema = load_prompt()
+
+    def left() -> float:
+        return timing.deadline_s - (time.monotonic() - start)
+
+    status = INVALID
+    for attempt in (1, 2):
+        if attempt == 2:
+            if left() < timing.retry_delay_s + timing.min_retry_s:
+                break  # a retry could not finish within the 35 s bound
+            await asyncio.sleep(timing.retry_delay_s)
+        try:
+            res = await asyncio.wait_for(
+                gateway.call(
+                    job=JOB,
+                    slot="",
+                    attempt=attempt,
+                    system=system,
+                    user=dict(doc),
+                    schema=schema,
+                    version=VERSION,
+                ),  # fmt: skip
+                timeout=max(0.0, min(timing.attempt_s, left())),
+            )
+        except TimeoutError:
+            status = TIMEOUT
+            recorder.record(CallRecord(JOB, "", attempt, TIMEOUT))
+            continue
+        status = res.status
+        if res.status == OK and res.output is not None:
+            try:
+                parts = finalise(ReportOutput.model_validate(res.output), rules)
+            except ValidationError as e:
+                errs = [f"schema:{x['type']}:{'.'.join(map(str, x['loc']))}" for x in e.errors()]
+            else:
+                errs = validate(parts, doc, rules)
+                if not errs:
+                    return ReportResult(SOURCE_AI, parts)
+            status = INVALID
+            recorder.record(CallRecord(JOB, "", attempt, INVALID, validation_errors=tuple(errs)))
+        elif not res.retryable:
+            break  # config, credit, kill switch or breaker: the gateway wrote its own row
+    recorder.record(CallRecord(JOB, "", 2, status, FALLBACK_TEMPLATE))
+    return ReportResult(SOURCE_TEMPLATE, template())
