@@ -130,6 +130,8 @@ class PgQuizStore:
             )
             if not res.rowcount:
                 return False
+            # DO NOTHING: a reality-check question id must never equal a quiz item id, or that
+            # answer would be dropped silently (the session row above already moved on).
             await conn.execute(
                 text(
                     "INSERT INTO quiz_response (session_id, item_id, item_version, kind, area, "
