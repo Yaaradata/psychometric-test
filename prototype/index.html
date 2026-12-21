@@ -1287,7 +1287,7 @@ function otherFlow(id,v,ui,done){
       const d=Engine.distressLevel(t);if(d)return distress(d,()=>{if(ui.again)ui.again();else ask()});
       if(Engine.bannedHits(t).length){ui.say('Thanks. I will keep it as it is.');return done(put(v,null))}
       const m=oq.group&&S.stage<3?Engine.matchGroup(t):null;
-      if(!m){ui.say(oq.group&&S.stage<3?'Thanks. I will keep it as Other, with your words, so a teacher can look at it.':'Thanks. I have noted it.');return done(put(v,t))}
+      if(!m){ui.say(oq.group&&S.stage<3?'Thanks. I will keep it as Other, with your words, and show them in your report.':'Thanks. I have noted it.');return done(put(v,t))}
       ui.say('That sounds like '+m+'. Is that right?');
       const w=h('div',{class:'opts stepwrap',role:'group'},chip('Yes',()=>{ui.you('Yes');done(m)}),chip('No',()=>{ui.you('No');ui.say('Okay. I will keep it as Other, with your words.');done(put(v,t))}));
       ui.mount(w)};
@@ -1439,7 +1439,7 @@ function confirmRound(){
   function ideaBox(){if(!S.idea||S.idea.ids.length===1)return null;const c=h('div',{class:'ans stack-s wide'},h('p',{class:'label'},'Which career do you mean?'));
     if(S.idea.ids.length){const w=h('div',{class:'opts',role:'group'});const names=[...S.idea.ids.map(Engine.nm),'None of these'];
       names.forEach((o,i)=>w.append(chip(o,()=>{if(i<S.idea.ids.length){S.idea.pick=S.idea.ids[i]}else{S.idea.pick=null;S.idea.ids=[];S.idea.kind='none'}draw()},i===Math.max(0,S.idea.ids.indexOf(S.idea.pick))&&S.idea.pick?'sel':'')));c.append(w)}
-    else c.append(h('p',{},'That one isn’t in my list yet. I will show the closest careers to your interests and say so honestly. Our team will see the idea, without your name.'));return c}
+    else c.append(h('p',{},'That one isn’t in my list yet. I will show the closest careers to your interests and say so honestly. I will keep the idea in your report.'));return c}
   function draw(){root.innerHTML='';const used=new Set();
     CHECK_GROUPS.forEach(([gt,ids],gi)=>{let list=ids.filter(id=>id in S.ans&&id!=='C1');if(gi===0)list=list.concat(Object.keys(S.ans).filter(id=>id!=='C1'&&!CHECK_GROUPS.some(g=>g[1].includes(id))));list.forEach(id=>used.add(id));if(!list.length)return;
       const g=h('section',{class:'grp','aria-label':gt},h('h2',{class:'kicker'},gt));list.forEach(id=>g.append(ansRow(id)));if(gi===1){const ib=ideaBox();if(ib)g.append(ib)}root.append(g);
