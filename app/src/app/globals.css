@@ -69,3 +69,5 @@ input[type=text]{min-height:48px;width:100%;border:1px solid var(--muted);backgr
 input[type=text]:focus{border-color:var(--purple)}
 @media (min-width:640px){.l-chat #dock{margin-top:var(--s2);padding-bottom:var(--s2)}}
 @media (max-width:639px){.l-chat #dock{position:fixed;left:0;right:0;bottom:0;max-width:none;padding:var(--s1) var(--margin) var(--s2);max-height:33vh;overflow:auto;z-index:5;border-top:1px solid var(--hair)}.l-chat #col{padding-bottom:var(--s12)}}
+.offline-banner{background:var(--ink);color:var(--white);padding:var(--s1) var(--margin);text-align:center;font-size:14px}
+.save-state{font-size:14px}
