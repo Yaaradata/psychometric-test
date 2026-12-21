@@ -221,6 +221,11 @@ let bad=0;const line=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)bad++};
   line(/That sounds like Maths–Biology\. Is that right\?/.test(await ev("document.querySelector('#body').innerText"))&&await ans('C2')===undefined,lab+' 12th group: a match is asked, never switched silently');
   await tap('Yes');line(await ans('C2')==='"Maths–Biology"',lab+' 12th group: Yes sets the group');
   await ask('C2',1);await tap('Other');await typeEnter('pure science');await tap('No');line(await ans('C2')==='"Other: pure science"',lab+' 12th group: No keeps Other with their words');
+  await ask('C2',1);await tap('Other');await typeEnter('maths physics chemistry');
+  {const t=await ev("document.querySelector('#body').innerText");line(/nearest groups are Maths–Biology and Maths–Computer Science/.test(t)&&await ans('C2')===undefined,lab+' 12th group: P+C+M offers two Maths groups and picks nothing');
+   line(await p.locator('#dock').getByRole('button',{name:'None of these',exact:true}).count()===1,lab+' 12th group: "None of these" is there');
+   await tap('Maths–Computer Science');line(await ans('C2')==='"Maths–Computer Science"',lab+' 12th group: tapping the offered group sets it')}
+  await ask('C2',1);await tap('Other');await typeEnter('maths physics chemistry');await tap('None of these');line(await ans('C2')==='"Other: maths physics chemistry"',lab+' 12th group: None of these keeps Other with their words');
   await ask('C2',1);await tap('Other');await typeEnter('home science');line(await ans('C2')==='"Other: home science"'&&/keep it as Other/.test(await ev("document.querySelector('#body').innerText")),lab+' 12th group: no match keeps Other with their words');
   await ask('C2',1);await tap('Other');await tap('Skip');line(await ans('C2')==='"Other"',lab+' 12th group: Skip keeps plain Other');
   await ask('C2',1,true);await tap('Other');line(await box(),lab+' 12th group: the text box also opens in Buttons only mode');

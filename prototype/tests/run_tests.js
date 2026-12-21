@@ -155,6 +155,18 @@ console.log('\n== 4e. "Other" (YAA-49): written matching rules, report lines, ba
   ['history, geography','Arts'],['humanities','Arts'],
   ['home science',null],['',null],['science',null],['biology',null],['physics, chemistry, biology, computer science',null],['music',null]];
  for(const[t,w]of cases)line(g(t)===w,'matchGroup("'+t+'") -> '+(w||'no match')+' (got '+(g(t)||'no match')+')');
+ {const nr=t=>E.nearestGroups(t);const J=x=>JSON.stringify(x);
+  line(g('maths physics chemistry')===null,'matchGroup("maths physics chemistry") finds no single group, as before');
+  line(J(nr('maths physics chemistry'))===J([MB,MC]),'nearest: "maths physics chemistry" offers both Maths groups (a tie), got '+J(nr('maths physics chemistry')));
+  line(J(nr('physics, chemistry, maths, biology, economics'))===J([MB]),'nearest: one clear winner is offered alone');
+  line(nr('home science').length===0&&nr('music').length===0&&nr('biology').length===0&&nr('physics').length===0&&nr('').length===0,'nearest: nothing offered when fewer than two subjects are named');
+  line(nr('physics chemistry').length===0,'nearest: a three-way tie offers nothing (stays Other)');
+  line(nr('history economics').length===0||nr('history economics').every(x=>x==='Arts'),'nearest: only real groups are ever offered');
+  const rc=E.run(personaInput('divya',{ans:{C2:MC}})).report,ro=E.run(personaInput('divya',{ans:{C2:'Other: maths physics chemistry'}})).report;
+  line(!JSON.stringify(rc).match(/Some careers need a certain 12th group|closed to you/)&&JSON.stringify(ro).match(/Some careers need a certain 12th group/),'after confirming Maths–Computer Science the report has no "closed because of Other" line; with Other it has');
+  {const ENG=['CA_MECH_ENG','CA_CIVIL_ENG','CA_ELEC_ENG','CA_ECE_ENG'],rk=c2=>personaRun('karthik',{ans:{C2:c2}}).trace.rank.map(x=>x.id);
+   line(ENG.some(i=>rk(MC).includes(i))&&!ENG.some(i=>rk('Other: maths physics chemistry').includes(i)),'after confirming Maths–Computer Science an engineering career is ranked; with Other it is not');}
+ }
  const base=k=>personaInput(k,{ans:{C2:'Other: home science'}});
  const r1=E.run(base('divya')).report,txt=JSON.stringify(r1);
  line(r1.about.some(x=>/Other: “home science”/.test(x))&&r1.about.some(x=>/Some careers need a certain 12th group\. A teacher can check this with you\./.test(x)),'Other group: the report says the words and the one plain line about the 12th group');
