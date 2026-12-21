@@ -132,8 +132,8 @@ def test_missing_or_invalid_tie_priority_stops_loading(wave1: Path, bad: str) ->
         wave1, "careers.csv", lambda rs: row(rs, "career_id", "CA_DOCTOR").update(tie_priority=bad)
     )
     assert (
-        "careers.csv: tie_priority is missing or not a whole number for CA_DOCTOR. "
-        "Give every career a unique whole number from 1 up." in problems_of(wave1)
+        "careers.csv: tie_priority is missing or not a whole number for CA_DOCTOR."
+        in problems_of(wave1)
     )
 
 

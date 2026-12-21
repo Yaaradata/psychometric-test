@@ -181,10 +181,7 @@ def _check_careers(t: Table, problems: list[str]) -> None:
         cid = r["career_id"].strip()
         tp = r["tie_priority"].strip()
         if not (tp.isascii() and tp.isdigit() and int(tp) >= 1):
-            problems.append(
-                f"{f}: tie_priority is missing or not a whole number for {cid}. "
-                "Give every career a unique whole number from 1 up."
-            )
+            problems.append(f"{f}: tie_priority is missing or not a whole number for {cid}.")
         elif int(tp) in seen_tp:
             problems.append(
                 f"{f}: tie_priority {int(tp)} is used twice ({seen_tp[int(tp)]} and {cid}). "
