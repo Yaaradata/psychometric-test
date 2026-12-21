@@ -58,7 +58,8 @@ def _banned_rx(phrase: str) -> re.Pattern[str]:
 def banned_hits(text: str, phrases: Iterable[str]) -> list[str]:
     """The banned phrases (KB `banned_phrases`) found in `text`, in KB order."""
     t = _fold(text)
-    return [p for p in phrases if p.strip() and _banned_rx(p).search(t)]
+    # the plain substring test first: most phrases are absent, and it is much cheaper than the regex
+    return [p for p in phrases if p.strip() and _fold(p).strip() in t and _banned_rx(p).search(t)]
 
 
 # ---------------------------------------------------------------- numbers, colleges, links
