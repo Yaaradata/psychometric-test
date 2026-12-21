@@ -1,0 +1,68 @@
+{
+  "title": "Team admin",
+  "nav": { "list": "Knowledge base", "queue": "Approve queue", "logout": "Log out", "label": "Admin sections" },
+  "login": {
+    "heading": "Team login",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Log in",
+    "failed": "That username or password is not right.",
+    "locked": "Too many tries. Please wait 15 minutes."
+  },
+  "list": {
+    "heading": "Knowledge base",
+    "table": "Table",
+    "status": "Status",
+    "all": "All statuses",
+    "search": "Search",
+    "empty": "No rows match.",
+    "loading": "Loading...",
+    "cols": { "row": "Row", "version": "Version", "status": "Status", "source": "Source", "actions": "Actions" },
+    "edit": "Edit",
+    "statuses": { "draft": "Draft", "approved": "Approved", "superseded": "Superseded", "rejected": "Rejected" }
+  },
+  "edit": {
+    "heading": "Edit row",
+    "note": "Saving makes a new draft. The live version stays as it is until a fact checker approves the draft.",
+    "data": "Row data (JSON)",
+    "sourceName": "Source name",
+    "sourceUrl": "Source URL",
+    "save": "Save as new draft",
+    "cancel": "Cancel",
+    "saved": "Saved as draft version",
+    "badJson": "The row data is not valid JSON."
+  },
+  "queue": {
+    "heading": "Approve queue",
+    "lead": "Every row is a draft until a team member opens its source and checks the facts. One approval from a fact checker puts it live, and every approval is logged.",
+    "empty": "Nothing is waiting for approval.",
+    "pick": "Open a draft to review it.",
+    "live": "Live version",
+    "draft": "Draft",
+    "noLive": "No live version yet. This is a new row.",
+    "changed": "Changed",
+    "diffLabel": "Side by side with the live version",
+    "openSource": "Open the source",
+    "sourceOpened": "Source opened",
+    "checkedOn": "Checked on",
+    "warnings": "Warnings to clear before approving",
+    "clear": "I have read this and it is fine",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reason": "Reason for rejecting",
+    "sendReject": "Send rejection",
+    "reasonNeeded": "Please add a reason (at least 3 characters).",
+    "approved": "Approved. The row is live and the old version is superseded.",
+    "rejected": "Rejected.",
+    "needSource": "Open the source first.",
+    "warn": {
+      "INSTRUCTION_LIKE_TEXT": "Text that reads like an instruction",
+      "OFF_SOURCE_URL": "A web address other than the source"
+    },
+    "errors": "Problems in this row"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "session": "Your session has ended. Please log in again."
+  }
+}
