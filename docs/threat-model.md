@@ -211,7 +211,7 @@ See T13–T16. Key decision requested: **four-eyes** (approver ≠ author/last e
 ### 5.4 Distress detection and helpline
 
 - **Coverage:** word list (two levels, English/Tamil script/Tanglish) runs on **every** free-text input: conversation answers, student questions, "Other" texts, S4-3 roles, idea text. The AI flag is a second net only when AI is on. In `tap_only` mode or AI outage only the word list works, so its recall matters most.
-- **False negatives** (biggest residual risk): indirect phrasing ("I want to disappear", "no point anymore"), misspellings, Tamil script variants, Tanglish spellings. Mitigation: normalise (lowercase, NFKC, strip repeated letters, common Tanglish spelling variants) before matching; maintain a regression corpus of ≥ 100 phrases (positive and negative) reviewed by the team; target 100% recall on the corpus for `self_harm` level, report precision. Pilot: review by a qualified mental-health professional (P2).
+- **False negatives** (biggest residual risk): indirect phrasing ("I want to disappear", "no point anymore"), misspellings, Tamil script variants, Tanglish spellings. Mitigation: normalise (lowercase, NFKC, strip repeated letters, common Tanglish spelling variants) before matching; maintain a regression corpus of ≥ 100 phrases (positive and negative) reviewed by the team; target 100% recall on the corpus for `self_harm` level, report precision. Pilot: review by a qualified mental-health professional (P2). Status (YAA-109): the KB list has 0 Tamil-script terms, and Tamil case endings need each form listed (whole-phrase match). The proposed terms and the measurement are in `docs/security/distress-terms-language.md`.
 - **Never auto-continue:** enforced server-side (T2). No timer, no redirect, no "continue in 5 s".
 - **Self-harm:** only "Continue later"; the helpline block; "this app can't contact you" (GD-5). The helpline is a **placeholder** → release gate (SEC-41).
 - **Reviewer view without IDs:** I6. Excerpt is masked and trimmed to ≤ 200 characters around the hit.
@@ -363,4 +363,5 @@ Each item is a pass/fail test. **R** = required for R1 sign-off; **P** = require
 | Per-IP limits can lock out a shared NAT | Local LAN only | P6 |
 | No admin MFA | Admin bound to localhost | SEC-53 / P6 |
 | Helpline placeholder | Release gate, not a build gate | SEC-41 / P1 |
+| Distress word list has no Tamil-script terms and misses Tanglish misspellings (e.g. *saga poren*, *saganum*), so in `tap_only` mode these messages are not paused. Measured and proposal: `docs/security/distress-terms-language.md` (YAA-109) | Test data only; AI flag is the net when AI is on; 60 draft terms await a Tamil speaker's check and approval | SEC-30 (R1 sign-off) / P2 |
 | Laptop owner can read everything | Host is the trust root | Cloud phase |
