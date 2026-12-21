@@ -22,6 +22,7 @@ from app.session.views import ErrorEnvelope, SessionCreated, SessionView
 router = APIRouter()
 COOKIE = "cg_session"
 _MAX_AGE = int(SESSION_TTL.total_seconds())
+_NO_STORE = {"Cache-Control": "no-store"}
 
 
 def _err(*codes: int) -> dict[int | str, dict[str, Any]]:
@@ -94,6 +95,7 @@ async def _body(request: Request, model: type[BaseModel]) -> Any:
 )
 async def create_session(request: Request, response: Response) -> SessionCreated:
     created = await service(request).create()
+    response.headers.update(_NO_STORE)
     _set_cookie(request, response, created.token)
     return SessionCreated(
         resume_code=created.code, expires_at=created.expires_at, view=created.view
@@ -112,6 +114,7 @@ async def create_session(request: Request, response: Response) -> SessionCreated
 async def resume_session(request: Request, response: Response) -> SessionView:
     body: ResumeBody = await _body(request, ResumeBody)
     resumed = await service(request).resume(body.code)
+    response.headers.update(_NO_STORE)
     _set_cookie(request, response, resumed.token)
     return resumed.view
 
@@ -125,7 +128,8 @@ async def resume_session(request: Request, response: Response) -> SessionView:
     response_model_exclude_none=True,
     responses=_err(401, 410),
 )
-async def get_my_session(request: Request) -> SessionView:
+async def get_my_session(request: Request, response: Response) -> SessionView:
+    response.headers.update(_NO_STORE)
     return await service(request).me(token_from(request))
 
 
@@ -139,8 +143,14 @@ async def get_my_session(request: Request) -> SessionView:
 )
 async def forget_my_session(request: Request) -> Response:
     await service(request).forget(token_from(request))
-    response = Response(status_code=204)
-    response.delete_cookie(COOKIE, path="/api")
+    response = Response(status_code=204, headers=_NO_STORE)
+    response.delete_cookie(
+        COOKIE,
+        path="/api",
+        httponly=True,
+        secure=request.app.state.settings.cookie_secure,
+        samesite="lax",
+    )
     return response
 
 

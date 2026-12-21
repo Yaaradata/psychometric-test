@@ -2,8 +2,9 @@
 the PostgreSQL implementation (role `app_student`: SELECT/INSERT/UPDATE on `session`, INSERT on
 `session_event`, no DELETE).
 
-Each method that changes a session also writes its `session_event` row in the same transaction.
-Events carry kind, states and a short reason only. No personal field exists in either table.
+Methods that change the session's lifecycle (create, rotate_token, revoke, mark_expired) also
+write their `session_event` row in the same transaction. `advance` is an ordinary student write
+and writes no event. Events carry kind and states only. No personal field exists in either table.
 """
 
 from __future__ import annotations
@@ -55,8 +56,9 @@ class SessionStore(Protocol):
     async def revoke(self, session_id: UUID, now: datetime) -> None:
         """New student: token_hash to NULL, `revoked_at` set. Data stays until expiry."""
 
-    async def touch(self, session_id: UUID, now: datetime, *, last_seq: int | None = None) -> None:
-        """Record activity (slides the 7-day expiry). `last_seq` is set on a student write."""
+    async def advance(self, session_id: UUID, now: datetime, seq: int) -> bool:
+        """Student write: set `last_seq = seq` only if it is still `seq - 1`; slides the expiry.
+        False when another request got there first (the caller re-reads and replays or gaps)."""
 
     async def mark_expired(self, session_id: UUID, now: datetime) -> None:
         """Set state EXPIRED once (idempotent)."""
@@ -109,8 +111,7 @@ class PgSessionStore:
             await conn.execute(
                 text(
                     "UPDATE session SET token_hash = :t, revoked_at = NULL, "
-                    "last_activity_at = :now, expires_at = :now + interval '7 days' "
-                    "WHERE id = :id"
+                    "last_activity_at = :now WHERE id = :id"
                 ),
                 {"t": token_hash, "now": now, "id": session_id},
             )
@@ -128,16 +129,16 @@ class PgSessionStore:
             if res.rowcount:
                 await _event(conn, session_id, "token_revoked", now)
 
-    async def touch(self, session_id: UUID, now: datetime, *, last_seq: int | None = None) -> None:
+    async def advance(self, session_id: UUID, now: datetime, seq: int) -> bool:
         async with self._engine.begin() as conn:
-            await conn.execute(
+            res = await conn.execute(
                 text(
-                    "UPDATE session SET last_activity_at = :now, "
-                    "expires_at = :now + interval '7 days', "
-                    "last_seq = COALESCE(:seq, last_seq) WHERE id = :id"
+                    "UPDATE session SET last_activity_at = :now, last_seq = :seq "
+                    "WHERE id = :id AND last_seq = :seq - 1"
                 ),
-                {"now": now, "seq": last_seq, "id": session_id},
+                {"now": now, "seq": seq, "id": session_id},
             )
+            return bool(res.rowcount)
 
     async def mark_expired(self, session_id: UUID, now: datetime) -> None:
         async with self._engine.begin() as conn:

@@ -346,3 +346,26 @@ def test_code_and_token_never_appear_in_logs_or_urls(
     for event in env.store.events:
         assert code not in json.dumps(event, default=str)
         assert set(event) <= {"session_id", "at", "kind", "from_state", "to_state", "reason"}
+
+
+def test_continue_loses_the_race_and_gets_the_replay(env: Env) -> None:
+    """Two taps with the same client_seq: the second `advance` updates 0 rows, so it re-reads
+    and returns the replay, never a second fresh view."""
+    token, _ = env.create()
+    h = {**ORIGIN, "X-Session": token}
+    real = env.store.advance
+
+    async def lost(session_id: Any, now: Any, seq: int) -> bool:
+        await real(session_id, now, seq)  # the other request wins first
+        return False
+
+    env.store.advance = lost  # type: ignore[method-assign]
+    r = env.client.post("/api/sessions/me/continue", headers=h, json={"client_seq": 1})
+    assert r.status_code == 200 and r.json()["replayed"] is True
+    assert env.only_row().last_seq == 1
+
+
+def test_session_responses_are_not_cached(env: Env) -> None:
+    r = env.client.post("/api/sessions", headers=ORIGIN)
+    assert r.headers["cache-control"] == "no-store"
+    assert env.client.get("/api/sessions/me").headers["cache-control"] == "no-store"

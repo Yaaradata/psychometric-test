@@ -161,12 +161,15 @@ class SessionService:
                     )
                 },
             )
-        if client_seq <= row.last_seq:  # replay (ADR-0012): same view, no change
-            view = build_view(row, welcome_back=False)
-            return view.model_copy(update={"replayed": True})
-        if client_seq != row.last_seq + 1:
-            raise ApiError(409, "SEQ_GAP", {"expected_seq": row.last_seq + 1})
         now = self._clock()
-        await self._store.touch(row.id, now, last_seq=client_seq)
-        fresh = SessionRow(**{**row.__dict__, "last_activity_at": now, "last_seq": client_seq})
-        return build_view(fresh, welcome_back=False)
+        if client_seq == row.last_seq + 1 and await self._store.advance(row.id, now, client_seq):
+            fresh = replace(row, last_activity_at=now, last_seq=client_seq)
+            return build_view(fresh, welcome_back=False)
+        # Not the next number, or a concurrent request took it: re-read and decide.
+        current = await self._store.by_token(codes.hash_token(token or ""))
+        if current is None:
+            raise ApiError(401, "UNAUTHENTICATED")
+        if client_seq <= current.last_seq:  # replay (ADR-0012): same view, no change
+            view = build_view(current, welcome_back=False)
+            return view.model_copy(update={"replayed": True})
+        raise ApiError(409, "SEQ_GAP", {"expected_seq": current.last_seq + 1})

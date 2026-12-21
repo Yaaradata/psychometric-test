@@ -62,11 +62,12 @@ class FakeStore:
             self.rows[session_id] = replace(self.rows[session_id], revoked_at=now)
             self._event(session_id, "token_revoked", now)
 
-    async def touch(self, session_id: UUID, now: datetime, *, last_seq: int | None = None) -> None:
+    async def advance(self, session_id: UUID, now: datetime, seq: int) -> bool:
         row = self.rows[session_id]
-        self.rows[session_id] = replace(
-            row, last_activity_at=now, last_seq=row.last_seq if last_seq is None else last_seq
-        )
+        if row.last_seq != seq - 1:
+            return False
+        self.rows[session_id] = replace(row, last_activity_at=now, last_seq=seq)
+        return True
 
     async def mark_expired(self, session_id: UUID, now: datetime) -> None:
         row = self.rows[session_id]

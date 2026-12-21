@@ -8,7 +8,7 @@ served schema stays `type: string` and not `anyOf [string, null]`.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, get_args
 
 from pydantic import BaseModel, WithJsonSchema
 
@@ -21,17 +21,11 @@ State = Literal[
     "NEW", "STAGE", "CLARITY_BEFORE", "CONVERSATION", "CONFIRMATION", "QUIZ", "TIE_BREAK",
     "REALITY_CHECK", "BUILDING", "REPORT", "DONE", "PAUSED_DISTRESS", "EXPIRED",
 ]  # fmt: skip
-_STEP_KINDS = [
+_StepKindLit = Literal[
     "welcome_back", "question", "clarifier", "clarity", "confirmation", "quiz_item",
     "tie_breaker", "reality_check", "building", "report", "distress", "expired",
 ]  # fmt: skip
-StepKind = Annotated[
-    Literal[
-        "welcome_back", "question", "clarifier", "clarity", "confirmation", "quiz_item",
-        "tie_breaker", "reality_check", "building", "report", "distress", "expired",
-    ],
-    WithJsonSchema({"enum": _STEP_KINDS}),
-]  # fmt: skip
+StepKind = Annotated[_StepKindLit, WithJsonSchema({"enum": list(get_args(_StepKindLit))})]
 
 
 class Option(BaseModel):
