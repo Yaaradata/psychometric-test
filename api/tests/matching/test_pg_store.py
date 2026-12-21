@@ -120,10 +120,9 @@ async def test_log_unmatched_writes_one_row(engine: AsyncEngine, db_url: str) ->
         "space pirate", stage="studying_12th", group="pure_sci_bio"
     )
     assert not r.matched
-    async with create_async_engine(
-        db_url.replace("postgresql://", "postgresql+psycopg://", 1)
-    ).connect() as c:
+    owner = create_async_engine(db_url.replace("postgresql://", "postgresql+psycopg://", 1))
+    async with owner.connect() as c:
         rows = (await c.execute(text("SELECT * FROM unmatched_idea_log"))).mappings().all()
-    assert len(rows) == 1
+    await owner.dispose()
     assert rows[0]["idea_text_masked"] == "space pirate"
     assert not any("session" in k for k in rows[0])

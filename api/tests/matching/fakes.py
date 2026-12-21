@@ -1,5 +1,9 @@
 """In-memory `MatchStore`. `fuzzy` mimics pg_trgm (words padded with 2 spaces in front and 1
-behind, similarity = shared / union of trigrams) so the unit tests need no database."""
+behind, similarity = shared / union of trigrams) so the unit tests need no database.
+
+The SQL in `PgMatchStore` is the reference: it compares the whole title with (brackets) removed
+and uses lower(). This fake compares the first name variant and folds Unicode. Same answers for
+ASCII titles (test_pg_store.py checks the SQL when a database is available)."""
 
 from __future__ import annotations
 
