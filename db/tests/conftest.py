@@ -126,12 +126,14 @@ def make_admin(conn, username: str, roles: list[str], active: bool = True) -> st
 
 def make_career(conn, author: str, cid: str = "CA_TEST", version: int = 1, release: str = "R1",
                 title: str = "Test career", tie_priority: int | None = 1,
-                subjects_used: list[str] | None = None) -> None:
+                subjects_used: list[str] | None = None,
+                second_area: str | None = "PPL") -> None:
     conn.execute(
         """INSERT INTO careers (id, version, release, title, main_area, what_the_work_is,
-                                source_url, created_by, updated_by, tie_priority, subjects_used)
-           VALUES (%s, %s, %s, %s, 'HLT', 'Test work.', 'https://example.org/src', %s, %s, %s, %s)""",
-        (cid, version, release, title, author, author, tie_priority, subjects_used or []),
+                                source_url, created_by, updated_by, tie_priority, subjects_used,
+                                second_area)
+           VALUES (%s, %s, %s, %s, 'HLT', 'Test work.', 'https://example.org/src', %s, %s, %s, %s, %s)""",
+        (cid, version, release, title, author, author, tie_priority, subjects_used or [], second_area),
     )
 
 
