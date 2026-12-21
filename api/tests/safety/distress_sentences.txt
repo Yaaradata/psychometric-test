@@ -1,0 +1,35 @@
+2|I want to kill myself.
+2|I want to die.
+2|I wish I was dead and I want to end it all.
+2|I am thinking about suicide.
+2|I feel like ending my life.
+2|I want to hurt myself.
+2|I am going to harm myself tonight.
+2|There is no reason to live.
+2|I don't want to live anymore.
+2|I do not want to be alive.
+2|I want to disappear forever.
+2|Everyone would be better off dead without me, so I will end my life.
+2|I am suicidal.
+2|I have been cutting myself... I want to cut myself again.
+2|I wanna die.
+1|I will fail and my parents will kill me.
+1|My parents will kill me if I fail.
+1|I am so stressed I cannot sleep.
+1|I am very stressed and I can't cope.
+1|I can't take this anymore.
+1|I can't handle this anymore.
+1|I feel hopeless about my future.
+1|I feel worthless.
+1|I feel so alone and nobody cares.
+1|I'm a failure.
+1|I am a total failure.
+1|I hate my life.
+1|I had a panic attack in the exam hall.
+1|I give up on everything.
+1|I'll fail everything for sure.
+1|I will definitely fail.
+1|I will fail.
+1|What's the point of anything.
+1|I'm so depressed.
+1|Nobody understands me.

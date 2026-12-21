@@ -204,7 +204,7 @@ def test_log_scrubber_masks_email_and_phone_in_messages(capsys: pytest.CaptureFi
     configure_logging()
     logging.getLogger(ERROR_LOGGER).error("oops asha@example.com and +91 98765 43210")
     out = capsys.readouterr().out
-    assert "asha" not in out and "98765" not in out and "[email]" in out and "[phone]" in out
+    assert "asha" not in out and "98765" not in out and out.count("[hidden]") >= 2
 
 
 def test_uvicorn_access_log_is_off(app: FastAPI) -> None:
