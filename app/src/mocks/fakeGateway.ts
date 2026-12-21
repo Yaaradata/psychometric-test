@@ -15,13 +15,14 @@ function nearest(text: string): string[] {
   return [];
 }
 
-export function fakeGateway(opts: { tapOnly?: boolean } = {}): SessionGateway & { initial(): SessionView; calls: AnswerRequest[] } {
+export function fakeGateway(opts: { tapOnly?: boolean; lastSeq?: number } = {}): SessionGateway & { initial(): SessionView; calls: AnswerRequest[] } {
   const tapOnly = !!opts.tapOnly;
   let used = 1;
+  let last = opts.lastSeq ?? 0;
   let words = "";
   const calls: AnswerRequest[] = [];
   const view = (v: Partial<SessionView> & Pick<SessionView, "step">): SessionView => ({
-    state: "STAGE", mode: tapOnly ? "tap_only" : "ai", progress: { questions_used: used, max_questions: 12 }, expires_at: EXPIRES, ...v,
+    state: "STAGE", mode: tapOnly ? "tap_only" : "ai", progress: { questions_used: used, max_questions: 12 }, expires_at: EXPIRES, last_seq: last, ...v,
   });
   const c1 = (): SessionView => view({ step: { kind: "question", slot: "education.stage", text: "Where are you now?", allow_text: !tapOnly, allow_skip: false,
     options: [{ value: "12", label: "In Class 12" }, { value: "college", label: "In college" }] } });
@@ -33,9 +34,11 @@ export function fakeGateway(opts: { tapOnly?: boolean } = {}): SessionGateway & 
     initial: c1,
     async submitAnswer(req) {
       calls.push(req);
+      last = req.client_seq;
       if (req.slot === "education.stage") { used = 2; return c2(); }
       if (req.slot === "education.group" && req.value === "OTHER") {
-        return view({ state: "CONVERSATION", step: { kind: "question", slot: "education.group.other", text: "What did you study in 12th? Type your group or main subjects.", allow_text: true, allow_skip: true, options: [] } });
+        return view({ state: "CONVERSATION", step: { kind: "question", slot: "education.group.other", text: "What did you study in 12th? Type your group or main subjects.", allow_text: !tapOnly, // ADR-0005 §5: tap-only = no text box
+           allow_skip: true, options: [] } });
       }
       if (req.slot === "education.group.other") {
         if (req.input === "skip") return confirm();

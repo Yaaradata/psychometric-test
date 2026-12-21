@@ -9,7 +9,7 @@ export interface SessionGateway {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, public code?: string) {
+  constructor(public status: number, public code?: string, public details?: Record<string, unknown>) {
     super(code ?? String(status));
   }
 }
@@ -25,8 +25,8 @@ export function httpGateway(base = ""): SessionGateway {
         body: JSON.stringify(req),
       });
       if (!r.ok) {
-        const body = (await r.json().catch(() => ({}))) as { error?: { code?: string } };
-        throw new ApiError(r.status, body.error?.code);
+        const body = (await r.json().catch(() => ({}))) as { error?: { code?: string; details?: Record<string, unknown> } };
+        throw new ApiError(r.status, body.error?.code, body.error?.details);
       }
       return (await r.json()) as SessionView;
     },

@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { strings } from "@/lib/strings";
-import type { SessionGateway, SessionView } from "@/lib/session-client";
+import { ApiError, type SessionGateway, type SessionView } from "@/lib/session-client";
 
 const MAX_TEXT = 500;
 type Line = { who: "bot" | "me"; text: string };
@@ -28,7 +29,11 @@ export function Chat({ gateway, initial }: { gateway: SessionGateway; initial: S
   const t = strings.chat;
   const [view, setView] = useState(initial);
   const [lines, setLines] = useState<Line[]>(() => botLines(initial));
-  const [seq, setSeq] = useState(1);
+  // ADR-0012: continue after the server's last applied seq, so a resume or reload never replays answer 1.
+  const seqRef = useRef((initial.last_seq ?? 0) + 1);
+  const inFlight = useRef(false);
+  const [expired, setExpired] = useState(false);
+  const [serverTooLong, setServerTooLong] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -40,25 +45,40 @@ export function Chat({ gateway, initial }: { gateway: SessionGateway; initial: S
   const options: Option[] = step.options ?? [];
   // A text-only step (e.g. the "Other" box) has no buttons, so the box is open from the start.
   const textOpen = !!step.allow_text && (typing || options.length === 0);
-  const tooLong = text.length > MAX_TEXT;
+  const tooLong = text.length > MAX_TEXT || serverTooLong;
 
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: "end" }); }, [lines]);
 
+  function adopt(next: SessionView, shown?: string) {
+    seqRef.current = (next.last_seq ?? seqRef.current) + 1;
+    setLines((l) => [...l, ...(shown === undefined ? [] : [{ who: "me" as const, text: shown }]), ...botLines(next)]);
+    setView(next);
+    setText("");
+    setPicked([]);
+    setTyping(false);
+    setServerTooLong(false);
+  }
+
   async function send(req: { input: "tap" | "text" | "skip"; value?: string | string[]; text?: string }, shown: string) {
-    if (busy) return;
+    if (inFlight.current) return; // a ref, so two synchronous clicks make one call
+    inFlight.current = true;
     setBusy(true);
     setError(false);
     try {
-      const next = await gateway.submitAnswer({ client_seq: seq, slot: step.slot ?? "", ...req });
-      setSeq(seq + 1);
-      setLines((l) => [...l, { who: "me", text: shown }, ...botLines(next)]);
-      setView(next);
-      setText("");
-      setPicked([]);
-      setTyping(false);
-    } catch {
-      setError(true);
+      const next = await gateway.submitAnswer({ client_seq: seqRef.current, slot: step.slot ?? "", ...req });
+      adopt(next, shown);
+    } catch (e) {
+      const err = e instanceof ApiError ? e : null;
+      const d = err?.details;
+      if (err && (err.status === 401 || err.status === 410)) setExpired(true);
+      else if (err?.status === 409 && (err.code === "STATE_CONFLICT" || err.code === "SESSION_PAUSED") && d?.view) adopt(d.view as SessionView);
+      else if (err?.code === "SEQ_GAP" && typeof d?.expected_seq === "number") {
+        seqRef.current = d.expected_seq;
+        setError(true);
+      } else if (err?.code === "TEXT_TOO_LONG") setServerTooLong(true);
+      else setError(true);
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
@@ -66,6 +86,17 @@ export function Chat({ gateway, initial }: { gateway: SessionGateway; initial: S
   const label = (v: string) => options.find((o) => o.value === v)?.label ?? v;
   const n = view.progress.questions_used;
   const stepNo = Math.min(5, Math.max(1, Math.ceil((n / view.progress.max_questions) * 5)));
+
+  if (expired) {
+    return (
+      <main id="main" className="wrap l-chat">
+        <div id="col" role="alert">
+          <div className="msg bot"><span className="mk"><Mark /></span><span>{t.expired}</span></div>
+        </div>
+        <div id="dock"><Link className="btn block" href="/">{t.restart}</Link></div>
+      </main>
+    );
+  }
 
   return (
     <main id="main" className="wrap l-chat">
@@ -148,7 +179,7 @@ export function Chat({ gateway, initial }: { gateway: SessionGateway; initial: S
                 aria-label={options.length ? t.typeLabel : t.otherLabel}
                 placeholder={options.length ? t.typePlaceholder : t.otherLabel}
                 aria-invalid={tooLong}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => { setText(e.target.value); setServerTooLong(false); }}
               />
               <button type="submit" className="btn" disabled={busy || tooLong || !text.trim()}>{t.send}</button>
             </div>
