@@ -2,10 +2,10 @@ name: qa
 
 on:
   pull_request:
-    paths: ["qa/**", ".github/workflows/qa.yml"]
+    paths: ["qa/**", "api/**", ".github/workflows/qa.yml"]
   push:
     branches: [main]
-    paths: ["qa/**", ".github/workflows/qa.yml"]
+    paths: ["qa/**", "api/**", ".github/workflows/qa.yml"]
 
 permissions:
   contents: read
@@ -21,3 +21,17 @@ jobs:
           python-version: "3.12"
       - name: Traceability matrix (every AC has a row, a module and a test)
         run: python3 -I qa/tools/check_traceability.py
+
+  suites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/pyproject.toml
+      - run: pip install -e "api[dev]"
+      - name: QA suites (FakeClock, no network, no real key)
+        run: python -m pytest -c qa/pytest.ini qa/suites -v
