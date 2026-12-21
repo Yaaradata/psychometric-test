@@ -160,7 +160,7 @@ def test_all_of_wave1_loads_into_the_0010_columns_and_glossary(db: str) -> None:
         "FROM worry_lines ORDER BY id",
     )
     assert len(rows) == 7 and {x[5] for x in rows} == {None}
-    assert ("WL_MARKS", "marks", "Marks", "Marks matter ", True, None) in rows
+    assert ("WL_MARKS", "marks", "Marks", "Marks matter", True, None) in rows
 
     # career_aliases: array order is the rank
     assert q(db, "SELECT count(*) FROM career_aliases") == [(366,)]
