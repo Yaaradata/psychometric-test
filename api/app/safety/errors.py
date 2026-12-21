@@ -20,6 +20,12 @@ _MESSAGES = {
     "UNAUTHENTICATED": "Sign in required.",
     "FORBIDDEN": "Not allowed.",
     "INTERNAL": "Something went wrong.",
+    "INVALID_CODE": "That code did not match. Check it and try again.",
+    "SESSION_EXPIRED": "This test has expired. Start fresh.",
+    "RESUME_LOCKED": "Too many tries. Please wait a little and try again.",
+    "SESSION_PAUSED": "This test is paused.",
+    "STATE_CONFLICT": "That step is not available now.",
+    "SEQ_GAP": "An earlier step is missing.",
 }
 _STATUS_CODES = {401: "UNAUTHENTICATED", 403: "FORBIDDEN", 404: "NOT_FOUND"}
 
@@ -44,6 +50,21 @@ def error_response(
 def _request_id(request: Request) -> str | None:
     rid = request.scope.get("state", {}).get("request_id")
     return rid if isinstance(rid, str) else None
+
+
+class ApiError(Exception):
+    """Raised by routers and services; rendered as the `Error` body with no echo of input."""
+
+    def __init__(self, status: int, code: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(code)
+        self.status = status
+        self.code = code
+        self.details = details
+
+
+async def api_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, ApiError)
+    return error_response(exc.status, exc.code, _request_id(request), exc.details)
 
 
 async def validation_handler(request: Request, exc: Exception) -> JSONResponse:
@@ -74,5 +95,6 @@ async def http_handler(request: Request, exc: Exception) -> JSONResponse:
 
 
 def install(app: FastAPI) -> None:
+    app.add_exception_handler(ApiError, api_error_handler)
     app.add_exception_handler(RequestValidationError, validation_handler)
     app.add_exception_handler(StarletteHTTPException, http_handler)
