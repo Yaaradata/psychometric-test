@@ -139,14 +139,14 @@ def test_all_of_wave1_loads_into_the_0010_columns_and_glossary(db: str) -> None:
 
     # entrance_exams: kind, high_competition (Y/N/blank), student_answer
     assert q(db, "SELECT kind, count(*) FROM entrance_exams GROUP BY 1 ORDER BY 1") == [
-        ("exam", 18),
+        ("exam", 19),
         ("marks_based", 10),
     ]
     assert q(
         db,
         "SELECT high_competition, count(*) FROM entrance_exams GROUP BY 1 "
         "ORDER BY high_competition NULLS LAST",
-    ) == [(False, 9), (None, 19)]
+    ) == [(False, 9), (None, 20)]
     assert q(
         db,
         "SELECT count(*) FILTER (WHERE student_answer IS NOT NULL), "
