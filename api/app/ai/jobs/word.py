@@ -7,10 +7,12 @@ also switch the session to `tap_only` (spec §4.2). Never raises for a model pro
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +25,7 @@ from app.ai.types import (
     INVALID,
     OK,
     SKIPPED_BUDGET,
+    SKIPPED_DISABLED,
     Budget,
     CallRecord,
     Gateway,
@@ -67,7 +70,8 @@ class WordResult:
     text: str
     from_ai: bool
     fallback: str = FALLBACK_NONE
-    tap_only: bool = False  # two failed attempts: the caller switches the session to tap_only
+    tap_only: bool = False  # the caller switches the session to tap_only
+    tap_only_reason: str | None = None  # ai_disabled | ai_failed
 
 
 def load_prompt() -> tuple[str, dict[str, Any]]:
@@ -84,6 +88,12 @@ def budget_allows_word(b: Budget) -> bool:
 
 _Q_COUNT = re.compile(r"[?？]")
 _NUM = re.compile(r"\d+")
+# A quoted or bracketed choice. A single quote counts only at a word edge, so the apostrophes in
+# "What's ... you're" are not read as quote marks.
+_QUOTED = re.compile(
+    r"\"([^\"]{1,40})\"|“([^”]{1,40})”|\[([^\]]{1,40})\]|\(([^)]{1,40})\)"
+    r"|(?<![A-Za-z0-9])['‘]([^'’‘]{1,40})['’](?![A-Za-z0-9])"
+)
 
 
 def validate(
@@ -132,37 +142,51 @@ def _new_options(text: str, req: WordRequest) -> list[str]:
         return any(s == k or s in req.standard_wording.lower() for k in known)
 
     errs: list[str] = []
-    for m in re.finditer(r"[\"“”'‘’\[(]([^\"“”'‘’\])]{1,40})[\"“”'‘’\])]", text):
-        if not seen(m.group(1)):
-            errs.append(f"new_option:{m.group(1).strip()[:30]}")
+    for m in _QUOTED.finditer(text):
+        cand = next(g for g in m.groups() if g is not None)
+        if not seen(cand):
+            errs.append(f"new_option:{cand.strip()[:30]}")
     lst = re.search(r"\b([\w\- ]{2,25}),\s*([\w\- ]{2,25}),?\s+or\s+([\w\- ]{2,25})\?", text)
     if lst and not all(seen(g) for g in lst.groups()):
         errs.append("new_option:list")
     return errs
 
 
+@lru_cache(maxsize=1)
+def _prompt() -> tuple[str, dict[str, Any], str]:
+    system, schema = load_prompt()
+    sha = hashlib.sha256((system + json.dumps(schema, sort_keys=True)).encode("utf-8")).hexdigest()
+    return system, schema, sha
+
+
 async def run_word(
     req: WordRequest,
     *,
+    session_id: str,
     gateway: Gateway,
     recorder: Recorder,
     budget: Budget,
     rules: GuardrailRules,
     slot_keywords: Mapping[str, Sequence[str]] | None = None,
 ) -> WordResult:
-    std = WordResult(req.standard_wording, False, FALLBACK_STANDARD)
+    if not budget.ai_enabled:  # kill switch: no call; the session goes tap_only (ai_disabled)
+        recorder.insert(
+            CallRecord(JOB, session_id, req.slot, 0, SKIPPED_DISABLED, FALLBACK_TAP_ONLY)
+        )
+        return WordResult(req.standard_wording, False, FALLBACK_TAP_ONLY, True, "ai_disabled")
     if not budget_allows_word(budget):
-        recorder.record(CallRecord(JOB, req.slot, 0, SKIPPED_BUDGET, FALLBACK_STANDARD))
-        return std
-    system, schema = load_prompt()
+        recorder.insert(CallRecord(JOB, session_id, req.slot, 0, SKIPPED_BUDGET, FALLBACK_STANDARD))
+        return WordResult(req.standard_wording, False, FALLBACK_STANDARD)
+    system, schema, sha = _prompt()
+    last_id: str | None = None
     last_status = INVALID
+    last_errs: tuple[str, ...] = ()
     for attempt in (1, 2):
         res = await gateway.call(
-            job=JOB, slot=req.slot, attempt=attempt, system=system, user=req.document(),
-            schema=schema, version=VERSION,
+            job=JOB, session_id=session_id, slot=req.slot, attempt=attempt, system=system,
+            prompt_sha=sha, user=req.document(), schema=schema, version=VERSION,
         )  # fmt: skip
-        errs: list[str] = []
-        last_status = res.status
+        last_id, last_status, last_errs = res.call_id, res.status, ()
         if res.status == OK and res.output is not None:
             try:
                 out = WordOutput.model_validate(res.output)
@@ -172,11 +196,12 @@ async def run_word(
                 errs = validate(out, req, rules, slot_keywords)
                 if not errs:
                     return WordResult(out.text.strip(), True)
-            last_status = INVALID
-            recorder.record(
-                CallRecord(JOB, req.slot, attempt, INVALID, validation_errors=tuple(errs))
-            )
+            # the gateway wrote `ok`; the job's checks failed, so the row becomes `invalid`
+            last_status, last_errs = INVALID, tuple(errs)
+            recorder.mark(last_id, status=INVALID, validation_errors=last_errs)
         elif not res.retryable:
-            break  # config or credit problem: fall back at once (the gateway wrote its own row)
-    recorder.record(CallRecord(JOB, req.slot, 2, last_status, FALLBACK_TAP_ONLY))
-    return WordResult(req.standard_wording, False, FALLBACK_TAP_ONLY, tap_only=True)
+            break  # config or credit problem: fall back at once
+    recorder.mark(
+        last_id, status=last_status, validation_errors=last_errs, fallback=FALLBACK_TAP_ONLY
+    )
+    return WordResult(req.standard_wording, False, FALLBACK_TAP_ONLY, True, "ai_failed")
