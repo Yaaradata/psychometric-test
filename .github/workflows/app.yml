@@ -1,0 +1,36 @@
+name: app
+
+on:
+  pull_request:
+    paths: ["app/**", "api/openapi.yaml", ".github/workflows/app.yml"]
+  push:
+    branches: [main]
+    paths: ["app/**", "api/openapi.yaml", ".github/workflows/app.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: API types are up to date with api/openapi.yaml
+        run: npm run check:api
+      - name: Lint and no string literals outside app/strings
+        run: npm run lint
+      - run: npm run typecheck
+      - name: Unit tests (include build checks, no third-party fonts or scripts, size budget)
+        run: npm test

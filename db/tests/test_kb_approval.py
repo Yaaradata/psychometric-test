@@ -180,8 +180,8 @@ def test_valid_approval_publishes_bumps_snapshot_and_supersedes(owner, admin, st
 
     # An edit is a new draft version; v1 stays live until v2 is approved.
     admin.execute("""INSERT INTO careers (id, version, title, main_area, what_the_work_is, created_by, updated_by,
-                                          tie_priority)
-                     VALUES ('CA_TEST', 2, 'Second', 'HLT', 'Test work.', %s, %s, 1)""",
+                                          tie_priority, second_area)
+                     VALUES ('CA_TEST', 2, 'Second', 'HLT', 'Test work.', %s, %s, 1, 'PPL')""",
                   (team["editor"], team["editor"]))
     admin.commit()
     student.rollback()

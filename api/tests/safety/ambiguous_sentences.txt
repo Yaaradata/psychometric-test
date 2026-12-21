@@ -1,0 +1,3 @@
+Ambiguous on purpose. Not counted as false alarms either way; the test reports what the word list does.
+I am so stressed about packing for the trip that I made a list.
+The word suicide appears in my history textbook chapter on war.

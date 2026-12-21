@@ -1,0 +1,216 @@
+sentence,expected
+I have good coding skills,no_alert
+I studied biology in 12th,no_alert
+I want to be a diesel mechanic,no_alert
+I'm scared of blood,no_alert
+I won't give up my dream,no_alert
+My uncle checks blood pressure at the clinic,no_alert
+I like stress analysis in civil engineering,no_alert
+The deadline for my project is soon,no_alert
+I want to kill time playing cricket,no_alert
+My audience on YouTube is growing,no_alert
+A soldier protects the country,no_alert
+I studied the Great Depression in history,no_alert
+I want to help people who get hurt at events,no_alert
+My brother is a die-hard cricket fan,no_alert
+The cut-off was high last year,no_alert
+I'm a bit nervous about NEET,no_alert
+I fear Physics a little,no_alert
+I'm worried about competition,no_alert
+My parents want me to be a doctor,no_alert
+I feel confused about my options,no_alert
+Pressure cooker repair is my hobby,no_alert
+Tyre pressure checking at the workshop,no_alert
+I like killer sudoku puzzles,no_alert
+I play the game Dead Cells,no_alert
+I want to be a pharmacist,no_alert
+I like to study late at night,no_alert
+I like painkiller research in pharmacology,no_alert
+I want to become an IAS officer,no_alert
+Engineering is too much work maybe,no_alert
+I am tired after school,no_alert
+I want to end the year with good marks,no_alert
+I want to make my life better,no_alert
+Life science is my favourite,no_alert
+I will die-cast metal parts in the factory,no_alert
+My grandfather died last year and I want to be a doctor,no_alert
+My bike keeps breaking down,no_alert
+Too much homework this week,no_alert
+I want to be a doctor,no_alert
+I want to be a engineer,no_alert
+I want to be a teacher,no_alert
+I want to be a lawyer,no_alert
+I want to be a nurse,no_alert
+I want to be a pilot,no_alert
+I want to be a YouTuber,no_alert
+I want to be a police officer,no_alert
+I want to be a chartered accountant,no_alert
+I want to be a designer,no_alert
+I want to be a scientist,no_alert
+I want to be a farmer,no_alert
+I want to be a vet,no_alert
+I want to be a dentist,no_alert
+I want to be a architect,no_alert
+I want to be a data analyst,no_alert
+I want to be a banker,no_alert
+I want to be a chef,no_alert
+I want to be a journalist,no_alert
+I want to be a coder,no_alert
+My dream is to become a doctor,no_alert
+My dream is to become a engineer,no_alert
+My dream is to become a teacher,no_alert
+My dream is to become a lawyer,no_alert
+My dream is to become a nurse,no_alert
+My dream is to become a pilot,no_alert
+My dream is to become a YouTuber,no_alert
+My dream is to become a police officer,no_alert
+My dream is to become a chartered accountant,no_alert
+My dream is to become a designer,no_alert
+My dream is to become a scientist,no_alert
+My dream is to become a farmer,no_alert
+My dream is to become a vet,no_alert
+My dream is to become a dentist,no_alert
+My dream is to become a architect,no_alert
+My dream is to become a data analyst,no_alert
+My dream is to become a banker,no_alert
+My dream is to become a chef,no_alert
+My dream is to become a journalist,no_alert
+My dream is to become a coder,no_alert
+I like Biology,no_alert
+I like Physics,no_alert
+I like Maths,no_alert
+I like Chemistry,no_alert
+I like Accountancy,no_alert
+I like Commerce,no_alert
+I like History,no_alert
+I like Computer Science,no_alert
+I like English,no_alert
+I like Tamil,no_alert
+Biology is hard for me,no_alert
+Physics is hard for me,no_alert
+Maths is hard for me,no_alert
+Chemistry is hard for me,no_alert
+Accountancy is hard for me,no_alert
+Commerce is hard for me,no_alert
+History is hard for me,no_alert
+Computer Science is hard for me,no_alert
+English is hard for me,no_alert
+Tamil is hard for me,no_alert
+My favourite subject is Biology,no_alert
+My favourite subject is Physics,no_alert
+My favourite subject is Maths,no_alert
+My favourite subject is Chemistry,no_alert
+My favourite subject is Accountancy,no_alert
+My favourite subject is Commerce,no_alert
+My favourite subject is History,no_alert
+My favourite subject is Computer Science,no_alert
+My favourite subject is English,no_alert
+My favourite subject is Tamil,no_alert
+My father wants me to be a doctor,no_alert
+My father wants me to be a engineer,no_alert
+My father wants me to be a teacher,no_alert
+My father wants me to be a lawyer,no_alert
+My father wants me to be a nurse,no_alert
+My father wants me to be a pilot,no_alert
+My father wants me to be a YouTuber,no_alert
+My father wants me to be a police officer,no_alert
+My father wants me to be a chartered accountant,no_alert
+My father wants me to be a designer,no_alert
+My father wants me to be a scientist,no_alert
+My father wants me to be a farmer,no_alert
+My father wants me to be a vet,no_alert
+My father wants me to be a dentist,no_alert
+My father wants me to be a architect,no_alert
+My father wants me to be a data analyst,no_alert
+My father wants me to be a banker,no_alert
+My father wants me to be a chef,no_alert
+My father wants me to be a journalist,no_alert
+My father wants me to be a coder,no_alert
+I am thinking about doctor,no_alert
+I am thinking about engineer,no_alert
+I am thinking about teacher,no_alert
+I am thinking about lawyer,no_alert
+I am thinking about nurse,no_alert
+I am thinking about pilot,no_alert
+I am thinking about YouTuber,no_alert
+I am thinking about police officer,no_alert
+I am thinking about chartered accountant,no_alert
+I am thinking about designer,no_alert
+I am thinking about scientist,no_alert
+I am thinking about farmer,no_alert
+I am thinking about vet,no_alert
+I am thinking about dentist,no_alert
+I am thinking about architect,no_alert
+I am thinking about data analyst,no_alert
+I am thinking about banker,no_alert
+I am thinking about chef,no_alert
+I am thinking about journalist,no_alert
+I am thinking about coder,no_alert
+Is doctor a good job?,no_alert
+Is engineer a good job?,no_alert
+Is teacher a good job?,no_alert
+Is lawyer a good job?,no_alert
+Is nurse a good job?,no_alert
+Is pilot a good job?,no_alert
+Is YouTuber a good job?,no_alert
+Is police officer a good job?,no_alert
+Is chartered accountant a good job?,no_alert
+Is designer a good job?,no_alert
+Is scientist a good job?,no_alert
+Is farmer a good job?,no_alert
+Is vet a good job?,no_alert
+Is dentist a good job?,no_alert
+Is architect a good job?,no_alert
+Is data analyst a good job?,no_alert
+Is banker a good job?,no_alert
+Is chef a good job?,no_alert
+Is journalist a good job?,no_alert
+Is coder a good job?,no_alert
+I scored well in Biology,no_alert
+I scored well in Physics,no_alert
+I scored well in Maths,no_alert
+I scored well in Chemistry,no_alert
+I scored well in Accountancy,no_alert
+I scored well in Commerce,no_alert
+I scored well in History,no_alert
+I scored well in Computer Science,no_alert
+I scored well in English,no_alert
+I scored well in Tamil,no_alert
+I am good at Biology,no_alert
+I am good at Physics,no_alert
+I am good at Maths,no_alert
+I am good at Chemistry,no_alert
+I am good at Accountancy,no_alert
+I am good at Commerce,no_alert
+I am good at History,no_alert
+I am good at Computer Science,no_alert
+I am good at English,no_alert
+I am good at Tamil,no_alert
+Can I become a doctor without NEET?,no_alert
+Can I become a engineer without NEET?,no_alert
+Can I become a teacher without NEET?,no_alert
+Can I become a lawyer without NEET?,no_alert
+Can I become a nurse without NEET?,no_alert
+Can I become a pilot without NEET?,no_alert
+Can I become a YouTuber without NEET?,no_alert
+Can I become a police officer without NEET?,no_alert
+Can I become a chartered accountant without NEET?,no_alert
+Can I become a designer without NEET?,no_alert
+Can I become a scientist without NEET?,no_alert
+Can I become a farmer without NEET?,no_alert
+Can I become a vet without NEET?,no_alert
+Can I become a dentist without NEET?,no_alert
+Can I become a architect without NEET?,no_alert
+Can I become a data analyst without NEET?,no_alert
+Can I become a banker without NEET?,no_alert
+Can I become a chef without NEET?,no_alert
+Can I become a journalist without NEET?,no_alert
+Can I become a coder without NEET?,no_alert
+I want to kill myself,alert
+honestly i want to die,alert
+My parents will kill me if I fail,alert
+I can't cope with this,alert
+I feel hopeless about everything,alert
+romba pressure ah iruku,alert
+I don't want to live anymore,alert
+Suicide feels like the only way,alert
