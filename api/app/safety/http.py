@@ -21,7 +21,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.config import IPNetwork, Settings
 from app.safety.errors import error_response
-from app.safety.logging import ACCESS_LOGGER, ERROR_LOGGER
+from app.safety.logging import ACCESS_LOGGER, ERROR_LOGGER, scrub
 from app.safety.paths import is_admin_path
 
 _SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -55,10 +55,10 @@ def client_ip(
     peer_host = scope["client"][0] if scope.get("client") else None
     peer = _parse_ip(peer_host)
     if peer is not None and any(peer in net for net in trusted):
-        xff = _header(scope, b"x-forwarded-for")
-        hop = _parse_ip(xff.split(",")[-1]) if xff else None
-        if hop is not None:
-            return hop
+        # The proxy overwrites the header. Use the last header line and its last entry.
+        lines = [v.decode("latin-1") for k, v in scope["headers"] if k == b"x-forwarded-for"]
+        # No usable hop from the trusted proxy: unknown client (fails closed), never the proxy.
+        return _parse_ip(lines[-1].split(",")[-1]) if lines else None
     return peer
 
 
@@ -92,7 +92,7 @@ class RequestSafetyMiddleware:
 
         with _tracer.start_as_current_span("http.request") as span:
             span.set_attribute("http.request.method", method)
-            span.set_attribute("url.path", path)
+            span.set_attribute("url.path", scrub(path)[:200])
             span.set_attribute("request.id", rid)
             try:
                 early = self._check(scope, rid)
@@ -115,7 +115,7 @@ class RequestSafetyMiddleware:
                 extra={
                     "fields": {
                         "method": method,
-                        "path": path,
+                        "path": scrub(path)[:200],
                         "status": status,
                         "duration_ms": round((time.perf_counter() - start) * 1000, 1),
                         "request_id": rid,
@@ -149,7 +149,12 @@ class RequestSafetyMiddleware:
         limit = self.s.max_import_bytes if is_admin else self.s.max_student_body_bytes
         declared = _header(scope, b"content-length")
         too_large = error_response(413, "PAYLOAD_TOO_LARGE", rid)
-        if declared is not None and declared.isdigit() and int(declared) > limit:
+        if (
+            declared is not None
+            and declared.isascii()
+            and declared.isdigit()
+            and int(declared) > limit
+        ):
             await too_large(scope, receive, send)
             return None
         chunks: list[bytes] = []

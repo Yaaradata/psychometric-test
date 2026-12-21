@@ -334,3 +334,32 @@ def test_adminx_is_not_an_admin_path_and_gets_student_limit(c: TestClient) -> No
         headers={**OK_HEADERS, "Content-Type": "application/json"},
     )
     assert r.status_code == 413
+
+
+def test_trusted_proxy_without_xff_is_unknown_client_so_admin_404(env: pytest.MonkeyPatch) -> None:
+    app = make_app(env, TRUSTED_PROXY="10.0.0.5", ADMIN_ALLOWED_CIDRS="10.1.0.0/24")
+    assert TestClient(app, client=("10.0.0.5", 1)).get("/api/admin/ping").status_code == 404
+
+
+def test_last_xff_header_line_wins(env: pytest.MonkeyPatch) -> None:
+    app = make_app(env, TRUSTED_PROXY="10.0.0.5")
+    r = TestClient(app, client=("10.0.0.5", 1)).get(
+        "/api/admin/ping",
+        headers=[("X-Forwarded-For", "127.0.0.1"), ("X-Forwarded-For", "203.0.113.9")],
+    )
+    assert r.status_code == 404
+
+
+def test_admin_cidr_overlapping_proxy_stops_startup(env: pytest.MonkeyPatch) -> None:
+    env.setenv("TRUSTED_PROXY", "10.0.0.5")
+    env.setenv("ADMIN_ALLOWED_CIDRS", "10.0.0.0/24")
+    with pytest.raises(PydanticValidationError):
+        Settings(_env_file=None)
+
+
+def test_422_path_does_not_echo_client_chosen_keys(c: TestClient) -> None:
+    r = c.post(
+        "/api/sessions/me/answers", json={"text": "ok", "asha@example.com": 1}, headers=OK_HEADERS
+    )
+    assert r.status_code in (200, 422)
+    assert "asha" not in r.text

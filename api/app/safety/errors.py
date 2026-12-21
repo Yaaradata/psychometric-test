@@ -9,6 +9,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.safety.logging import scrub
+
 _MESSAGES = {
     "VALIDATION_ERROR": "The request was not valid.",
     "TEXT_TOO_LONG": "That text is too long.",
@@ -51,7 +53,10 @@ async def validation_handler(request: Request, exc: Exception) -> JSONResponse:
     fields: list[dict[str, str]] = []
     too_long = False
     for err in exc.errors():
-        path = ".".join(str(p) for p in err.get("loc", ()) if p != "body")
+        parts = [p for p in err.get("loc", ()) if p != "body"]
+        if err.get("type") == "extra_forbidden" and parts:
+            parts[-1] = "*"  # the key was chosen by the client
+        path = ".".join(scrub(str(p))[:64] for p in parts)
         fields.append({"path": path, "type": str(err.get("type", "invalid"))})
         ctx = err.get("ctx") or {}
         if err.get("type") == "string_too_long" and ctx.get("max_length") == max_chars:
