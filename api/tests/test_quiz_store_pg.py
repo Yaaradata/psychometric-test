@@ -151,9 +151,7 @@ async def test_save_out_of_order_returns_false_and_writes_nothing(
     assert not await store.save(
         sid, T0, _ans(1, "Q09"), from_state="QUIZ", state="TIE_BREAK", slot="Y", scores=None
     )
-    s = await _one(
-        admin, "SELECT last_seq, state, current_slot FROM session WHERE id=:i", i=sid
-    )
+    s = await _one(admin, "SELECT last_seq, state, current_slot FROM session WHERE id=:i", i=sid)
     assert s == [(1, "QUIZ", "Q02")]
     assert [a.item_id for a in await store.answers(sid)] == ["Q01"]
     ev = await _one(
@@ -205,9 +203,7 @@ async def test_tie_breaker_and_reality_check_answers_pass_the_table_checks(
         _ans(5, "RC1", "reality_check", None, "not_sure", None),
     ]
     for a in answers:
-        assert await store.save(
-            sid, T0, a, from_state="QUIZ", state="QUIZ", slot="n", scores=None
-        )
+        assert await store.save(sid, T0, a, from_state="QUIZ", state="QUIZ", slot="n", scores=None)
     assert await store.answers(sid) == answers
 
     # The CHECKs really bite: a wrong value for the kind, and a strength without an area.
@@ -216,9 +212,7 @@ async def test_tie_breaker_and_reality_check_answers_pass_the_table_checks(
         _ans(6, "Q03", "strength", None, "strong", None),
     ):
         with pytest.raises(DBAPIError):
-            await store.save(
-                sid, T0, bad, from_state="QUIZ", state="QUIZ", slot="n", scores=None
-            )
+            await store.save(sid, T0, bad, from_state="QUIZ", state="QUIZ", slot="n", scores=None)
     # The failed attempts rolled back, including the last_seq bump.
     assert await _one(engine, "SELECT last_seq FROM session WHERE id=:i", i=sid) == [(5,)]
 
