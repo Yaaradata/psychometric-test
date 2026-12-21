@@ -1,0 +1,61 @@
+{
+  "persona": "karthi",
+  "kind": "r2_fixed_sample",
+  "source": {
+    "content_commit": "4dc55d0",
+    "content": "content/wave1",
+    "script": "prototype/tests/export_golden.js"
+  },
+  "note": "Release 2 sample: the prototype shows a fixed, hand-made report (FIXED in index.html), not an engine result.",
+  "input": {
+    "stage": "final_year",
+    "interest_scores": {
+      "BLD": 0,
+      "COD": 25,
+      "SCI": 25,
+      "HLT": 25,
+      "PPL": 50,
+      "CRT": 25,
+      "BIZ": 75,
+      "NUM": 100,
+      "GOV": 50,
+      "NAT": 0
+    },
+    "never_tried": {
+      "BLD": 1,
+      "NAT": 1
+    }
+  },
+  "output": {
+    "main_career_id": "CA_ACCOUNTS_EXEC",
+    "alt_career_ids": [
+      "CA_BANK_PO",
+      "CA_TNPSC_OFFICER"
+    ],
+    "interest_ranking": [
+      "NUM",
+      "BIZ",
+      "PPL",
+      "GOV",
+      "COD",
+      "SCI",
+      "HLT",
+      "CRT",
+      "BLD",
+      "NAT"
+    ],
+    "top_areas": [
+      "NUM",
+      "BIZ"
+    ],
+    "worth_exploring": [
+      "BLD",
+      "NAT"
+    ],
+    "areas": [
+      "NUM",
+      "NUM",
+      "GOV"
+    ]
+  }
+}

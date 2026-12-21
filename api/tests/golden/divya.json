@@ -1,0 +1,324 @@
+{
+  "persona": "divya",
+  "kind": "engine",
+  "source": {
+    "content_commit": "4dc55d0",
+    "content": "content/wave1",
+    "script": "prototype/tests/export_golden.js"
+  },
+  "prototype_fingerprint": "575286cc",
+  "expected_fingerprint": "cd49c1bb",
+  "input": {
+    "prototype": {
+      "stage": 1,
+      "answers": {
+        "C2": "Maths–Biology",
+        "C3": "I want to be a doctor",
+        "C4": "Family suggested",
+        "C5": "2",
+        "M": "75–90",
+        "SUBJ": [
+          [
+            "Biology"
+          ],
+          [
+            "Physics"
+          ]
+        ],
+        "EX1": [
+          "NEET"
+        ],
+        "C6": [
+          "Family expectations",
+          "Too much competition"
+        ],
+        "YRS": "4 to 5",
+        "EARN": "In a few years is fine"
+      },
+      "quiz": [
+        "Love it",
+        "Okay",
+        "Okay",
+        "Okay",
+        "Never tried",
+        "Never tried",
+        "Love it",
+        "Okay",
+        "Okay",
+        "Okay",
+        "Not for me",
+        "Okay",
+        "Okay",
+        "Love it",
+        "Not for me",
+        "Okay",
+        "Not for me",
+        "Not for me",
+        "Okay",
+        "Okay",
+        "Average",
+        "Average",
+        "Average",
+        "Strong",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average"
+      ],
+      "tie_breakers": [
+        [
+          "HLT",
+          "PPL"
+        ]
+      ],
+      "reality_check": {
+        "career": "CA_DOCTOR",
+        "answers": [
+          "Yes",
+          "Not sure",
+          "Not sure",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      }
+    },
+    "profile": {
+      "stage": "studying_12th",
+      "education": {
+        "group": "maths_bio",
+        "degree": null,
+        "year": null,
+        "marks_band": "75_90",
+        "score_band": null
+      },
+      "subjects": {
+        "liked": [
+          "Biology"
+        ],
+        "hard": [
+          "Physics"
+        ]
+      },
+      "idea": {
+        "text": "doctor",
+        "matched_career_ids": [
+          "CA_DOCTOR"
+        ],
+        "source": "family",
+        "confidence": 2
+      },
+      "worries": [
+        "family_expectations",
+        "competition"
+      ],
+      "constraints": {
+        "study_years": "4_5",
+        "earn_soon": "few_years_ok"
+      },
+      "interest_scores": {
+        "BLD": 25,
+        "COD": 50,
+        "SCI": 50,
+        "HLT": 100,
+        "PPL": 75,
+        "CRT": 0,
+        "BIZ": 25,
+        "NUM": 50,
+        "GOV": 0,
+        "NAT": 50
+      },
+      "interest_ranking": [
+        "HLT",
+        "PPL",
+        "COD",
+        "SCI",
+        "NUM",
+        "NAT",
+        "BLD",
+        "BIZ",
+        "CRT",
+        "GOV"
+      ],
+      "interests_wide": false,
+      "worth_exploring": [
+        "CRT",
+        "GOV"
+      ],
+      "top_areas": [
+        "HLT",
+        "PPL"
+      ],
+      "strengths": {
+        "NAT": "average",
+        "BIZ": "average",
+        "NUM": "average",
+        "HLT": "strong",
+        "PPL": "average",
+        "COD": "average",
+        "BLD": "average",
+        "GOV": "average",
+        "SCI": "average",
+        "CRT": "average"
+      },
+      "reality_check": {
+        "career_id": "CA_DOCTOR",
+        "answers": {
+          "DD_DOCTOR_1": "yes",
+          "DD_DOCTOR_2": "not_sure",
+          "DD_DOCTOR_3": "not_sure",
+          "DD_DOCTOR_4": "yes",
+          "DD_DOCTOR_5": "yes",
+          "DD_DOCTOR_6": "yes"
+        }
+      }
+    }
+  },
+  "output": {
+    "main_career_id": "CA_DOCTOR",
+    "alt_career_ids": [
+      "CA_NURSE",
+      "CA_COUNSELLOR"
+    ],
+    "main_rule": "Fit is partial, so your idea stays as the main pathway.",
+    "idea_career_id": "CA_DOCTOR",
+    "idea_fit": "partial",
+    "concerns": [
+      "long_study",
+      "hard_subject_in_exam"
+    ],
+    "high_competition": false,
+    "rank_top8": [
+      {
+        "career_id": "CA_NURSE",
+        "rank_score": 142.5,
+        "rank_score_half_points": 285,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_PHYSIO",
+        "rank_score": 142.5,
+        "rank_score_half_points": 285,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_DENTIST",
+        "rank_score": 142.5,
+        "rank_score_half_points": 285,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_PHARMACIST",
+        "rank_score": 142.5,
+        "rank_score_half_points": 285,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_DOCTOR",
+        "rank_score": 132.5,
+        "rank_score_half_points": 265,
+        "conflicts": [
+          "long_study"
+        ],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_COUNSELLOR",
+        "rank_score": 125,
+        "rank_score_half_points": 250,
+        "conflicts": [],
+        "strength_adj": 0
+      },
+      {
+        "career_id": "CA_SPECIAL_EDUCATOR",
+        "rank_score": 125,
+        "rank_score_half_points": 250,
+        "conflicts": [],
+        "strength_adj": 0
+      },
+      {
+        "career_id": "CA_BIOTECH",
+        "rank_score": 100,
+        "rank_score_half_points": 200,
+        "conflicts": [],
+        "strength_adj": 0
+      }
+    ],
+    "tie_notes": {
+      "main": [],
+      "alternatives": [
+        4,
+        4,
+        1,
+        4
+      ]
+    },
+    "tie_note_text": {
+      "main": [],
+      "alternatives": [
+        "Nurse and Physiotherapist scored the same and matched on every earlier step. The lower tie_priority set by our team decided: Nurse (14) before Physiotherapist (24).",
+        "Physiotherapist and Pharmacist scored the same and matched on every earlier step. The lower tie_priority set by our team decided: Physiotherapist (24) before Pharmacist (44).",
+        "Pharmacist and Dentist (BDS) scored the same. Pharmacist does not need the same entrance exam as the main pathway, and Dentist (BDS) does, so Pharmacist came first.",
+        "Counsellor / psychologist and Special educator scored the same and matched on every earlier step. The lower tie_priority set by our team decided: Counsellor / psychologist (15) before Special educator (25)."
+      ]
+    },
+    "steps": [
+      "CA_DOCTOR_S1",
+      "CA_DOCTOR_S2",
+      "CA_DOCTOR_S3",
+      "CA_DOCTOR_S4",
+      "CA_DOCTOR_S5",
+      "CA_DOCTOR_S6",
+      "CA_DOCTOR_S7"
+    ],
+    "courses": [
+      "CO_MBBS"
+    ],
+    "skills": [
+      "SK_PATIENT_CARE",
+      "SK_ANATOMY",
+      "SK_COMMUNICATION"
+    ],
+    "exams": [
+      "EX_NEET_UG"
+    ],
+    "alt_steps": [
+      [
+        "CA_NURSE_S2",
+        "CA_NURSE_S3",
+        "CA_NURSE_S4",
+        "CA_NURSE_S6"
+      ],
+      [
+        "CA_COUNSELLOR_S2",
+        "CA_COUNSELLOR_S3",
+        "CA_COUNSELLOR_S5"
+      ]
+    ],
+    "next_actions": [
+      "ACT_DOCTOR_STU_1",
+      "ACT_DOCTOR_STU_2",
+      "ACT_DOCTOR_STU_3"
+    ],
+    "worry_lines": [
+      "family_expectations",
+      "competition"
+    ],
+    "talk_it_over": [
+      "TK01",
+      "TK07",
+      "TK13"
+    ],
+    "worth_exploring": [
+      "CRT",
+      "GOV"
+    ],
+    "interests_wide": false
+  }
+}

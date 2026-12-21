@@ -1,0 +1,303 @@
+{
+  "persona": "karthik",
+  "kind": "engine",
+  "source": {
+    "content_commit": "4dc55d0",
+    "content": "content/wave1",
+    "script": "prototype/tests/export_golden.js"
+  },
+  "prototype_fingerprint": "d901850d",
+  "expected_fingerprint": "d901850d",
+  "input": {
+    "prototype": {
+      "stage": 2,
+      "answers": {
+        "C2": "Vocational",
+        "C3": "Not sure yet",
+        "M": "Below 60",
+        "SUBJ": [
+          [
+            "Practical work"
+          ],
+          [
+            "English"
+          ]
+        ],
+        "EX1": [
+          [
+            "None"
+          ],
+          [
+            "No exam written"
+          ]
+        ],
+        "C6": [
+          "Marks",
+          "Money or fees"
+        ],
+        "YRS": "3",
+        "EARN": "Yes, quickly",
+        "ADM": "Not yet"
+      },
+      "quiz": [
+        "Not for me",
+        "Okay",
+        "Okay",
+        "Love it",
+        "Not for me",
+        "Never tried",
+        "Not for me",
+        "Love it",
+        "Okay",
+        "Okay",
+        "Not for me",
+        "Not for me",
+        "Okay",
+        "Not for me",
+        "Not for me",
+        "Not for me",
+        "Love it",
+        "Not for me",
+        "Okay",
+        "Not for me",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Strong",
+        "Average",
+        "Average",
+        "Average"
+      ],
+      "tie_breakers": [
+        [
+          "BLD",
+          "NAT"
+        ]
+      ],
+      "reality_check": {
+        "career": "CA_DIPLOMA_CIVIL",
+        "answers": []
+      }
+    },
+    "profile": {
+      "stage": "finished_12th",
+      "education": {
+        "group": "vocational",
+        "degree": null,
+        "year": null,
+        "marks_band": "below_60",
+        "score_band": null
+      },
+      "subjects": {
+        "liked": [
+          "Practical work"
+        ],
+        "hard": [
+          "English"
+        ]
+      },
+      "idea": null,
+      "worries": [
+        "marks",
+        "money_fees"
+      ],
+      "constraints": {
+        "study_years": "3",
+        "earn_soon": "quickly"
+      },
+      "interest_scores": {
+        "BLD": 100,
+        "COD": 25,
+        "SCI": 25,
+        "HLT": 0,
+        "PPL": 0,
+        "CRT": 0,
+        "BIZ": 25,
+        "NUM": 50,
+        "GOV": 0,
+        "NAT": 75
+      },
+      "interest_ranking": [
+        "BLD",
+        "NAT",
+        "NUM",
+        "COD",
+        "SCI",
+        "BIZ",
+        "HLT",
+        "PPL",
+        "CRT",
+        "GOV"
+      ],
+      "interests_wide": false,
+      "worth_exploring": [
+        "CRT"
+      ],
+      "top_areas": [
+        "BLD",
+        "NAT"
+      ],
+      "strengths": {
+        "NAT": "average",
+        "BIZ": "average",
+        "NUM": "average",
+        "HLT": "average",
+        "PPL": "average",
+        "COD": "average",
+        "BLD": "strong",
+        "GOV": "average",
+        "SCI": "average",
+        "CRT": "average"
+      },
+      "reality_check": {
+        "career_id": "CA_DIPLOMA_CIVIL",
+        "answers": {}
+      }
+    }
+  },
+  "output": {
+    "main_career_id": "CA_DIPLOMA_CIVIL",
+    "alt_career_ids": [
+      "CA_WELDER",
+      "CA_HORTICULTURIST"
+    ],
+    "main_rule": "No career idea, so the best-ranked career is the main pathway.",
+    "idea_career_id": null,
+    "idea_fit": null,
+    "concerns": [],
+    "high_competition": false,
+    "rank_top8": [
+      {
+        "career_id": "CA_DIPLOMA_CIVIL",
+        "rank_score": 130,
+        "rank_score_half_points": 260,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_WELDER",
+        "rank_score": 117.5,
+        "rank_score_half_points": 235,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_ELECTRICIAN",
+        "rank_score": 117.5,
+        "rank_score_half_points": 235,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_MOTOR_MECHANIC",
+        "rank_score": 117.5,
+        "rank_score_half_points": 235,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_FITTER",
+        "rank_score": 117.5,
+        "rank_score_half_points": 235,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_RAC_TECH",
+        "rank_score": 117.5,
+        "rank_score_half_points": 235,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_DIPLOMA_MECH",
+        "rank_score": 117.5,
+        "rank_score_half_points": 235,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_DIPLOMA_ELEC",
+        "rank_score": 117.5,
+        "rank_score_half_points": 235,
+        "conflicts": [],
+        "strength_adj": 5
+      }
+    ],
+    "tie_notes": {
+      "main": [],
+      "alternatives": [
+        2,
+        4,
+        4,
+        4,
+        1,
+        4
+      ]
+    },
+    "tie_note_text": {
+      "main": [],
+      "alternatives": [
+        "Welder and Electrician scored the same. You need to earn quickly, so the shorter route came first: Welder (about 1 year) before Electrician (about 2 years).",
+        "Electrician and Motor vehicle mechanic scored the same and matched on every earlier step. The lower tie_priority set by our team decided: Electrician (1) before Motor vehicle mechanic (31).",
+        "Motor vehicle mechanic and Fitter scored the same and matched on every earlier step. The lower tie_priority set by our team decided: Motor vehicle mechanic (31) before Fitter (51).",
+        "Fitter and Refrigeration and air-conditioning technician scored the same and matched on every earlier step. The lower tie_priority set by our team decided: Fitter (51) before Refrigeration and air-conditioning technician (57).",
+        "Refrigeration and air-conditioning technician and Mechanical technician (diploma) scored the same. Refrigeration and air-conditioning technician does not need the same entrance exam as the main pathway, and Mechanical technician (diploma) does, so Refrigeration and air-conditioning technician came first.",
+        "Mechanical technician (diploma) and Electrical and electronics technician (diploma) scored the same and matched on every earlier step. The lower tie_priority set by our team decided: Mechanical technician (diploma) (54) before Electrical and electronics technician (diploma) (56)."
+      ]
+    },
+    "steps": [
+      "CA_DIPLOMA_CIVIL_S2",
+      "CA_DIPLOMA_CIVIL_S3",
+      "CA_DIPLOMA_CIVIL_S4",
+      "CA_DIPLOMA_CIVIL_S5",
+      "CA_DIPLOMA_CIVIL_S6",
+      "CA_DIPLOMA_CIVIL_S7"
+    ],
+    "courses": [
+      "CO_DIP_CIVIL"
+    ],
+    "skills": [
+      "SK_CAD",
+      "SK_SITE"
+    ],
+    "exams": [
+      "EX_POLY_ADM"
+    ],
+    "alt_steps": [
+      [
+        "CA_WELDER_S2",
+        "CA_WELDER_S3",
+        "CA_WELDER_S4",
+        "CA_WELDER_S6"
+      ],
+      [
+        "CA_HORTICULTURIST_S2",
+        "CA_HORTICULTURIST_S3",
+        "CA_HORTICULTURIST_S4",
+        "CA_HORTICULTURIST_S6"
+      ]
+    ],
+    "next_actions": [
+      "ACT_DIPLOMA_CIVIL_FIN_1",
+      "ACT_DIPLOMA_CIVIL_FIN_2",
+      "ACT_DIPLOMA_CIVIL_FIN_3"
+    ],
+    "worry_lines": [
+      "marks",
+      "money_fees"
+    ],
+    "talk_it_over": [
+      "TK14",
+      "TK15",
+      "TK16"
+    ],
+    "worth_exploring": [
+      "CRT"
+    ],
+    "interests_wide": false
+  }
+}
