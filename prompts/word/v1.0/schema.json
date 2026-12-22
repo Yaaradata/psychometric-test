@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slot", "text"],
+  "properties": {
+    "slot": {"type": "string"},
+    "text": {"type": "string", "maxLength": 200}
+  }
+}
