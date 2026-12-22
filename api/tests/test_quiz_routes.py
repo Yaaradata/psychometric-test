@@ -119,6 +119,20 @@ def test_first_item_and_progress(env: Env) -> None:
     assert v["progress"]["quiz_done"] == 1 and v["progress"]["quiz_total"] == 30
 
 
+def test_continue_mid_quiz_hands_back_the_next_quiz_item(env: Env) -> None:
+    env.start()
+    env.post([env.answer(CONTENT.items[0].item_id, "love")])
+    r = env.client.post(
+        "/api/sessions/me/continue", headers={**ORIGIN, "X-Session": env.token},
+        json={"client_seq": 2},
+    )  # fmt: skip
+    assert r.status_code == 200
+    v = r.json()
+    assert v["state"] == "QUIZ" and v["last_seq"] == 2
+    assert v["step"]["kind"] == "quiz_item" and v["step"]["item_id"] == CONTENT.items[1].item_id
+    assert v["progress"]["quiz_done"] == 1
+
+
 def test_ac31_close_top_two_gives_one_tie_breaker_then_ac33_idea_reality_check(env: Env) -> None:
     env.start()
     env.quiz.ideas[env.sid] = "CA_DOCTOR"

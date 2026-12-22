@@ -1095,7 +1095,8 @@ class Controller:
             slot = self.catalogue_slot(st.current_slot)
             ss = st.slot(slot.code)
             options = list(self._options(st, slot))
-            if self._not_sure_offered(st, slot):
+            # A slot that already lists "not_sure" (the idea slot's "Not sure yet") keeps its own.
+            if self._not_sure_offered(st, slot) and all(o.value != sl.NOT_SURE for o in options):
                 options.append(Option(value=sl.NOT_SURE, label=sl.NOT_SURE_LABEL))
             return Step(
                 kind="question",

@@ -3,15 +3,17 @@ import { useCallback, useEffect, useState } from "react";
 import type { Report, ReportApi, SessionView } from "@/lib/report-api";
 import { strings } from "@/lib/strings";
 import { ReportView } from "./ReportView";
+import { pathFor } from "@/lib/distress-route";
+import { goTo } from "@/lib/nav";
 
 /** The server answers the build call in at most 35 s (contract); after that we show the saved report or the error. */
 export const BUILD_WAIT_MS = 35_000;
 
-/** The session step screen is not on main yet: keep the view for the student flow entry and go there. */
+/** The extra tap steps run in the chat screen; the view is kept for reference and the page for its state opens. */
 export const NUDGE_VIEW_KEY = "career.nudgeView";
 function goToStep(view: SessionView) {
   sessionStorage.setItem(NUDGE_VIEW_KEY, JSON.stringify(view));
-  window.location.assign("/");
+  goTo(pathFor(view));
 }
 
 /** S8 "Making your pathway" then S9. The API returns the AI report or the template; either way the report opens. */
