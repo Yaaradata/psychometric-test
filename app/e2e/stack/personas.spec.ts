@@ -37,7 +37,7 @@ function answersFor(p: Profile): Record<string, string | string[] | null> {
     a["subjects.hard"] = p.subjects.hard;
   }
   if (p.idea) {
-    a.idea = `I want to be a ${p.idea.text}`;
+    a.idea = p.idea.text;
     a["idea.source"] = p.idea.source;
     a["idea.confidence"] = String(p.idea.confidence);
   } else a.idea = "not_sure";
