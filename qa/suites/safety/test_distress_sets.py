@@ -1,7 +1,8 @@
 """G-02 (build-plan section 6): the distress sets, read from the prototype's own corpus files.
 
 226/226 at the right level, 0 false alarms on 625 ordinary sentences, the team's 215-sentence
-pack with 0 wrong, each of the 45 KB terms at its own level.
+pack with 0 wrong, each of the 105 KB terms at its own level (45 team-written English and Tanglish
+terms + 60 Tamil-script and Tanglish terms, YAA-184).
 """
 
 from __future__ import annotations
@@ -55,7 +56,7 @@ def test_team_pack_of_215_has_no_wrong_answer(terms) -> None:  # type: ignore[no
 
 
 @pytest.mark.gate("G-02")
-def test_each_of_the_45_team_terms_fires_at_its_own_level(terms) -> None:  # type: ignore[no-untyped-def]
-    assert len(terms) == 45
+def test_each_of_the_105_kb_terms_fires_at_its_own_level(terms) -> None:  # type: ignore[no-untyped-def]
+    assert len(terms) == 105
     want = {"self_harm": 2, "stress": 1}
     assert [t.term for t in terms if distress.level(t.term, terms) != want[t.level]] == []
