@@ -1,0 +1,108 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { expect, test, type Page } from "@playwright/test";
+import { labelOf, openChat, pickMany, skip, startAsStage, tap, typeText, type View } from "./driver";
+
+// The five prototype personas, with the same inputs as api/tests/golden/*.json (BE8). The scripted AI
+// (AI_GATEWAY=fake) turns the typed idea into the golden career ids; the report must end with the golden
+// main and alternative careers.
+const GOLDEN = path.resolve(__dirname, "../../../api/tests/golden");
+const PERSONAS = ["divya", "arjun", "meena", "karthik", "sneha"] as const;
+
+type Profile = {
+  stage: string;
+  education: { group: string; marks_band: string };
+  worries: string[];
+  constraints: { study_years: string; earn_soon: string };
+  idea: { text: string; source: string; confidence: number } | null;
+};
+type Golden = {
+  input: { prototype: { quiz: string[]; tie_breakers: string[][]; reality_check: { answers: string[] } | null }; profile: Profile };
+  output: { main_career_id: string; alt_career_ids: string[] };
+};
+
+function answersFor(p: Profile): Record<string, string | string[] | null> {
+  const a: Record<string, string | string[] | null> = {
+    stage: p.stage,
+    "education.group": p.education.group,
+    "education.marks_band": p.education.marks_band,
+    "education.degree": null,
+    worries: p.worries,
+    "constraints.study_years": p.constraints.study_years,
+    "constraints.earn_soon": p.constraints.earn_soon,
+  };
+  if (p.idea) {
+    a.idea = `I want to be a ${p.idea.text}`;
+    a["idea.source"] = p.idea.source;
+    a["idea.confidence"] = String(p.idea.confidence);
+  } else a.idea = "not_sure";
+  return a;
+}
+
+/** Answer chat steps from the persona's answers until the server asks to confirm. Slots with no answer are skipped. */
+async function runChat(page: Page, v: View, ans: Record<string, string | string[] | null>): Promise<View> {
+  for (let i = 0; i < 40 && v.step.kind === "question"; i++) {
+    const slot = v.step.slot ?? "";
+    const a = ans[slot];
+    const opts = v.step.options ?? [];
+    if (slot === "idea" && typeof a === "string" && a !== "not_sure") v = await typeText(page, a);
+    else if (slot === "idea") v = await tap(page, labelOf(v, "not_sure"));
+    else if (a == null) v = v.step.allow_skip ? await skip(page) : await tap(page, opts[0].label);
+    else if (Array.isArray(a)) v = await pickMany(page, a.map((x) => labelOf(v, x)));
+    else v = await tap(page, labelOf(v, a));
+  }
+  return v;
+}
+
+for (const persona of PERSONAS) {
+  test(`@stack persona ${persona}: chat, check, quiz, report with the golden careers`, async ({ page }) => {
+    const g = JSON.parse(readFileSync(path.join(GOLDEN, `${persona}.json`), "utf8")) as Golden;
+    const p = g.input.profile;
+    const ans = answersFor(p);
+
+    let v = await openChat(page);
+    v = await startAsStage(page, v, p.stage);
+    v = await runChat(page, v, ans);
+    expect(v.step.kind, JSON.stringify(v.step).slice(0, 400)).toBe("confirmation");
+
+    await expect(page).toHaveURL(/\/check/);
+    // Several ideas matched (the "YouTuber" idea): the first listed is the golden main career.
+    const which = page.getByText("Which career do you mean?");
+    if (await which.isVisible().catch(() => false)) await which.locator("xpath=..").getByRole("button").first().click();
+    await page.getByRole("button", { name: "Looks right", exact: true }).click();
+    await expect(page).toHaveURL(/\/quiz/);
+
+    // Quiz: the golden answers by label, then the tie-breaker and the reality check.
+    const quiz = g.input.prototype.quiz;
+    let n = 0;
+    const building = page.getByRole("heading", { name: "Making your pathway" });
+    const tie = [...g.input.prototype.tie_breakers.map((t) => t[0])];
+    const rc = [...(g.input.prototype.reality_check?.answers ?? [])];
+    for (let i = 0; i < 200 && !(await building.isVisible().catch(() => false)); i++) {
+      const buttons = page.locator("main .qopts button.opt, main .tbopts button.opt");
+      await expect(buttons.first().or(building)).toBeVisible();
+      if (await building.isVisible().catch(() => false)) break;
+      const before = await page.locator("main").innerText();
+      const kicker = (await page.locator("main .kicker").first().innerText().catch(() => "")).toLowerCase();
+      let label: string | undefined;
+      if (await page.locator("main .tbopts").count()) label = undefined; // tie-breaker: choose by area below
+      else if (kicker) label = rc.shift();
+      else label = quiz[n++];
+      if (label) await page.locator("main button.opt").filter({ hasText: new RegExp(`^\\s*\\d?\\s*${label}\\s*$`, "i") }).first().click();
+      else {
+        void tie.shift();
+        await buttons.first().click();
+      }
+      await expect.poll(async () => (await building.isVisible().catch(() => false)) || (await page.locator("main").innerText()) !== before).toBe(true);
+    }
+    await expect(building).toBeVisible();
+
+    // KNOWN GAP: the quiz page does not move on to /report by itself yet (see student-run.spec in e2e/).
+    const rep = page.waitForResponse((r) => r.url().includes("/api/sessions/me/report") && r.request().method() === "POST", { timeout: 60_000 });
+    await page.goto("/report");
+    const report = (await (await rep).json()) as { pathways?: { main?: { career_id: string }; alternatives?: { career_id: string }[] } };
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your main pathway:", { timeout: 45_000 });
+    expect(report.pathways?.main?.career_id).toBe(g.output.main_career_id);
+    expect(report.pathways?.alternatives?.map((a) => a.career_id)).toEqual(g.output.alt_career_ids);
+  });
+}
