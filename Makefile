@@ -1,7 +1,7 @@
 # One command: `make up`. Targets are thin wrappers over docker compose.
 COMPOSE ?= docker compose
 
-.PHONY: up up-app down logs psql purge test test-db check-env ps
+.PHONY: demo-kb up up-app down logs psql purge test test-db check-env ps
 up: ## db + migrate + KB seed (the stack that exists on main today)
 	./scripts/init-env.sh
 	$(COMPOSE) up -d --build --wait db
@@ -9,6 +9,8 @@ up: ## db + migrate + KB seed (the stack that exists on main today)
 up-app: ## everything, including api and web (once api/ and app/ are merged)
 	./scripts/init-env.sh
 	$(COMPOSE) --profile app up -d --build --wait
+demo-kb: ## local demo only: load content/wave1 and approve it, so the report can be built (see scripts/demo-kb.sh)
+	./scripts/demo-kb.sh
 down: ## stop; `make down V=-v` also deletes the database volume (full reset)
 	$(COMPOSE) --profile app down $(V)
 logs:

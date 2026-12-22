@@ -84,6 +84,8 @@ services:
       MAINTENANCE_TZ: ${MAINTENANCE_TZ:-Asia/Kolkata}
       REPLAY_BATCH: ${REPLAY_BATCH:-200}
       OTEL_TRACES_EXPORTER: none
+    # The KB CSVs, read-only: only the KB loader (`make demo-kb`, e2e) reads them.
+    volumes: ["./content:/srv/content:ro"]
     user: "10001:10001"
     read_only: true
     tmpfs: ["/tmp"]
