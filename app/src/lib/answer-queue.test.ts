@@ -4,6 +4,7 @@ import { AnswerQueue } from "./answer-queue";
 import { createFakeAnswerApi } from "@/mocks/fake-answer-api";
 
 let n = 0;
+import type { QueueEntry, SendResult, Transport } from "./answer-queue";
 const mk = (api = createFakeAnswerApi(), name = `q${++n}`) => ({ api, name, q: new AnswerQueue(api.transport, {}, name) });
 const quiz = (i: number) => ({ item_id: `I${i}`, value: "love" as const });
 
@@ -86,5 +87,79 @@ describe("AnswerQueue", () => {
     expect(await q.pending()).toEqual([]);
     expect(await q.state()).toBe("saved");
     expect(await q.enqueue("quiz", quiz(1))).toBe(1);
+  });
+
+  // strict server: applies only client_seq === expected; stands in for the API's SEQ_GAP rule
+  const strictServer = (start = 1, hook?: (e: QueueEntry) => SendResult | undefined) => {
+    const st = { expected: start, applied: [] as number[] };
+    const transport: Transport = async (e) => {
+      const forced = hook?.(e);
+      if (forced) return forced;
+      if (e.client_seq < st.expected) return { status: "ack" };
+      if (e.client_seq > st.expected) return { status: "seq_gap", expected: st.expected };
+      st.applied.push(e.client_seq);
+      st.expected++;
+      return { status: "ack" };
+    };
+    return { st, transport };
+  };
+
+  it("SEQ_GAP: renumbers from expected_seq so a whole offline batch is not lost", async () => {
+    const { st, transport } = strictServer(1);
+    const q = new AnswerQueue(transport, {}, `q${++n}`);
+    await q.nextSeq();
+    await q.nextSeq(); // two seqs spent on calls the server never applied: a hole
+    for (let i = 0; i < 4; i++) await q.enqueue("quiz", quiz(1)); // seq 3..6, server expects 1
+    await q.flush();
+    await q.flush();
+    expect(st.applied).toEqual([1, 2, 3, 4]);
+    expect(await q.pending()).toEqual([]);
+  });
+
+  it("a dropped 422 leaves no hole: later answers are still saved in order", async () => {
+    const { st, transport } = strictServer(1, (e) => ((e.body as { item_id?: string }).item_id === "I2" ? { status: "reject", code: 422 } : undefined));
+    const q = new AnswerQueue(transport, {}, `q${++n}`);
+    for (let i = 1; i <= 4; i++) await q.enqueue("quiz", quiz(i));
+    await q.flush();
+    await q.flush();
+    expect(st.applied).toEqual([1, 2, 3]);
+    expect(await q.pending()).toEqual([]);
+  });
+
+  it("SESSION_PAUSED keeps the entries, stops, and passes the view up", async () => {
+    const views: unknown[] = [];
+    const q = new AnswerQueue(async () => ({ status: "paused", view: { x: 1 } as never }), { onPaused: (v) => views.push(v) }, `q${++n}`);
+    await q.enqueue("quiz", quiz(1));
+    await q.flush();
+    expect(views[0]).toEqual({ x: 1 });
+    expect((await q.pending()).length).toBe(1);
+  });
+
+  it("STATE_CONFLICT drops the stale entry and passes the current view up", async () => {
+    const views: unknown[] = [];
+    const q = new AnswerQueue(async () => ({ status: "conflict", view: { y: 1 } as never }), { onConflict: (_e, v) => views.push(v) }, `q${++n}`);
+    await q.enqueue("quiz", quiz(1));
+    await q.flush();
+    expect(views).toEqual([{ y: 1 }]);
+    expect(await q.pending()).toEqual([]);
+  });
+
+  it("401/410 keep the entries and tell the UI", async () => {
+    const codes: number[] = [];
+    const q = new AnswerQueue(async () => ({ status: "blocked", code: 401 }), { onBlocked: (c) => codes.push(c) }, `q${++n}`);
+    await q.enqueue("quiz", quiz(1));
+    await q.flush();
+    expect(codes[0]).toBe(401);
+    expect((await q.pending()).length).toBe(1);
+  });
+
+  it("the queue is the only seq allocator: nextSeq() and reset(lastSeq)", async () => {
+    const { q } = mk(api);
+    api.online = false;
+    expect(await q.nextSeq()).toBe(1);
+    expect(await q.enqueue("quiz", quiz(1))).toBe(2);
+    await q.reset(7); // resumed an older session whose last_seq is 7
+    expect(await q.pending()).toEqual([]);
+    expect(await q.enqueue("quiz", quiz(1))).toBe(8);
   });
 });

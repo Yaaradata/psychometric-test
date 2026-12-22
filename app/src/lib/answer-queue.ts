@@ -18,13 +18,25 @@ export type QueueEntry =
 
 export type SendResult =
   | { status: "ack"; view?: SessionView } // 2xx, including replayed=true
-  | { status: "retry" } // no network, 5xx, 429: keep the entry and stop
-  | { status: "reject"; code: number }; // other 4xx: will never succeed, drop and report
+  | { status: "retry"; afterMs?: number } // no network, 5xx, 429 (Retry-After): keep the entry and stop
+  | { status: "seq_gap"; expected: number } // 409 SEQ_GAP: renumber from details.expected_seq and resend
+  | { status: "paused"; view?: SessionView } // 409 SESSION_PAUSED: keep entries, stop, show the distress view (C3)
+  | { status: "conflict"; view?: SessionView } // 409 STATE_CONFLICT: stale tap ignored by the server; drop, show current view
+  | { status: "blocked"; code: number } // 401 / 410: keep entries, stop, tell the UI (never drop answers silently)
+  | { status: "reject"; code: number; error?: string }; // other 4xx: will never succeed, drop and report
 
 /** Real: answer-transport.ts. Fake: src/mocks/fake-answer-api.ts. */
 export type Transport = (entry: QueueEntry) => Promise<SendResult>;
 
 export type SaveState = "saved" | "pending";
+
+export interface QueueHooks {
+  onAck?: (e: QueueEntry, view?: SessionView) => void;
+  onReject?: (e: QueueEntry, code: number, error?: string) => void;
+  onConflict?: (e: QueueEntry, view?: SessionView) => void;
+  onPaused?: (view?: SessionView) => void;
+  onBlocked?: (code: number) => void;
+}
 
 const DB_NAME = "career-guide-queue";
 const ENTRIES = "entries";
@@ -49,11 +61,13 @@ export class AnswerQueue {
   private dbp: Promise<IDBDatabase>;
   private flushing: Promise<void> | null = null;
   private again = false;
+  private attempts = 0;
+  private timer: ReturnType<typeof setTimeout> | null = null;
   private listeners = new Set<(s: SaveState) => void>();
 
   constructor(
     private transport: Transport,
-    private hooks: { onAck?: (e: QueueEntry, view?: SessionView) => void; onReject?: (e: QueueEntry, code: number) => void } = {},
+    private hooks: QueueHooks = {},
     dbName = DB_NAME,
   ) {
     this.dbp = new Promise((res, rej) => {
@@ -81,6 +95,46 @@ export class AnswerQueue {
     await this.notify();
     void this.flush();
     return seq;
+  }
+
+  /**
+   * The queue is the ONLY allocator of client_seq. Other session calls that carry a client_seq
+   * (/continue, /confirm, /distress/resume) must take theirs here; they are sent directly, not queued.
+   */
+  async nextSeq(): Promise<number> {
+    const db = await this.dbp;
+    const tx = db.transaction(META, "readwrite");
+    const seq = ((await req(tx.objectStore(META).get("last_seq"))) as number | undefined ?? 0) + 1;
+    tx.objectStore(META).put(seq, "last_seq");
+    await done(tx);
+    return seq;
+  }
+
+  /** Session switch / resume: drop everything and continue numbering after the server's SessionView.last_seq. */
+  async reset(lastSeq = 0): Promise<void> {
+    await this.clear();
+    if (lastSeq > 0) {
+      const db = await this.dbp;
+      const tx = db.transaction(META, "readwrite");
+      tx.objectStore(META).put(lastSeq, "last_seq");
+      await done(tx);
+    }
+  }
+
+  /** Renumber the pending entries (in order) from `start`, closing any hole left by a dropped answer. */
+  private async resequence(start: number): Promise<void> {
+    const db = await this.dbp;
+    const tx = db.transaction([ENTRIES, META], "readwrite");
+    const store = tx.objectStore(ENTRIES);
+    const all = (await req(store.getAll())) as QueueEntry[];
+    store.clear();
+    let seq = start;
+    for (const e of all) {
+      store.put({ ...e, client_seq: seq, body: { ...e.body, client_seq: seq } });
+      seq++;
+    }
+    tx.objectStore(META).put(seq - 1, "last_seq");
+    await done(tx);
   }
 
   async pending(): Promise<QueueEntry[]> {
@@ -124,13 +178,48 @@ export class AnswerQueue {
       } catch {
         r = { status: "retry" };
       }
-      if (r.status === "retry") break;
+      if (r.status === "retry") {
+        this.scheduleRetry(r.afterMs);
+        break;
+      }
+      if (r.status === "paused") {
+        this.hooks.onPaused?.(r.view);
+        break;
+      }
+      if (r.status === "blocked") {
+        this.hooks.onBlocked?.(r.code);
+        break;
+      }
+      if (r.status === "seq_gap") {
+        // A replay of an applied seq is answered 200 (idempotent), so a gap means a hole before
+        // this entry: renumber the pending entries from expected_seq and resend. Once per stall.
+        if (this.gapRetried) break;
+        this.gapRetried = true;
+        await this.resequence(r.expected);
+        continue;
+      }
+      this.gapRetried = false;
+      this.attempts = 0;
       await this.remove(first.client_seq);
       if (r.status === "ack") this.hooks.onAck?.(first, r.view);
-      else this.hooks.onReject?.(first, r.code);
+      else if (r.status === "conflict") this.hooks.onConflict?.(first, r.view);
+      else this.hooks.onReject?.(first, r.code, r.error);
       await this.notify();
     }
     await this.notify();
+  }
+
+  private gapRetried = false;
+
+  /** Backoff while online: 1s, 2s, 4s ... capped at 30s; a Retry-After from the server wins if longer. */
+  private scheduleRetry(afterMs?: number): void {
+    if (this.timer || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
+    const delay = Math.max(afterMs ?? 0, Math.min(30_000, 1000 * 2 ** this.attempts));
+    this.attempts++;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      void this.flush();
+    }, delay);
   }
 
   private async remove(seq: number): Promise<void> {
@@ -142,6 +231,10 @@ export class AnswerQueue {
 
   /** New student: drop every entry and reset the counter. */
   async clear(): Promise<void> {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.attempts = 0;
+    this.gapRetried = false;
     const db = await this.dbp;
     const tx = db.transaction([ENTRIES, META], "readwrite");
     tx.objectStore(ENTRIES).clear();

@@ -31,7 +31,7 @@ export function SaveState({ queue }: { queue: AnswerQueue }) {
   return (
     <>
       {!online && (
-        <div id="off" role="status" className="offline-banner">
+        <div role="status" className="offline-banner">
           {t.banner}
         </div>
       )}
