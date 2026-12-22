@@ -45,6 +45,7 @@ def _extra(st: ConversationState) -> dict[str, Any]:
         "clarity_before": st.clarity_before,
         "student_questions": st.student_questions,
         "unknown_slots": st.unknown_slots,
+        "nudging": st.nudging,
         "idea_choices": [list(c) for c in st.idea_choices],
         "corrections": st.corrections,
         "idea_choice": st.idea_choice,
@@ -72,6 +73,7 @@ def _from_rows(
     st.clarity_before = extra.get("clarity_before")
     st.student_questions = list(extra.get("student_questions") or [])
     st.unknown_slots = list(extra.get("unknown_slots") or [])
+    st.nudging = bool(extra.get("nudging", False))
     st.idea_choices = [(str(c[0]), str(c[1])) for c in extra.get("idea_choices") or []]
     st.corrections = list(extra.get("corrections") or [])
     st.idea_choice = extra.get("idea_choice")

@@ -146,4 +146,20 @@ async def resume_after_distress(request: Request, response: Response) -> Any:
         return created.view
 
 
+@router.post(
+    "/api/sessions/me/nudge",
+    tags=["report"],
+    summary="Answer a few more unknown slots as taps from the report (FR-49)",
+    operation_id="startNudge",
+    response_model=SessionView,
+    response_model_exclude_none=True,
+    responses=_err(401, 403, 409),
+)
+async def start_nudge(request: Request, response: Response) -> SessionView:
+    row = await session_service(request).authenticate(token_from(request))
+    svc = await conversation(request)
+    response.headers.update(_NO_STORE)
+    return await svc.nudge(row.id, expires_at=expires_at(row))
+
+
 __all__ = ["conversation", "router"]

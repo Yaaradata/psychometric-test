@@ -68,6 +68,8 @@ class ConversationState:
     messages: list[dict[str, str]] = field(default_factory=list)
     """Bot lines for the next view only (cleared at the start of every turn)."""
     unknown_slots: list[str] = field(default_factory=list)
+    nudging: bool = False
+    """FR-49: the unknown stage slots were reopened as tap-only steps from the report."""
     idea_choices: list[tuple[str, str]] = field(default_factory=list)
     """(career id, title) offered at confirmation, at most 3 (FR-19)."""
     idea_choice: str | None = None
