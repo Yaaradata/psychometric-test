@@ -28,14 +28,14 @@ from app.safety.guardrails import (
     banned_hits,
     check_output,
     insert_exam_dates_line,
-    word_count,
 )
 
 _log = logging.getLogger(__name__)
 JOB = "report"
 VERSION = "1.0"
 PARTS = ("part1", "part2", "part3", "part4", "part5", "part6", "part7", "semester_plan")
-TOTAL_WORDS = 450  # parts 1-7 (§8.1)
+# Not a length rule for the report (the AI report has none): only stops a runaway reply.
+MAX_PART_CHARS = 4000
 FALLBACK_TEMPLATE = "template"  # ai_call.fallback (§9)
 TIMEOUT = "timeout"  # ai_call.status (§9)
 ERROR = "error"  # ai_call.status: the gateway raised something other than a timeout
@@ -62,7 +62,7 @@ _WRONG = re.compile(
 
 class Part(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    text: str = Field(max_length=1200)
+    text: str = Field(max_length=MAX_PART_CHARS)
     ids_used: list[str]
 
 
@@ -118,10 +118,51 @@ def container_ids(doc: Mapping[str, Any]) -> frozenset[str]:
     return frozenset(found)
 
 
-def finalise(out: ReportOutput, rules: GuardrailRules) -> dict[str, Part | None]:
+def ids_by_part(doc: Mapping[str, Any]) -> dict[str, list[str]]:
+    """The exact IDs each part can list in `ids_used`, so the model never has to work them out."""
+
+    def ids(node: Any) -> list[str]:
+        return sorted(container_ids({"x": node}))
+
+    interests = doc.get("interests") or {}
+    return {
+        "part1": [],
+        "part2": sorted({*ids(interests), *interests.get("worth_exploring", ())}),
+        "part3": ids(doc.get("idea")),
+        "part4": ids(doc.get("main")),
+        "part5": ids(doc.get("alternatives")),
+        "part6": ids([doc.get("next_actions"), doc.get("worry_lines")]),
+        "part7": ids(doc.get("talk_it_over")),
+        "semester_plan": ids(doc.get("semester_plan")),
+    }
+
+
+def model_input(doc: Mapping[str, Any]) -> dict[str, Any]:
+    """What the model reads: the document without the template's word budgets (the AI report has no
+    word limit), plus the IDs it may list per part."""
+    return {
+        **{k: v for k, v in doc.items() if k != "word_budgets"},
+        "ids_by_part": ids_by_part(doc),
+    }
+
+
+def _field_names(node: Any) -> frozenset[str]:
+    """Names of the input document's own fields ("interests", "worth_exploring"), at any depth."""
+    if isinstance(node, Mapping):
+        return frozenset(node).union(*(_field_names(v) for v in node.values()))
+    if isinstance(node, list):
+        return frozenset().union(*(_field_names(v) for v in node))
+    return frozenset()
+
+
+def finalise(
+    out: ReportOutput, rules: GuardrailRules, doc: Mapping[str, Any]
+) -> dict[str, Part | None]:
     """Insert the exam dates line where code must (§7); checks run on what will be shown.
 
-    The inserted line counts against the part's word budget: validate() runs on this output."""
+    A field name of the input document in `ids_used` ("interests") names no fact, so it is dropped.
+    Any other unknown ID stays and fails validate()."""
+    fields = _field_names(doc) - container_ids(doc)
     parts: dict[str, Part | None] = {}
     for name in PARTS:
         p: Part | None = getattr(out, name)
@@ -129,7 +170,8 @@ def finalise(out: ReportOutput, rules: GuardrailRules) -> dict[str, Part | None]
             None
             if p is None
             else Part(
-                text=insert_exam_dates_line(p.text.strip(), rules.exam_names), ids_used=p.ids_used
+                text=insert_exam_dates_line(p.text.strip(), rules.exam_names),
+                ids_used=[i for i in p.ids_used if i not in fields],
             )
         )
     return parts
@@ -141,28 +183,19 @@ def validate(
     """Job checks (§7, §8.3). Empty list = the AI report may be shown."""
     errs: list[str] = []
     allowed = container_ids(doc)
-    budgets: Mapping[str, int] = doc["word_budgets"]
     idea = doc.get("idea")
     for name, expected in (("part3", idea), ("semester_plan", doc.get("semester_plan"))):
         if (parts[name] is None) != (expected is None):
             errs.append(f"presence:{name}")
-    total = 0
     for name in PARTS:
         p = parts[name]
         if p is None:
             continue
-        n = word_count(p.text)
-        if name != "semester_plan":
-            total += n
         errs += [
             f"{name}:{v}"
-            for v in check_output(
-                p.text, rules, max_words=budgets[name], ids_used=p.ids_used, container_ids=allowed
-            )
+            for v in check_output(p.text, rules, ids_used=p.ids_used, container_ids=allowed)
         ]
         errs += [f"{name}:banned_phrase:{h}" for h in banned_hits(p.text, PROMPT_BANNED)]
-    if total > TOTAL_WORDS:
-        errs.append(f"words_total:{total}>{TOTAL_WORDS}")
     p5 = parts["part5"]
     for alt in doc.get("alternatives", []):
         if p5 is not None and not re.search(re.escape(alt["title"]), p5.text, re.I):
@@ -215,7 +248,7 @@ async def run_report(
                     slot="",
                     attempt=attempt,
                     system=system,
-                    user=dict(doc),
+                    user=model_input(doc),
                     schema=schema,
                     version=VERSION,
                 ),  # fmt: skip
@@ -235,7 +268,7 @@ async def run_report(
         status = res.status
         if res.status == OK and res.output is not None:
             try:
-                parts = finalise(ReportOutput.model_validate(res.output), rules)
+                parts = finalise(ReportOutput.model_validate(res.output), rules, doc)
             except ValidationError as e:
                 errs = [f"schema:{x['type']}:{'.'.join(map(str, x['loc']))}" for x in e.errors()]
             else:

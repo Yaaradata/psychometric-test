@@ -25,8 +25,8 @@ semester plan, and the student's own questions. Every fact has an ID (`career_id
 
 ## The parts
 
-Return all of these keys. Keep each part inside its word budget from `word_budgets` (the dates
-sentence counts). The whole report must stay within 450 words (510 with a semester plan).
+Return all of these keys. There is no word limit. Write as much as the student needs to understand
+each part, in plain sentences, and do not repeat yourself.
 
 - `part1` About you: up to 3 lines from `profile_codes`. Say kindly which things are still unknown.
   Name subjects only from `profile_codes.subjects_liked` (liked) and `profile_codes.subjects_hard`
@@ -53,7 +53,9 @@ offer the two other pathways as more options to explore, not as replacements.
 
 ## IDs
 
-For each part, list in `ids_used` every input ID whose fact you used in that part (career IDs, step,
-exam, course, action, worry line and question IDs). List only IDs that are in the input.
+For each part, list in `ids_used` the IDs whose facts you used in that part. Copy them exactly from
+`ids_by_part`, which holds the IDs for each part. For `part6`, list all 3 `next_actions` IDs. Never
+write a field name such as "interests" or "profile_codes" as an ID. If a part has no IDs there, return
+an empty list.
 
 Return JSON only, matching the schema.

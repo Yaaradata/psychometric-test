@@ -1051,11 +1051,11 @@
   {
    "id": "P47",
    "stage": "studying_12th",
-   "note": "part 2 over its word budget",
+   "note": "long part 2 is fine: the AI report has no word limit",
    "report": {
     "idea": true,
     "mutation": "too_long",
-    "expect_source": "template"
+    "expect_source": "ai"
    }
   },
   {

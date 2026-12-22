@@ -18,7 +18,7 @@
       "additionalProperties": false,
       "required": ["text", "ids_used"],
       "properties": {
-        "text": {"type": "string", "maxLength": 1200},
+        "text": {"type": "string", "maxLength": 4000},
         "ids_used": {"type": "array", "items": {"type": "string"}}
       }
     }

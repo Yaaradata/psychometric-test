@@ -37,7 +37,8 @@ class SessionReportGateway:
         def job_check(output: Any) -> list[str]:
             """The report rules, run by the gateway so a failure is recorded on the ai_call row
             (status invalid + validation_errors) and the one retry in the reserved slot can run."""
-            return validate(finalise(ReportOutput.model_validate(output), rules), user, rules)
+            parts = finalise(ReportOutput.model_validate(output), rules, user)
+            return validate(parts, user, rules)
 
         req = c.AiRequest(
             job=c.REPORT,

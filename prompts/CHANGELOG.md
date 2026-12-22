@@ -15,3 +15,5 @@ One entry per prompt version. Changing a prompt means a new version folder (see 
 
 ## report 1.0 (YAA-73)
 - First version.
+- No word limits for the AI report (product decision, 22 Dec 2026). `ids_by_part` in the input lists
+  the exact IDs each part may use.

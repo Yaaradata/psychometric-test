@@ -27,7 +27,7 @@ DEFAULT_BASE_URL: Final = "https://openrouter.ai/api/v1"
 JOB_PARAMS: Final[Mapping[str, tuple[float, int]]] = {
     "word": (0.4, 120),
     "understand": (0.0, 400),
-    "report": (0.3, 1600),
+    "report": (0.3, 4000),
 }
 
 
