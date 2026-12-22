@@ -140,7 +140,9 @@ def test_no_job_derives_its_prompt_path_from_file() -> None:
 def _bad(good: dict[str, Any]) -> dict[str, Any]:
     """A reply that breaks a rule (telling the student to drop the idea)."""
     bad = {k: (None if v is None else dict(v)) for k, v in good.items()}
-    bad["part4"]["text"] = bad["part4"]["text"] + " You should give up your idea."
+    part4 = bad["part4"]
+    assert part4 is not None
+    part4["text"] = part4["text"] + " You should give up your idea."
     return bad
 
 
