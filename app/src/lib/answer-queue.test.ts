@@ -226,4 +226,52 @@ describe("AnswerQueue", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect((await q.pending()).map((e) => e.client_seq)).toEqual([1]);
   });
+
+  // Strict server that, like service.continue_, answers a replayed seq as ack + replayed=true and applies nothing.
+  const replayServer = (lostAckOnce = false) => {
+    const st = { expected: 1, applied: [] as string[] };
+    let lose = lostAckOnce;
+    const label = (e: QueueEntry) => (e.kind === "quiz" ? `answer ${(e.body as { item_id: string }).item_id}` : "continue");
+    const handle = (e: QueueEntry): SendResult => {
+      if (e.client_seq < st.expected) return { status: "ack", view: { replayed: true } as never };
+      if (e.client_seq > st.expected) return { status: "seq_gap", expected: st.expected };
+      st.applied.push(`${e.client_seq}:${label(e)}`);
+      st.expected++;
+      return { status: "ack" };
+    };
+    const transport: Transport = async (e) => {
+      const r = handle(e);
+      if (lose && r.status === "ack" && !(r.view as { replayed?: boolean } | undefined)?.replayed) { lose = false; return { status: "retry" }; }
+      return r;
+    };
+    return { st, transport };
+  };
+
+  it("lost ack then Continue: the answer is not duplicated and the continue is applied", async () => {
+    const { st, transport } = replayServer(true);
+    const q = new AnswerQueue(transport, {}, `q${++n}`);
+    await q.enqueue("quiz", quiz(1)); // applied by the server, ack lost -> still pending (seq 1)
+    expect((await q.pending()).map((e) => e.client_seq)).toEqual([1]);
+    const r = await q.sendDirect((seq) => transport({ client_seq: seq, kind: "chat", body: { client_seq: seq } as never }));
+    expect(r.status).toBe("ack");
+    expect(st.applied).toEqual(["1:answer I1", "2:continue"]);
+    expect(await q.pending()).toEqual([]);
+  });
+
+  it("sendDirect with an answer pending under retry: the answer goes first, or fn is not called", async () => {
+    let fail = true;
+    const { st, transport } = replayServer();
+    const t: Transport = async (e) => (fail && e.kind === "quiz" ? { status: "retry" } : transport(e));
+    const q = new AnswerQueue(t, {}, `q${++n}`);
+    await q.enqueue("quiz", quiz(1));
+    let called = 0;
+    const r = await q.sendDirect(async (seq) => (called++, transport({ client_seq: seq, kind: "chat", body: { client_seq: seq } as never })));
+    expect(r.status).toBe("retry");
+    expect(called).toBe(0);
+    expect(st.applied).toEqual([]);
+    fail = false;
+    const r2 = await q.sendDirect(async (seq) => transport({ client_seq: seq, kind: "chat", body: { client_seq: seq } as never }));
+    expect(r2.status).toBe("ack");
+    expect(st.applied).toEqual(["1:answer I1", "2:continue"]);
+  });
 });

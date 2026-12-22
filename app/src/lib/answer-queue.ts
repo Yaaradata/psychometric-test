@@ -109,14 +109,28 @@ export class AnswerQueue {
   async sendDirect(fn: (seq: number) => Promise<SendResult>): Promise<SendResult> {
     const result = await this.withLock(async () => {
       const gen = this.gen;
+      // Older answers go first: a direct call must not jump ahead of them or reuse a seq they hold.
+      const stop = await this.run(true);
+      if (gen !== this.gen) return { status: "retry" } as SendResult;
+      if (stop && stop.status !== "paused") return stop; // retry / blocked / stuck: report it, do not call fn
       const pending = await this.pending();
       const lastSeq = ((await this.getMeta("last_seq")) as number | undefined) ?? 0;
+      // Empty queue: next free seq. Only a paused drain (distress resume) leaves entries to jump ahead of.
       let seq = pending.length ? pending[0].client_seq : lastSeq + 1;
       let r: SendResult;
       try {
         r = await fn(seq);
         if (r.status === "seq_gap") {
           seq = r.expected;
+          r = await fn(seq);
+        }
+        if (r.status === "ack" && r.view?.replayed === true && pending.length && gen === this.gen) {
+          // Replay: the server already applied pending[0] under this seq (its ack was lost), so this
+          // call did nothing. Drop that entry as applied and send the direct call under the next seq.
+          const first = pending[0];
+          await this.remove(first.client_seq);
+          this.hooks.onAck?.(first);
+          seq++;
           r = await fn(seq);
         }
       } catch {
@@ -200,7 +214,9 @@ export class AnswerQueue {
     return this.flushing;
   }
 
-  private async run(): Promise<void> {
+  /** Sends pending entries until one cannot be delivered. Returns that stopping result, or null when the queue drained. */
+  private async run(quietPause = false): Promise<SendResult | null> {
+    let stop: SendResult | null = null;
     for (;;) {
       const [first] = await this.pending(); // keyPath order = ascending client_seq
       if (!first) break;
@@ -211,18 +227,21 @@ export class AnswerQueue {
       } catch {
         r = { status: "retry" };
       }
-      if (gen !== this.gen) break; // session switched while this was in flight: drop the late answer
+      if (gen !== this.gen) { stop = { status: "retry" }; break; } // session switched while this was in flight: drop the late answer
       if (r.status !== "seq_gap") this.lastGap = null;
       if (r.status === "retry") {
         this.scheduleRetry(r.afterMs);
+        stop = r;
         break;
       }
       if (r.status === "paused") {
-        this.hooks.onPaused?.(r.view);
+        if (!quietPause) this.hooks.onPaused?.(r.view);
+        stop = r;
         break;
       }
       if (r.status === "blocked") {
         this.hooks.onBlocked?.(r.code);
+        stop = r;
         break;
       }
       if (r.status === "seq_gap") {
@@ -231,19 +250,23 @@ export class AnswerQueue {
         // the server names the same expected_seq twice (renumbering did not help).
         if (this.lastGap === r.expected) {
           this.lastGap = null;
+          stop = { status: "retry" };
           break;
         }
         this.lastGap = r.expected;
+        if (gen !== this.gen) { stop = { status: "retry" }; break; }
         await this.resequence(r.expected);
         continue;
       }
       this.attempts = 0;
+      if (gen !== this.gen) { stop = { status: "retry" }; break; } // clear()+enqueue may have landed during the awaits above
       await this.remove(first.client_seq);
       if (r.status === "ack" || r.status === "conflict") this.hooks.onAck?.(first, r.view); // conflict = stale tap ignored, current view returned
       else this.hooks.onReject?.(first, r.code, r.error);
       await this.notify();
     }
     await this.notify();
+    return stop;
   }
 
   /** Backoff while online: 1s, 2s, 4s ... capped at 30s; a Retry-After from the server wins if longer. */
