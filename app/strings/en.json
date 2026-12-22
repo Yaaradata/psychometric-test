@@ -120,5 +120,10 @@
     "botName": "Guide",
     "you": "You",
     "pathStep": "Step {n} of 5"
+  },
+  "offline": {
+    "banner": "You are offline. Your answers are saved on this device and will be sent later.",
+    "saved": "Saved",
+    "pending": "Will save when you're back online"
   }
 }
