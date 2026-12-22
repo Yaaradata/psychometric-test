@@ -26,6 +26,9 @@ _MESSAGES = {
     "SESSION_PAUSED": "This test is paused.",
     "STATE_CONFLICT": "That step is not available now.",
     "SEQ_GAP": "An earlier step is missing.",
+    "RATE_LIMITED": "Too many tries. Please wait a little and try again.",
+    "SELF_APPROVAL": "A different fact checker must approve this change.",
+    "WARNINGS_NOT_CLEARED": "Clear every blocking warning before approving.",
 }
 _STATUS_CODES = {401: "UNAUTHENTICATED", 403: "FORBIDDEN", 404: "NOT_FOUND"}
 
@@ -42,9 +45,13 @@ def error_body(
 
 
 def error_response(
-    status: int, code: str, request_id: str | None, details: dict[str, Any] | None = None
+    status: int,
+    code: str,
+    request_id: str | None,
+    details: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
-    return JSONResponse(error_body(code, request_id, details), status_code=status)
+    return JSONResponse(error_body(code, request_id, details), status_code=status, headers=headers)
 
 
 def _request_id(request: Request) -> str | None:
@@ -55,16 +62,23 @@ def _request_id(request: Request) -> str | None:
 class ApiError(Exception):
     """Raised by routers and services; rendered as the `Error` body with no echo of input."""
 
-    def __init__(self, status: int, code: str, details: dict[str, Any] | None = None) -> None:
+    def __init__(
+        self,
+        status: int,
+        code: str,
+        details: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(code)
         self.status = status
         self.code = code
         self.details = details
+        self.headers = headers
 
 
 async def api_error_handler(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, ApiError)
-    return error_response(exc.status, exc.code, _request_id(request), exc.details)
+    return error_response(exc.status, exc.code, _request_id(request), exc.details, exc.headers)
 
 
 async def validation_handler(request: Request, exc: Exception) -> JSONResponse:

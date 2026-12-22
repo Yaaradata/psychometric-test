@@ -54,7 +54,7 @@ def make_app(env: pytest.MonkeyPatch, **overrides: str) -> FastAPI:
     async def ping(engine: Annotated[AsyncEngine, Depends(admin_engine)]) -> dict[str, str]:
         return {"user": engine.url.username or ""}
 
-    @admin.post("/api/admin/kb/import")
+    @admin.post("/api/admin/probe-write")
     async def imp() -> dict[str, bool]:
         return {"ok": True}
 
@@ -237,10 +237,10 @@ def test_admin_route_from_allowed_ip_is_served(env: pytest.MonkeyPatch) -> None:
 def test_admin_post_is_origin_checked_and_cidr_first(env: pytest.MonkeyPatch) -> None:
     app = make_app(env)
     outside = TestClient(app, client=("203.0.113.9", 1))
-    assert outside.post("/api/admin/kb/import", headers=OK_HEADERS).status_code == 404
+    assert outside.post("/api/admin/probe-write", headers=OK_HEADERS).status_code == 404
     inside = TestClient(app, client=("127.0.0.1", 1))
-    assert inside.post("/api/admin/kb/import").status_code == 403
-    assert inside.post("/api/admin/kb/import", headers=OK_HEADERS).status_code == 200
+    assert inside.post("/api/admin/probe-write").status_code == 403
+    assert inside.post("/api/admin/probe-write", headers=OK_HEADERS).status_code == 200
 
 
 # --- C8 one trusted hop ----------------------------------------------------------------------

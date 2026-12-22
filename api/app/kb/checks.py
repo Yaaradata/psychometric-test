@@ -108,6 +108,31 @@ def _decode(path: Path, max_bytes: int, problems: list[str]) -> str | None:
     return text
 
 
+def parse_sheet(sheet: Sheet, text: str, problems: list[str]) -> Table | None:
+    """Parse one sheet's CSV text. Problems go in `problems`; None means the sheet is unusable."""
+    reader = csv.DictReader(io.StringIO(text, newline=""))
+    header = reader.fieldnames or []
+    missing = [c for c in sheet.required if c not in header]
+    if missing:
+        problems.append(
+            f"{sheet.file}: missing column(s) {', '.join(missing)}. Add them to the header."
+        )
+        return None
+    rows: list[Row] = []
+    for r in reader:
+        if None in r:  # more cells than headers
+            problems.append(
+                f"{sheet.file}: row {len(rows) + 2} has more cells than the header. "
+                "Check for an unquoted comma."
+            )
+            continue
+        rows.append({k: (v or "") for k, v in r.items() if k is not None})
+    if len(rows) > MAX_ROWS:
+        problems.append(f"{sheet.file}: {len(rows)} rows; the limit is {MAX_ROWS}. Split the file.")
+        return None
+    return Table(sheet, rows)
+
+
 def read_dir(
     directory: Path, max_bytes: int, problems: list[str]
 ) -> tuple[dict[str, Table], dict[str, int]]:
@@ -133,29 +158,9 @@ def read_dir(
         text = _decode(path, max_bytes, problems)
         if text is None:
             continue
-        reader = csv.DictReader(io.StringIO(text, newline=""))
-        header = reader.fieldnames or []
-        missing = [c for c in sheet.required if c not in header]
-        if missing:
-            problems.append(
-                f"{sheet.file}: missing column(s) {', '.join(missing)}. Add them to the header."
-            )
-            continue
-        rows: list[Row] = []
-        for r in reader:
-            if None in r:  # more cells than headers
-                problems.append(
-                    f"{sheet.file}: row {len(rows) + 2} has more cells than the header. "
-                    "Check for an unquoted comma."
-                )
-                continue
-            rows.append({k: (v or "") for k, v in r.items() if k is not None})
-        if len(rows) > MAX_ROWS:
-            problems.append(
-                f"{sheet.file}: {len(rows)} rows; the limit is {MAX_ROWS}. Split the file."
-            )
-            continue
-        tables[sheet.table] = Table(sheet, rows)
+        table = parse_sheet(sheet, text, problems)
+        if table is not None:
+            tables[sheet.table] = table
     return tables, unloaded
 
 
@@ -442,48 +447,79 @@ def _check_refs(tables: dict[str, Table], known: dict[str, set[str]], problems: 
                         )
 
 
-def _check_text(t: Table, problems: list[str]) -> None:
+def scan_row(
+    f: str, rid: str, r: Row, own: str, text_cols: tuple[str, ...]
+) -> tuple[list[str], list[tuple[str, str, str]]]:
+    """Text checks for one row: (problems, blocking). `blocking` is (row id, column, code) for the
+    C11 findings (instruction-like text, a web address other than the row's own source_url).
+
+    Shared by the CSV load checks and the admin API, which scans a draft again when it is approved.
+    """
+    problems: list[str] = []
+    blocking: list[tuple[str, str, str]] = []
+    for col, value in r.items():
+        if col == "source_url" or not value:
+            continue
+        if value.startswith(_FORMULA_START) and col in text_cols:
+            problems.append(
+                f"{f}: {col} of {rid} starts with {value[0]!r}, which a spreadsheet would run "
+                "as a formula. Remove that character."
+            )
+        if col not in text_cols:
+            continue
+        for label, pat in _DATE_FEE_COLLEGE:
+            m = pat.search(value)
+            if m:
+                problems.append(
+                    f"{f}: {col} of {rid} contains {label} ({m.group(0).strip()!r}). "
+                    "KB text has no dates, fees, salaries or colleges; "
+                    "remove it or point to the official site."
+                )
+        if _INSTRUCTION.search(value):
+            blocking.append((rid, col, "INSTRUCTION_LIKE_TEXT"))
+        for url in _URL.findall(value):
+            if url.rstrip(".,;") != own:
+                blocking.append((rid, col, "OFF_SOURCE_URL"))
+    return problems, blocking
+
+
+_BLOCKING_MESSAGE = {
+    "INSTRUCTION_LIKE_TEXT": "has instruction-like text (INSTRUCTION_LIKE_TEXT). "
+    "Rewrite it as plain facts.",
+    "OFF_SOURCE_URL": "has a web address other than the row's own source_url (OFF_SOURCE_URL). "
+    "Remove it.",
+}
+
+
+def _check_text(
+    t: Table, problems: list[str], blocking: list[tuple[str, str, str]] | None = None
+) -> None:
+    """`blocking`: when given, C11 findings go there as (row id, column, code), not problems."""
     f = t.sheet.file
     for r in _loadable(t):
         rid = t.row_id(r)
-        own = source_url_of(r) or ""
-        for col, value in r.items():
-            if col == "source_url" or not value:
-                continue
-            if value.startswith(_FORMULA_START) and col in t.sheet.text_cols:
-                problems.append(
-                    f"{f}: {col} of {rid} starts with {value[0]!r}, which a spreadsheet would run "
-                    "as a formula. Remove that character."
-                )
-            if col not in t.sheet.text_cols:
-                continue
-            for label, pat in _DATE_FEE_COLLEGE:
-                m = pat.search(value)
-                if m:
-                    problems.append(
-                        f"{f}: {col} of {rid} contains {label} ({m.group(0).strip()!r}). "
-                        "KB text has no dates, fees, salaries or colleges; "
-                        "remove it or point to the official site."
-                    )
-            if _INSTRUCTION.search(value):
-                problems.append(
-                    f"{f}: {col} of {rid} has instruction-like text (INSTRUCTION_LIKE_TEXT). "
-                    "Rewrite it as plain facts."
-                )
-            for url in _URL.findall(value):
-                if url.rstrip(".,;") != own:
-                    problems.append(
-                        f"{f}: {col} of {rid} has a web address other than the row's own "
-                        "source_url (OFF_SOURCE_URL). Remove it."
-                    )
+        found, flagged = scan_row(f, rid, r, source_url_of(r) or "", t.sheet.text_cols)
+        problems.extend(found)
+        if blocking is not None:
+            blocking.extend(flagged)
+        else:
+            problems.extend(
+                f"{f}: {col} of {rid} {_BLOCKING_MESSAGE[code]}" for rid, col, code in flagged
+            )
 
 
 def run_checks(
     tables: dict[str, Table],
     release: str,
     extra_known: dict[str, set[str]] | None = None,
+    blocking: list[tuple[str, str, str]] | None = None,
 ) -> list[str]:
-    """All checks over the parsed sheets. `extra_known` adds IDs already approved in the DB."""
+    """All checks over the parsed sheets. `extra_known` adds IDs already approved in the DB.
+
+    `blocking` (the admin import) collects C11 findings as (row id, column, code) warnings that a
+    fact checker must clear on approval, instead of failing the row. The CLI loader leaves it
+    unset, so there they stay load problems.
+    """
     problems: list[str] = []
     known: dict[str, set[str]] = {k: set(v) for k, v in (extra_known or {}).items()}
     for t in tables.values():
@@ -495,7 +531,7 @@ def run_checks(
     for t in tables.values():
         _check_codes(t, problems)
         _check_status_and_source(t, release, problems)
-        _check_text(t, problems)
+        _check_text(t, problems, blocking)
         _check_sheet_rules(t, problems)
     if "glossary" in tables:
         _check_glossary_terms(tables["glossary"], problems)

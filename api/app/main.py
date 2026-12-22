@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.admin import routes as admin_routes
 from app.config import Settings, get_settings
 from app.db.pools import Pools
 from app.routers import health, sessions
@@ -32,4 +33,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestSafetyMiddleware, settings=settings)
     app.include_router(health.router)
     app.include_router(sessions.router)
+    app.include_router(admin_routes.router)
     return app
