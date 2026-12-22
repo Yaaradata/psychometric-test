@@ -17,7 +17,16 @@ export async function startSession(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: T.start, exact: true }).click();
   await expect(page.getByTestId("started")).toBeAttached();
-  // The landing shell has no redirect yet; the session cookie is set, so open the chat.
+  // KNOWN GAP: after Start the landing shell shows an empty "started" screen and the session sits in
+  // NEW with a welcome_back step. Nothing in the UI taps Continue or opens /chat yet, so the test does
+  // what that screen will do: POST /continue with the browser's session cookie, then open the chat.
+  const base = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+  const me = await (await page.request.get("/api/sessions/me")).json();
+  const cont = await page.request.post("/api/sessions/me/continue", {
+    headers: { Origin: base },
+    data: { client_seq: (me.last_seq ?? 0) + 1 },
+  });
+  expect(cont.status()).toBe(200);
   await page.goto("/chat");
   await expect(page.locator("#dock")).toBeAttached();
 }
