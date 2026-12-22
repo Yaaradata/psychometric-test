@@ -4,7 +4,7 @@ import { strings } from "@/lib/strings";
 import { loadQuizCached, type Quiz, type QuizAnswer, type QuizApi, type SessionView } from "@/lib/quiz-client";
 
 type Option = { value: string; label: string };
-type Phase = "loading" | "quiz" | "waiting" | "step" | "error" | "done";
+type Phase = "loading" | "quiz" | "step" | "error" | "done";
 type Props = {
   api: QuizApi;
   /** Pause before the picked option moves on, and the slide-out length (ms). Tests pass 0. */
@@ -28,9 +28,15 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
   const [leaving, setLeaving] = useState(false);
   const [entering, setEntering] = useState(false);
   const [toast, setToast] = useState(false);
+  const [sending, setSending] = useState(false);
   const busy = useRef(false);
   const seq = useRef(0);
   const pending = useRef<QuizAnswer[]>([]);
+  // Latest state for the key handler and pick: always read the current card, never a stale closure.
+  const cur = useRef({ idx: 0, items: [] as Quiz["items"], phase: "loading" as Phase, view: null as SessionView | null });
+  cur.current.items = items;
+  cur.current.phase = phase;
+  cur.current.view = view;
   const chain = useRef<Promise<unknown>>(Promise.resolve());
 
   /** Answers go out in client_seq order, one batch at a time. A failed batch stays queued. */
@@ -55,6 +61,7 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
       if (k === "tie_breaker" || k === "reality_check") {
         setView(v);
         setPicked(null);
+        setSending(false);
         setPhase("step");
       } else if (k !== "quiz_item") {
         setPhase("done");
@@ -64,8 +71,12 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
     [onDone],
   );
   const settle = useCallback(() => {
-    setPhase("waiting");
-    flush().then(show, () => setPhase("error"));
+    setSending(true);
+    setPhase(cur.current.view ? "step" : "quiz");
+    flush().then(show, () => {
+      setSending(false);
+      setPhase("error");
+    });
   }, [flush, show]);
 
   useEffect(() => {
@@ -95,10 +106,10 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
       busy.current = true;
       setPicked(value);
       await wait(fillMs);
-      if (phase === "quiz") {
-        pending.current.push({ client_seq: ++seq.current, item_id: item.item_id, value: value as QuizAnswer["value"] });
-        const last = idx + 1 >= items.length;
-        if (!last) {
+      const { phase: ph, items: its, idx: i, view: vw } = cur.current;
+      if (ph === "quiz") {
+        pending.current.push({ client_seq: ++seq.current, item_id: its[i].item_id, value: value as QuizAnswer["value"] });
+        if (i + 1 < its.length) {
           void flush().catch(() => undefined); // offline: the answer stays queued and the quiz carries on
           if (!reduced()) {
             setLeaving(true);
@@ -106,27 +117,32 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
             setLeaving(false);
             setEntering(true);
           }
-          setIdx(idx + 1);
+          cur.current.idx = i + 1; // update now so a quick next key press answers the next card
+          setIdx(i + 1);
           setPicked(null);
         } else settle();
-      } else if (view) {
-        pending.current.push({ client_seq: ++seq.current, item_id: view.step.item_id ?? "", value: value as QuizAnswer["value"] });
+      } else if (vw) {
+        pending.current.push({ client_seq: ++seq.current, item_id: vw.step.item_id ?? "", value: value as QuizAnswer["value"] });
         settle();
       }
       busy.current = false;
     },
-    [phase, item, idx, items.length, view, fillMs, slideMs, flush, settle],
+    [fillMs, slideMs, flush, settle],
   );
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
 
+  const sendingRef = useRef(false);
+  sendingRef.current = sending;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.("input,textarea,select")) return;
       const o = options[Number(e.key) - 1];
-      if (o) void pick(o.value);
+      if (o && !sendingRef.current) void pickRef.current(o.value);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [options, pick]);
+  }, [options]);
 
   const pause = () => {
     void flush().catch(() => undefined);
@@ -150,7 +166,7 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
   const optionButtons = (cls: string, withKeys: boolean) => (
     <div className={cls} role="group">
       {options.map((o, n) => (
-        <button key={o.value} type="button" className={"opt" + (picked === o.value ? " fill" : "")} onClick={() => void pick(o.value)} disabled={phase === "waiting"}>
+        <button key={o.value} type="button" className={"opt" + (picked === o.value ? " fill" : "")} onClick={() => void pick(o.value)} disabled={sending}>
           {withKeys && <span className="k label" aria-hidden="true">{n + 1}</span>}
           <span className="cap">{o.label}</span>
         </button>

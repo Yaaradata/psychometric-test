@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QuizFlow } from "./QuizFlow";
 import { createQuizFake } from "@/mocks/quiz-fake";
@@ -57,11 +57,14 @@ describe("QuizFlow", () => {
     expect(document.querySelectorAll(".tbopts .opt")).toHaveLength(2);
     press("1");
     await waitFor(() => expect(screen.getByText(/Reality check/, { selector: ".kicker" })).toBeInTheDocument());
+    const stepNo = () => document.querySelector(".vh")?.textContent;
     let taps = 0;
     while (screen.queryByText(/Reality check/, { selector: ".kicker" }) && taps < 7) {
+      const before = stepNo();
       press("1");
       taps++;
-      await act(async () => {});
+      // wait for this tap to be handled (next question or end of the check) before pressing again
+      await waitFor(() => expect(!screen.queryByText(/Reality check/, { selector: ".kicker" }) || stepNo() !== before).toBe(true));
     }
     expect(taps).toBeGreaterThan(0);
     expect(taps).toBeLessThanOrEqual(6);

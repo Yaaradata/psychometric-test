@@ -91,6 +91,9 @@ class Step(BaseModel):
     idea_choices: _OptionList = None
     item_id: OptStr = None
     career_id: OptStr = None
+    career_title: OptStr = None
+    step_no: OptInt = None
+    step_total: OptInt = None
     distress: Annotated[Distress | None, WithJsonSchema(_DISTRESS_SCHEMA)] = None
     report_ready: OptBool = None
 
