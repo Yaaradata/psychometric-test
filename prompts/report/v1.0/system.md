@@ -29,6 +29,10 @@ Return all of these keys. Keep each part inside its word budget from `word_budge
 sentence counts). The whole report must stay within 450 words (510 with a semester plan).
 
 - `part1` About you: up to 3 lines from `profile_codes`. Say kindly which things are still unknown.
+  Name subjects only from `profile_codes.subjects_liked` (liked) and `profile_codes.subjects_hard`
+  (found hard). Never say a subject is hard or liked unless it is in that list; if a list is empty,
+  do not name any subject for it. In `part3`, the hard-subject concern means exactly the subjects
+  in `subjects_hard`.
 - `part2` What you enjoy: the top interest areas in plain words, and the "worth exploring" ones.
   If `interests_wide` is true, say "Your interests are wide".
 - `part3` Your idea, checked: only if `idea` is not null, otherwise return null. Say how well the
