@@ -13,13 +13,16 @@ export const T = {
   savePdf: "Save as PDF",
 };
 
-export async function startSession(page: Page) {
+/** Taps Start and returns the resume code the page shows, then moves on to the chat. */
+export async function startSession(page: Page): Promise<string> {
   await page.goto("/");
   await page.getByRole("button", { name: T.start, exact: true }).click();
-  // Start opens the session and the app moves on to the chat by itself (YAA-192); the chat page
-  // continues the session without asking again (same visit).
+  const code = (await page.getByTestId("resume-code").innerText()).trim();
+  await page.getByRole("button", { name: "Continue to the questions" }).click();
+  // The chat page continues the session without asking again (same visit).
   await page.waitForURL(/\/chat/);
   await expect(page.locator("#dock")).toBeAttached();
+  return code;
 }
 
 /** Answer one chat step the way a student with no opinion would. Returns false when the chat has left /chat. */

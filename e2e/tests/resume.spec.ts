@@ -1,13 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 test("a student comes back with the resume code and must tap Continue", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  // The Start button now leaves the page at once (it opens the chat), so the response body is gone by
-  // the time a test could read it: open the session the way the button does, from the same browser.
-  const created = await page.request.post("/api/sessions", { headers: { Origin: process.env.E2E_BASE_URL ?? "http://localhost:3000" } });
-  expect(created.status()).toBe(201);
-  const { resume_code } = await created.json();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  // After Start the full code is shown, and Copy puts exactly that code on the clipboard.
+  const resume_code = (await page.getByTestId("resume-code").innerText()).trim();
   expect(resume_code).toMatch(/^[A-Z0-9]{6}$/);
+  await page.getByRole("button", { name: "Copy code" }).click();
+  await expect(page.getByRole("status")).toHaveText("Code copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(resume_code);
 
   // A different device: no cookie.
   await context.clearCookies();
