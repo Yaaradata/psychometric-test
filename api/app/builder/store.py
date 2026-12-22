@@ -25,9 +25,11 @@ def traced_build(
     profile: Mapping[str, Any],
     kb_snapshot: SnapshotLike | KbView,
     rules_config: RulesConfig = DEFAULT_RULES,
+    release: str = "R1",
 ) -> BuildResult:
     with tracer.start_as_current_span("builder.build") as span:
-        res = build(profile, kb_snapshot, rules_config)
+        res = build(profile, kb_snapshot, rules_config, release)
+        span.set_attribute("builder.release", release)
         span.set_attribute("builder.kb_version", res.kb_version)
         span.set_attribute("builder.rules_version", res.rules_version)
         span.set_attribute("builder.input_hash", res.input_hash)

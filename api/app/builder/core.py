@@ -16,16 +16,31 @@ import hashlib
 import json
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cmp_to_key
 from typing import Any
 
 from app.builder.kb import Career, KbView, SnapshotLike, Step
 from app.builder.rules import DEFAULT_RULES, RulesConfig
+from app.builder.stages_r2 import (
+    MAX_INTERNSHIPS,
+    R2_STAGES,
+    career_pool,
+    interest_ranking,
+    semester_plan,
+    semesters_total,
+    stage_steps,
+    top_areas,
+)
 
 R1_STAGES = ("studying_12th", "finished_12th")
 # Step types that are not part of the pathway itself (they feed next actions).
-_NEXT_TYPES = {"studying_12th": "next_3_months_stage1", "finished_12th": "next_3_months_stage2"}
+_NEXT_TYPES = {
+    "studying_12th": "next_3_months_stage1",
+    "finished_12th": "next_3_months_stage2",
+    "college_1_3": "next_3_months_stage3",
+    "final_year": "next_3_months_stage4",
+}
 _SOURCE_TALK = {
     "family": "source_family",
     "media": "source_media",
@@ -88,8 +103,25 @@ class _P:
     worth: tuple[str, ...]
     rc_career: str | None
     rc_answers: Mapping[str, str]
+    # Release 2 (stages 3-4). `pool` = the career IDs open to the degree; None = use the group.
+    degree: str | None = None
+    year: int | None = None
+    plan: str | None = None
+    planned_exams: tuple[str, ...] = ()
+    pool: frozenset[str] | None = None
 
     def codes(self) -> dict[str, Any]:
+        out = self._r1_codes()
+        if self.stage in R2_STAGES:
+            out.update(
+                degree=self.degree,
+                year=self.year,
+                plan=self.plan,
+                planned_exams=sorted(self.planned_exams),
+            )
+        return out
+
+    def _r1_codes(self) -> dict[str, Any]:
         return {
             "stage": self.stage,
             "group": self.group,
@@ -116,6 +148,13 @@ def _known(v: Any) -> Any:
     return None if v in (None, "", "unknown") else v
 
 
+def _year(v: Any) -> int | None:
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
 def _profile(p: Mapping[str, Any]) -> _P:
     edu = p.get("education") or {}
     subj = p.get("subjects") or {}
@@ -127,7 +166,7 @@ def _profile(p: Mapping[str, Any]) -> _P:
     return _P(
         stage=str(p.get("stage")),
         group=_known(edu.get("group")),
-        marks_band=_known(edu.get("marks_band")),
+        marks_band=_known(edu.get("marks_band")) or _known(edu.get("score_band")),
         liked=tuple(subj.get("liked") or ()),
         hard=tuple(subj.get("hard") or ()),
         has_idea=idea is not None,
@@ -143,6 +182,10 @@ def _profile(p: Mapping[str, Any]) -> _P:
         worth=tuple(p.get("worth_exploring") or ()),
         rc_career=_known(rc.get("career_id")),
         rc_answers={str(k): str(v) for k, v in (rc.get("answers") or {}).items()},
+        degree=_known(edu.get("degree")),
+        year=_year(edu.get("year")),
+        plan=_known(p.get("plan_after_degree")),
+        planned_exams=tuple(str(e) for e in ((p.get("exams") or {}).get("planned") or ())),
     )
 
 
@@ -169,6 +212,11 @@ def eligible(c: Career, group: str | None) -> bool:
     return "all" in c.groups or (group is not None and group in c.groups)
 
 
+def _open(c: Career, p: _P) -> bool:
+    """Open to this student: by degree (stages 3-4) or by 12th group (stages 1-2)."""
+    return c.id in p.pool if p.pool is not None else eligible(c, p.group)
+
+
 def conflicts(c: Career, p: _P, rules: RulesConfig) -> tuple[str, ...]:
     out: list[str] = []
     limit = rules.study_limit(p.study_years)
@@ -192,7 +240,7 @@ class IdeaFit:
 def idea_fit(cid: str, p: _P, kb: KbView, rules: RulesConfig) -> IdeaFit:
     c = kb.careers[cid]
     a = p.scores.get(c.main_area, 0)
-    ok = eligible(c, p.group)
+    ok = _open(c, p)
     concerns = list(conflicts(c, p, rules))
     tested = [kb.exams[e].subjects_tested.lower() for e in c.exam_ids if e in kb.exams]
     hard_hit = any(
@@ -299,7 +347,7 @@ def _order(items: list[Ranked], p: _P, kb: KbView, main: Career | None) -> list[
 def rank_careers(p: _P, kb: KbView, rules: RulesConfig) -> list[Ranked]:
     out: list[Ranked] = []
     for c in kb.careers.values():
-        if not eligible(c, p.group):
+        if not _open(c, p):
             continue
         cf = conflicts(c, p, rules)
         st = p.strengths.get(c.main_area)
@@ -359,6 +407,8 @@ def _pick_alts(
 
 def _steps(kb: KbView, cid: str, stage: str) -> list[Step]:
     """The pathway from the student's starting point (finished 12th skips the 12th step)."""
+    if stage in R2_STAGES:
+        return stage_steps(kb.steps.get(cid, ()), stage)
     return [
         s
         for s in kb.steps.get(cid, ())
@@ -429,17 +479,28 @@ def build(
     profile: Mapping[str, Any],
     kb_snapshot: SnapshotLike | KbView,
     rules_config: RulesConfig = DEFAULT_RULES,
+    release: str = "R1",
 ) -> BuildResult:
+    """`release` is the APP_RELEASE setting. R1 builds stages 1-2 only; R2 adds stages 3-4."""
     rules = rules_config
     kb = kb_snapshot if isinstance(kb_snapshot, KbView) else KbView.of(kb_snapshot)
     p = _profile(profile)
-    if p.stage not in R1_STAGES:
+    r2 = release == "R2" and p.stage in R2_STAGES
+    if p.stage not in R1_STAGES and not r2:
         raise BuildError(
             f"stage {p.stage!r} is not built in Release 1 (only {', '.join(R1_STAGES)})"
         )
+    missing_degree = False
+    if r2:
+        pool, missing_degree = career_pool(kb, p.degree, p.scores)
+        p = replace(p, pool=pool)
     rank = rank_careers(p, kb, rules)
     if len(rank) < 3:
-        raise BuildError("fewer than 3 careers are open to this 12th group")
+        raise BuildError(
+            "fewer than 3 careers are open to this degree"
+            if r2
+            else "fewer than 3 careers are open to this 12th group"
+        )
 
     # main career (6.5)
     idea: IdeaFit | None = None
@@ -464,11 +525,11 @@ def build(
     linked = [i for s in main_steps for i in s.linked_ids]
 
     notes: list[str] = []
-    if p.marks_band is None:
+    if p.marks_band is None and p.stage != "final_year":  # stage 4 is not asked for marks
         notes.append("marks_unknown")
-    if p.study_years is None:
+    if p.study_years is None and not r2:  # asked in stages 1-2 only
         notes.append("study_years_unknown")
-    if p.earn_soon is None:
+    if p.earn_soon is None and p.stage != "college_1_3":  # not asked in stage 3
         notes.append("earn_soon_unknown")
     if (
         not p.has_idea
@@ -514,6 +575,8 @@ def build(
         "interests_wide": p.wide,
         "notes": notes,
     }
+    if r2:
+        container.update(_r2_parts(p, kb, main_id, main_steps, missing_degree))
     input_hash = sha256_hex(
         canonical(p.codes()) + str(kb.version).encode() + rules.version.encode()
     )
@@ -524,3 +587,33 @@ def build(
         kb_version=kb.version,
         rules_version=rules.version,
     )
+
+
+def _r2_parts(
+    p: _P, kb: KbView, main_id: str, main_steps: list[Step], missing_degree: bool
+) -> dict[str, Any]:
+    """The extra container fields of stages 3-4 (spec 5.3, 6.5, 6.6, 6.8)."""
+    out: dict[str, Any] = {
+        "interest_ranking": interest_ranking(p.scores),
+        "top_areas": top_areas(p.scores),
+        # The report endpoint writes one missing_degree_log row (masked text, no session ID).
+        "missing_degree_log": {"stage": p.stage} if missing_degree else None,
+    }
+    if p.stage == "final_year" and p.plan == "masters":
+        # Masters: the exams are the student's S4-5 picks that are in the KB, not the career's.
+        out["exams"] = sorted({e for e in p.planned_exams if e in kb.exams})
+    if p.stage == "college_1_3":
+        interns = [
+            i.id
+            for i in kb.internships
+            if main_id in i.career_ids or (p.degree is not None and p.degree in i.degree_ids)
+        ][:MAX_INTERNSHIPS]
+        degree = kb.degrees.get(p.degree or "")
+        out["internships"] = interns
+        out["semester_plan"] = semester_plan(
+            main_steps,
+            interns,
+            p.year or 1,
+            semesters_total(degree.years if degree else 3),
+        )
+    return out

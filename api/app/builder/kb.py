@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 Row = Mapping[str, Any]
@@ -63,6 +63,9 @@ class Career:
     exam_ids: tuple[str, ...]
     subjects_used: tuple[str, ...]
     tie_priority: int
+    # Release 2 (stages 3-4): the degrees this career is open to, and "open to any degree".
+    degree_ids: tuple[str, ...] = ()
+    any_degree: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +83,20 @@ class Step:
     type: str
     linked_ids: tuple[str, ...]
     exam_ids: tuple[str, ...]
+    when_tag: str | None = None  # R2: sem_any, sem_mid, summer, final_sem (spec 6.8)
+
+
+@dataclass(frozen=True, slots=True)
+class Degree:
+    id: str
+    years: int  # whole years of study (3 when the sheet does not say)
+
+
+@dataclass(frozen=True, slots=True)
+class Internship:
+    id: str
+    career_ids: tuple[str, ...]
+    degree_ids: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,6 +118,16 @@ def _seq(action_id: str) -> int:
     return int(m.group(1)) if m else 0
 
 
+def _flag(v: Any) -> bool:
+    return v is True or str(v).strip().upper() in ("Y", "YES", "TRUE")
+
+
+def degree_years(text: str | None) -> int:
+    """Whole years of a degree from the sheet text ("4 years" -> 4); 3 when not readable."""
+    m = re.search(r"\d+", text or "")
+    return min(max(int(m.group()), 1), 6) if m else 3
+
+
 def _hc(v: Any) -> bool | None:
     if v is None or v == "":
         return None
@@ -120,6 +147,8 @@ class KbView:
     talk: tuple[Talk, ...]
     courses: frozenset[str]
     skills: frozenset[str]
+    degrees: Mapping[str, Degree] = field(default_factory=dict)
+    internships: tuple[Internship, ...] = ()
 
     @classmethod
     def of(cls, snap: SnapshotLike) -> KbView:
@@ -134,6 +163,8 @@ class KbView:
                 exam_ids=tuple(r.get("exam_ids") or ()),
                 subjects_used=tuple(r.get("subjects_used") or ()),
                 tie_priority=int(r["tie_priority"]),
+                degree_ids=tuple(r.get("degree_ids") or ()),
+                any_degree=_flag(r.get("open_to_any_degree")),
             )
         exams = {
             r["id"]: Exam(r["id"], r.get("subjects_tested") or "", _hc(r.get("high_competition")))
@@ -148,6 +179,7 @@ class KbView:
                 type=r["step_type"],
                 linked_ids=tuple(r.get("course_or_skill_ids") or ()),
                 exam_ids=tuple(r.get("exam_ids") or ()),
+                when_tag=r.get("when_tag") or None,
             )
             steps.setdefault(s.career_id, []).append(s)
         actions: dict[str, list[Action]] = {}
@@ -173,4 +205,21 @@ class KbView:
             talk=tuple(talk),
             courses=frozenset(r["id"] for r in snap.table("courses")),
             skills=frozenset(r["id"] for r in snap.table("skills")),
+            degrees={
+                r["id"]: Degree(r["id"], degree_years(r.get("duration_years")))
+                for r in snap.table("degrees")
+            },
+            internships=tuple(
+                sorted(
+                    (
+                        Internship(
+                            r["id"],
+                            tuple(r.get("career_ids") or ()),
+                            tuple(r.get("degree_ids") or ()),
+                        )
+                        for r in snap.table("internship_types")
+                    ),
+                    key=lambda i: i.id,
+                )
+            ),
         )
