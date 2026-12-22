@@ -30,13 +30,22 @@ class Stored:
     last_seq: int = 0
     responses: dict[int, dict[str, Any]] = field(default_factory=dict)
     """client_seq → the view returned for it (the `turn.response` column)."""
+    base_seq: int = 0
+    """`last_seq` as loaded: the Postgres store writes only if it is still this value."""
 
 
 class ConversationStore(Protocol):
     async def load(self, session_id: UUID) -> Stored | None: ...
 
     async def save(
-        self, session_id: UUID, stored: Stored, *, seq: int | None, response: dict[str, Any] | None
+        self,
+        session_id: UUID,
+        stored: Stored,
+        *,
+        seq: int | None,
+        response: dict[str, Any] | None,
+        kind: str = "answer",
+        now: datetime | None = None,
     ) -> None:
         """Save the whole state; with `seq`, also record the turn's response. If
         `state.pending_distress_flag` is set, write that `distress_flag` row and clear the field.
@@ -56,7 +65,14 @@ class InMemoryConversationStore:
         return Stored(found.state.copy(), found.last_seq, dict(found.responses))
 
     async def save(
-        self, session_id: UUID, stored: Stored, *, seq: int | None, response: dict[str, Any] | None
+        self,
+        session_id: UUID,
+        stored: Stored,
+        *,
+        seq: int | None,
+        response: dict[str, Any] | None,
+        kind: str = "answer",
+        now: datetime | None = None,
     ) -> None:
         copy = Stored(stored.state.copy(), stored.last_seq, dict(stored.responses))
         if copy.state.pending_distress_flag is not None:
@@ -144,7 +160,9 @@ class ConversationService:
             new = self._ctl.distress_resume(stored.state, choice, self._clock())
         except ApiError as exc:
             raise self._conflict(exc.code, stored, expires_at) from None
-        return await self._commit(session_id, stored, new, client_seq, expires_at)
+        return await self._commit(
+            session_id, stored, new, client_seq, expires_at, kind="distress_resume"
+        )
 
     async def _commit(
         self,
@@ -153,12 +171,15 @@ class ConversationService:
         new: ConversationState,
         client_seq: int,
         expires_at: datetime,
+        kind: str = "answer",
     ) -> SessionView:
         stored.state = new
         stored.last_seq = client_seq
         view = self.view(stored, expires_at=expires_at)
         dumped = view.model_dump(mode="json", exclude_none=True)
-        await self._store.save(session_id, stored, seq=client_seq, response=dumped)
+        await self._store.save(
+            session_id, stored, seq=client_seq, response=dumped, kind=kind, now=self._clock()
+        )
         return view
 
     def _replay(self, stored: Stored, seq: int, expires_at: datetime) -> SessionView | None:
