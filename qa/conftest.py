@@ -17,6 +17,8 @@ from app.config import Settings  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.session.service import SessionService  # noqa: E402
 
+pytest_plugins = ["safety_fixtures"]  # fixtures for suites/safety
+
 
 @pytest.fixture
 def harness(monkeypatch: pytest.MonkeyPatch) -> Iterator[Harness]:

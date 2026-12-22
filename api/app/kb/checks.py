@@ -17,13 +17,19 @@ from pathlib import Path
 
 from app.kb.spec import (
     AREAS,
+    DISTRESS_LANGUAGES,
+    EXAM_KINDS,
     GROUPS,
+    NEXT_3_MONTHS_STAGE,
     NOT_LOADED,
     SHEETS,
     STAGES,
+    WORRY_CODES,
     Row,
     Sheet,
+    alias_ranks,
     groups,
+    needs_degree_first,
     source_url_of,
     split,
 )
@@ -226,6 +232,12 @@ def _check_codes(t: Table, problems: list[str]) -> None:
             problems.append(f"{f}: interest_area for {rid} must be one of the 10 areas.")
         if t.sheet.table == "distress_terms" and r["level"].strip() not in ("stress", "self_harm"):
             problems.append(f"{f}: level for {rid} must be stress or self_harm.")
+        if t.sheet.table == "distress_terms" and r["language"].strip() not in DISTRESS_LANGUAGES:
+            problems.append(
+                f"{f}: language for {r['term'].strip()!r} ({rid}) is "
+                f"{r['language'].strip() or 'blank'!r}. Set it to en, ta or tanglish; "
+                "there is no default."
+            )
         if t.sheet.table == "pathway_steps":
             n = r["step_no"].strip()
             if not (n.isdigit() and 1 <= int(n) <= 20):
@@ -238,6 +250,152 @@ def _check_codes(t: Table, problems: list[str]) -> None:
                 problems.append(f"{f}: options for {rid} must list 2 to 5 choices separated by |.")
         if t.sheet.table == "career_aliases" and not 1 <= len(split(r["maps_to_career_ids"])) <= 3:
             problems.append(f"{f}: maps_to_career_ids for {rid} must list 1 to 3 careers.")
+
+
+def _check_sheet_rules(t: Table, problems: list[str]) -> None:
+    """Rules of ADR-0013 for the columns that used to be dropped. One function per table."""
+    f = t.sheet.file
+    check = _TABLE_RULES.get(t.sheet.table)
+    if check is None:
+        return
+    for r in _loadable(t):
+        check(f, t.row_id(r), r, problems)
+
+
+def _rule_exam(f: str, rid: str, r: Row, problems: list[str]) -> None:
+    kind = r["kind"].strip()
+    if kind not in EXAM_KINDS:
+        problems.append(f"{f}: kind for {rid} is {kind or 'blank'!r}. Use exam or marks_based.")
+    hc = r["high_competition"].strip()
+    if hc not in ("", "Y", "N"):
+        problems.append(f"{f}: high_competition for {rid} is {hc!r}. Use Y, N or leave it blank.")
+    n = len(r["student_answer"].strip())
+    if n > 400:
+        problems.append(
+            f"{f}: student_answer for {rid} is {n} characters; the limit is 400. Shorten it."
+        )
+
+
+def _rule_worry(f: str, rid: str, r: Row, problems: list[str]) -> None:
+    code = r["worry_code"].strip()
+    if code not in WORRY_CODES:
+        problems.append(
+            f"{f}: worry_code {code!r} in {rid} is not one of {', '.join(WORRY_CODES)}. "
+            "Fix the code."
+        )
+    for col, limit in (("label", 60), ("line", 300), ("action", 300)):
+        v = r[col].strip()
+        if not v:
+            problems.append(f"{f}: {col} is blank for {rid}. Every worry line needs a {col}.")
+        elif len(v) > limit:
+            problems.append(
+                f"{f}: {col} for {rid} is {len(v)} characters; the limit is {limit}. Shorten it."
+            )
+
+
+def _rule_alias(f: str, rid: str, r: Row, problems: list[str]) -> None:
+    ranks = alias_ranks(r)
+    if ranks is None:  # blank: the sheet order is kept
+        return
+    n = len(split(r["maps_to_career_ids"]))
+    if len(ranks) != n:
+        problems.append(
+            f"{f}: ranks for {rid} has {len(ranks)} value(s) but maps_to_career_ids has {n} "
+            "career(s). Give exactly one rank per career, or leave ranks blank."
+        )
+    elif sorted(ranks) != list(range(1, n + 1)):
+        problems.append(
+            f"{f}: ranks for {rid} is {r['ranks'].strip()!r}. Ranks must be exactly 1 to {n}, "
+            "each used once."
+        )
+
+
+def _rule_banned(f: str, rid: str, r: Row, problems: list[str]) -> None:
+    n = len(r["reason"].strip())
+    if n > 300:
+        problems.append(f"{f}: reason for {rid} is {n} characters; the limit is 300. Shorten it.")
+
+
+def _rule_course(f: str, rid: str, r: Row, problems: list[str]) -> None:
+    cell = r["eligible_12th_groups"]
+    if needs_degree_first(cell) and len(split(cell)) > 1:
+        problems.append(
+            f"{f}: eligible_12th_groups for {rid} mixes DEGREE_REQUIRED with 12th group codes "
+            f"({cell.strip()!r}). Use DEGREE_REQUIRED alone, or list only the 12th groups."
+        )
+
+
+def _rule_glossary(f: str, rid: str, r: Row, problems: list[str]) -> None:
+    term, answer = r["term"].strip(), r["student_answer"].strip()
+    if not 1 <= len(term) <= 80:
+        problems.append(f"{f}: term for {rid} must be 1 to 80 characters. Fix the term.")
+    if not 1 <= len(answer) <= 400:
+        problems.append(
+            f"{f}: student_answer for {rid} must be 1 to 400 characters "
+            f"(it is {len(answer)}). Fix the answer."
+        )
+
+
+_TABLE_RULES = {
+    "entrance_exams": _rule_exam,
+    "worry_lines": _rule_worry,
+    "career_aliases": _rule_alias,
+    "banned_phrases": _rule_banned,
+    "courses": _rule_course,
+    "glossary": _rule_glossary,
+}
+
+
+def _check_glossary_terms(t: Table, problems: list[str]) -> None:
+    seen: dict[str, str] = {}
+    for r in _loadable(t):
+        term = r["term"].strip()
+        key = term.casefold()
+        if key in seen:
+            problems.append(
+                f"{t.sheet.file}: term {term!r} appears twice ({seen[key]!r} and {term!r}). "
+                "Keep one row per term (case does not matter)."
+            )
+        else:
+            seen[key] = term
+
+
+def _check_worry_codes_unique(t: Table, problems: list[str]) -> None:
+    seen: set[str] = set()
+    for r in t.rows:
+        code = r["worry_code"].strip()
+        if code in seen:
+            problems.append(
+                f"{t.sheet.file}: worry_code {code} appears twice. Keep one line per code."
+            )
+        seen.add(code)
+
+
+def _check_copied_steps(tables: dict[str, Table], problems: list[str]) -> int:
+    """pathway_steps rows with step_no 101+ must copy an action_templates line (ADR-0013 #7)."""
+    steps, actions = tables.get("pathway_steps"), tables.get("action_templates")
+    if steps is None or actions is None:
+        return 0
+    lines: set[tuple[str, str, str]] = {
+        (a["career_id"].strip(), st, a["text"].strip())
+        for a in actions.rows
+        for st in split(a["stage"])
+    }
+    skipped = 0
+    for r in steps.rows:
+        if not (steps.sheet.skip and steps.sheet.skip(r)):
+            continue
+        skipped += 1
+        stage = NEXT_3_MONTHS_STAGE.get(r["step_type"].strip())
+        key = (r["career_id"].strip(), stage or "", r["text"].strip())
+        if key not in lines:
+            problems.append(
+                f"{steps.sheet.file}: {r['step_id'].strip()} (step_no {r['step_no'].strip()}) "
+                f"is not a copy of any action_templates.csv line for {r['career_id'].strip()} "
+                f"at stage {stage or r['step_type'].strip()}. Make the text match that line, "
+                "or move it to action_templates.csv."
+            )
+    return skipped
 
 
 def _check_status_and_source(t: Table, release: str, problems: list[str]) -> None:
@@ -328,5 +486,11 @@ def run_checks(
         _check_codes(t, problems)
         _check_status_and_source(t, release, problems)
         _check_text(t, problems)
+        _check_sheet_rules(t, problems)
+    if "glossary" in tables:
+        _check_glossary_terms(tables["glossary"], problems)
+    if "worry_lines" in tables:
+        _check_worry_codes_unique(tables["worry_lines"], problems)
+    _check_copied_steps(tables, problems)
     _check_refs(tables, known, problems)
     return problems
