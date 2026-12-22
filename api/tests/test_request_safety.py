@@ -38,7 +38,7 @@ def make_app(env: pytest.MonkeyPatch, **overrides: str) -> FastAPI:
     app = create_app(Settings(_env_file=None))
     student = APIRouter()
 
-    @student.post("/api/sessions/me/answers")
+    @student.post("/api/probe/answer")
     async def answer(body: Answer) -> dict[str, bool]:
         return {"ok": True}
 
@@ -85,19 +85,19 @@ def c(app: FastAPI) -> TestClient:
 # --- C8 origin -------------------------------------------------------------------------------
 def test_cross_origin_post_is_403(c: TestClient) -> None:
     r = c.post(
-        "/api/sessions/me/answers", json={"text": "hi"}, headers={"Origin": "https://evil.example"}
+        "/api/probe/answer", json={"text": "hi"}, headers={"Origin": "https://evil.example"}
     )
     assert r.status_code == 403
     assert r.json()["error"]["code"] == "ORIGIN_REJECTED"
 
 
 def test_post_without_origin_is_403(c: TestClient) -> None:
-    assert c.post("/api/sessions/me/answers", json={"text": "hi"}).status_code == 403
+    assert c.post("/api/probe/answer", json={"text": "hi"}).status_code == 403
 
 
 def test_same_origin_post_passes_and_get_needs_no_origin(c: TestClient) -> None:
     assert (
-        c.post("/api/sessions/me/answers", json={"text": "hi"}, headers=OK_HEADERS).status_code
+        c.post("/api/probe/answer", json={"text": "hi"}, headers=OK_HEADERS).status_code
         == 200
     )
     assert c.get("/api/health").status_code == 200
@@ -105,7 +105,7 @@ def test_same_origin_post_passes_and_get_needs_no_origin(c: TestClient) -> None:
 
 def test_student_write_must_be_json(c: TestClient) -> None:
     r = c.post(
-        "/api/sessions/me/answers",
+        "/api/probe/answer",
         content=b"text=hi",
         headers={**OK_HEADERS, "Content-Type": "text/plain"},
     )
@@ -115,7 +115,7 @@ def test_student_write_must_be_json(c: TestClient) -> None:
 # --- C5 limits -------------------------------------------------------------------------------
 def test_17kb_body_is_413(c: TestClient) -> None:
     r = c.post(
-        "/api/sessions/me/answers",
+        "/api/probe/answer",
         content=b"x" * (17 * 1024),
         headers={**OK_HEADERS, "Content-Type": "application/json"},
     )
@@ -129,7 +129,7 @@ def test_streamed_body_without_content_length_is_413(c: TestClient) -> None:
             yield b"x" * 1024
 
     r = c.post(
-        "/api/sessions/me/answers",
+        "/api/probe/answer",
         content=gen(),
         headers={**OK_HEADERS, "Content-Type": "application/json"},
     )
@@ -138,21 +138,21 @@ def test_streamed_body_without_content_length_is_413(c: TestClient) -> None:
 
 def test_501_char_text_is_422_text_too_long_without_echo(c: TestClient) -> None:
     text = "SECRETWORD" + "a" * 491
-    r = c.post("/api/sessions/me/answers", json={"text": text}, headers=OK_HEADERS)
+    r = c.post("/api/probe/answer", json={"text": text}, headers=OK_HEADERS)
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "TEXT_TOO_LONG"
     assert "SECRETWORD" not in r.text
 
 
 def test_500_char_text_is_accepted(c: TestClient) -> None:
-    r = c.post("/api/sessions/me/answers", json={"text": "a" * 500}, headers=OK_HEADERS)
+    r = c.post("/api/probe/answer", json={"text": "a" * 500}, headers=OK_HEADERS)
     assert r.status_code == 200
 
 
 # --- C9 non-echoing 422 ----------------------------------------------------------------------
 def test_422_never_contains_submitted_value(c: TestClient) -> None:
     r = c.post(
-        "/api/sessions/me/answers",
+        "/api/probe/answer",
         json={"text": "ok", "n": "9876543210-private"},
         headers=OK_HEADERS,
     )
@@ -165,7 +165,7 @@ def test_422_never_contains_submitted_value(c: TestClient) -> None:
 
 def test_malformed_json_422_does_not_echo(c: TestClient) -> None:
     r = c.post(
-        "/api/sessions/me/answers",
+        "/api/probe/answer",
         content=b'{"text": "leak-me",',
         headers={**OK_HEADERS, "Content-Type": "application/json"},
     )
@@ -178,12 +178,12 @@ def test_log_line_never_has_body_phone_or_email(
     c: TestClient, capsys: pytest.CaptureFixture[str]
 ) -> None:
     c.post(
-        "/api/sessions/me/answers?email=asha@example.com",
+        "/api/probe/answer?email=asha@example.com",
         json={"text": "call me on 9876543210 or asha@example.com"},
         headers=OK_HEADERS,
     )
     c.post(
-        "/api/sessions/me/answers",
+        "/api/probe/answer",
         json={"text": "a" * 600, "n": "+91 98765 43210"},
         headers=OK_HEADERS,
     )
@@ -359,7 +359,7 @@ def test_admin_cidr_overlapping_proxy_stops_startup(env: pytest.MonkeyPatch) -> 
 
 def test_422_path_does_not_echo_client_chosen_keys(c: TestClient) -> None:
     r = c.post(
-        "/api/sessions/me/answers", json={"text": "ok", "asha@example.com": 1}, headers=OK_HEADERS
+        "/api/probe/answer", json={"text": "ok", "asha@example.com": 1}, headers=OK_HEADERS
     )
     assert r.status_code in (200, 422)
     assert "asha" not in r.text

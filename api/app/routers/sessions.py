@@ -17,7 +17,7 @@ from app.db.student import student_engine
 from app.ratelimit import PgRateLimitStore, RateLimiter
 from app.safety.errors import ApiError
 from app.session.clock import SESSION_TTL, utcnow
-from app.session.service import SessionService
+from app.session.service import SessionService, build_view, expires_at
 from app.session.store import PgSessionStore
 from app.session.views import ErrorEnvelope, SessionCreated, SessionView
 
@@ -182,7 +182,15 @@ async def resume_session(request: Request, response: Response) -> SessionView:
 )
 async def get_my_session(request: Request, response: Response) -> SessionView:
     response.headers.update(_NO_STORE)
-    return await service(request).me(token_from(request))
+    sessions = service(request)
+    row = await sessions.authenticate(token_from(request))
+    if row.state == "PAUSED_DISTRESS":
+        # The conversation view carries the approved distress text and, after a self_harm pause,
+        # arms "continue" for this one fresh GET (C3).
+        from app.routers.chat import conversation  # noqa: PLC0415 - chat imports this module
+
+        return await (await conversation(request)).me(row.id, expires_at=expires_at(row))
+    return build_view(row, welcome_back=True)
 
 
 @router.delete(
