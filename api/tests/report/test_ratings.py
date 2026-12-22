@@ -12,10 +12,11 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
+from app.ratelimit import RateLimiter
 from app.report.ratings import RatingService
 from app.session.service import SessionService
 from tests.conftest import REQUIRED
-from tests.fakes import FakeStore, FrozenClock
+from tests.fakes import FakeRateStore, FakeStore, FrozenClock
 
 ORIGIN = {"Origin": "https://localhost:3000"}
 
@@ -56,6 +57,7 @@ def env(monkeypatch: pytest.MonkeyPatch) -> Iterator[Env]:
     store, ratings = FakeStore(), FakeRatings()
     sessions = SessionService(store, settings, FrozenClock())
     app.state.session_service = sessions
+    app.state.rate_limiter = RateLimiter(FakeRateStore(), settings, FrozenClock())
     app.state.rating_service = RatingService(sessions, ratings)
     with TestClient(app) as client:
         yield Env(client, store, ratings)
