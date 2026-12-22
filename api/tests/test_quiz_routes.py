@@ -15,10 +15,11 @@ from app.main import create_app
 from app.quiz.content import OPTION_CODES, QUIZ_VERSION, load_content
 from app.quiz.flow import RcQuestion
 from app.quiz.service import QuizService
+from app.ratelimit import RateLimiter
 from app.session import codes
 from app.session.service import SessionService
 from tests.conftest import REQUIRED
-from tests.fakes import FakeStore, FrozenClock
+from tests.fakes import FakeRateStore, FakeStore, FrozenClock
 from tests.fakes_quiz import FakeQuizStore
 
 ORIGIN = {"Origin": "https://localhost:3000"}
@@ -76,6 +77,7 @@ def make(monkeypatch: pytest.MonkeyPatch, ranker: Ranker | None = None) -> Itera
     quiz = FakeQuizStore(sessions)
     quiz.sets["CA_DOCTOR"] = SIX
     app.state.session_service = svc
+    app.state.rate_limiter = RateLimiter(FakeRateStore(), settings, clock)
     app.state.quiz_service = QuizService(svc, quiz, clock, ranker)
     with TestClient(app) as client:
         yield Env(client, sessions, quiz)
@@ -231,6 +233,16 @@ def test_a_gap_is_refused_with_the_expected_number(env: Env) -> None:
     assert r.json()["error"]["code"] == "SEQ_GAP"
     assert r.json()["error"]["details"] == {"expected_seq": 1}
     assert env.quiz.saves == 0
+    assert r.json()["error"]["details"]["view"]["state"] == "QUIZ"
+
+
+def test_wrong_item_after_a_good_one_returns_view_with_the_saved_answer(env: Env) -> None:
+    env.start()
+    first = env.answer(CONTENT.items[0].item_id, "love")
+    r = env.post([first, env.answer(CONTENT.items[5].item_id, "love")])
+    assert r.status_code == 409 and r.json()["error"]["code"] == "STATE_CONFLICT"
+    view = r.json()["error"]["details"]["view"]
+    assert view["last_seq"] == 1 and view["progress"]["quiz_done"] == 1
 
 
 def test_duplicate_numbers_inside_one_batch_are_refused(env: Env) -> None:

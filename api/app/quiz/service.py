@@ -216,7 +216,15 @@ class QuizService:
         if a.client_seq != row.last_seq + 1:
             raise ApiError(409, "SEQ_GAP", {"expected_seq": row.last_seq + 1})
         before = await self._next(row, stored, look)
-        kind, area, points = self._validate(a, before)
+        try:
+            kind, area, points = self._validate(a, before)
+        except ApiError as e:
+            if e.code != "STATE_CONFLICT" or e.details:
+                raise
+            view = self._view(row, stored, before)  # earlier answers in the batch are saved
+            raise ApiError(
+                409, "STATE_CONFLICT", {"view": view.model_dump(mode="json", exclude_none=True)}
+            ) from e
         after_answers = {**stored, a.item_id: a.value}
         after = await self._next(row, after_answers, look)
         leaving_interest = before.kind in ("quiz_item", "tie_breaker") and after.kind not in (
