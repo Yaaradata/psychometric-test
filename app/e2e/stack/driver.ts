@@ -30,6 +30,7 @@ export async function openChat(page: Page): Promise<View> {
   await continueOnMeRead(page);
   await takeAnswerBodies(page);
   await page.goto("/");
+  await page.waitForLoadState("networkidle"); // a tap before hydration does nothing
   await page.getByRole("button", { name: "Start", exact: true }).click({ timeout: 8_000 });
   await expect(page.getByTestId("started")).toBeAttached();
   const read = page.waitForResponse((r) => /\/api\/sessions\/me$/.test(r.url()) && r.request().method() === "GET");

@@ -64,6 +64,9 @@ for (const persona of PERSONAS) {
     v = await startAsStage(page, v, p.stage);
     v = await runChat(page, v, ans);
     expect(v.step.kind, JSON.stringify(v.step).slice(0, 400)).toBe("confirmation");
+    const t00 = Date.now();
+    const log = (m: string) => console.log(`[${persona}] ${m} +${Date.now() - t00}ms`);
+    log("chat done");
 
     await expect(page).toHaveURL(/\/check/);
     // Several ideas matched (the "YouTuber" idea): the first listed is the golden main career.
@@ -71,6 +74,7 @@ for (const persona of PERSONAS) {
     if (await which.isVisible().catch(() => false)) await which.locator("xpath=..").getByRole("button").first().click();
     await page.getByRole("button", { name: "Looks right", exact: true }).click();
     await expect(page).toHaveURL(/\/quiz/);
+    log("check done");
 
     // Quiz: the golden answers by label, then the tie-breaker and the reality check.
     const quiz = g.input.prototype.quiz;
@@ -84,6 +88,7 @@ for (const persona of PERSONAS) {
       const buttons = page.locator("main .qopts button.opt, main .tbopts button.opt");
       await expect(buttons.first().or(building)).toBeVisible();
       if (await building.isVisible().catch(() => false)) break;
+      if (i % 6 === 0) log(`quiz step ${i}`);
       const before = await page.locator("main").innerText();
       const kicker = (await page.locator("main .kicker").first().innerText().catch(() => "")).toLowerCase();
       let label: string | undefined;
