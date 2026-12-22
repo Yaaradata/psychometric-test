@@ -17,6 +17,26 @@
     "notice": "No name or phone needed. Your answers are anonymous and used to improve this guide. Our team may review flagged chats without knowing who you are.",
     "startError": "We could not start just now. Please try again in a moment."
   },
+  "quiz": {
+    "progress": "Quiz progress",
+    "progressText": "Question {n} of {total}",
+    "activity": "Activity {n} of {total} · Would you enjoy doing this?",
+    "strength": "Strength {n} of {total} · How good are you at this right now?",
+    "firstHint": "Go with your first feeling. There are no right or wrong answers. On a laptop you can press 1 to 4.",
+    "pause": "Pause and come back later",
+    "saved": "Saved. Your code works for 7 days.",
+    "back": "Back",
+    "tieKicker": "Quick tie-breaker",
+    "tieLabel": "Quick tie-breaker {n} of {total}",
+    "rcKicker": "Reality check · {career}",
+    "rcLabel": "Reality check · {n} of {total}",
+    "loading": "Loading your questions",
+    "netTitle": "We can’t reach the server",
+    "netBody": "Your answers are saved on this device. Check your internet and try again. The quiz still works without internet.",
+    "retry": "Try again",
+    "building": "Making your pathway",
+    "buildingBody": "This usually takes less than half a minute. Your answers are saved."
+  },
   "distress": {
     "label": "Take a moment",
     "headline": "Thank you for telling me.",

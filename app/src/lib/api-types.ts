@@ -711,6 +711,12 @@ export interface components {
             item_id?: string;
             /** @description reality_check career */
             career_id?: string;
+            /** @description reality_check: career name shown beside the question */
+            career_title?: string;
+            /** @description tie_breaker / reality_check: position, e.g. 1 of 3 */
+            step_no?: number;
+            /** @description tie_breaker / reality_check: how many screens in this run (reality check <= 6, AC-33) */
+            step_total?: number;
             /** @description distress only; text and helpline block come from approved KB data */
             distress?: {
                 /** @enum {unknown} */
