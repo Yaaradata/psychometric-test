@@ -34,4 +34,4 @@ jobs:
           cache-dependency-path: api/pyproject.toml
       - run: pip install -e "api[dev]"
       - name: QA suites (FakeClock, no network, no real key)
-        run: python -m pytest -c qa/pytest.ini qa/suites -v
+        run: python -m pytest -c qa/pytest.ini qa/suites qa/e2e/scenarios -v

@@ -13,7 +13,9 @@
     "start": "Start",
     "haveCode": "I have a code",
     "notice": "No name or phone needed. Your answers are anonymous and used to improve this guide. Our team may review flagged chats without knowing who you are.",
-    "startError": "We could not start just now. Please try again in a moment."
+    "startError": "We could not start just now. Please try again in a moment.",
+    "eyebrow": "Career guide",
+    "resume": "Continue with my code"
   },
   "how": {
     "label": "How it works",
@@ -96,5 +98,27 @@
     "no": "Keep it",
     "done": "Cleared for the next student.",
     "error": "We could not clear this device. Please try again."
+  },
+  "chat": {
+    "title": "Chat",
+    "progress": "Question {n} of up to {max}",
+    "progressNone": "Chat",
+    "typeInstead": "Type instead",
+    "typeLabel": "Type your own answer",
+    "typePlaceholder": "Type your answer",
+    "otherLabel": "Type here",
+    "send": "Send",
+    "skip": "Skip",
+    "done": "Done",
+    "tooLong": "Please keep it to 500 characters or fewer.",
+    "expired": "This chat has ended or timed out. Please start again.",
+    "restart": "Start again",
+    "sendFailed": "That did not go through. Please try again.",
+    "otherKept": "Thanks. I will keep it as Other, with your words, and show them in your report.",
+    "keptShort": "Okay. I will keep it as Other, with your words.",
+    "path": "Your progress",
+    "botName": "Guide",
+    "you": "You",
+    "pathStep": "Step {n} of 5"
   }
 }
