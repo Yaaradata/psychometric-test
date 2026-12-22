@@ -242,6 +242,14 @@ def _glossary(r: Row) -> Content:
     return {"term": r["term"].strip(), "student_answer": r["student_answer"].strip()}
 
 
+DISTRESS_SCREEN_LEVELS = ("stress", "self_harm", "any")
+DISTRESS_SCREEN_PARTS = ("pause_text", "helpline_block", "welcome_back", "buttons")
+
+
+def _distress_screen(r: Row) -> Content:
+    return {"level": r["level"].strip(), "part": r["part"].strip(), "text": r["text"].strip()}
+
+
 def _slug(prefix: str, text: str) -> str:
     """Stable id from the exact words: a readable slug plus 6 hex of the text's hash, so
     'sure shot' and 'sure-shot' stay different rows."""
@@ -432,6 +440,15 @@ SHEETS: tuple[Sheet, ...] = (
         _distress,
         required=("term", "level", "language"),
         derive_id=lambda r: _slug("DT_", r.get("term", "")),
+    ),
+    Sheet(
+        "distress_screen_text.csv",
+        "distress_screen_text",
+        "id",
+        "distress_screen",
+        _distress_screen,
+        text_cols=("text",),
+        required=("id", "level", "part", "text"),
     ),
     Sheet(
         "worry_lines.csv",

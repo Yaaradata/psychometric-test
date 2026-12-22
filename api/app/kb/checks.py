@@ -18,6 +18,8 @@ from pathlib import Path
 from app.kb.spec import (
     AREAS,
     DISTRESS_LANGUAGES,
+    DISTRESS_SCREEN_LEVELS,
+    DISTRESS_SCREEN_PARTS,
     EXAM_KINDS,
     GROUPS,
     NEXT_3_MONTHS_STAGE,
@@ -238,6 +240,14 @@ def _check_codes(t: Table, problems: list[str]) -> None:
                 f"{r['language'].strip() or 'blank'!r}. Set it to en, ta or tanglish; "
                 "there is no default."
             )
+        if t.sheet.table == "distress_screen_text":
+            if r["level"].strip() not in DISTRESS_SCREEN_LEVELS:
+                problems.append(f"{f}: level for {rid} must be stress, self_harm or any.")
+            if r["part"].strip() not in DISTRESS_SCREEN_PARTS:
+                problems.append(
+                    f"{f}: part for {rid} must be pause_text, helpline_block, welcome_back "
+                    "or buttons."
+                )
         if t.sheet.table == "pathway_steps":
             n = r["step_no"].strip()
             if not (n.isdigit() and 1 <= int(n) <= 20):
