@@ -11,25 +11,13 @@ from datetime import date
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, UploadFile
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.admin import auth, security
 from app.admin.auth import Admin, AuthService, auth_service, require
 from app.admin.kb import RELEASES, STATUSES, KbAdmin
-from app.admin.ops import OpsAdmin
-from app.admin.views import (
-    Approved,
-    AuditPage,
-    FlaggedPage,
-    ImportReport,
-    KbPage,
-    KbRow,
-    KbVersions,
-    Metrics,
-    ReviewLogPage,
-)
+from app.admin.views import Approved, AuditPage, ImportReport, KbPage, KbRow, KbVersions
 from app.db.admin import admin_engine
 from app.safety.errors import ApiError
 from app.session.clock import utcnow
@@ -66,7 +54,6 @@ _ME_OK: dict[int | str, dict[str, Any]] = {
 
 _NO_STORE = {"Cache-Control": "no-store"}
 EDIT_ROLES = ("editor", "fact_checker", "admin")
-ALL_ROLES = ("editor", "fact_checker", "safety_reviewer", "admin")
 
 
 async def parse[M: BaseModel](request: Request, model: type[M]) -> M:
@@ -121,15 +108,7 @@ def kb_admin(request: Request, engine: Annotated[AsyncEngine, Depends(admin_engi
     return state.kb_admin  # type: ignore[no-any-return]
 
 
-def ops_admin(request: Request, engine: Annotated[AsyncEngine, Depends(admin_engine)]) -> OpsAdmin:
-    state = request.app.state
-    if getattr(state, "ops_admin", None) is None:
-        state.ops_admin = OpsAdmin(engine, getattr(state, "clock", utcnow))
-    return state.ops_admin  # type: ignore[no-any-return]
-
-
 Svc = Annotated[KbAdmin, Depends(kb_admin)]
-Ops = Annotated[OpsAdmin, Depends(ops_admin)]
 Auth = Annotated[AuthService, Depends(auth_service)]
 
 
@@ -366,85 +345,3 @@ async def list_audit_log(
 ) -> dict[str, Any]:
     page = await svc.audit_page(cursor, limit)
     return {"items": page.items, "next_cursor": page.next_cursor}
-
-
-# ---- ops: logs, flagged sessions, metrics (FR-52, FR-57, GD-4) --------------------------------
-
-_CSV_HEADERS = {
-    "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff",
-}
-
-
-@router.get(
-    "/logs/{log}",
-    tags=["admin-ops"],
-    operation_id="listReviewLog",
-    response_model=None,
-    responses={
-        200: {
-            "model": ReviewLogPage,
-            "description": "Page (JSON) or CSV export",
-            "content": {"text/csv": {"schema": {"type": "string"}}},
-        },
-        **_err(401, 403, 404, 422),
-    },
-)
-async def list_review_log(
-    log: str,
-    admin: Annotated[Admin, require(*EDIT_ROLES)],
-    ops: Ops,
-    format: Annotated[str, Query(max_length=8)] = "json",
-    cursor: Annotated[str | None, Query(max_length=200)] = None,
-    limit: Annotated[int, Query(ge=1, le=100)] = 50,
-) -> Response:
-    if format not in ("json", "csv"):
-        raise ApiError(422, "VALIDATION_ERROR", {"fields": [{"path": "format", "type": "enum"}]})
-    out = await ops.review_log(
-        log, fmt="csv" if format == "csv" else "json", cursor=cursor, limit=limit
-    )
-    if isinstance(out, str):
-        return Response(
-            out,
-            media_type="text/csv; charset=utf-8",
-            headers={**_CSV_HEADERS, "Content-Disposition": f'attachment; filename="{log}.csv"'},
-        )
-    return JSONResponse(
-        ReviewLogPage.model_validate(out).model_dump(mode="json", exclude_none=False)
-    )
-
-
-@router.get(
-    "/flagged-sessions",
-    tags=["admin-ops"],
-    operation_id="listFlaggedSessions",
-    response_model=FlaggedPage,
-    response_model_exclude_none=True,
-    responses=_err(401, 403, 422),
-)
-async def list_flagged_sessions(
-    admin: Annotated[Admin, require("safety_reviewer", "admin")],
-    ops: Ops,
-    cursor: Annotated[str | None, Query(max_length=200)] = None,
-    limit: Annotated[int, Query(ge=1, le=100)] = 50,
-) -> dict[str, Any]:
-    return await ops.flagged(cursor=cursor, limit=limit)
-
-
-@router.get(
-    "/metrics",
-    tags=["admin-ops"],
-    operation_id="getMetrics",
-    response_model=Metrics,
-    response_model_exclude_none=True,
-    responses=_err(401, 403, 422),
-)
-async def get_metrics(
-    request: Request,
-    admin: Annotated[Admin, require(*ALL_ROLES)],
-    ops: Ops,
-    from_: Annotated[date | None, Query(alias="from")] = None,
-    to: Annotated[date | None, Query()] = None,
-    release: Annotated[Literal["R1", "R2"] | None, Query()] = None,
-) -> dict[str, Any]:
-    return await ops.metrics(frm=from_, to=to, ai_enabled=request.app.state.settings.ai_enabled)

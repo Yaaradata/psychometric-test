@@ -218,12 +218,12 @@ OpenRouter is the **only** external integration: `POST https://openrouter.ai/api
 | `distress_flag` | Older than 90 days | DELETE |
 | `rate_limit` | `window_start` older than 1 day | DELETE |
 | `security_event` | Older than 90 days | DELETE |
-| `ai_call.text_purged_at` | Stamp set when the text is cleared (migration 0013) | `app_admin` cannot SELECT the text columns, so the stamp is how the job finds rows still holding text and counts what it cleared |
+| `ai_call.text_purged_at` | Stamp set when the text is cleared (migration 0014) | `app_admin` cannot SELECT the text columns, so the stamp is how the job finds rows still holding text and counts what it cleared |
 | `turn` / `profile` of expired sessions | Kept until DP-3 is decided (test data only) | Purge rule required before the pilot (P4) |
 
 Each run logs one summary line (counts only) and writes an `audit_log` row (`purge_run`, actor `system:purge`). `make purge` runs it on demand (`python -m app.jobs purge`); a time-travel test covers it (SEC-33). The Data Architect (YAA-25) gives `app_admin` exactly the UPDATE/DELETE rights the job needs on these tables, and no UPDATE, DELETE or TRUNCATE on `audit_log` (INSERT/SELECT only, ADR-0008).
 
-**Determinism replay (YAA-85).** In the same run, under the same lock, the job rebuilds up to `REPLAY_BATCH` stored final results that have not been replayed yet: stored profile + the KB snapshot of the stored `kb_version` + the current rules, and compares the new `output_hash` with the stored one. The result goes to `determinism_replay` (read by `v_metric_determinism`; target 100% identical). The profile reaches the admin pool only through `determinism_replay_inputs()` (migration 0013, SECURITY DEFINER, no session id in the result); `app_admin` still has no grant on `profile` or `pathway_result`. Results built under other rules versions are skipped, not counted as mismatches.
+**Determinism replay (YAA-85).** In the same run, under the same lock, the job rebuilds up to `REPLAY_BATCH` stored final results that have not been replayed yet: stored profile + the KB snapshot of the stored `kb_version` + the current rules, and compares the new `output_hash` with the stored one. The result goes to `determinism_replay` (read by `v_metric_determinism`; target 100% identical). The profile reaches the admin pool only through `determinism_replay_inputs()` (migration 0014, SECURITY DEFINER, no session id in the result); `app_admin` still has no grant on `profile` or `pathway_result`. Results built under other rules versions are skipped, not counted as mismatches.
 
 ## 8. Deployment view
 

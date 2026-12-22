@@ -473,7 +473,7 @@ def test_metric_views_have_no_public_privileges(owner):
             WHERE table_schema = 'public' AND table_name LIKE 'v\\_metric\\_%'
               AND grantee NOT IN ('app_admin', current_user)""").fetchall()
     assert leaks == []
-    # determinism_replay is written by the replay job (0013: INSERT for app_admin only).
+    # determinism_replay is written by the replay job (0014: INSERT for app_admin only).
     assert owner.execute(
         """SELECT count(*) FROM information_schema.role_table_grants
             WHERE table_name = 'determinism_replay' AND grantee IN ('app_student', 'PUBLIC')""").fetchone()[0] == 0

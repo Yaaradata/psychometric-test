@@ -4,7 +4,7 @@ Rebuild the pathway of stored final results from the stored profile and the KB s
 built on, and compare the new `output_hash` with the stored one. The result goes to
 `determinism_replay`, which `v_metric_determinism` reads (target: 100% identical).
 
-Inputs come from `determinism_replay_inputs()` (migration 0013): profile, versions and the stored
+Inputs come from `determinism_replay_inputs()` (migration 0014): profile, versions and the stored
 hash, with no session id. Only counts and hashes are logged; no profile field ever is.
 """
 

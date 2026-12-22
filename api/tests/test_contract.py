@@ -34,7 +34,7 @@ def _shape(schema: dict[str, Any]) -> dict[str, Any]:
         out["type"] = schema["type"]
     values = schema.get("enum") or ([schema["const"]] if "const" in schema else None)
     if values is not None:
-        out["values"] = sorted(values)
+        out["values"] = sorted(values, key=str)
     return out
 
 

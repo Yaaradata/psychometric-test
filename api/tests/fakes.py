@@ -148,3 +148,28 @@ class FakeRateStore:
             {"kind": kind, "at": at, "window_start": window_start, "count": count, "detail": detail}
         )
         return True
+
+
+class SessionRowConversationStore:
+    """A `ConversationStore` that reads the fake session rows, like the Postgres one reads
+    `session`: the state, slot and counters come from the row the session service owns."""
+
+    def __init__(self, sessions: FakeStore) -> None:
+        self._sessions = sessions
+
+    async def load(self, session_id: UUID) -> Any:
+        from app.conversation.service import Stored  # noqa: PLC0415
+        from app.conversation.state import ConversationState  # noqa: PLC0415
+
+        row = self._sessions.rows.get(session_id)
+        if row is None:
+            return None
+        st = ConversationState(release=row.release)
+        st.state, st.mode = row.state, row.mode  # type: ignore[assignment]
+        st.current_slot, st.questions_used = row.current_slot, row.questions_used
+        stored = Stored(st, row.last_seq)
+        stored.base_seq = row.last_seq
+        return stored
+
+    async def save(self, session_id: UUID, stored: Any, **_: Any) -> None:
+        return None

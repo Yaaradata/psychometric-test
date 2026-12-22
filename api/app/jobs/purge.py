@@ -6,7 +6,7 @@
 | `rate_limit`                           | window older than 1 day   | DELETE                    |
 | `security_event`                       | older than 90 days        | DELETE                    |
 
-Runs as `app_admin` (migration 0006/0013 grants exactly these rights). Time comes from the
+Runs as `app_admin` (migration 0006/0014 grants exactly these rights). Time comes from the
 caller, never from the database, so a test can freeze it. One transaction: the deletes and the
 `purge_run` audit row commit together. Only counts are logged or audited.
 """
