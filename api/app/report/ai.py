@@ -10,16 +10,14 @@ a failure is returned as not retryable and `run_report` goes straight to the tem
 from __future__ import annotations
 
 import logging
-
 from typing import Any
 from uuid import UUID
 
 from app.ai import contracts as c
 from app.ai.jobs.report import ReportOutput, finalise, validate
-from app.safety.guardrails import GuardrailRules
 from app.ai.prompts import Prompt
 from app.ai.types import OK, GatewayResult
-
+from app.safety.guardrails import GuardrailRules
 
 _log = logging.getLogger(__name__)
 

@@ -158,7 +158,7 @@ def build_report_doc(
                 if c in worry_by_code
             ],
             "unknown_slots": list(unknown_slots),
-            # The subject names the student picked, so the model never guesses which is hard (YAA-203).
+            # Subject names the student picked, so the model never guesses (YAA-203).
             "subjects_liked": [str(x) for x in (profile.get("subjects") or {}).get("liked") or ()],
             "subjects_hard": [str(x) for x in (profile.get("subjects") or {}).get("hard") or ()],
             # The student's own words after "Other" / "Got a seat" (masked at capture, banned
