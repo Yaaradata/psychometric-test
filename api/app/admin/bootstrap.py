@@ -20,6 +20,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from app.admin import security
+from app.db.dsn import libpq_url
 
 _USERNAME = re.compile(r"^[a-z0-9_.-]{3,40}$")
 FIRST_ROLES = ["admin", "editor", "fact_checker"]
@@ -38,9 +39,11 @@ def create_first_admin(database_url: str, username: str, password: str) -> None:
     if problem := security.password_problem(password):
         raise BootstrapError(problem)
     hashed = security.hash_password(password)
-    with psycopg.connect(database_url) as conn:
+    with psycopg.connect(libpq_url(database_url)) as conn:
         conn.execute("LOCK TABLE admin_user IN SHARE ROW EXCLUSIVE MODE")
-        if conn.execute("SELECT count(*) FROM admin_user").fetchone() != (0,):
+        if conn.execute(
+            "SELECT count(*) FROM admin_user WHERE 'admin' = ANY(roles)"
+        ).fetchone() != (0,):
             raise BootstrapError("An admin user already exists. Ask an admin to add you.")
         conn.execute(
             "INSERT INTO admin_user (username, password_hash, roles) VALUES (%s, %s, %s)",

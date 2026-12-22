@@ -30,6 +30,7 @@ from typing import Any
 import psycopg
 from opentelemetry import trace
 
+from app.db.dsn import libpq_url
 from app.kb.checks import Table, read_dir, run_checks
 from app.kb.spec import NOT_LOADED, Content, Row, Sheet, source_url_of
 
@@ -271,7 +272,7 @@ def load(
         conn: psycopg.Connection[Any] | None = None
         try:
             if database_url is not None:
-                conn = psycopg.connect(database_url)
+                conn = psycopg.connect(libpq_url(database_url))
                 known = approved_ids(conn, tuple(sheets.values()))
                 conn.rollback()
             else:
