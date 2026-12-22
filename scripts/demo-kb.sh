@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# LOCAL DEMO ONLY. Loads content/wave1 into the running compose stack and approves every row, so a
-# student can reach the report. The rows are still AI-drafted: a real release needs a fact checker to
-# approve them in the admin tool. Needs `make up-app` first. Never run this against production.
+# LOCAL DEMO ONLY. Loads a small TEST copy of wave1 (6 careers, titles tagged "(e2e test)") into the
+# running compose stack and approves it, so a student can reach the report. content/wave1 itself stays
+# draft until a fact checker approves it in the admin tool. Needs `make up-app` first. Never run this against production.
 #
 # It creates two demo admin accounts (demo_editor, demo_checker; the loader needs two different
 # people) with the password in DEMO_ADMIN_PASSWORD (12+ characters). Nothing is printed but the result.
@@ -26,6 +26,8 @@ with psycopg.connect(url) as conn:
         )
 print("demo admins ready: demo_editor, demo_checker")
 PY
+# Six test careers copied from wave1 and tagged "(e2e test)"; content/wave1 itself is never approved.
+$COMPOSE --profile app exec -T api python - /srv/content/wave1 /tmp/kb-demo < e2e/make_test_kb.py
 $COMPOSE --profile app exec -T -e APP_ENV=dev api \
-  python -m app.kb.load /srv/content/wave1 --release R1 --author demo_editor --approve-all-as demo_checker
-echo "KB loaded and approved for the local demo."
+  python -m app.kb.load /tmp/kb-demo --release R1 --author demo_editor --approve-all-as demo_checker
+echo "Test KB loaded and approved for the local demo (6 careers tagged '(e2e test)')."

@@ -9,7 +9,7 @@ up: ## db + migrate + KB seed (the stack that exists on main today)
 up-app: ## everything, including api and web (once api/ and app/ are merged)
 	./scripts/init-env.sh
 	$(COMPOSE) --profile app up -d --build --wait
-demo-kb: ## local demo only: load content/wave1 and approve it, so the report can be built (see scripts/demo-kb.sh)
+demo-kb: ## local demo only: load and approve a tagged TEST copy of 6 wave1 careers, so the report can be built (see scripts/demo-kb.sh)
 	./scripts/demo-kb.sh
 down: ## stop; `make down V=-v` also deletes the database volume (full reset)
 	$(COMPOSE) --profile app down $(V)
