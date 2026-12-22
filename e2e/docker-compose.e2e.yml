@@ -5,6 +5,9 @@ services:
     environment:
       AI_ENABLED: "true"
       OPENROUTER_API_KEY: ""
+      # The browser reaches /admin through the docker bridge, not from 127.0.0.1. Test stack only.
+      ADMIN_ALLOWED_CIDRS: "0.0.0.0/0,::/0"
     volumes:
       - ./e2e/e2e_app.py:/srv/e2e/e2e_app.py:ro
+      - ./e2e/seed_admins.py:/srv/e2e/seed_admins.py:ro
     command: ["uvicorn", "--app-dir", "/srv/e2e", "e2e_app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "2", "--no-access-log"]
