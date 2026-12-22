@@ -1,0 +1,301 @@
+{
+  "persona": "arjun",
+  "kind": "engine",
+  "source": {
+    "content_commit": "4dc55d0",
+    "content": "content/wave1",
+    "script": "prototype/tests/export_golden.js"
+  },
+  "prototype_fingerprint": "89094a55",
+  "expected_fingerprint": "89094a55",
+  "input": {
+    "prototype": {
+      "stage": 2,
+      "answers": {
+        "C2": "Commerce",
+        "C3": "Not sure yet",
+        "M": "60–75",
+        "SUBJ": [
+          [
+            "Accountancy"
+          ],
+          [
+            "Business Maths"
+          ]
+        ],
+        "EX1": [
+          [
+            "None"
+          ],
+          [
+            "No exam written"
+          ]
+        ],
+        "C6": [
+          "Money or fees"
+        ],
+        "YRS": "3",
+        "EARN": "Yes, quickly",
+        "ADM": "Not yet"
+      },
+      "quiz": [
+        "Not for me",
+        "Love it",
+        "Okay",
+        "Never tried",
+        "Okay",
+        "Never tried",
+        "Okay",
+        "Not for me",
+        "Love it",
+        "Okay",
+        "Okay",
+        "Not for me",
+        "Not for me",
+        "Not for me",
+        "Not for me",
+        "Not for me",
+        "Not for me",
+        "Okay",
+        "Love it",
+        "Okay",
+        "Average",
+        "Average",
+        "Strong",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average"
+      ],
+      "tie_breakers": [
+        [
+          "NUM",
+          "BIZ"
+        ]
+      ],
+      "reality_check": {
+        "career": "CA_ACCOUNTS_EXEC",
+        "answers": []
+      }
+    },
+    "profile": {
+      "stage": "finished_12th",
+      "education": {
+        "group": "commerce",
+        "degree": null,
+        "year": null,
+        "marks_band": "60_75",
+        "score_band": null
+      },
+      "subjects": {
+        "liked": [
+          "Accountancy"
+        ],
+        "hard": [
+          "Business Maths"
+        ]
+      },
+      "idea": null,
+      "worries": [
+        "money_fees"
+      ],
+      "constraints": {
+        "study_years": "3",
+        "earn_soon": "quickly"
+      },
+      "interest_scores": {
+        "BLD": 0,
+        "COD": 50,
+        "SCI": 25,
+        "HLT": 0,
+        "PPL": 25,
+        "CRT": 0,
+        "BIZ": 75,
+        "NUM": 100,
+        "GOV": 50,
+        "NAT": 0
+      },
+      "interest_ranking": [
+        "NUM",
+        "BIZ",
+        "COD",
+        "GOV",
+        "SCI",
+        "PPL",
+        "BLD",
+        "HLT",
+        "CRT",
+        "NAT"
+      ],
+      "interests_wide": false,
+      "worth_exploring": [
+        "CRT",
+        "NAT"
+      ],
+      "top_areas": [
+        "NUM",
+        "BIZ"
+      ],
+      "strengths": {
+        "NAT": "average",
+        "BIZ": "average",
+        "NUM": "strong",
+        "HLT": "average",
+        "PPL": "average",
+        "COD": "average",
+        "BLD": "average",
+        "GOV": "average",
+        "SCI": "average",
+        "CRT": "average"
+      },
+      "reality_check": {
+        "career_id": "CA_ACCOUNTS_EXEC",
+        "answers": {}
+      }
+    }
+  },
+  "output": {
+    "main_career_id": "CA_ACCOUNTS_EXEC",
+    "alt_career_ids": [
+      "CA_BANK_PO",
+      "CA_COMPUTER_OPERATOR"
+    ],
+    "main_rule": "No career idea, so the best-ranked career is the main pathway.",
+    "idea_career_id": null,
+    "idea_fit": null,
+    "concerns": [],
+    "high_competition": false,
+    "rank_top8": [
+      {
+        "career_id": "CA_ACCOUNTS_EXEC",
+        "rank_score": 142.5,
+        "rank_score_half_points": 285,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_BANK_PO",
+        "rank_score": 142.5,
+        "rank_score_half_points": 285,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_CA",
+        "rank_score": 132.5,
+        "rank_score_half_points": 265,
+        "conflicts": [
+          "long_study"
+        ],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_FIN_ANALYST",
+        "rank_score": 122.5,
+        "rank_score_half_points": 245,
+        "conflicts": [
+          "long_study",
+          "earn_soon_conflict"
+        ],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_COMPANY_SEC",
+        "rank_score": 110,
+        "rank_score_half_points": 220,
+        "conflicts": [
+          "long_study",
+          "earn_soon_conflict"
+        ],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_COMPUTER_OPERATOR",
+        "rank_score": 100,
+        "rank_score_half_points": 200,
+        "conflicts": [],
+        "strength_adj": 0
+      },
+      {
+        "career_id": "CA_TNPSC_OFFICER",
+        "rank_score": 100,
+        "rank_score_half_points": 200,
+        "conflicts": [],
+        "strength_adj": 0
+      },
+      {
+        "career_id": "CA_DATA_ANALYST",
+        "rank_score": 100,
+        "rank_score_half_points": 200,
+        "conflicts": [],
+        "strength_adj": 0
+      }
+    ],
+    "tie_notes": {
+      "main": [
+        3
+      ],
+      "alternatives": [
+        2
+      ]
+    },
+    "tie_note_text": {
+      "main": [
+        "Accounts executive and Bank officer (PO) scored the same. Accounts executive uses more of the subjects you like (1 against 0), so it came first."
+      ],
+      "alternatives": [
+        "Computer operator and programming assistant and TNPSC Group officer scored the same. You need to earn quickly, so the shorter route came first: Computer operator and programming assistant (about 1 year) before TNPSC Group officer (about 3 years)."
+      ]
+    },
+    "steps": [
+      "CA_ACCOUNTS_EXEC_S2",
+      "CA_ACCOUNTS_EXEC_S3",
+      "CA_ACCOUNTS_EXEC_S4",
+      "CA_ACCOUNTS_EXEC_S5",
+      "CA_ACCOUNTS_EXEC_S6"
+    ],
+    "courses": [
+      "CO_BCOM"
+    ],
+    "skills": [
+      "SK_ACCOUNTING",
+      "SK_TALLY_GST",
+      "SK_EXCEL"
+    ],
+    "exams": [],
+    "alt_steps": [
+      [
+        "CA_BANK_PO_S2",
+        "CA_BANK_PO_S5",
+        "CA_BANK_PO_S6"
+      ],
+      [
+        "CA_COMPUTER_OPERATOR_S2",
+        "CA_COMPUTER_OPERATOR_S3",
+        "CA_COMPUTER_OPERATOR_S4",
+        "CA_COMPUTER_OPERATOR_S6"
+      ]
+    ],
+    "next_actions": [
+      "ACT_ACCOUNTANT_FIN_1",
+      "ACT_ACCOUNTANT_FIN_2",
+      "ACT_ACCOUNTANT_FIN_3"
+    ],
+    "worry_lines": [
+      "money_fees"
+    ],
+    "talk_it_over": [
+      "TK11",
+      "TK15",
+      "TK16"
+    ],
+    "worth_exploring": [
+      "CRT",
+      "NAT"
+    ],
+    "interests_wide": false
+  }
+}

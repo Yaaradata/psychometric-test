@@ -20,6 +20,23 @@ AREAS = ("BLD", "COD", "SCI", "HLT", "PPL", "CRT", "BIZ", "NUM", "GOV", "NAT")
 STAGES = ("studying_12th", "finished_12th", "college_1_3", "final_year")
 GROUPS = ("maths_bio", "maths_cs", "pure_sci_bio", "commerce", "arts", "vocational", "other")
 
+WORRY_CODES = (
+    "marks",
+    "money_fees",
+    "family_expectations",
+    "dont_know_options",
+    "competition",
+    "near_home",
+    "other",
+)
+EXAM_KINDS = ("exam", "marks_based")
+DISTRESS_LANGUAGES = ("en", "ta", "tanglish")
+# pathway_steps.csv step_type -> the action_templates.csv stage whose lines it copies.
+NEXT_3_MONTHS_STAGE = {
+    "next_3_months_stage1": "studying_12th",
+    "next_3_months_stage2": "finished_12th",
+}
+
 Row = dict[str, str]
 Content = dict[str, Any]
 
@@ -33,10 +50,15 @@ def groups(cell: str) -> list[str]:
     """CSV tokens are upper-case (MATHS_BIO, ALL); the DB stores lower-case, `all` alone.
 
     DEGREE_REQUIRED (a course that needs a degree first, e.g. MBA) is not a 12th group: it is
-    dropped, so such a course is open to no 12th group straight from school.
+    dropped here and sets `needs_degree_first` instead (see `needs_degree_first`).
     """
     out = [g.lower() for g in split(cell) if g.upper() != "DEGREE_REQUIRED"]
     return ["all"] if "all" in out else out
+
+
+def needs_degree_first(cell: str) -> bool:
+    """True when the cell holds DEGREE_REQUIRED (ADR-0013: the course sets needs_degree_first)."""
+    return any(g.upper() == "DEGREE_REQUIRED" for g in split(cell))
 
 
 def source_url_of(r: Row) -> str | None:
@@ -97,10 +119,26 @@ def _career(r: Row) -> Content:
     }
 
 
+def alias_ranks(r: Row) -> list[int] | None:
+    """The `ranks` cell as ints; None when blank (the sheet order is kept). A non-number is -1."""
+    cell = r.get("ranks", "").strip()
+    if not cell:
+        return None
+    return [int(p) if p.isascii() and p.isdigit() else -1 for p in split(cell)]
+
+
 def _alias(r: Row) -> Content:
+    """maps_to_career_ids sorted by rank: the array order IS the rank (ADR-0013).
+
+    The ranks are checked first (checks.py), so here they are exactly 1..n.
+    """
+    ids = split(r["maps_to_career_ids"])
+    ranks = alias_ranks(r)
+    if ranks is not None and len(ranks) == len(ids):
+        ids = [i for _, i in sorted(zip(ranks, ids, strict=True))]
     return {
         "alias_text": r["alias_text"].strip(),
-        "maps_to_career_ids": split(r["maps_to_career_ids"]),
+        "maps_to_career_ids": ids,
         "note": _opt(r["note"]),
     }
 
@@ -111,6 +149,7 @@ def _course(r: Row) -> Content:
         "level": r["level"].strip(),
         "duration_years": _opt(r["duration_years"]),
         "eligible_12th_groups": groups(r["eligible_12th_groups"]),
+        "needs_degree_first": needs_degree_first(r["eligible_12th_groups"]),
         "entrance_exam_ids": split(r["entrance_exam_ids"]),
         "regulator_or_body": _opt(r["regulator_or_body"]),
     }
@@ -123,6 +162,9 @@ def _exam(r: Row) -> Content:
         "used_for": _opt(r["used_for"]),
         "subjects_tested": _opt(r["subjects_tested"]),
         "eligibility_basics": _opt(r["eligibility_basics"]),
+        "kind": r["kind"].strip(),
+        "high_competition": {"Y": True, "N": False}.get(r["high_competition"].strip()),
+        "student_answer": _opt(r["student_answer"]),
     }
     if r["dates_note"].strip():  # else the column default applies
         out["dates_note"] = r["dates_note"].strip()
@@ -174,13 +216,38 @@ def _talk(r: Row) -> Content:
 
 
 def _banned(r: Row) -> Content:
-    return {"phrase": r["phrase"].strip()}
+    return {"phrase": r["phrase"].strip(), "reason": _opt(r["reason"])}
 
 
 def _distress(r: Row) -> Content:
-    # The sheet has no language column; `en` is the column default. The safety reviewer corrects
-    # `ta` / `tanglish` terms in the admin tool (an edit is a new draft).
-    return {"term": r["term"].strip(), "level": r["level"].strip(), "language": "en"}
+    # `language` is a required sheet column (ADR-0013, YAA-109): no default, checked in checks.py.
+    return {
+        "term": r["term"].strip(),
+        "level": r["level"].strip(),
+        "language": r["language"].strip(),
+    }
+
+
+def _worry(r: Row) -> Content:
+    # The sheet's `line` column is the table's `text`. concern_code stays NULL (ADR-0013).
+    return {
+        "worry_code": r["worry_code"].strip(),
+        "label": r["label"].strip(),
+        "text": r["line"].strip(),
+        "action": r["action"].strip(),
+    }
+
+
+def _glossary(r: Row) -> Content:
+    return {"term": r["term"].strip(), "student_answer": r["student_answer"].strip()}
+
+
+DISTRESS_SCREEN_LEVELS = ("stress", "self_harm", "any")
+DISTRESS_SCREEN_PARTS = ("pause_text", "helpline_block", "welcome_back", "buttons")
+
+
+def _distress_screen(r: Row) -> Content:
+    return {"level": r["level"].strip(), "part": r["part"].strip(), "text": r["text"].strip()}
 
 
 def _slug(prefix: str, text: str) -> str:
@@ -237,7 +304,6 @@ SHEETS: tuple[Sheet, ...] = (
         "alias_id",
         "alias",
         _alias,
-        dropped=("ranks",),
         refs=(Ref("maps_to_career_ids", ("career",)),),
         array_cols=("maps_to_career_ids",),
         text_cols=("alias_text", "note"),
@@ -268,8 +334,14 @@ SHEETS: tuple[Sheet, ...] = (
         "exam_id",
         "exam",
         _exam,
-        dropped=("kind", "high_competition", "student_answer"),
-        text_cols=("name", "used_for", "subjects_tested", "eligibility_basics", "dates_note"),
+        text_cols=(
+            "name",
+            "used_for",
+            "subjects_tested",
+            "eligibility_basics",
+            "dates_note",
+            "student_answer",
+        ),
         required=(
             "exam_id",
             "name",
@@ -278,6 +350,9 @@ SHEETS: tuple[Sheet, ...] = (
             "subjects_tested",
             "eligibility_basics",
             "dates_note",
+            "kind",
+            "high_competition",
+            "student_answer",
         ),
     ),
     Sheet(
@@ -353,8 +428,8 @@ SHEETS: tuple[Sheet, ...] = (
         "",
         "banned",
         _banned,
-        dropped=("reason",),
-        required=("phrase",),
+        # reason describes the banned claim (e.g. "100% placement"), so it is not text-scanned.
+        required=("phrase", "reason"),
         derive_id=lambda r: _slug("BP_", r.get("phrase", "")),
     ),
     Sheet(
@@ -363,8 +438,38 @@ SHEETS: tuple[Sheet, ...] = (
         "",
         "distress",
         _distress,
-        required=("term", "level"),
+        required=("term", "level", "language"),
         derive_id=lambda r: _slug("DT_", r.get("term", "")),
+    ),
+    Sheet(
+        "distress_screen_text.csv",
+        "distress_screen_text",
+        "id",
+        "distress_screen",
+        _distress_screen,
+        text_cols=("text",),
+        required=("id", "level", "part", "text"),
+    ),
+    Sheet(
+        "worry_lines.csv",
+        "worry_lines",
+        "",
+        "worry",
+        _worry,
+        text_cols=("label", "line", "action"),
+        required=("worry_code", "label", "line", "action"),
+        # No id column in the sheet: one live line per worry code, so the code is the id.
+        derive_id=lambda r: "WL_" + r.get("worry_code", "").strip().upper(),
+    ),
+    Sheet(
+        "glossary.csv",
+        "glossary",
+        "",
+        "glossary",
+        _glossary,
+        text_cols=("term", "student_answer"),
+        required=("term", "student_answer"),
+        derive_id=lambda r: _slug("GL_", r.get("term", "")),
     ),
 )
 
@@ -373,9 +478,6 @@ NOT_LOADED: dict[str, str] = {
     "careers_subjects_basis.csv": "its subjects_used already load from careers.csv; the basis "
     "text is review evidence for the fact checker, not KB content",
     "distress_test_sentences.csv": "a CI regression corpus, not a KB table",
-    "glossary.csv": "no glossary table in the schema yet",
-    "worry_lines.csv": "its 7 worry codes do not match the table's concern_code list "
-    "(hard_subject_in_exam, long_study, earn_soon_conflict, reality_check_no, high_competition)",
 }
 
 # Sheets that may be absent without being an error (none today: every wave1 file is expected).

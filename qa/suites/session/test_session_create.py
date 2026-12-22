@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 
 from harness import ORIGIN, Harness
@@ -27,7 +29,9 @@ def test_create_returns_a_six_character_code_once(harness: Harness) -> None:
 @pytest.mark.ac("AC-01")
 def test_codes_are_unique_and_in_the_alphabet_over_many_sessions(harness: Harness) -> None:
     seen = set()
-    for _ in range(40):
+    for n in range(40):
+        if n % 20 == 0:  # one IP: stay under the 30 per hour create limit (YAA-62)
+            harness.clock.advance(timedelta(hours=1))
         _, code = harness.start()
         assert len(code) == 6 and set(code) <= ALPHABET
         seen.add(code)
