@@ -92,7 +92,7 @@ for (const persona of PERSONAS) {
       if (page.url().includes("/report") || (await building.isVisible().catch(() => false))) break;
       log(`quiz step ${i}: ${(await page.locator("main").innerText().catch(() => "?")).replace(/\s+/g, " ").slice(0, 90)}`);
       const before = await page.locator("main").innerText();
-      const kicker = (await page.locator("main .kicker").first().innerText().catch(() => "")).toLowerCase();
+      const kicker = (await page.locator("main .kicker").count()) > 0;
       let label: string | undefined;
       if (await page.locator("main .tbopts").count()) label = undefined; // tie-breaker: choose by area below
       else if (kicker) label = rc.shift();
