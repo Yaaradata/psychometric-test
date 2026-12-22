@@ -399,7 +399,7 @@ function ack(k,v){if(k==='idea_source'&&v==='family')return'That\'s common, and 
 function localMatch(text){const t=text.toLowerCase();const hits=CAREERS.filter(c=>c.al.some(a=>new RegExp('\\b'+a.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')+'\\b').test(t))||t.includes(lc(c.t)));return hits.slice(0,3).map(c=>c.id)}
 function localParse(k,text){const os=optsOf(k,S.p);const t=text.toLowerCase();const hit=os.filter(o=>t.includes(o.l.toLowerCase())||t===o.v.toLowerCase());if(!hit.length)return null;return SLOT_DEF[k].multi?hit.map(o=>o.v).slice(0,SLOT_DEF[k].multi):hit[0].v}
 async function answerText(text){const k=S.cur;push('me',text);
- if(DISTRESS.test(text)){S.paused=true;push('care','It sounds like things feel really heavy right now. You don\'t have to go through this alone. Please talk to someone you trust today, or call the Tele MANAS free helpline: 14416 (or 1-800-891-4416). We can come back to careers whenever you are ready.');drawMsgs();drawComposer();return}
+ if(DISTRESS.test(text)){S.paused=true;push('care','It sounds like things feel really heavy right now. You don\'t have to go through this alone. Please talk to someone you trust today, or call the Tele MANAS free helpline: 14416. We can come back to careers whenever you are ready.');drawMsgs();drawComposer();return}
  busy=true;drawMsgs();$('composer').innerHTML='';
  let res=null;
  if(AI){try{res=await aiExtract(k,text)}catch(e){res=null}}

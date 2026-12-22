@@ -180,7 +180,7 @@ console.log('\n== 4e. "Other" (YAA-49): written matching rules, report lines, ba
  const r5=E.run(personaInput('divya',{ans:{C2:'Other: guaranteed job',C6:['Other']}})).report;
  line(E.bannedHits(JSON.stringify(r5)).length===0,'a banned phrase typed in Other is not repeated in the report');
  line(r5.about.some(x=>/something else/.test(x)),'worry Other without words reads "something else"');
- {const FP={divya:'cd49c1bb',arjun:'89094a55',meena:'34efa507',karthik:'ece98e76',sneha:'6b8bbf2b'};line(Object.keys(FP).every(k=>R[k].hash===FP[k]),'the 5 persona fingerprints are unchanged by the Other work ('+Object.keys(FP).map(k=>k+' '+R[k].hash).join(', ')+')')}
+ {const FP={divya:'575286cc',arjun:'89094a55',meena:'34efa507',karthik:'d901850d',sneha:'6b8bbf2b'};line(Object.keys(FP).every(k=>R[k].hash===FP[k]),'the 5 persona fingerprints are unchanged by the Other work ('+Object.keys(FP).map(k=>k+' '+R[k].hash).join(', ')+')')}
 }
 console.log('\n== 4f. Student-facing promises (YAA-57): nothing says a person will read the words');
 {const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');const E=Engine;
@@ -192,7 +192,7 @@ console.log('\n== 4f. Student-facing promises (YAA-57): nothing says a person wi
  line(E.matchGroup('home science')===null,'an unmatched group ("home science") stays Other');
  const r=E.run(personaInput('divya',{ans:{C2:'Other: home science'}})).report;
  line(r.about.some(x=>/Other: “home science”/.test(x)),'and the report does show those words in About you (so the line is true)');
- line(Object.keys(R).every(k=>R[k].hash===({divya:'cd49c1bb',arjun:'89094a55',meena:'34efa507',karthik:'ece98e76',sneha:'6b8bbf2b'})[k]),'fingerprints unchanged by the wording change')}
+ line(Object.keys(R).every(k=>R[k].hash===({divya:'575286cc',arjun:'89094a55',meena:'34efa507',karthik:'d901850d',sneha:'6b8bbf2b'})[k]),'fingerprints unchanged by the wording change')}
 console.log('\n== 5. Results against the demo brief (targets, not invariants)');
 const isItiOrDiploma=id=>{const c=KB.careers[id];return c.ex.some(e=>['EX_ITI_ADM','EX_POLY_ADM'].includes(e))||/\(diploma\)/i.test(c.t)};
 const T={divya:r=>[r.main.id==='CA_DOCTOR','main is Doctor'],divya2:r=>[r.idea&&r.idea.fit==='Partial fit','idea check is Partial fit'],divya3:r=>[(r.alts.some(a=>a.id==='CA_NURSE')||r.alts.some(a=>a.id==='CA_PHYSIO'))&&r.alts.some(a=>a.id==='CA_COUNSELLOR'),'other options are Nurse or Physiotherapist, plus Counsellor / psychologist (got '+r.alts.map(a=>a.title).join(' + ')+')'],

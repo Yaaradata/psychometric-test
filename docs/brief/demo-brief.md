@@ -98,7 +98,7 @@ Each choice gives the strongest case on both sides, then the call.
 
 - **Placeholder (Sir’s current decision):** no real student uses the demo.
 - **Real number:** officials will see an empty box on the most sensitive screen, and showing a number is plain text, with no calling feature.
-- **Call: Sir decides.** We recommend “Tele-MANAS 14416 (free, 24 hours)” and “Emergency: 112” for any demo outside the team.
+- **Decided by Sir, 21 Dec:** a real number. The distress screen says “Want to talk to someone now? Call Tele-MANAS on 14416. It is free and open 24 hours. In an emergency, call 112.” (KB row `DS_HELPLINE_EN`, YAA-135.)
 
 ## Final decisions at a glance
 
@@ -116,7 +116,7 @@ Draft 3 keeps draft 2’s screens, adds the real pathway rules and a demo mode, 
 | Demo mode | On by default; hides the reviewer menu, notes, simulate buttons and the “PROTOTYPE” tag |
 | “How it decided” panel | Added beside the phone view, in demo mode only |
 | Language | English only on every screen, including the distress screen |
-| Distress | “Very much” stressed offers “Continue later” only; helpline wording is Sir’s decision |
+| Distress | “Very much” stressed offers “Continue later” only; helpline: Tele-MANAS 14416 and 112 (decided 21 Dec) |
 | Never shown | Colleges, fees, dates, cut-offs, salaries |
 
 ## Changes for draft 3
@@ -250,7 +250,7 @@ Commit draft 2, the earlier prototype (05\_prototype\_vazhi.html), interest\_ite
 
 **Open decisions for Sir:**
 
-- [ ] Helpline wording for demos outside the team: a placeholder, or “Tele-MANAS 14416 (free, 24 hours)” and “Emergency: 112”
+- [x] Helpline wording for demos outside the team: decided 21 Dec, Tele-MANAS on 14416 (free, 24 hours) and 112 for emergencies
 - [ ] Is Demo A, without live AI, enough for his sign-off, or does he want live AI before he sees it?
 - [ ] Should officials type their own dream job live (script step 8)?
 - [ ] Should TNSDC see the “How it decided” panel, or only the student view?

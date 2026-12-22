@@ -1,0 +1,10 @@
+{
+  "part1": {"text": "You are in Class 12 with Maths and Biology. Your family suggested becoming a doctor, and you feel very sure about it. We do not know your hobbies yet.", "ids_used": ["CA_DOCTOR"]},
+  "part2": {"text": "You enjoy Health and care and Helping people. Nature is worth exploring too.", "ids_used": ["HLT", "PPL", "NAT"]},
+  "part3": {"text": "Your idea is becoming a Doctor. Right now it is a low fit with your results. The study is long and needs steady work. Your family's idea matters, and we have set it next to your own results.", "ids_used": ["CA_DOCTOR"]},
+  "part4": {"text": "Your main pathway is Doctor. First, keep Biology and Chemistry strong in Class 12. Next, write NEET-UG. Check the official website for this year's dates. Then study MBBS. After that, do the internship and start work in a hospital.", "ids_used": ["CA_DOCTOR", "PS_DOC_1", "PS_DOC_2", "EX_NEET_UG", "CO_MBBS", "PS_DOC_3"]},
+  "part5": {"text": "Nurse: finish Class 12 with Biology, study B.Sc Nursing, then work in a hospital. Physiotherapist: finish Class 12 with Biology, study BPT, then help people recover from injuries.", "ids_used": ["CA_NURSE", "PS_NUR_1", "CO_BSC_NURSING", "CA_PHYSIO", "PS_PHY_1", "CO_BPT"]},
+  "part6": {"text": "In the next 3 months: talk to a nurse or doctor about their work, read about NEET-UG with a teacher, and visit a hospital open day. Check the official website for this year's dates. It is normal to feel pressure from family. Talk openly.", "ids_used": ["AT_1", "AT_2", "AT_3", "WL_1", "EX_NEET_UG"]},
+  "part7": {"text": "Talk it over at home: What do you enjoy most about helping people? Which pathway would you like to learn more about?", "ids_used": ["TQ_1", "TQ_2"]},
+  "semester_plan": null
+}
