@@ -45,6 +45,7 @@ def _extra(st: ConversationState) -> dict[str, Any]:
         "clarity_before": st.clarity_before,
         "student_questions": st.student_questions,
         "unknown_slots": st.unknown_slots,
+        "nudging": st.nudging,
         "slots": {
             code: {"asked": s.asked, "tap_only": s.tap_only, "off_topic_streak": s.off_topic_streak}
             for code, s in st.slots.items()
@@ -68,6 +69,7 @@ def _from_rows(
     st.clarity_before = extra.get("clarity_before")
     st.student_questions = list(extra.get("student_questions") or [])
     st.unknown_slots = list(extra.get("unknown_slots") or [])
+    st.nudging = bool(extra.get("nudging", False))
     flags = extra.get("slots") or {}
     for r in slot_rows:
         f = flags.get(r.slot, {})

@@ -43,6 +43,7 @@ from app.conversation.ai import (
 )
 from app.conversation.slots import Catalogue, Slot
 from app.conversation.state import ConversationState, DistressFlag
+from app.report.parts import NUDGE_MIN_UNKNOWN
 from app.safety import distress
 from app.safety.errors import ApiError
 from app.safety.guardrails import (
@@ -381,6 +382,8 @@ class Controller:
             return
         ss = st.slot(slot.code)
         ss.status, ss.value, ss.off_topic_streak = "filled", value, 0
+        if slot.code in st.unknown_slots:
+            st.unknown_slots.remove(slot.code)
 
     def _save_unknown(self, st: ConversationState, code: str) -> None:
         ss = st.slot(code)
@@ -426,6 +429,10 @@ class Controller:
         for s in self.catalogue.applicable(st.stage):
             if st.slot(s.code).status == "open" and not (s.needs_idea and not _has_idea(st)):
                 self._save_unknown(st, s.code)
+        if st.nudging:  # FR-49: the report is rebuilt from the answers (no confirmation round)
+            st.nudging, st.state = False, "BUILDING"
+            st.current_slot, st.current_text, st.current_source = None, None, None
+            return
         st.state = "CONFIRMATION"
         st.current_slot, st.current_text, st.current_source = None, None, None
 
@@ -524,6 +531,43 @@ class Controller:
             at=now,
         )
 
+    # ------------------------------------------------------------------ nudge (FR-49)
+
+    def nudge(self, current: ConversationState) -> ConversationState:
+        """From the report: reopens the unknown stage slots as tap-only steps (no AI, not
+        counted again). Answers come through `answer`; after the last one the state is
+        `BUILDING` and the report is rebuilt. Asking again while nudging returns the same step."""
+        if current.state == "PAUSED_DISTRESS":
+            raise ApiError(409, "SESSION_PAUSED")
+        if current.state == "CONVERSATION" and current.nudging:
+            return current
+        if current.state not in ("REPORT", "DONE") or current.stage is None:
+            raise ApiError(409, "STATE_CONFLICT")
+        st = current.copy()
+        st.messages = []
+        reopen = [
+            s
+            for s in self.catalogue.applicable(st.stage or "")
+            if s.code in st.unknown_slots
+            and s.input != "text"  # a free-text slot has no tap options
+            and not (s.needs_idea and not _has_idea(st))
+        ]
+        if len(st.unknown_slots) < NUDGE_MIN_UNKNOWN or not reopen:
+            raise ApiError(409, "STATE_CONFLICT")
+        for s in reopen:
+            ss = st.slot(s.code)
+            ss.status, ss.value, ss.asked, ss.tap_only = "open", None, True, True
+            ss.attempts = ss.off_topic_streak = 0
+            st.unknown_slots.remove(s.code)
+        st.nudging, st.state = True, "CONVERSATION"
+        with _tracer.start_as_current_span("conversation.nudge") as span:
+            span.set_attribute("cg.nudge.slots", len(reopen))
+        first = self._next_slot(st)
+        assert first is not None
+        st.current_slot = first.code
+        st.current_text, st.current_source = first.text(st.stage or ""), "standard"
+        return st
+
     # ------------------------------------------------------------------ distress pause
 
     def on_get(self, current: ConversationState) -> ConversationState:
@@ -603,6 +647,8 @@ class Controller:
             )
         if st.state == "CONFIRMATION":
             return Step(kind="confirmation", summary=self._summary(st))
+        if st.state == "BUILDING":
+            return Step(kind="building")
         return Step(kind="question")
 
     def messages(self, st: ConversationState) -> list[BotMessage]:
