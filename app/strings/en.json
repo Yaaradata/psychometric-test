@@ -30,6 +30,7 @@
     "savedHeadline": "Take your time.",
     "savedBody": "Your answers are saved. When you open the guide again, you can continue or start fresh.",
     "continue": "Continue",
+    "startFresh": "Start fresh",
     "error": "Something went wrong. Please try again."
   }
 }

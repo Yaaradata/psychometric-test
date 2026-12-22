@@ -50,6 +50,13 @@ describe("Distress S10", () => {
     expect(resume).toHaveBeenCalledWith("later");
   });
 
+  it("self-harm with server choices shows three distinct labels", () => {
+    render(<Distress view={distressView("self_harm", ["continue", "start_fresh", "later"])} resume={vi.fn()} onView={vi.fn()} />);
+    const labels = screen.getAllByRole("button").map((b) => b.textContent);
+    expect(labels).toEqual([en.distress.continue, en.distress.startFresh, en.distress.later]);
+    expect(new Set(labels).size).toBe(3);
+  });
+
   it("has no presenter or demo controls", () => {
     const { container } = render(<Distress view={next} resume={vi.fn()} onView={vi.fn()} />);
     expect(container.querySelector("[data-presenter],[data-demo],.rv")).toBeNull();

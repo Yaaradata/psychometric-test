@@ -4,8 +4,8 @@ export type DistressChoice = "continue" | "start_fresh" | "later";
 
 async function send(path: string, init?: RequestInit): Promise<SessionView> {
   const res = await fetch(path, { credentials: "include", headers: { "content-type": "application/json" }, ...init });
-  const body = await res.json();
-  if (!res.ok) throw new ApiError(res.status, body as ErrorBody);
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, (body ?? { error: { code: "UNKNOWN", message: res.statusText } }) as ErrorBody);
   return body as SessionView;
 }
 

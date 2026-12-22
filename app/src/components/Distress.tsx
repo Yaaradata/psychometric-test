@@ -20,8 +20,11 @@ export function Distress({ view, resume, onView }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
   const [saved, setSaved] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   async function go(choice: DistressChoice) {
+    if (busy) return;
+    setBusy(true);
     setFailed(false);
     try {
       const next = await resume(choice);
@@ -29,6 +32,8 @@ export function Distress({ view, resume, onView }: Props) {
       else onView(next);
     } catch {
       setFailed(true);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -43,7 +48,7 @@ export function Distress({ view, resume, onView }: Props) {
 
   // Self-harm: only what the server offers; "Continue later" is the default and only guaranteed choice.
   const choices: DistressChoice[] = level === "self_harm" ? (d?.choices?.length ? d.choices : ["later"]) : ["later"];
-  const label: Record<DistressChoice, string> = { continue: t.continue, start_fresh: t.continue, later: t.later };
+  const label: Record<DistressChoice, string> = { continue: t.continue, start_fresh: t.startFresh, later: t.later };
 
   return (
     <main id="main" className="distress" aria-label={t.label}>
@@ -69,7 +74,7 @@ export function Distress({ view, resume, onView }: Props) {
           </div>
           {picked !== null && picked < 2 ? (
             <div className="stack">
-              <button type="button" className="btn" onClick={() => go("continue")}>
+              <button type="button" className="btn" disabled={busy} onClick={() => go("continue")}>
                 {t.okContinue}
               </button>
             </div>
@@ -78,7 +83,7 @@ export function Distress({ view, resume, onView }: Props) {
       ) : null}
       <div className="stack">
         {choices.map((c) => (
-          <button key={c} type="button" className={c === "later" && level === "stress" ? "btn ghost" : "btn"} onClick={() => go(c)}>
+          <button key={c} type="button" disabled={busy} className={c === "later" && level === "stress" ? "btn ghost" : "btn"} onClick={() => go(c)}>
             {c === "later" ? t.later : label[c]}
           </button>
         ))}
