@@ -1192,7 +1192,9 @@ class Controller:
             if ss.status != "filled":
                 continue
             options = [] if s.input == "text" else list(self._options(st, s))
-            labels = {o.value: o.label for o in options}
+            # Every code a slot can hold gets its student-facing label, even for text slots
+            # (the idea slot's "not_sure") and for options hidden from the editor.
+            labels = {**self._labels(st, s.code), **{o.value: o.label for o in options}}
             chips = self._chips(s, ss, labels)
             values = None
             if s.input != "text":
