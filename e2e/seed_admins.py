@@ -25,9 +25,9 @@ def main() -> int:
     with psycopg.connect(url) as conn:
         for username, roles in PEOPLE:
             conn.execute(
-                "INSERT INTO admin_user (username, password_hash, roles) VALUES (%s, %s, %s) "
-                "ON CONFLICT (username) DO NOTHING",
-                (username, hashed, roles),
+                "INSERT INTO admin_user (username, password_hash, roles) SELECT %s, %s, %s "
+                "WHERE NOT EXISTS (SELECT 1 FROM admin_user WHERE username = %s)",
+                (username, hashed, roles, username),
             )
     print("seeded", ", ".join(u for u, _ in PEOPLE))
     return 0
