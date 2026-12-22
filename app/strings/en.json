@@ -140,5 +140,10 @@
     "no": "Keep it",
     "done": "Cleared for the next student.",
     "error": "We could not clear this device. Please try again."
+  },
+  "offline": {
+    "banner": "You are offline. Your answers are saved on this device and will be sent later.",
+    "saved": "Saved",
+    "pending": "Will save when you're back online"
   }
 }
