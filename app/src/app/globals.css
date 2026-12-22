@@ -36,7 +36,42 @@ button{cursor:pointer;border-radius:0}
 .btn.ghost:hover{background:var(--lav)}
 .actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.narrow{max-width:calc(640px + 2 * var(--margin));padding-top:var(--s4);padding-bottom:var(--s6)}
+.stack{display:grid;gap:var(--s2);margin-top:var(--s2)}
+.headline{font:400 var(--fs-head)/1.15 var(--serif);color:var(--ink);margin:var(--s2) 0}
+.kicker,.label{font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--purple)}
+.caption{font-size:14px;color:var(--muted);max-width:40em}
+.note{color:var(--ink);border-left:3px solid var(--purple);padding-left:var(--s2)}
+.band{border-top:1px solid var(--hair);padding:var(--section) 0}
+.h3{font:600 var(--fs-lead)/1.3 var(--sans);color:var(--ink);margin:var(--s1) 0}
+.tile{background:var(--lav);border:1px solid var(--hair);padding:var(--s3);display:grid;gap:var(--s2)}
+.codeinput{min-height:48px;padding:12px var(--s2);border:2px solid var(--ink);background:var(--white);text-transform:uppercase;letter-spacing:.25em;font:500 20px var(--mono)}
+.hiw{display:flex;gap:var(--s2);margin:var(--s2) 0}
+.dotbtn{width:48px;height:48px;border:0;background:none;display:grid;place-items:center}
+.dotbtn i{width:16px;height:16px;border-radius:50%;border:2px solid var(--purple);background:var(--white)}
+.dotbtn[aria-expanded=true] i{background:var(--purple)}
+.track{list-style:none;padding:0;display:grid;gap:var(--s1);margin:var(--s2) 0}
+.stbtn{width:100%;min-height:48px;text-align:left;padding:12px var(--s2);border:1px solid var(--hair);background:var(--white);font-weight:600;color:var(--ink)}
+.detail{padding:var(--s2);background:var(--lav)}
+.fitrow{margin:var(--s2) 0}
 
+/* admin (YAA-87): same tokens as the prototype's team screen */
+.admin{padding-top:var(--s4);padding-bottom:var(--s8);display:grid;gap:var(--s3)}
+.admin h1.headline,.admin h2{font:400 var(--fs-head)/1.15 var(--serif);color:var(--ink)}
+.admin-bar{display:grid;gap:var(--s2)}
+.admin-form{display:grid;gap:var(--s2);max-width:36em}
+.admin label{display:grid;gap:4px;font-weight:600;color:var(--ink)}
+.admin input,.admin select,.admin textarea{border:2px solid var(--ink);background:var(--white);padding:10px;min-height:48px;border-radius:0;font-weight:400}
+.admin input[type=checkbox]{min-height:0;display:inline}
+.admin fieldset{border:1px solid var(--hair);padding:var(--s2);display:grid;gap:var(--s1)}
+.admin .row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end}
+.admin .btn[disabled]{opacity:.5;cursor:not-allowed}
+.admin .btn[aria-pressed=true]{background:var(--lav)}
+.admin-error{color:#9B1C1C;font-weight:600}
+.admin .note{max-width:44em}.admin .label{font:400 13px/1.4 var(--mono);color:var(--muted)}
+.tbl{width:100%;border-collapse:collapse}.tbl th{font:400 13px/1.4 var(--mono);text-align:left;color:var(--body);border-bottom:2px solid var(--ink);padding:var(--s1)}.tbl td{padding:var(--s2) var(--s1);border-bottom:1px solid var(--hair);vertical-align:top}
+.tabs{display:flex;gap:var(--s1);flex-wrap:wrap}.plist{list-style:none;padding:0;display:flex;gap:var(--s1);flex-wrap:wrap}
+@media (max-width:767px){.tbl thead{display:none}.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}.tbl tr{border-top:1px solid var(--hair);padding:var(--s2) 0}.tbl td::before{content:attr(data-label);display:block;font:400 13px/1.4 var(--mono);color:var(--muted)}}
 /* Chat (S3), from prototype/index.html draft 5 */
 @keyframes msgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .opt,.btn.link{transition:background-color var(--t) ease-out,border-color var(--t) ease-out,color var(--t) ease-out}
@@ -69,3 +104,5 @@ input[type=text]{min-height:48px;width:100%;border:1px solid var(--muted);backgr
 input[type=text]:focus{border-color:var(--purple)}
 @media (min-width:640px){.l-chat #dock{margin-top:var(--s2);padding-bottom:var(--s2)}}
 @media (max-width:639px){.l-chat #dock{position:fixed;left:0;right:0;bottom:0;max-width:none;padding:var(--s1) var(--margin) var(--s2);max-height:33vh;overflow:auto;z-index:5;border-top:1px solid var(--hair)}.l-chat #col{padding-bottom:var(--s12)}}
+.offline-banner{background:var(--ink);color:var(--white);padding:var(--s1) var(--margin);text-align:center;font-size:14px}
+.save-state{font-size:14px}
