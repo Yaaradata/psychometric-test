@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     web_bind_host: str = "127.0.0.1"
     ai_enabled: bool = True
     # The KB loader does not load the report sheet yet: a local stack opts in to the sheet shipped
-    # with the api. Off by default, so an empty `report_template` table stays an error everywhere else.
+    # with the api. Off by default: an empty `report_template` table stays an error elsewhere.
     report_template_fallback: bool = False
     # "fake" installs the scripted persona gateway (dev/test only, for browser acceptance).
     ai_gateway: Literal["real", "fake"] = "real"
