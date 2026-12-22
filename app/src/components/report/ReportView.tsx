@@ -113,7 +113,7 @@ export function ReportView({ report, api, onNudge }: { report: Report; api: Repo
 
         <div className="foots">
           {anyExam ? <p id="fn"><span className="dag" aria-hidden="true">† </span>{t.examFootnote}</p> : null}
-          <p className="caption">{t.ideasNote}</p>
+          <p className="caption">{t.factsNote}</p>
         </div>
       </div>
 
