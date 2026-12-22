@@ -55,4 +55,25 @@ describe("production build", () => {
     expect(files.size).toBeGreaterThan(0);
     expect(total).toBeLessThan(300 * 1024);
   });
+  it("student pages do not load admin code (YAA-87)", () => {
+    const html = readFileSync(join(NEXT, "server/app/index.html"), "utf8");
+    const chunks = [...html.matchAll(/\/_next\/(static\/[^"'\\ ]+\.js)/g)].map((m) => m[1]);
+    expect(chunks.length).toBeGreaterThan(0);
+    for (const c of chunks) {
+      const text = readFileSync(join(NEXT, c), "utf8");
+      expect(text, c).not.toContain("/api/admin/");
+      expect(text, c).not.toContain("Team login");
+    }
+    // and the admin route does carry it, so this check cannot pass by accident
+    const all = walk(join(NEXT, "static/chunks")).filter((f) => f.endsWith(".js")).map((f) => readFileSync(f, "utf8"));
+    expect(all.some((t) => t.includes("Team login"))).toBe(true);
+  });
+  it("the production build carries no mock admin API or test password (YAA-87)", () => {
+    const all = walk(NEXT).filter((f) => /\.(js|html|rsc)$/.test(f) && !/[\\/](cache|trace|diagnostics)[\\/]/.test(f));
+    for (const f of all) {
+      const text = readFileSync(f, "utf8");
+      expect(text, f).not.toContain("correct-horse-battery");
+      expect(text, f).not.toContain("admin-mock");
+    }
+  });
 });

@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["part1", "part2", "part3", "part4", "part5", "part6", "part7", "semester_plan"],
+  "properties": {
+    "part1": {"$ref": "#/$defs/part"},
+    "part2": {"$ref": "#/$defs/part"},
+    "part3": {"anyOf": [{"$ref": "#/$defs/part"}, {"type": "null"}]},
+    "part4": {"$ref": "#/$defs/part"},
+    "part5": {"$ref": "#/$defs/part"},
+    "part6": {"$ref": "#/$defs/part"},
+    "part7": {"$ref": "#/$defs/part"},
+    "semester_plan": {"anyOf": [{"$ref": "#/$defs/part"}, {"type": "null"}]}
+  },
+  "$defs": {
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "ids_used"],
+      "properties": {
+        "text": {"type": "string", "maxLength": 1200},
+        "ids_used": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
