@@ -7,37 +7,31 @@ also switch the session to `tap_only` (spec §4.2). Never raises for a model pro
 
 from __future__ import annotations
 
-import hashlib
-import json
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field
 
-from app.ai.types import (
+from app.ai.contracts import (
     FALLBACK_NONE,
     FALLBACK_STANDARD,
     FALLBACK_TAP_ONLY,
-    INVALID,
-    OK,
     SKIPPED_BUDGET,
     SKIPPED_DISABLED,
-    Budget,
-    CallRecord,
+    AiRequest,
     Gateway,
-    Recorder,
 )
+from app.ai.gateway import session_uuid
+from app.ai.prompts import Prompt
+from app.ai.types import Budget
 from app.safety.guardrails import GuardrailRules, check_output, word_count
 
 JOB = "word"
 VERSION = "1.0"
 MAX_WORDS = 25
 MAX_CHARS = 200
-PROMPT_DIR = Path(__file__).resolve().parents[4] / "prompts" / JOB / f"v{VERSION}"
 
 
 class WordOutput(BaseModel):
@@ -72,13 +66,6 @@ class WordResult:
     fallback: str = FALLBACK_NONE
     tap_only: bool = False  # the caller switches the session to tap_only
     tap_only_reason: str | None = None  # ai_disabled | ai_failed
-
-
-def load_prompt() -> tuple[str, dict[str, Any]]:
-    return (
-        (PROMPT_DIR / "system.md").read_text(encoding="utf-8"),
-        json.loads((PROMPT_DIR / "schema.json").read_text(encoding="utf-8")),
-    )
 
 
 def budget_allows_word(b: Budget) -> bool:
@@ -152,56 +139,33 @@ def _new_options(text: str, req: WordRequest) -> list[str]:
     return errs
 
 
-@lru_cache(maxsize=1)
-def _prompt() -> tuple[str, dict[str, Any], str]:
-    system, schema = load_prompt()
-    sha = hashlib.sha256((system + json.dumps(schema, sort_keys=True)).encode("utf-8")).hexdigest()
-    return system, schema, sha
-
-
 async def run_word(
     req: WordRequest,
     *,
     session_id: str,
     gateway: Gateway,
-    recorder: Recorder,
+    prompt: Prompt,
     budget: Budget,
     rules: GuardrailRules,
     slot_keywords: Mapping[str, Sequence[str]] | None = None,
 ) -> WordResult:
+    """The gateway does the retry, the `ai_call` rows (one per attempt, final status) and the
+    tap-only switch; this job builds the request and supplies the §5 checks."""
+    ai = AiRequest(
+        job=JOB, session_id=session_uuid(session_id), prompt=prompt, user=req.document(),
+        slot=req.slot, output_model=WordOutput, fallback=FALLBACK_TAP_ONLY,
+        validate=lambda out: validate(WordOutput.model_validate(out), req, rules, slot_keywords),
+    )  # fmt: skip
     if not budget.ai_enabled:  # kill switch: no call; the session goes tap_only (ai_disabled)
-        recorder.insert(
-            CallRecord(JOB, session_id, req.slot, 0, SKIPPED_DISABLED, FALLBACK_TAP_ONLY)
-        )
+        await gateway.record_skip(ai, status=SKIPPED_DISABLED, fallback=FALLBACK_TAP_ONLY)
         return WordResult(req.standard_wording, False, FALLBACK_TAP_ONLY, True, "ai_disabled")
     if not budget_allows_word(budget):
-        recorder.insert(CallRecord(JOB, session_id, req.slot, 0, SKIPPED_BUDGET, FALLBACK_STANDARD))
+        await gateway.record_skip(ai, status=SKIPPED_BUDGET, fallback=FALLBACK_STANDARD)
         return WordResult(req.standard_wording, False, FALLBACK_STANDARD)
-    system, schema, sha = _prompt()
-    last_id: str | None = None
-    last_status = INVALID
-    last_errs: tuple[str, ...] = ()
-    for attempt in (1, 2):
-        res = await gateway.call(
-            job=JOB, session_id=session_id, slot=req.slot, attempt=attempt, system=system,
-            prompt_sha=sha, user=req.document(), schema=schema, version=VERSION,
-        )  # fmt: skip
-        last_id, last_status, last_errs = res.call_id, res.status, ()
-        if res.status == OK and res.output is not None:
-            try:
-                out = WordOutput.model_validate(res.output)
-            except ValidationError as e:
-                errs = [f"schema:{x['type']}" for x in e.errors()]
-            else:
-                errs = validate(out, req, rules, slot_keywords)
-                if not errs:
-                    return WordResult(out.text.strip(), True)
-            # the gateway wrote `ok`; the job's checks failed, so the row becomes `invalid`
-            last_status, last_errs = INVALID, tuple(errs)
-            recorder.mark(last_id, status=INVALID, validation_errors=last_errs)
-        elif not res.retryable:
-            break  # config or credit problem: fall back at once
-    recorder.mark(
-        last_id, status=last_status, validation_errors=last_errs, fallback=FALLBACK_TAP_ONLY
-    )
-    return WordResult(req.standard_wording, False, FALLBACK_TAP_ONLY, True, "ai_failed")
+    out = await gateway.run(ai)
+    if out.ok and out.output is not None:
+        return WordResult(WordOutput.model_validate(out.output).text.strip(), True)
+    return WordResult(
+        req.standard_wording, False, out.fallback or FALLBACK_TAP_ONLY, True,
+        out.tap_only_reason or "ai_failed",
+    )  # fmt: skip

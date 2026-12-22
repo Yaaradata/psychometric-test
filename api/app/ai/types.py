@@ -14,7 +14,6 @@ from typing import Any, Protocol
 OK = "ok"
 INVALID = "invalid"
 SKIPPED_BUDGET = "skipped_budget"
-SKIPPED_DISABLED = "skipped_disabled"
 # ai_call.fallback values (§9)
 FALLBACK_NONE = "none"
 FALLBACK_STANDARD = "standard_wording"
@@ -28,27 +27,20 @@ class GatewayResult:
     status: str
     output: dict[str, Any] | None = None
     retryable: bool = True  # False for 400/401/402/403 (§3)
-    call_id: str | None = None  # the `ai_call` row the gateway wrote for this attempt
 
 
 class Gateway(Protocol):
-    """One call = one HTTP attempt = one `ai_call` row, written by the gateway (status `ok` or the
-    failure). A job that then rejects the reply updates that row with `Recorder.mark`, so the AI
-    pass rate (status ok AND attempt 1) stays true. The gateway, not the job, waits the 3 s
-    before attempt 2 and reserves the per-session budget; the job never sleeps."""
-
     async def call(
-        self, *, job: str, session_id: str, slot: str, attempt: int, system: str,
-        prompt_sha: str, user: dict[str, Any], schema: dict[str, Any], version: str,
+        self, *, job: str, slot: str, attempt: int, system: str, user: dict[str, Any],
+        schema: dict[str, Any], version: str,
     ) -> GatewayResult: ...  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
 class CallRecord:
-    """A new `ai_call` row. Jobs insert only for `skipped_*` (no HTTP attempt was made)."""
+    """A job-level `ai_call` row: a skip, an invalid response, or the final fallback."""
 
     job: str
-    session_id: str
     slot: str
     attempt: int
     status: str
@@ -57,12 +49,7 @@ class CallRecord:
 
 
 class Recorder(Protocol):
-    def insert(self, rec: CallRecord) -> None: ...
-
-    def mark(
-        self, call_id: str | None, *, status: str, validation_errors: tuple[str, ...] = (),
-        fallback: str = FALLBACK_NONE,
-    ) -> None: ...  # fmt: skip
+    def record(self, rec: CallRecord) -> None: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,19 +63,7 @@ class Budget:
 
 @dataclass
 class ListRecorder:
-    """Test double: `rows` holds inserts; `marks` holds updates to gateway rows."""
-
     rows: list[CallRecord] = field(default_factory=list)
-    marks: list[dict[str, Any]] = field(default_factory=list)
 
-    def insert(self, rec: CallRecord) -> None:
+    def record(self, rec: CallRecord) -> None:
         self.rows.append(rec)
-
-    def mark(
-        self, call_id: str | None, *, status: str, validation_errors: tuple[str, ...] = (),
-        fallback: str = FALLBACK_NONE,
-    ) -> None:  # fmt: skip
-        self.marks.append(
-            {"call_id": call_id, "status": status, "validation_errors": validation_errors,
-             "fallback": fallback}
-        )  # fmt: skip

@@ -15,7 +15,4 @@ class FakeGateway:
     async def call(self, *, job: str, **kw: Any) -> GatewayResult:
         self.calls.append({"job": job, **kw})
         nxt = self.script[job].pop(0)
-        res = nxt if isinstance(nxt, GatewayResult) else GatewayResult(OK, nxt)
-        if res.call_id is None:
-            res = GatewayResult(res.status, res.output, res.retryable, f"call-{len(self.calls)}")
-        return res
+        return nxt if isinstance(nxt, GatewayResult) else GatewayResult(OK, nxt)
