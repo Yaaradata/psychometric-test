@@ -31,9 +31,15 @@ export async function answerChatStep(page: Page, otherText = "Something else"): 
   const textbox = dock.getByRole("textbox");
   const actionable = options.first().or(textbox).or(dock.getByRole("button", { name: T.skip }));
   // The last answer sets location to /check after the view is adopted, so the dock can vanish first.
-  await expect
-    .poll(async () => page.url().includes("/check") || (await actionable.isVisible().catch(() => false)))
-    .toBe(true);
+  try {
+    await expect
+      .poll(async () => page.url().includes("/check") || (await actionable.isVisible().catch(() => false)))
+      .toBe(true);
+  } catch (e) {
+    const html = (await page.locator("body").innerText().catch(() => "?")).slice(0, 600);
+    const me = await page.request.get("/api/sessions/me").then(async (r) => `${r.status()} ${(await r.text()).slice(0, 800)}`).catch(() => "?");
+    throw new Error(`chat step not actionable at ${page.url()}\nPAGE: ${html}\nGET /me: ${me}\n${String(e)}`);
+  }
   if (page.url().includes("/check")) return false;
   if (await options.count()) {
     await options.first().click();
