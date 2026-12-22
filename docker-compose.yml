@@ -47,7 +47,7 @@ services:
   # --- App services: profile "app" (make up-app). Needs api/ and app/ on main. ---
   api:
     profiles: ["app"]
-    build: { context: ./api, dockerfile: ../deploy/api.Dockerfile }
+    build: { context: ., dockerfile: deploy/api.Dockerfile }
     restart: unless-stopped
     depends_on:
       db: { condition: service_healthy }

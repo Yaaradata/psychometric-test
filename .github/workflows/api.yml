@@ -2,10 +2,10 @@ name: api
 
 on:
   pull_request:
-    paths: ["api/**", "db/**", "content/wave1/**", ".github/workflows/api.yml"]
+    paths: ["api/**", "db/**", "content/wave1/**", "prompts/**", ".github/workflows/api.yml"]
   push:
     branches: [main]
-    paths: ["api/**", "db/**", "content/wave1/**", ".github/workflows/api.yml"]
+    paths: ["api/**", "db/**", "content/wave1/**", "prompts/**", ".github/workflows/api.yml"]
 
 permissions:
   contents: read
