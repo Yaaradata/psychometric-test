@@ -78,6 +78,17 @@ class _Lookup:
         return self._sets[career_id]
 
 
+def first_quiz_step(content: QuizContent | None = None) -> Step:
+    """The first quiz item as a step, needing no session or store (the conversation wiring)."""
+    c = content or load_content()
+    n = next_step(c, {}, idea_career=None, top_career=None, rc_sets={})
+    it = next(i for i in c.items if i.item_id == n.item_id)
+    return Step(
+        kind="quiz_item", item_id=it.item_id, text=it.text,
+        options=[Option(value=v, label=lab) for v, lab in it.options],
+    )  # fmt: skip
+
+
 class QuizService:
     def __init__(
         self,
@@ -97,8 +108,7 @@ class QuizService:
     # ------------------------------------------------------------------ steps
     def first_step(self) -> Step:
         """The first quiz step, for the view "Looks right" returns (BE11 confirm, done=true)."""
-        return self._step(next_step(self._content, {}, idea_career=None, top_career=None,
-                                    rc_sets={}))  # fmt: skip
+        return first_quiz_step(self._content)
 
     async def _next(self, row: SessionRow, answers: Mapping[str, str], look: _Lookup) -> Next:
         idea = await look.idea(row.id)

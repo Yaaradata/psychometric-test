@@ -15,6 +15,13 @@ from pathlib import Path
 
 GROUP = "MATHS_BIO"
 HOW_MANY = 6
+# The careers the five sample students (api/tests/golden) type, expect as main or alternative, so the
+# typed idea can be matched and the report can end with the expected careers (YAA-198).
+PERSONA_CAREERS = {
+    "CA_ACCOUNTS_EXEC", "CA_BANK_PO", "CA_COMPUTER_OPERATOR", "CA_COUNSELLOR", "CA_DIGITAL_MARKETER",
+    "CA_DIPLOMA_CIVIL", "CA_DOCTOR", "CA_GRAPHIC_DESIGNER", "CA_HORTICULTURIST", "CA_JOURNALIST",
+    "CA_NURSE", "CA_SOFTWARE_DEV", "CA_VIDEO_EDITOR", "CA_WELDER",
+}
 TAG = " (e2e test)"
 SOURCE = "E2E test fixture"
 
@@ -47,6 +54,7 @@ def main(src: Path, out: Path) -> None:
     for r in careers:
         seen.setdefault(r["main_area"], r)
     chosen = list(seen.values())[:HOW_MANY]
+    chosen += [r for r in tables["careers"][1] if r["career_id"] in PERSONA_CAREERS and r not in chosen]
     keep_c = {r["career_id"] for r in chosen}
     keep: dict[str, set[str]] = {"careers": keep_c, "courses": set(), "skills": set(), "entrance_exams": set()}
     for r in chosen:

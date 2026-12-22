@@ -23,6 +23,9 @@ from app.db.student import student_engine
 from app.kb.read.service import KbReadService
 from app.kb.read.snapshot import KbSnapshot
 from app.kb.read.source import PgKbSource
+from app.matching import CareerMatcher
+from app.matching.store import MatchStore, PgMatchStore
+from app.quiz.service import first_quiz_step
 from app.safety.distress import DistressTerm
 from app.safety.guardrails import GuardrailRules
 from app.safety.masker import MaskedText
@@ -149,7 +152,10 @@ def kb_options(snap: KbSnapshot) -> OptionSource:
     return source
 
 
-def build_controller(request: Request, snap: KbSnapshot) -> Controller:
+def build_controller(
+    request: Request, snap: KbSnapshot, match_store: MatchStore | None = None
+) -> Controller:
+    """`match_store` is for tests; production reads the approved careers and aliases (BE9)."""
     state = request.app.state
     gw = ai_wiring.gateway(state)
     ai = ConversationAi(gw, state.prompts)
@@ -161,6 +167,8 @@ def build_controller(request: Request, snap: KbSnapshot) -> Controller:
         rules=guardrail_rules(snap),
         call_cap=state.settings.ai_call_cap,
         distress_copy=distress_copy(snap),
+        first_quiz_step=first_quiz_step,
+        matcher=CareerMatcher(match_store or PgMatchStore(student_engine(request))),
         career_titles={str(r["id"]): str(r["title"]) for r in snap.table("careers")},
     )
 
