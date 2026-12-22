@@ -14,7 +14,12 @@ from fastapi.testclient import TestClient
 
 from harness import REQUIRED, FakeClock, FakeStore, Harness  # isort: skip
 
+from app.ai.fake import FakeGateway  # noqa: E402
 from app.config import Settings  # noqa: E402
+from app.conversation.ai import ConversationAi  # noqa: E402
+from app.conversation.controller import Controller  # noqa: E402
+from app.conversation.service import ConversationService, InMemoryConversationStore  # noqa: E402
+from app.conversation.slots import Catalogue  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.ratelimit import RateLimiter  # noqa: E402
 from app.session.service import SessionService  # noqa: E402
@@ -37,6 +42,18 @@ def harness(monkeypatch: pytest.MonkeyPatch) -> Iterator[Harness]:
     app = create_app(settings)
     store, clock = FakeStore(), FakeClock()
     app.state.session_service = SessionService(store, settings, clock)
-    app.state.rate_limiter = RateLimiter(FakeRateStore(), settings, clock)  # no DB in the suites
+    app.state.rate_limiter = RateLimiter(
+        FakeRateStore(), settings, clock
+    )  # no DB in the suites
+    # The chat routes build a Postgres store unless one is set; the suites have no database.
+    ctl = Controller(
+        Catalogue(),
+        ConversationAi(FakeGateway(), {}),
+        distress_terms=(),
+        distress_copy={},
+    )
+    app.state.conversation_service = ConversationService(
+        InMemoryConversationStore(), ctl, clock
+    )
     with TestClient(app) as client:
         yield Harness(client, store, clock)
