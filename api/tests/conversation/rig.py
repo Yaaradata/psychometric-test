@@ -116,6 +116,16 @@ class Rig:
     async def type(self, text: str) -> SessionView:
         return await self.send(input="text", text=text)
 
+    async def confirm(
+        self, edits: Sequence[tuple[str, Any]] = (), idea: str | None = None, done: bool = False
+    ) -> SessionView:
+        self.view = await self.svc.confirm(
+            self.sid, client_seq=self.seq + 1, edits=edits, idea_career_id=idea, done=done,
+            expires_at=EXPIRES,
+        )  # fmt: skip
+        self.seq += 1
+        return self.view
+
     async def skip(self) -> SessionView:
         return await self.send(input="skip")
 
@@ -140,7 +150,9 @@ def make(
     jobs: Sequence[str] = ("understand",),
     snippets: Callable[[MaskedText], Sequence[Snippet]] = lambda _t: (),
     call_cap: int = 20,
+    **extra: Any,
 ) -> Rig:
+    """`extra` goes to the Controller (matcher, rules, distress_terms, first_quiz_step, ...)."""
     fake = FakeGateway()
     store = InMemoryConversationStore()
     clock = MovableClock()
@@ -149,5 +161,6 @@ def make(
         ConversationAi(fake, {j: prompt(j) for j in jobs}),
         snippets=snippets,
         call_cap=call_cap,
+        **extra,
     )
     return Rig(ConversationService(store, ctl, clock), fake, store, clock, ctl)

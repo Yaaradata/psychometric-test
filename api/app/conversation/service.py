@@ -12,6 +12,7 @@ wiring task, which only has to implement the same three methods.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Literal, Protocol
@@ -120,6 +121,32 @@ class ConversationService:
                 value=value,
                 text=text,
                 now=self._clock(),
+            )
+        except ApiError as exc:
+            if exc.status == 409:
+                raise self._conflict(exc.code, stored, expires_at) from None
+            raise
+        return await self._commit(session_id, stored, new, client_seq, expires_at)
+
+    async def confirm(
+        self,
+        session_id: UUID,
+        *,
+        client_seq: int,
+        edits: Sequence[tuple[str, Any]] = (),
+        idea_career_id: str | None = None,
+        done: bool = False,
+        expires_at: datetime,
+    ) -> SessionView:
+        """POST /sessions/me/confirm (FR-20). Same `client_seq` rules as answers. The response is
+        the updated card, or with `done=true` the first quiz step (state QUIZ)."""
+        stored = await self._load(session_id)
+        replay = self._replay(stored, client_seq, expires_at)
+        if replay is not None:
+            return replay
+        try:
+            new = self._ctl.confirm(
+                stored.state, edits=edits, idea_career_id=idea_career_id, done=done
             )
         except ApiError as exc:
             if exc.status == 409:
