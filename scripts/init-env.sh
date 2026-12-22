@@ -22,5 +22,6 @@ OWNER_PW=$(get POSTGRES_PASSWORD)
 set_if_empty DATABASE_URL "postgresql://careerguide:${OWNER_PW}@db:5432/careerguide"
 set_if_empty DATABASE_URL_STUDENT "postgresql+psycopg://app_student:$(rand)@db:5432/careerguide"
 set_if_empty DATABASE_URL_ADMIN "postgresql+psycopg://app_admin:$(rand)@db:5432/careerguide"
+set_if_empty APP_ENV dev  # local stack: lets the migrate step seed approved wave1 (never set on a server)
 set_if_empty REPORT_TEMPLATE_FALLBACK true  # local stack: the KB loader has no report sheet yet
 echo ".env ready (secrets filled where empty; OPENROUTER_API_KEY is yours to paste)."
