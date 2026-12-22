@@ -18,7 +18,6 @@ export function pathFor(v: SessionView): string {
     case "REPORT":
     case "DONE":
       return "/report";
-    case "NEW":
     case "EXPIRED":
       return "/";
     default:

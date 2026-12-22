@@ -5,6 +5,7 @@ import { strings } from "@/lib/strings";
 import { ApiError, type SessionGateway, type SessionView } from "@/lib/session-client";
 import { isDistress, pathFor } from "@/lib/distress-route";
 import { DistressScreen } from "./DistressScreen";
+import { goTo } from "@/lib/nav";
 
 const MAX_TEXT = 500;
 type Line = { who: "bot" | "me"; text: string };
@@ -94,7 +95,7 @@ export function Chat({ gateway, initial }: { gateway: SessionGateway; initial: S
     return (
       <DistressScreen
         view={view}
-        onView={(next) => (pathFor(next) === "/chat" ? adopt(next) : window.location.assign(pathFor(next)))}
+        onView={(next) => (pathFor(next) === "/chat" ? adopt(next) : goTo(pathFor(next)))}
       />
     );
   }
@@ -141,11 +142,12 @@ export function Chat({ gateway, initial }: { gateway: SessionGateway; initial: S
       <div id="dock">
         {options.length > 0 && (
           <div className="opts stepwrap" role="group" aria-label={step.text}>
-            {options.map((o) => {
+            {options.map((o, i) => {
               const sel = picked.includes(o.value);
               return (
                 <button
-                  key={o.value}
+                  // index too: two options may share a value, and a repeated key leaves stale buttons behind
+                  key={`${i}:${o.value}`}
                   type="button"
                   className={`opt${sel ? " sel" : ""}`}
                   disabled={busy}

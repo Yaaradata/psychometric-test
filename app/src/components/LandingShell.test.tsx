@@ -49,6 +49,30 @@ describe("landing (S1)", () => {
     await (await getApi()).createSession().catch(() => null);
     expect(calls).toEqual(["/api/sessions"]);
   });
+  it("Start shows the resume code, Copy confirms, then Continue moves on to the chat", async () => {
+    const navigate = vi.fn();
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    render(<LandingShell navigate={navigate} />);
+    await user.click(screen.getByRole("button", { name: en.landing.start }));
+    expect(await screen.findByTestId("resume-code")).toHaveTextContent("GKKM22");
+    expect(screen.getByText(en.started.codeLabel)).toBeInTheDocument();
+    expect(navigate).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: en.started.copy }));
+    expect(writeText).toHaveBeenCalledWith("GKKM22");
+    expect(await screen.findByRole("status")).toHaveTextContent(en.started.copied);
+    await user.click(screen.getByRole("button", { name: en.started.continue }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/chat"));
+    expect(navigate).toHaveBeenCalledTimes(1);
+  });
+  it("says so when the clipboard is not available", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+    render(<LandingShell navigate={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: en.landing.start }));
+    await user.click(await screen.findByRole("button", { name: en.started.copy }));
+    expect(await screen.findByRole("status")).toHaveTextContent(en.started.copyFailed);
+  });
   it("opens a how-it-works panel on tap", async () => {
     const user = userEvent.setup();
     render(<LandingShell />);
@@ -105,6 +129,15 @@ describe("resume code (S2)", () => {
     await user.click(screen.getByRole("button", { name: en.welcomeBack.continue }));
     expect(await screen.findByTestId("continued")).toBeInTheDocument();
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+  it("after Continue the student goes to the page for the session's state", async () => {
+    const navigate = vi.fn();
+    const user = userEvent.setup();
+    render(<LandingShell navigate={navigate} />);
+    await user.click(screen.getByRole("button", { name: en.landing.haveCode }));
+    await enter(user, "gkkm22");
+    await user.click(await screen.findByRole("button", { name: en.welcomeBack.continue }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/quiz")); // the fake session is in QUIZ
   });
   it("continue 410 shows the expired screen; 409 shows a message and stays", async () => {
     const { fakeApi } = await import("@/mocks/session-fake");

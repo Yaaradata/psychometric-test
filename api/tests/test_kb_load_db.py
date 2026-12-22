@@ -344,3 +344,63 @@ def test_the_database_still_refuses_a_repeated_tie_priority_at_approval(db: str)
     with pytest.raises(LoadError, match="nothing was written"):
         load(WAVE1, "R1", db, author="kb_editor2", approve_as="kb_checker", app_env="dev")
     assert q(db, "SELECT count(*) FROM careers WHERE status='approved'") == [(0,)]
+
+
+# --- KB_SEED=wave1 in the compose migrate step (YAA-195) ---------------------------------------
+
+
+ADMINS = "SELECT count(*) FROM admin_user"
+DEV_USERS = ADMINS + " WHERE username IN ('dev_editor','dev_checker_a')"
+
+
+def _seed_module() -> Any:
+    import importlib.util
+
+    path = DB_DIR / "ops" / "migrate_and_seed.py"
+    spec = importlib.util.spec_from_file_location("migrate_and_seed", path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _run_seed(mod: Any, db: str, monkeypatch: pytest.MonkeyPatch, app_env: str) -> None:
+    # the template already holds 4 active users and the limit is 5: free room for the two dev ones
+    with psycopg.connect(db.split("?")[0]) as c:
+        c.execute("UPDATE admin_user SET active = false WHERE username LIKE 'kb_%2'")
+    monkeypatch.setattr(mod, "WAVE1_DIR", str(WAVE1))
+    monkeypatch.setenv("DATABASE_URL_ADMIN", db)
+    monkeypatch.setenv("APP_ENV", app_env)
+    mod.seed_wave1(db.split("?")[0])
+
+
+def test_wave1_seed_serves_59_approved_careers_and_a_rerun_changes_nothing(
+    db: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = _seed_module()
+    _run_seed(mod, db, monkeypatch, "dev")
+    assert q(db, "SELECT status, count(*) FROM careers GROUP BY 1") == [("approved", 59)]
+    assert q(db, "SELECT count(*) FROM kb_live_careers") == [(59,)]
+    assert q(db, DEV_USERS) == [(2,)]
+
+    # (the loader logs one kb_import audit line per run; nothing else is written again)
+    def state() -> tuple[Any, ...]:
+        approvals = q(db, "SELECT count(*) FROM audit_log WHERE action = 'kb_approve'")
+        return (counts(db), approvals, q(db, ADMINS))
+
+    before = state()
+    _run_seed(mod, db, monkeypatch, "test")
+    assert state() == before
+
+
+def test_wave1_seed_refuses_under_prod_and_writes_nothing(
+    db: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = _seed_module()
+    for env in ("prod", "staging"):
+        with pytest.raises(SystemExit, match="refused"):
+            _run_seed(mod, db, monkeypatch, env)
+    monkeypatch.delenv("APP_ENV", raising=False)
+    assert mod.seed_mode() == "none"  # unset APP_ENV means prod: no seed at all
+    assert q(db, "SELECT count(*) FROM careers") == [(0,)]
+    assert q(db, DEV_USERS) == [(0,)]

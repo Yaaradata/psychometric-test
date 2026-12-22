@@ -305,6 +305,7 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `COOKIE_SECURE` | api | no | `true` in the api; `false` in the local compose | `false` allowed only when `WEB_BIND_HOST` is localhost; startup refuses otherwise (C14). Browsers accept `Secure` cookies on `http://localhost`, so keep `true` if you can; the compose uses `false` because the `Secure` flag on plain HTTP is not honoured by every browser/webview |
 | `WEB_BIND_HOST` | compose, api | no | `127.0.0.1` | Host address the `web` port is published on |
 | `AI_ENABLED` | api | no | `true` | Kill switch → tap-only/template (C6) |
+| `REPORT_TEMPLATE_FALLBACK` | api | no | `false` | `true` uses the report sheet shipped with the api while the KB has none (local demo; `scripts/init-env.sh` sets it) |
 | `AI_GLOBAL_HOURLY_CALL_LIMIT` | api | no | `2000` | Global hourly breaker (C6) |
 | `AI_CALL_CAP` | api | no | `20` | Per-session conversation calls (+1 reserved report) |
 | `AI_TIMEOUT_CONVERSATION_S`, `AI_TIMEOUT_REPORT_S` | api | no | `8`, `30` | Per-attempt timeouts (ADR-0005) |
@@ -318,5 +319,5 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `MAINTENANCE_TZ` | api | no | `Asia/Kolkata` | Time zone of `MAINTENANCE_AT` (IANA name) |
 | `REPLAY_BATCH` | api | no | `200` | Stored results replayed per night (1 to 500) |
 | `POSTGRES_PASSWORD` | db (compose only) | yes | generated | Owner password of the local `db` container; `make up` generates it and builds `DATABASE_URL` from it (YAA-91) |
-| `KB_SEED` | migrate (compose only) | no | `dev` | `dev` loads `db/seed/dev_seed.sql` (draft rows only) once; `none` loads nothing. The KB CSV loader (`python -m app.kb.load`, YAA-59) loads `content/` as drafts; it is not called by the compose seed yet |
+| `KB_SEED` | migrate (compose only) | no | `wave1` when `APP_ENV` is `dev`/`test`, else `none` | `wave1` creates the `dev_editor` and `dev_checker_a` accounts if missing and runs `python -m app.kb.load content/wave1 --release R1 --approve-all-as dev_checker_a` (owner-approved content, dev/test only; re-run is a no-op; refused under `APP_ENV=prod`, where approval goes through the admin tool). `dev` loads `db/seed/dev_seed.sql` (draft rows only); `none` loads nothing |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | none | — | — | Reserved, unused (ADR-0007) |

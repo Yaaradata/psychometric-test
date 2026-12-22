@@ -179,6 +179,15 @@
       }
     ]
   },
+  "started": {
+    "heading": "Your code to come back",
+    "lead": "Keep this code. If you close the page, tap “I have a code” and type it to carry on. It works for 7 days after you last used the guide.",
+    "codeLabel": "Your resume code",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "copyFailed": "We could not copy it. Please select the code and copy it by hand.",
+    "continue": "Continue to the questions"
+  },
   "resume": {
     "back": "Back",
     "heading": "Enter your code",

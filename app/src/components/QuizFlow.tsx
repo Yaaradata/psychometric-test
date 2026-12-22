@@ -11,6 +11,8 @@ type Props = {
   fillMs?: number;
   slideMs?: number;
   onDone?: (view: SessionView) => void;
+  /** The session as the server sees it now: answers continue after its last_seq, from its current step. */
+  start?: SessionView;
 };
 
 const t = strings.quiz;
@@ -19,7 +21,7 @@ const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(p
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** S5 quiz, S6 tie-breaker, S7 reality check. The server decides the flow; the client only shows the step it is given. */
-export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
+export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone, start }: Props) {
   const [items, setItems] = useState<Quiz["items"]>([]);
   const [idx, setIdx] = useState(0);
   const [view, setView] = useState<SessionView | null>(null);
@@ -30,7 +32,8 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
   const [toast, setToast] = useState(false);
   const [sending, setSending] = useState(false);
   const busy = useRef(false);
-  const seq = useRef(0);
+  // ADR-0012: the chat and check screens already used numbers up to last_seq.
+  const seq = useRef(start?.last_seq ?? 0);
   const pending = useRef<QuizAnswer[]>([]);
   // Latest state for the key handler and pick: always read the current card, never a stale closure.
   const cur = useRef({ idx: 0, items: [] as Quiz["items"], phase: "loading" as Phase, view: null as SessionView | null });
@@ -85,6 +88,14 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
       (q) => {
         if (!live) return;
         setItems(q.items);
+        // Mid-quiz the server may already be on a tie-breaker, reality check or the report.
+        if (start && start.state !== "QUIZ" && start.step.kind !== "quiz_item") return show(start);
+        // Resume at the item the server expects next (answers before it are saved already).
+        const at = start?.step.item_id ? q.items.findIndex((it) => it.item_id === start.step.item_id) : -1;
+        if (at > 0) {
+          cur.current.idx = at;
+          setIdx(at);
+        }
         setPhase("quiz");
       },
       () => live && setPhase("error"),
@@ -92,6 +103,7 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
     return () => {
       live = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once; start is the view at page load
   }, [api]);
 
   const item = items[idx];

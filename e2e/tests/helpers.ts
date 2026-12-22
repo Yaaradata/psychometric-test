@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 // UI text comes from app/strings/en.json. Kept as short literals here on purpose: a changed
 // string should fail the run and be looked at.
@@ -13,26 +13,16 @@ export const T = {
   savePdf: "Save as PDF",
 };
 
-export async function startSession(page: Page) {
+/** Taps Start and returns the resume code the page shows, then moves on to the chat. */
+export async function startSession(page: Page): Promise<string> {
   await page.goto("/");
   await page.getByRole("button", { name: T.start, exact: true }).click();
-  await expect(page.getByTestId("started")).toBeAttached();
-  // KNOWN GAP: after Start the landing shell shows an empty "started" screen and the session sits in
-  // NEW with a welcome_back step. Nothing in the UI taps Continue or opens /chat yet, so the test does
-  // what that screen will do: POST /continue with the browser's session cookie, then open the chat.
-  const base = process.env.E2E_BASE_URL ?? "http://localhost:3000";
-  const me = await (await page.request.get("/api/sessions/me")).json();
-  const cont = await page.request.post("/api/sessions/me/continue", {
-    headers: { Origin: base },
-    data: { client_seq: (me.last_seq ?? 0) + 1 },
-  });
-  expect(cont.status()).toBe(200);
-  const after = await cont.json();
-  // KNOWN GAP (YAA-189): nothing calls ConversationService.start in the real app, so the session stays
-  // NEW. Shown as "fixme" in the report (not a silent pass); goes live by itself once the API fixes it.
-  test.fixme(after.state === "NEW", "YAA-189: continue does not start the conversation yet");
-  await page.goto("/chat");
+  const code = (await page.getByTestId("resume-code").innerText()).trim();
+  await page.getByRole("button", { name: "Continue to the questions" }).click();
+  // The chat page continues the session without asking again (same visit).
+  await page.waitForURL(/\/chat/);
   await expect(page.locator("#dock")).toBeAttached();
+  return code;
 }
 
 /** Answer one chat step the way a student with no opinion would. Returns false when the chat has left /chat. */
@@ -42,7 +32,7 @@ export async function answerChatStep(page: Page, otherText = "Something else"): 
   const before = await page.locator("#col .msg").count();
   const options = dock.locator("button.opt:not(.skip)");
   const textbox = dock.getByRole("textbox");
-  const actionable = options.first().or(textbox).or(dock.getByRole("button", { name: T.skip }));
+  const actionable = options.first().or(textbox).or(dock.getByRole("button", { name: T.skip })).first();
   // The last answer sets location to /check after the view is adopted, so the dock can vanish first.
   try {
     await expect
@@ -79,16 +69,18 @@ export async function driveChatToCheck(page: Page, maxSteps = 40) {
 }
 
 export async function driveQuiz(page: Page, maxSteps = 120) {
+  // The quiz is over when "Making your pathway" shows, or the report page is already open (a fast build).
   const building = page.getByRole("heading", { name: T.building });
+  const over = async () => page.url().includes("/report") || (await building.isVisible().catch(() => false));
   for (let i = 0; i < maxSteps; i++) {
-    if (await building.isVisible().catch(() => false)) return;
+    if (await over()) return;
     const opt = page.locator("main button.opt:enabled").first();
-    await expect(opt.or(building)).toBeVisible();
-    if (await building.isVisible().catch(() => false)) return;
+    await expect.poll(async () => (await over()) || (await opt.isVisible().catch(() => false))).toBe(true);
+    if (await over()) return;
     const label = await page.locator("main").innerText();
     await opt.click();
     // The card changes (next question, tie-breaker, reality check) or the quiz ends.
-    await expect.poll(async () => (await building.isVisible().catch(() => false)) || (await page.locator("main").innerText()) !== label).toBe(true);
+    await expect.poll(async () => (await over()) || (await page.locator("main").innerText().catch(() => label)) !== label).toBe(true);
   }
   throw new Error(`quiz did not finish in ${maxSteps} taps`);
 }

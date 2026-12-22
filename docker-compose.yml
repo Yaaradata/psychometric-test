@@ -40,7 +40,9 @@ services:
       DATABASE_URL: ${DATABASE_URL:?}
       DATABASE_URL_STUDENT: ${DATABASE_URL_STUDENT:?}
       DATABASE_URL_ADMIN: ${DATABASE_URL_ADMIN:?}
-      KB_SEED: ${KB_SEED:-dev}
+      # empty = wave1 when APP_ENV is dev/test, otherwise none. wave1 is refused under prod.
+      KB_SEED: ${KB_SEED:-}
+      APP_ENV: ${APP_ENV:-prod}
     logging: *logging
     networks: [internal]
 
@@ -67,6 +69,7 @@ services:
       RATE_LIMIT_KEY: ${RATE_LIMIT_KEY:?}
       ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?}
       AI_ENABLED: ${AI_ENABLED:-true}
+      REPORT_TEMPLATE_FALLBACK: ${REPORT_TEMPLATE_FALLBACK:-false}
       AI_GLOBAL_HOURLY_CALL_LIMIT: ${AI_GLOBAL_HOURLY_CALL_LIMIT:-2000}
       AI_CALL_CAP: ${AI_CALL_CAP:-20}
       AI_TIMEOUT_CONVERSATION_S: ${AI_TIMEOUT_CONVERSATION_S:-8}
@@ -83,6 +86,8 @@ services:
       MAINTENANCE_TZ: ${MAINTENANCE_TZ:-Asia/Kolkata}
       REPLAY_BATCH: ${REPLAY_BATCH:-200}
       OTEL_TRACES_EXPORTER: none
+    # The KB CSVs, read-only: only the KB loader (`make demo-kb`, e2e) reads them.
+    volumes: ["./content:/srv/content:ro"]
     user: "10001:10001"
     read_only: true
     tmpfs: ["/tmp"]
