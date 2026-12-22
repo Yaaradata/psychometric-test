@@ -7,11 +7,97 @@
     "skipToContent": "Skip to main content"
   },
   "landing": {
-    "eyebrow": "Career guide",
-    "title": "Find the pathway that fits you",
-    "lead": "Answer a few short questions and see career pathways that fit your strengths and interests.",
+    "kicker": "Career guide for Tamil Nadu students",
+    "title": "Find your next step, one honest step at a time.",
+    "lead": "Answer a few easy questions, tap what you enjoy, and get a clear map from where you are now to a career. It takes about 15 minutes.",
     "start": "Start",
+    "haveCode": "I have a code",
+    "notice": "No name or phone needed. Your answers are anonymous and used to improve this guide. Our team may review flagged chats without knowing who you are.",
+    "startError": "We could not start just now. Please try again in a moment.",
+    "eyebrow": "Career guide",
     "resume": "Continue with my code"
+  },
+  "how": {
+    "label": "How it works",
+    "heading": "Three steps, about 15 minutes",
+    "dotLabel": "How it works, step {n} of 3: {title}",
+    "stepWord": "Step",
+    "steps": [
+      {
+        "n": "One",
+        "title": "Tell us where you are",
+        "text": "A short chat, about twelve questions. Tap an answer or type your own."
+      },
+      {
+        "n": "Two",
+        "title": "Tap what you enjoy",
+        "text": "Thirty quick taps about activities and strengths, then a few checks on your idea."
+      },
+      {
+        "n": "Three",
+        "title": "Get your pathway",
+        "text": "A report with the steps from today to a first job, and two other options."
+      }
+    ]
+  },
+  "preview": {
+    "kicker": "A real report section",
+    "heading": "This is how your pathway will look",
+    "main": "Your main pathway: {title}",
+    "mainTitle": "MBBS to doctor",
+    "hint": "An example for a made-up student, Divya, in 12th Maths–Biology. Tap a step to read it.",
+    "steps": [
+      {
+        "title": "Prepare for NEET",
+        "text": "Keep Physics, Chemistry and Biology strong in 12th and prepare for the entrance exam."
+      },
+      {
+        "title": "Join a medical college",
+        "text": "Admission is through counselling based on the exam rank."
+      },
+      {
+        "title": "Study and train",
+        "text": "A long course followed by a year of hospital training before you practise."
+      }
+    ]
+  },
+  "resume": {
+    "back": "Back",
+    "heading": "Enter your code",
+    "lead": "Your code works for 7 days after you last used the guide.",
+    "inputLabel": "Resume code, 6 letters and numbers",
+    "placeholder": "6-character code",
+    "submit": "Continue",
+    "tooShort": "The code has 6 letters and numbers. Please check it.",
+    "badChars": "That code has a letter or number we never use (like 0, O, 1, I or L). Please check it.",
+    "notFound": "We can’t find that code. Check it and try again.",
+    "locked": "Too many tries. Please wait 15 minutes and try again.",
+    "network": "We can’t reach the server. Check your internet and try again."
+  },
+  "expired": {
+    "heading": "This code has expired",
+    "text": "Codes work for 7 days after you last used the guide, so we can’t open this one. You can start again. It only takes a few minutes.",
+    "startFresh": "Start fresh"
+  },
+  "welcomeBack": {
+    "heading": "Welcome back",
+    "saved": "We saved your answers.",
+    "atQuiz": "You were on the interest quiz, activity {done} of {total}.",
+    "atChat": "You were on question {used} of up to {max}.",
+    "generic": "Take your time. You can pick up where you left off, or start again.",
+    "continue": "Continue",
+    "startFresh": "Start fresh",
+    "continueError": "We could not continue just now. Please try again.",
+    "startFreshError": "We could not clear this device. Please try again.",
+    "sessionGone": "Your session is no longer open on this device. Enter your code again."
+  },
+  "newStudent": {
+    "button": "New student",
+    "confirm": "Clear this device for the next student? The answers on it will be deleted.",
+    "yes": "Yes, clear it",
+    "no": "Keep it",
+    "done": "Cleared for the next student.",
+    "error": "We could not clear this device. Please try again."
   },
   "chat": {
     "title": "Chat",
