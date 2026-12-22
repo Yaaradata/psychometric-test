@@ -34,13 +34,13 @@ log = logging.getLogger(__name__)
 DEV_TEMPLATE = Path(__file__).resolve().parents[1] / "report" / "dev_template.csv"
 
 
-def report_templates(rows: Sequence[Mapping[str, Any]], app_env: str) -> Templates:
+def report_templates(rows: Sequence[Mapping[str, Any]], fallback: bool) -> Templates:
     """The KB's `report_template` rows. The KB loader does not load that sheet yet, so a local
-    (dev/test) database has none: there the team-written sheet shipped with the api is used, so the
-    report still opens in a local demo. Production never falls back: an empty table is an error."""
-    if rows or app_env == "prod":
+    database has none: with REPORT_TEMPLATE_FALLBACK=true the team-written sheet shipped with the
+    api is used, so the report still opens in a local demo. Otherwise an empty table is an error."""
+    if rows or not fallback:
         return Templates.from_rows(rows)
-    log.warning("report_template is empty in the KB; using the bundled sheet (APP_ENV=%s)", app_env)
+    log.warning("report_template is empty in the KB; using the bundled sheet")
     with open(DEV_TEMPLATE, encoding="utf-8", newline="") as fh:
         return Templates.from_rows(list(csv.DictReader(fh)))
 
@@ -59,7 +59,9 @@ def report_service(request: Request) -> ReportService:
             snapshot=snap,
             kb_version=snap.version,
             rules=guardrail_rules(snap),
-            templates=report_templates(snap.report_template, state.settings.app_env),
+            templates=report_templates(
+                snap.report_template, state.settings.report_template_fallback
+            ),
             test_version=f"quiz@{QUIZ_VERSION}|kb@{snap.version}|rules@{RULES_VERSION}|prompts@{pv}",
             gateway=ai_wiring.gateway(state),
             prompt=prompt,

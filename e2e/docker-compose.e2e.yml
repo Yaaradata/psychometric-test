@@ -4,6 +4,7 @@ services:
   api:
     environment:
       AI_ENABLED: "true"
+      REPORT_TEMPLATE_FALLBACK: "true"
       OPENROUTER_API_KEY: ""
     volumes:
       - ./e2e/e2e_app.py:/srv/e2e/e2e_app.py:ro
