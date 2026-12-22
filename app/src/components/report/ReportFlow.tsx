@@ -1,5 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { DistressScreen } from "@/components/DistressScreen";
+import { ApiError } from "@/lib/paused";
+import { isDistress } from "@/lib/distress-route";
 import type { Report, ReportApi, SessionView } from "@/lib/report-api";
 import { strings } from "@/lib/strings";
 import { ReportView } from "./ReportView";
@@ -18,21 +21,29 @@ function goToStep(view: SessionView) {
 export function ReportFlow({ api, onNudge = goToStep }: { api: ReportApi; onNudge?: (view: SessionView) => void }) {
   const [report, setReport] = useState<Report | null>(null);
   const [failed, setFailed] = useState(false);
+  const [paused, setPaused] = useState<SessionView | null>(null);
+  const pausedView = (e: unknown) => (e instanceof ApiError && e.body.error.code === "SESSION_PAUSED" ? (e.body.error.details?.view as SessionView | undefined) : undefined);
   const load = useCallback(async () => {
     setFailed(false);
     let id: ReturnType<typeof setTimeout> | undefined;
     const timer = new Promise<never>((_, rej) => { id = setTimeout(() => rej(new Error("timeout")), BUILD_WAIT_MS); });
     try {
       setReport(await Promise.race([api.build(), timer]));
-    } catch {
-      try { setReport(await api.get()); } catch { setFailed(true); }
+    } catch (e) {
+      const pv = pausedView(e);
+      if (pv) { setPaused(pv); return; }
+      try { setReport(await api.get()); } catch (e2) { const v = pausedView(e2); if (v) setPaused(v); else setFailed(true); }
     } finally {
       clearTimeout(id);
     }
   }, [api]);
   useEffect(() => { void load(); }, [load]);
 
-  if (report) return <ReportView report={report} api={api} onNudge={onNudge} />;
+  // The nudge call (or the report call) can answer with the S10 view: show it instead of routing on.
+  const nudge = (v: SessionView) => (isDistress(v) ? setPaused(v) : onNudge(v));
+  const nudgeApi: ReportApi = { ...api, nudge: async () => { try { return await api.nudge(); } catch (e) { const v = pausedView(e); if (v) return v; throw e; } } };
+  if (paused) return <DistressScreen view={paused} />;
+  if (report) return <ReportView report={report} api={nudgeApi} onNudge={nudge} />;
   const t = strings.building;
   return (
     <main id="main" className="wrap narrow">

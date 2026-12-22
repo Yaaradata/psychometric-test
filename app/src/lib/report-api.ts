@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api-types";
+import { ApiError, type ErrorBody } from "@/lib/paused";
 
 export type Report = components["schemas"]["Report"];
 export type SessionView = components["schemas"]["SessionView"];
@@ -15,7 +16,14 @@ export interface ReportApi {
 
 async function call(path: string, init?: RequestInit): Promise<Response> {
   const res = await fetch(path, { credentials: "same-origin", headers: { "content-type": "application/json" }, ...init });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) {
+    // 409 SESSION_PAUSED carries the S10 view; keep it so the screen can show S10.
+    if (res.status === 409) {
+      const body = (await res.json().catch(() => null)) as ErrorBody | null;
+      if (body?.error?.code === "SESSION_PAUSED") throw new ApiError(409, body);
+    }
+    throw new Error(`HTTP ${res.status}`);
+  }
   return res;
 }
 

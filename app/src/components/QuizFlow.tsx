@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { strings } from "@/lib/strings";
+import { DistressScreen } from "@/components/DistressScreen";
+import { isDistress } from "@/lib/distress-route";
 import { loadQuizCached, type Quiz, type QuizAnswer, type QuizApi, type SessionView } from "@/lib/quiz-client";
 
 type Option = { value: string; label: string };
-type Phase = "loading" | "quiz" | "step" | "error" | "done";
+type Phase = "loading" | "quiz" | "step" | "error" | "done" | "paused";
 type Props = {
   api: QuizApi;
   /** Pause before the picked option moves on, and the slide-out length (ms). Tests pass 0. */
@@ -58,7 +60,12 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
     (v: SessionView | null) => {
       if (!v) return;
       const k = v.step.kind;
-      if (k === "tie_breaker" || k === "reality_check") {
+      if (isDistress(v)) {
+        // The server paused the session: S10 replaces the quiz until the student chooses.
+        setView(v);
+        setSending(false);
+        setPhase("paused");
+      } else if (k === "tie_breaker" || k === "reality_check") {
         setView(v);
         setPicked(null);
         setSending(false);
@@ -150,6 +157,7 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone }: Props) {
     setTimeout(() => setToast(false), 2400);
   };
 
+  if (phase === "paused" && view) return <DistressScreen view={view} />;
   if (phase === "loading") return <main id="main" className="wrap"><p className="lead" role="status">{t.loading}</p></main>;
   if (phase === "error")
     return (
