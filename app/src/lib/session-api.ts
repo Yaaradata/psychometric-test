@@ -11,7 +11,7 @@ export class ApiError extends Error {
   }
 }
 
-/** The three calls this task needs. The mock in src/mocks implements the same shape. */
+/** The three calls this task needs. Tests use the fake in src/mocks. */
 export interface SessionApi {
   createSession(): Promise<SessionCreated>;
   resumeSession(code: string): Promise<SessionView>;
@@ -53,8 +53,8 @@ export const realApi: SessionApi = {
   },
 };
 
-/** One switch: NEXT_PUBLIC_API_MOCK=1 uses the fake. Drop the mock import to wire the real API. */
+/** The fake is reachable only under tests (NODE_ENV=test); production builds always use the real API. */
 export async function getApi(): Promise<SessionApi> {
-  if (process.env.NEXT_PUBLIC_API_MOCK === "1") return (await import("@/mocks/session-fake")).fakeApi;
+  if (process.env.NODE_ENV === "test" && process.env.NEXT_PUBLIC_API_MOCK === "1") return (await import("@/mocks/session-fake")).fakeApi;
   return realApi;
 }

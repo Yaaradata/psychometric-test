@@ -1,10 +1,20 @@
 "use client";
-import { useState } from "react";
 import { Chat } from "@/components/Chat";
-import { fakeGateway } from "@/mocks/fakeGateway";
+import { SessionGate } from "@/components/SessionGate";
+import { httpGateway, type SessionGateway } from "@/lib/session-client";
 
-/** DEV WIRING: uses the fake gateway until the answers endpoint is merged; then use httpGateway() + GET /api/sessions/me. */
+/** When the server moves the session to CONFIRMATION, the next screen is S4. */
+function gateway(): SessionGateway {
+  const http = httpGateway();
+  return {
+    async submitAnswer(req) {
+      const v = await http.submitAnswer(req);
+      if (v.state === "CONFIRMATION" || v.step.kind === "confirmation") window.location.assign("/check");
+      return v;
+    },
+  };
+}
+
 export default function ChatPage() {
-  const [gw] = useState(() => fakeGateway());
-  return <Chat gateway={gw} initial={gw.initial()} />;
+  return <SessionGate>{(view) => <Chat gateway={gateway()} initial={view} />}</SessionGate>;
 }
