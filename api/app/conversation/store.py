@@ -45,6 +45,10 @@ def _extra(st: ConversationState) -> dict[str, Any]:
         "clarity_before": st.clarity_before,
         "student_questions": st.student_questions,
         "unknown_slots": st.unknown_slots,
+        "idea_choices": [list(c) for c in st.idea_choices],
+        "corrections": st.corrections,
+        "idea_choice": st.idea_choice,
+        "profile_confirmed": st.profile_confirmed,
         "slots": {
             code: {"asked": s.asked, "tap_only": s.tap_only, "off_topic_streak": s.off_topic_streak}
             for code, s in st.slots.items()
@@ -68,6 +72,10 @@ def _from_rows(
     st.clarity_before = extra.get("clarity_before")
     st.student_questions = list(extra.get("student_questions") or [])
     st.unknown_slots = list(extra.get("unknown_slots") or [])
+    st.idea_choices = [(str(c[0]), str(c[1])) for c in extra.get("idea_choices") or []]
+    st.corrections = list(extra.get("corrections") or [])
+    st.idea_choice = extra.get("idea_choice")
+    st.profile_confirmed = bool(extra.get("profile_confirmed"))
     flags = extra.get("slots") or {}
     for r in slot_rows:
         f = flags.get(r.slot, {})
@@ -173,6 +181,7 @@ class PgConversationStore:
                 ).scalar_one()
                 raise ApiError(409, "SEQ_GAP", {"expected_seq": cur + 1})
             await _slots(conn, session_id, st, seq)
+            await _confirmation(conn, session_id, st, now)
             if seq is not None and response is not None:
                 await conn.execute(
                     text(
@@ -220,6 +229,33 @@ async def _slots(conn: AsyncConnection, sid: UUID, st: ConversationState, seq: i
                 "seq": seq,
             },
         )  # fmt: skip
+
+
+async def _confirmation(
+    conn: AsyncConnection, sid: UUID, st: ConversationState, now: datetime | None
+) -> None:
+    """The `confirmation_round` row (summary shown, idea choices, the choice, corrections). The
+    quiz reads `idea_choice` from it. Written from the first CONFIRMATION save on."""
+    if st.state != "CONFIRMATION" and not st.profile_confirmed:
+        return
+    filled = {c: s.value for c, s in st.slots.items() if s.status == "filled"}
+    await conn.execute(
+        text(
+            "INSERT INTO confirmation_round "
+            "(session_id, summary, idea_choices, idea_choice, corrections, confirmed_at) "
+            "VALUES (:id, CAST(:summary AS jsonb), CAST(:ids AS text[]), :choice, "
+            "CAST(:corr AS jsonb), CASE WHEN CAST(:done AS boolean) THEN now() END) "
+            "ON CONFLICT (session_id) DO UPDATE SET summary = EXCLUDED.summary, "
+            "idea_choices = EXCLUDED.idea_choices, idea_choice = EXCLUDED.idea_choice, "
+            "corrections = EXCLUDED.corrections, "
+            "confirmed_at = COALESCE(confirmation_round.confirmed_at, EXCLUDED.confirmed_at)"
+        ),
+        {
+            "id": sid, "summary": _dumps(filled), "ids": [c for c, _ in st.idea_choices],
+            "choice": st.idea_choice, "corr": _dumps(st.corrections),
+            "done": st.profile_confirmed,
+        },
+    )  # fmt: skip
 
 
 async def _events(conn: AsyncConnection, sid: UUID, old: Any, st: ConversationState) -> None:

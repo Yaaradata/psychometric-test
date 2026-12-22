@@ -32,6 +32,7 @@ def test_the_fake_refuses_a_request_that_breaks_the_contract(harness) -> None:  
             "/api/sessions/me/answers",
             body={"client_seq": 0, "slot": "stage", "input": "shout"},
             reply={},
+            fake=True,
         ),
     ]
     with pytest.raises(AssertionError, match="request breaks the contract"):
@@ -41,7 +42,7 @@ def test_the_fake_refuses_a_request_that_breaks_the_contract(harness) -> None:  
 def test_stage1_doctor_scenario(harness) -> None:  # type: ignore[no-untyped-def]
     result = run(harness, stage1_doctor.STEPS)
     assert result.real_steps == ["create session"]
-    # behaviour of these steps is NOT tested: the controller is not merged, the reply is canned
+    # behaviour of these steps is NOT tested: typed multi-slot fill is not merged, the reply is canned
     assert result.fake_steps == ["typed multi-slot answer", "tap the clarity score"]
 
 
@@ -89,6 +90,7 @@ def test_a_fake_reply_is_checked_against_the_contract_response(harness) -> None:
             "/api/sessions/me/answers",
             body={"client_seq": 3, "slot": "stage", "input": "text", "text": "x"},
             reply={"state": "NOPE"},
+            fake=True,
         ),
     ]
     with pytest.raises(AssertionError, match="reply breaks the contract"):

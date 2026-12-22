@@ -68,6 +68,13 @@ class ConversationState:
     messages: list[dict[str, str]] = field(default_factory=list)
     """Bot lines for the next view only (cleared at the start of every turn)."""
     unknown_slots: list[str] = field(default_factory=list)
+    idea_choices: list[tuple[str, str]] = field(default_factory=list)
+    """(career id, title) offered at confirmation, at most 3 (FR-19)."""
+    idea_choice: str | None = None
+    """A career id from `idea_choices`, or "none"."""
+    corrections: list[dict[str, Any]] = field(default_factory=list)
+    """Tap edits made in the confirmation round: `{slot, value}`."""
+    profile_confirmed: bool = False
 
     def slot(self, code: str) -> SlotState:
         return self.slots.setdefault(code, SlotState())
