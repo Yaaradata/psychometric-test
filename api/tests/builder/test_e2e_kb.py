@@ -1,12 +1,10 @@
-"""The KB the browser tests use (e2e/make_test_kb.py) is enough to build a report for a maths-biology
-student, and it is a copy: content/wave1 itself is not changed (YAA-192)."""
+"""The KB the browser tests use (e2e/make_test_kb.py) builds a report for a maths-biology student,
+and it is a copy: content/wave1 itself is not changed (YAA-192)."""
 
 from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
-
-import pytest
 
 from app.builder import build
 from app.kb.checks import read_dir
