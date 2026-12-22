@@ -606,7 +606,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Aggregate success measures (tech-spec §10.3, MS-1…MS-5) */
+        /**
+         * Aggregate success measures (tech-spec §10.3, MS-1…MS-5)
+         * @description The `v_metric_*` aggregates cover all time (ADR-0007). `from` and `to` (inclusive, UTC dates)
+         *     select the period of `security_events` and `ai_hourly` only (default: the last 30 days, and
+         *     the last 24 hours for `ai_hourly`). `release` is accepted for forward compatibility and does
+         *     not filter yet. A measure with no data yet is left out of the response.
+         */
         get: operations["getMetrics"];
         put?: never;
         post?: never;
@@ -1033,6 +1039,15 @@ export interface components {
             /** @description AI_GLOBAL_HOURLY_CALL_LIMIT reached in the current window */
             ai_breaker_open?: boolean;
             ai_enabled?: boolean;
+            /** @description AI calls and tokens per hour with breaker activity (v_metric_ai_hourly) */
+            ai_hourly?: {
+                /** Format: date-time */
+                hour_start: string;
+                calls: number;
+                tokens: number;
+                skipped_by_breaker: number;
+                breaker_opened: number;
+            }[];
             /** @description security_event rows in the period (no IPs, no session IDs) (C13) */
             security_events?: {
                 /** @enum {unknown} */
@@ -1969,7 +1984,7 @@ export interface operations {
                     "application/json": {
                         items: {
                             masked_text: string;
-                            stage: components["schemas"]["Stage"];
+                            stage?: components["schemas"]["Stage"];
                             group?: string | null;
                             degree?: string | null;
                             /** Format: date-time */
@@ -1982,6 +1997,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
         };
     };
     listFlaggedSessions: {
@@ -2031,6 +2048,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
         };
     };
     markFlagReviewed: {
@@ -2266,6 +2284,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
         };
     };
 }

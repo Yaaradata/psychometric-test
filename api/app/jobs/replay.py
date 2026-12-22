@@ -6,6 +6,12 @@ built on, and compare the new `output_hash` with the stored one. The result goes
 
 Inputs come from `determinism_replay_inputs()` (migration 0013): profile, versions and the stored
 hash, with no session id. Only counts and hashes are logged; no profile field ever is.
+
+Scope (R1): the function returns only results that were never replayed, so this checks the
+run-to-run determinism of NEW results. It does not re-check old results after a deploy that
+changes the builder's output; that is accepted for R1. Results it cannot rebuild (`errors`) or that
+were built under other rules (`skipped_rules_version`) are not written, so they come back every
+night; their counts are logged as a warning below so an operator can see them.
 """
 
 from __future__ import annotations
@@ -96,8 +102,8 @@ async def run_replay(
         )
         for name, value in asdict(result).items():
             span.set_attribute(f"replay.{name}", value)
-    if mismatched:
-        log.warning("determinism replay found mismatches: %s", asdict(result))
+    if mismatched or errors or skipped:
+        log.warning("determinism replay needs attention: %s", asdict(result))
     else:
         log.info("determinism replay: %s", asdict(result))
     return result
