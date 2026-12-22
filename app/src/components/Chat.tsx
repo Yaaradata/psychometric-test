@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { strings } from "@/lib/strings";
 import { ApiError, type SessionGateway, type SessionView } from "@/lib/session-client";
+import { isDistress, pathFor } from "@/lib/distress-route";
+import { DistressScreen } from "./DistressScreen";
 
 const MAX_TEXT = 500;
 type Line = { who: "bot" | "me"; text: string };
@@ -86,6 +88,16 @@ export function Chat({ gateway, initial }: { gateway: SessionGateway; initial: S
   const label = (v: string) => options.find((o) => o.value === v)?.label ?? v;
   const n = view.progress.questions_used;
   const stepNo = Math.min(5, Math.max(1, Math.ceil((n / view.progress.max_questions) * 5)));
+
+  // A typed message that trips the distress check comes back as the S10 view (or a 409 carrying it).
+  if (isDistress(view)) {
+    return (
+      <DistressScreen
+        view={view}
+        onView={(next) => (pathFor(next) === "/chat" ? adopt(next) : window.location.assign(pathFor(next)))}
+      />
+    );
+  }
 
   if (expired) {
     return (
