@@ -62,8 +62,8 @@ export const SCREENS: Screen[] = [
       await p.getByRole("button", { name: en.resume.submit }).click();
     },
   },
-  { fixme: "YAA-191: Distress (S10) is not rendered by any page", marker: en.distress.headline, name: "distress: stress", path: "/chat", session: view({ kind: "distress", distress: { level: "stress", message: "That sounds heavy. You can pause here.", helpline_block: "Tele-MANAS 14416 (free, 24x7)" } }, { state: "PAUSED_DISTRESS" }) },
-  { fixme: "YAA-191: Distress (S10) is not rendered by any page", marker: en.distress.headline, name: "distress: self-harm", path: "/chat", session: view({ kind: "distress", distress: { level: "self_harm", message: "You are not alone. Please talk to someone now.", helpline_block: "Tele-MANAS 14416 (free, 24x7)", choices: ["later"] } }, { state: "PAUSED_DISTRESS" }) },
+  { marker: en.distress.headline, name: "distress: stress", path: "/chat", session: view({ kind: "distress", distress: { level: "stress", message: "That sounds heavy. You can pause here.", helpline_block: "Tele-MANAS 14416 (free, 24x7)" } }, { state: "PAUSED_DISTRESS" }) },
+  { marker: en.distress.headline, name: "distress: self-harm", path: "/chat", session: view({ kind: "distress", distress: { level: "self_harm", message: "You are not alone. Please talk to someone now.", helpline_block: "Tele-MANAS 14416 (free, 24x7)", choices: ["later"] } }, { state: "PAUSED_DISTRESS" }) },
   { marker: en.chat.restart, name: "error: session gone", path: "/chat" },
   { marker: en.building.title, name: "building", path: "/report", routes: async (p) => { await p.route("**/api/sessions/me/report", async (r) => { await new Promise((x) => setTimeout(x, 4000)); await json(r, divyaReport); }); } },
   { marker: "Doctor (MBBS)", name: "report: divya", path: "/report", routes: async (p) => { await p.route("**/api/sessions/me/report", (r) => json(r, divyaReport)); }, act: async (p) => { await p.getByRole("heading", { level: 1 }).first().waitFor(); } },
