@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     max_text_chars: int = 500
     max_import_bytes: int = 2097152
     otel_traces_exporter: str = "none"
+    # Prompt files (ai-call-design §8). The image copies prompts/ here; dev/tests use ./prompts.
+    prompts_dir: str = "/srv/prompts"
 
     @model_validator(mode="after")
     def _cookie_secure_rule(self) -> Settings:

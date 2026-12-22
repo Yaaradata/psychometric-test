@@ -89,3 +89,62 @@ class FrozenClock:
 
     def advance(self, delta: timedelta) -> None:
         self.now += delta
+
+
+@dataclass
+class FakeRateStore:
+    """In-memory `RateLimitStore` with the same rules as PgRateLimitStore (one row per
+    (bucket, key, window)). `rows` lets tests check what is stored (AC: no raw IPs)."""
+
+    rows: dict[tuple[str, bytes, datetime], dict[str, Any]] = field(default_factory=dict)
+    events: list[dict[str, Any]] = field(default_factory=list)
+
+    def _row(self, bucket: str, key: bytes, ws: datetime) -> dict[str, Any]:
+        return self.rows.setdefault((bucket, key, ws), {"count": 0, "locked_until": None})
+
+    async def reserve(
+        self, bucket: str, key: bytes, window_start: datetime, limit: int
+    ) -> int | None:
+        row = self._row(bucket, key, window_start)
+        if row["count"] >= limit:
+            return None
+        row["count"] += 1
+        return int(row["count"])
+
+    async def release(self, bucket: str, key: bytes, window_start: datetime) -> None:
+        row = self.rows.get((bucket, key, window_start))
+        if row and row["count"] > 0:
+            row["count"] -= 1
+
+    async def bump(self, bucket: str, key: bytes, window_start: datetime) -> int:
+        row = self._row(bucket, key, window_start)
+        row["count"] += 1
+        return int(row["count"])
+
+    async def count(self, bucket: str, key: bytes, window_start: datetime) -> int:
+        return int(self.rows.get((bucket, key, window_start), {"count": 0})["count"])
+
+    async def lock(self, bucket: str, key: bytes, window_start: datetime, until: datetime) -> None:
+        row = self._row(bucket, key, window_start)
+        row["locked_until"] = max(row["locked_until"] or until, until)
+
+    async def locked_until(self, bucket: str, key: bytes, now: datetime) -> datetime | None:
+        found = [
+            r["locked_until"]
+            for (b, k, _), r in self.rows.items()
+            if b == bucket and k == key and r["locked_until"] and r["locked_until"] > now
+        ]
+        return max(found) if found else None
+
+    async def clear(self, bucket: str, key: bytes) -> None:
+        self.rows = {k: v for k, v in self.rows.items() if k[:2] != (bucket, key)}
+
+    async def security_event(
+        self, kind: str, at: datetime, window_start: datetime, count: int, detail: dict[str, Any]
+    ) -> bool:
+        if any(e["kind"] == kind and e["window_start"] == window_start for e in self.events):
+            return False
+        self.events.append(
+            {"kind": kind, "at": at, "window_start": window_start, "count": count, "detail": detail}
+        )
+        return True

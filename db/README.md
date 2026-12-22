@@ -7,7 +7,8 @@ Owner: Data Architect (YAA-25 / YAA-37). Data model and grants: [`docs/data-mode
 - `seed/dev_seed.sql`: fake, draft-only dev data.
 - `queries/metrics.sql`: saved debug queries over `ai_call` (by job, slot, latency, validation failures, fallback). Run in psql on a local database: `psql "$DATABASE_URL" -f db/queries/metrics.sql` (`-v window="'7 days'"` changes the time window).
 - Migration 0009 adds the `v_metric_*` success-measure views (aggregates only, readable by `app_admin` only); `GET /api/admin/metrics` reads them. Definitions: [`docs/metrics.md`](../docs/metrics.md).
-- `tests/`: pytest suite (approval trigger, grants, privacy, flow rules, up/down, career tie-rule columns, metric views).
+- Migration 0010 adds the KB columns and the `glossary` table for wave-1 sheet data the tables could not hold (ADR-0013), plus the `kb_rebuild_live_view(table)` helper.
+- `tests/`: pytest suite (approval trigger, grants, privacy, flow rules, up/down, career tie-rule columns, metric views, KB sheet gaps).
 
 ## Run locally (throwaway database only)
 

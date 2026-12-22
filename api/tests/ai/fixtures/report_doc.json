@@ -1,0 +1,35 @@
+{
+  "job": "report",
+  "stage": "studying_12th",
+  "word_budgets": {"part1": 45, "part2": 50, "part3": 60, "part4": 130, "part5": 80, "part6": 50, "part7": 40, "semester_plan": 60},
+  "profile_codes": {"group": "maths_bio", "marks_band": "75_90", "idea_source": "family", "idea_confidence": 5, "worries": ["family_expectations"], "unknown_slots": ["hobbies"]},
+  "interests": {"top": [{"code": "HLT", "label": "Health and care"}, {"code": "PPL", "label": "Helping people"}], "worth_exploring": ["NAT"], "interests_wide": false},
+  "idea": {"career_id": "CA_DOCTOR", "title": "Doctor", "fit": "low", "concerns": [{"code": "long_study", "text": "The study is long and needs steady work."}], "unmatched_text": null},
+  "main": {
+    "career_id": "CA_DOCTOR", "title": "Doctor",
+    "steps": [
+      {"id": "PS_DOC_1", "text": "Keep Biology and Chemistry strong in Class 12."},
+      {"id": "PS_DOC_2", "text": "Write NEET-UG."},
+      {"id": "PS_DOC_3", "text": "Do the internship and start work in a hospital."}
+    ],
+    "exams": [{"id": "EX_NEET_UG", "name": "NEET-UG"}],
+    "courses": [{"id": "CO_MBBS", "name": "MBBS"}]
+  },
+  "alternatives": [
+    {"career_id": "CA_NURSE", "title": "Nurse", "steps": [{"id": "PS_NUR_1", "text": "Study B.Sc Nursing."}], "courses": [{"id": "CO_BSC_NURSING", "name": "B.Sc Nursing"}]},
+    {"career_id": "CA_PHYSIO", "title": "Physiotherapist", "steps": [{"id": "PS_PHY_1", "text": "Study BPT."}], "courses": [{"id": "CO_BPT", "name": "BPT"}]}
+  ],
+  "next_actions": [
+    {"id": "AT_1", "text": "Talk to a nurse or doctor about their work."},
+    {"id": "AT_2", "text": "Read about NEET-UG with a teacher."},
+    {"id": "AT_3", "text": "Visit a hospital open day."}
+  ],
+  "worry_lines": [{"id": "WL_1", "text": "It is normal to feel pressure from family. Talk openly."}],
+  "talk_it_over": [
+    {"id": "TQ_1", "text": "What do you enjoy most about helping people?"},
+    {"id": "TQ_2", "text": "Which pathway would you like to learn more about?"}
+  ],
+  "semester_plan": null,
+  "notes": ["marks_not_used"],
+  "student_questions": ["What is NEET?"]
+}

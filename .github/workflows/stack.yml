@@ -2,7 +2,7 @@ name: stack
 
 on:
   pull_request:
-    paths: ["docker-compose.yml", "Makefile", "deploy/**", "scripts/**", ".env.example", "db/**", "api/**", "app/**", ".github/workflows/stack.yml"]
+    paths: ["docker-compose.yml", "Makefile", "deploy/**", "prompts/**", "scripts/**", ".env.example", "db/**", "api/**", "app/**", ".github/workflows/stack.yml"]
   push:
     branches: [main]
 

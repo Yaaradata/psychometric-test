@@ -834,7 +834,7 @@ export interface components {
             csrf_token: string;
         };
         /** @enum {unknown} */
-        KbTableName: "careers" | "career_aliases" | "courses" | "entrance_exams" | "pathway_steps" | "skills" | "deep_dive_sets" | "group_subjects" | "degrees" | "degree_subjects" | "internship_types" | "interest_items" | "tie_breakers" | "action_templates" | "worry_lines" | "talk_it_over_questions" | "banned_phrases" | "distress_terms" | "report_template" | "question_options" | "distress_screen_text";
+        KbTableName: "careers" | "career_aliases" | "courses" | "entrance_exams" | "pathway_steps" | "skills" | "deep_dive_sets" | "group_subjects" | "degrees" | "degree_subjects" | "internship_types" | "interest_items" | "tie_breakers" | "action_templates" | "worry_lines" | "talk_it_over_questions" | "banned_phrases" | "distress_terms" | "report_template" | "question_options" | "distress_screen_text" | "glossary";
         /** @enum {unknown} */
         KbStatus: "draft" | "approved" | "rejected" | "superseded";
         KbRow: {

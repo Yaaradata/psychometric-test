@@ -86,14 +86,14 @@ erDiagram
 | `audit_log` | Append-only. A BEFORE INSERT trigger (`audit_log_stamp`) always sets `at = now()` and `txid = txid_current()`, overwriting anything the caller sends, so an approval can be tied to its transaction and a forged `txid` can't satisfy C10. `action` is the `AuditEntry` enum. A `kb_approve` row must carry the actor and `(target_table, target_id, target_version)`. BEFORE UPDATE/DELETE/TRUNCATE triggers refuse changes for **every** role, including the owner. |
 
 ### 2.3 Knowledge base (0003)
-These are the 21 tables in `KbTableName`. Each has the ADR-0008 columns: `id, version` (PK), `status` (draft/approved/rejected/superseded), `release` (R1/R2), `ai_drafted`, `source_name`, `source_url`, `source_url_opened`, `checked_by`, `checked_on`, `content_sha`, `rejected_reason`, `created_by`, `updated_by`, `editors`, `approved_by`, `approved_at`, `superseded_at`, `kb_version_from`, `kb_version_to`, plus timestamps.
+These are the 22 tables in `KbTableName` (21 from 0003, `glossary` from 0010). Each has the ADR-0008 columns: `id, version` (PK), `status` (draft/approved/rejected/superseded), `release` (R1/R2), `ai_drafted`, `source_name`, `source_url`, `source_url_opened`, `checked_by`, `checked_on`, `content_sha`, `rejected_reason`, `created_by`, `updated_by`, `editors`, `approved_by`, `approved_at`, `superseded_at`, `kb_version_from`, `kb_version_to`, plus timestamps.
 
 | Table | Specific columns |
 |---|---|
 | `careers` | title (trigram index), main area and **second area** (both required; `second_area` must differ from `main_area`; the loader rejects a blank one and migration 0008 enforces it in the DB, see ADR-0004), `eligible_12th_groups`, what_the_work_is, a_day_in_the_job, typical_start, years_until_earning, nco_code, course/exam/skill ids, **`subjects_used`** (text[]) and **`tie_priority`** (int) from 0007 (see §2.3.1) |
-| `career_aliases` | **new:** alias_text (trigram index), `maps_to_career_ids` (1–3), note |
-| `courses` | name, aliases, level, duration_years, eligible groups, entrance_exam_ids, regulator_or_body |
-| `entrance_exams` | name, conducting_body, used_for, subjects_tested, eligibility_basics, dates_note (defaults to "Check the official website…") |
+| `career_aliases` | **new:** alias_text (trigram index), `maps_to_career_ids` (1–3, **in rank order**: the loader sorts by the sheet's `ranks`; ADR-0013), note |
+| `courses` | name, aliases, level, duration_years, eligible groups, entrance_exam_ids, regulator_or_body, **`needs_degree_first`** (0010; sheet `DEGREE_REQUIRED`, then eligible groups must be empty; ADR-0013) |
+| `entrance_exams` | name, conducting_body, used_for, subjects_tested, eligibility_basics, dates_note (defaults to "Check the official website…"), **`kind`** (`exam` / `marks_based`), **`high_competition`** (bool, NULL = not set), **`student_answer`** (≤ 400) from 0010 (ADR-0013) |
 | `pathway_steps` | career_id, step_no, step_type, applies_to_stages, title, text, course_or_skill_ids, exam_ids, **`next_3_months`** (≤ 5 template lines, Q&A rev 4) |
 | `skills` | name, interest_area, where_to_learn |
 | `deep_dive_sets` | career_id, q_no, question, options (2–5), fits_answer, concern_tag |
@@ -104,13 +104,14 @@ These are the 21 tables in `KbTableName`. Each has the ADR-0008 columns: `id, ve
 | `interest_items` | kind (activity/strength), area, pool (core/extra), text, sort_order |
 | `tie_breakers` | area_a ≠ area_b, choice_a, choice_b |
 | `action_templates` | applies_to_stages, trigger_code, text |
-| `worry_lines` | concern_code (the `concerns` enum), text |
+| `worry_lines` | exactly one of concern_code (the `concerns` enum) or **`worry_code`** (the 7 student worries, 0010), text, **`label`** and **`action`** (required with worry_code); one live line per worry_code (ADR-0013) |
 | `talk_it_over_questions` | topic, applies_to_stages, text |
-| `banned_phrases` | phrase, match_type, applies_to ⊆ {word, understand, report} |
-| `distress_terms` | term, level (stress/self_harm), language (en/ta/tanglish), match_type |
+| `banned_phrases` | phrase, match_type, applies_to ⊆ {word, understand, report}, **`reason`** (0010, for reviewers) |
+| `distress_terms` | term, level (stress/self_harm), language (en/ta/tanglish; from the sheet's `language` column, ADR-0013), match_type |
 | `report_template` | part_no 1–7, applies_to_stages, template_text |
 | `question_options` | **exam button lists:** question_code (`S1-3`, `S2-3`, `S4-5`), slot, `options` JSON array of `{code, label, exam_id?}` |
 | `distress_screen_text` | level, part (pause_text/helpline_block/welcome_back/buttons), text |
+| `glossary` | **new in 0010:** term (1–80, one live entry per term, case-insensitive), student_answer (≤ 400); answers "what is X?" (ADR-0013) |
 
 **Approval integrity (C2, C10):**
 - **`kb_row_guard`** (BEFORE INSERT/UPDATE/DELETE):

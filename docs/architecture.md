@@ -257,7 +257,7 @@ There is one codebase. Release 1 ships stages 1–2 with the wave 1 KB; Release 
 | The model returns non-conforming JSON | Strict `json_schema` + `require_parameters: true`, so only providers that support it are used. Pydantic validation, retry once, then fallback. Model candidates are evaluated on the 50 test profiles (YAA-27/28). |
 | The approved KB is incomplete at the demo | Builder rules degrade gracefully (honest "not in our list yet"); the report never invents. |
 | Prompt injection via typed answers | Data-only framing, outputs restricted to enums and KB IDs, no tool use, and the output is never executed or rendered as HTML (threat model). |
-| The helpline is still a placeholder | A release gate in YAA-30; the distress screen text comes from KB data so it can be updated without code changes. |
+| Helpline on the distress screen | **Decided by the owner, 21 Dec:** Tele-MANAS on 14416 (free, 24 hours) and 112 for emergencies. The text is the KB row `DS_HELPLINE_EN` in `content/wave1/distress_screen_text.csv` (part `helpline_block`), loaded as a draft; the release gate in YAA-30 now only needs that row approved and `app_config.helpline_block_id` set to it. A Tamil row follows after Usha's Tamil check. Changing the text later is a KB edit, not a code change. |
 | Quiz content (O-1, O-2) | `docs/brief/framework.md` is now in the repo (Part C has 3 activities per area; the spec uses 2 per area). The Data Architect and BA load `interest_items` from it; the architecture is unaffected. |
 | Denial of wallet (no spend cap, B-4) | Per-session cap, session-creation limit, input caps and the hourly AI breaker + kill switch (C6). A per-key credit limit before the pilot goes to the BA's next Q&A round. |
 | Shared phones | No auto-resume, server-side revoke, client clean-up (C4). |
@@ -311,5 +311,5 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `MAX_STUDENT_BODY_BYTES`, `MAX_TEXT_CHARS`, `MAX_IMPORT_BYTES` | api | no | `16384`, `500`, `2097152` | Input limits (C5); lowering is allowed, raising needs a security review |
 | `OTEL_TRACES_EXPORTER` | api | no | `none` | No exporter in this build (ADR-0007) |
 | `POSTGRES_PASSWORD` | db (compose only) | yes | generated | Owner password of the local `db` container; `make up` generates it and builds `DATABASE_URL` from it (YAA-91) |
-| `KB_SEED` | migrate (compose only) | no | `dev` | `dev` loads `db/seed/dev_seed.sql` (draft rows only) once; `none` loads nothing. Approved-KB loader pending (YAA-59) |
+| `KB_SEED` | migrate (compose only) | no | `dev` | `dev` loads `db/seed/dev_seed.sql` (draft rows only) once; `none` loads nothing. The KB CSV loader (`python -m app.kb.load`, YAA-59) loads `content/` as drafts; it is not called by the compose seed yet |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | none | — | — | Reserved, unused (ADR-0007) |

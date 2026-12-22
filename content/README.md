@@ -37,7 +37,7 @@ Used by the ranking tie-break (Usha, 19 Dec 2026): when rank scores tie, compare
 - Regenerate: `python3 -I content/tools/build_wave1.py` (data in `tools/data_subjects.py`).
 
 ## Release 1 pack import (YAA-43, 19 Dec 2026)
-Usha's Release 1 pack (`pack_r1/pack_*.csv`, unchanged copies) fills what wave 1 was missing. Run `python3 -I content/tools/build_wave1.py && python3 -I content/tools/import_pack.py` (the import reads the wave-1 base and refuses to run twice). Full counts, the wave-2 rows left out, nickname clashes, the old-tag mapping, gaps and validation are in `pack_r1/IMPORT_NOTES.md`. `careers.csv`, `courses.csv`, `pathway_steps.csv` are untouched; corrections wait for Ranjith.
+Usha's Release 1 pack (`pack_r1/pack_*.csv`, unchanged copies) fills what wave 1 was missing. Run `python3 -I content/tools/build_wave1.py && python3 -I content/tools/import_pack.py` (the import reads the wave-1 base and refuses to run twice). Full counts, the wave-2 rows left out, nickname clashes, the old-tag mapping, gaps and validation are in `pack_r1/IMPORT_NOTES.md`. `careers.csv`, `courses.csv`, `pathway_steps.csv` are untouched by the import; the later career-fact corrections are in the section below.
 
 Pack career IDs map to wave-1 IDs (CA_PSYCHOLOGIST to CA_COUNSELLOR, CA_BANK_OFFICER to CA_BANK_PO, CA_DIGITAL_MKT to CA_DIGITAL_MARKETER, CA_UIUX to CA_UX_DESIGNER, CA_GRAPHIC_DES to CA_GRAPHIC_DESIGNER, CA_HOTEL_MGR to CA_HOTEL_MANAGER, CA_ACCOUNTANT to CA_ACCOUNTS_EXEC, CA_DEFENCE_OFFICER to CA_ARMED_FORCES, CA_AUTO_TECH to CA_MOTOR_MECHANIC, CA_ENV_SCI to CA_ENV_CONSULTANT). 39 careers covered; the 11 wave-2 careers are left out.
 
@@ -56,3 +56,11 @@ Careers still without content (not written in this task): 12 with no reality che
 - `tie_priority`: set on purpose, core of the area first, unique 1 to 59, never career ID. Order and one line of reasoning per area are in `draft4-fixes-notes.md`.
 - Steps are rewritten for all 59 careers: marks-based routes are titled `Admission` (step_type `admission`), real exams `Entrance exam` (step_type `entrance`), job exams after a degree `Selection exam` (step_type `selection_exam`). `Join the course` names only the course. Degree comes before a job exam. The `next_3_months` rows now copy `action_templates` (3 per stage). The prototype reads step_type, so it must be updated for `admission` and `selection_exam`.
 - Reality checks and actions written for the careers the pack did not cover; nicknames added; `glossary.csv` started with ITI; 44 of 48 ncs.gov.in links replaced (4 left, listed in draft4-fixes-notes.md). Regenerate with `python3 -I content/tools/draft4_fixes.py` after `build_wave1.py` and `import_pack.py`.
+
+## Career-fact corrections (YAA-44 proposal, applied in YAA-119, 21 Dec 2026)
+10 careers corrected: Vet, Lawyer, Agricultural officer, Horticulturist, School teacher, Armed forces, Nurse, Pharmacist route, Physiotherapist, Environmental consultant (science groups only). Files: `careers.csv`, `courses.csv`, `entrance_exams.csv`, `pathway_steps.csv`; script `tools/corrections_held.py` (run after `draft4_fixes.py`).
+**Approved by the owner on 21 Dec 2026 (09:26), in place of Ranjith's review.** This approves applying the corrections, not the row facts: every changed row stays `draft`, `facts_approval` pending, `source_url_opened=no`. Nurse, Physiotherapist and Pharmacist routes come from the Release 1 pack row EX_TN_MEDICAL_COUNSELLING; no official page was opened for them, so the fact checker must open it.
+
+## Distress screen text (YAA-135)
+
+`wave1/distress_screen_text.csv` holds the distress screen wording (table `distress_screen_text`: `level` stress / self_harm / any, `part` pause_text / helpline_block / welcome_back / buttons). Helpline decided by the owner on 21 Dec: `DS_HELPLINE_EN` = "Want to talk to someone now? Call Tele-MANAS on 14416. It is free and open 24 hours. In an emergency, call 112." Not AI-drafted; status draft until a fact checker opens the Tele-MANAS source and approves it. The table has no language column, so the Tamil row uses the id suffix `_TA` and needs Usha's Tamil check before it is merged.
