@@ -3,6 +3,8 @@
 CSV sheets, one per KB table. Wave 1 = 59 careers in `wave1/` (the single career list, Usha 19 Dec 2026).
 Wave 2 (150 careers, `degree_subjects`, `internship_types`) will go in `wave2/`.
 
+**Approval status (owner decision, 22 Dec 2026):** the `content/wave1` facts were fact-checked and approved by Ranjith, so local and e2e/browser setups load them as approved (`KB_SEED=wave1`, or `python -m app.kb.load content/wave1 --release R1 --author <editor> --approve-all-as <fact_checker>`; the loader refuses unless `APP_ENV` is `dev` or `test`). **Production approval still goes through the admin tool by a fact checker.** The files themselves stay as drafts: the sheets below describe what the loader reads.
+
 Rules for every row: status `draft`, `ai_drafted=true`, one approval pending
 (`facts_approval`, by a team fact checker: Ranjith, Sathish or Usha. No counsellor review, per approved upfront-qa).
 No exam dates, cut-offs, salaries, colleges or fees. Exams say "Check the official website for this year's dates".

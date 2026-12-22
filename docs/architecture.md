@@ -319,5 +319,5 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `MAINTENANCE_TZ` | api | no | `Asia/Kolkata` | Time zone of `MAINTENANCE_AT` (IANA name) |
 | `REPLAY_BATCH` | api | no | `200` | Stored results replayed per night (1 to 500) |
 | `POSTGRES_PASSWORD` | db (compose only) | yes | generated | Owner password of the local `db` container; `make up` generates it and builds `DATABASE_URL` from it (YAA-91) |
-| `KB_SEED` | migrate (compose only) | no | `dev` | `dev` loads `db/seed/dev_seed.sql` (draft rows only) once; `none` loads nothing. The KB CSV loader (`python -m app.kb.load`, YAA-59) loads `content/` as drafts; it is not called by the compose seed yet |
+| `KB_SEED` | migrate (compose only) | no | `wave1` when `APP_ENV` is `dev`/`test`, else `none` | `wave1` creates the `dev_editor` and `dev_checker_a` accounts if missing and runs `python -m app.kb.load content/wave1 --release R1 --approve-all-as dev_checker_a` (owner-approved content, dev/test only; re-run is a no-op; refused under `APP_ENV=prod`, where approval goes through the admin tool). `dev` loads `db/seed/dev_seed.sql` (draft rows only); `none` loads nothing |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | none | — | — | Reserved, unused (ADR-0007) |

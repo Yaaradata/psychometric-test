@@ -40,7 +40,9 @@ services:
       DATABASE_URL: ${DATABASE_URL:?}
       DATABASE_URL_STUDENT: ${DATABASE_URL_STUDENT:?}
       DATABASE_URL_ADMIN: ${DATABASE_URL_ADMIN:?}
-      KB_SEED: ${KB_SEED:-dev}
+      # empty = wave1 when APP_ENV is dev/test, otherwise none. wave1 is refused under prod.
+      KB_SEED: ${KB_SEED:-}
+      APP_ENV: ${APP_ENV:-prod}
     logging: *logging
     networks: [internal]
 

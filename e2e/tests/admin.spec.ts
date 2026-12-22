@@ -40,7 +40,7 @@ test("editor drafts a change, a different fact checker approves it in the browse
   const list = await listRes.json();
   expect(listRes.status(), JSON.stringify(list).slice(0, 300)).toBe(200);
   const live = list.items.find((r: { status: string }) => r.status === "draft" || r.status === "approved");
-  expect(live, `a career row (the dev seed ships drafts); got ${list.items.length} rows: ${JSON.stringify(list.items.slice(0, 3)).slice(0, 400)}`).toBeTruthy();
+  expect(live, `a career row (the local seed loads wave1 as approved); got ${list.items.length} rows: ${JSON.stringify(list.items.slice(0, 3)).slice(0, 400)}`).toBeTruthy();
   const field = Object.keys(live.data).find((k) => k !== "id" && typeof live.data[k] === "string" && live.data[k].length > 3);
   expect(field, "a text field to edit").toBeTruthy();
   const stamp = ` (e2e ${Date.now()})`;
