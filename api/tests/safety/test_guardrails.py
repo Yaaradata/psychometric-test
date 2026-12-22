@@ -172,6 +172,16 @@ def test_exam_line_inserted_after_every_exam_sentence(rules: GuardrailRules) -> 
     assert G.insert_exam_dates_line(out, rules.exam_names) == out
 
 
+def test_exam_line_already_at_the_end_is_not_repeated(rules: GuardrailRules) -> None:
+    text = f"Prepare for NEET. It tests Biology. {EXAM_DATES_LINE}"
+    out = G.insert_exam_dates_line(text, rules.exam_names)
+    assert out == f"Prepare for NEET. {EXAM_DATES_LINE} It tests Biology."
+    assert G.exam_line_violations(out, rules.exam_names) == []
+    # no exam named: approved text keeps its own line
+    plain = f"Apply for counselling. {EXAM_DATES_LINE}"
+    assert G.insert_exam_dates_line(plain, rules.exam_names) == plain
+
+
 def test_missing_exam_line_is_a_violation(rules: GuardrailRules) -> None:
     v = G.check_output("Write NEET after 12th. Then study MBBS.", rules, container_ids=())
     assert [str(x) for x in v] == ["exam_line:NEET"]

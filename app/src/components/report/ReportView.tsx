@@ -59,7 +59,7 @@ export function ReportView({ report, api, onNudge }: { report: Report; api: Repo
         <section id="main-path" aria-labelledby="main-h">
           <h2 id="main-h">{t.mainTitle}</h2>
           <div className="partbody">
-            <P text={parts.part2.text} />
+            <P text={parts.part4.text} />
             {main ? <Timeline steps={main.steps} label={t.mainTitle} dir="h" /> : null}
             <p className="caption hint">{t.tapHint}</p>
           </div>
@@ -67,7 +67,7 @@ export function ReportView({ report, api, onNudge }: { report: Report; api: Repo
 
         <section id="compare" aria-labelledby="compare-h">
           <h2 id="compare-h">{t.compareTitle}</h2>
-          <P text={parts.part4.text} />
+          <P text={parts.part5.text} />
           {main ? (
             <div className="cmp">
               {[main, ...alts].map((p, i) => (
@@ -97,7 +97,7 @@ export function ReportView({ report, api, onNudge }: { report: Report; api: Repo
                 <span className="v">{x.score}</span>
               </div>
             ))}
-            <P text={parts.part5.text} />
+            <P text={parts.part2.text} />
           </div>
         </section>
 
