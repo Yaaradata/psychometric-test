@@ -4,6 +4,7 @@ services:
   api:
     environment:
       AI_ENABLED: "true"
+      REPORT_TEMPLATE_FALLBACK: "true"
       OPENROUTER_API_KEY: ""
       # Test stack only. The browser reaches /admin through the web container, so the api sees a
       # docker-bridge address. Trust no proxy header (a TEST-NET address matches nothing), so the

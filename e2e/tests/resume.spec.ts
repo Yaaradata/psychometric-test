@@ -2,11 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test("a student comes back with the resume code and must tap Continue", async ({ page, context }) => {
   await page.goto("/");
-  // The code is never shown to JS or the page at this stage; read it off the create-session response.
-  const [created] = await Promise.all([
-    page.waitForResponse((r) => r.url().endsWith("/api/sessions") && r.request().method() === "POST"),
-    page.getByRole("button", { name: "Start", exact: true }).click(),
-  ]);
+  // The Start button now leaves the page at once (it opens the chat), so the response body is gone by
+  // the time a test could read it: open the session the way the button does, from the same browser.
+  const created = await page.request.post("/api/sessions", { headers: { Origin: process.env.E2E_BASE_URL ?? "http://localhost:3000" } });
   expect(created.status()).toBe(201);
   const { resume_code } = await created.json();
   expect(resume_code).toMatch(/^[A-Z0-9]{6}$/);

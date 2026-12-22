@@ -28,6 +28,7 @@ COOKIE = "cg_session"
 _MAX_AGE = int(SESSION_TTL.total_seconds())
 _NO_STORE = {"Cache-Control": "no-store"}
 _CONVERSATION_STATES = frozenset({"NEW", "STAGE", "CLARITY_BEFORE", "CONVERSATION", "CONFIRMATION"})
+_QUIZ_STATES = frozenset({"QUIZ", "TIE_BREAK", "REALITY_CHECK"})
 
 
 def _err(*codes: int) -> dict[int | str, dict[str, Any]]:
@@ -228,6 +229,13 @@ async def continue_session(request: Request) -> SessionView:
     body: ContinueBody = await _body(request, ContinueBody)
     token = token_from(request)
     view = await service(request).continue_(token, body.client_seq)
+    if view.state in _QUIZ_STATES:
+        # The quiz owns its step: Continue mid-quiz hands back the next item, tie-breaker or
+        # reality check, so the quiz screen resumes where the student left off.
+        from app.routers.quiz import quiz_service  # noqa: PLC0415 - quiz imports this module
+
+        quiz = await quiz_service(request).current(token)
+        return quiz.model_copy(update={"replayed": view.replayed, "last_seq": view.last_seq})
     if view.state not in _CONVERSATION_STATES:
         return view
     # The conversation owns the step (options, wording, progress): Continue on a NEW session

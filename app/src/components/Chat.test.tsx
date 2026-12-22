@@ -29,6 +29,19 @@ describe("Chat", () => {
     await waitFor(() => expect(screen.getByText("Commerce", { selector: ".msg.me" })).toBeInTheDocument());
   });
 
+  it("two options with the same value leave no stale buttons on the next step", async () => {
+    const view = (slot: string, options: { value: string; label: string }[], seq: number) =>
+      ({ state: "CONVERSATION", mode: "tap_only", release: "R1", step: { kind: "question", slot, text: slot, options, allow_skip: true },
+        progress: { questions_used: seq, max_questions: 12 }, last_seq: seq, expires_at: "2030-01-01T00:00:00Z" }) as SessionView;
+    const first = view("idea", [{ value: "not_sure", label: "Not sure yet" }, { value: "not_sure", label: "Not sure" }], 4);
+    const second = view("education.marks_band", [{ value: "below_60", label: "Below 60" }, { value: "not_sure", label: "Not sure" }], 5);
+    render(<Chat gateway={{ submitAnswer: vi.fn().mockResolvedValue(second) }} initial={first} />);
+    await tap("Not sure yet");
+    await screen.findByRole("button", { name: "Below 60" });
+    const labels = Array.from(document.querySelectorAll("#dock button.opt:not(.skip)")).map((b) => b.textContent);
+    expect(labels).toEqual(["Below 60", "Not sure"]);
+  });
+
   it("tap-only hides the type-instead link and box (AC-14); normal mode shows the link", async () => {
     setup(true);
     expect(screen.queryByText(en.chat.typeInstead)).toBeNull();

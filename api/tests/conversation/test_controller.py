@@ -391,6 +391,21 @@ async def test_ac63_ai_fails_twice_tap_only_with_standard_wording_and_finishable
     assert view.state == "CONFIRMATION"
 
 
+async def test_tap_only_steps_never_repeat_an_option_value() -> None:
+    """The idea slot already offers "Not sure yet": tap-only mode must not add a second not_sure."""
+    r = make(jobs=("word", "understand"))
+    r.fake.script(c.WORD, fail(c.SKIPPED_BUDGET))
+    view = await r.to_conversation()
+    assert view.mode == "tap_only"
+    seen_idea = False
+    while view.state == "CONVERSATION":
+        vals = values(view)
+        assert len(vals) == len(set(vals)), (view.step.slot, vals)
+        seen_idea = seen_idea or view.step.slot == "idea"
+        view = await r.tap(r.first_option())
+    assert seen_idea
+
+
 async def test_understand_failure_counts_as_unclear() -> None:
     r = make()
     r.fake.script(c.UNDERSTAND, fail(c.TIMEOUT))

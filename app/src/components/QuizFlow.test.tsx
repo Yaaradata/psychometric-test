@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QuizFlow } from "./QuizFlow";
 import { createQuizFake } from "@/mocks/quiz-fake";
 import data from "@/mocks/quiz-items.json";
-import type { Quiz, QuizAnswer, QuizApi } from "@/lib/quiz-client";
+import type { Quiz, QuizAnswer, QuizApi, SessionView as QuizStart } from "@/lib/quiz-client";
 
 const items = data.items as Quiz["items"];
 const flow = (api: QuizApi = createQuizFake(), onDone = vi.fn()) => render(<QuizFlow api={api} fillMs={0} slideMs={0} onDone={onDone} />);
@@ -40,6 +40,18 @@ describe("QuizFlow", () => {
     await next(items[1].text);
     await waitFor(() => expect(submit).toHaveBeenCalled());
     expect(submit.mock.calls[0][0][0]).toMatchObject({ client_seq: 1, item_id: items[0].item_id, value: "okay" });
+  });
+
+  it("continues after the session's last_seq and from the item the server is on", async () => {
+    const fake = createQuizFake();
+    const submit = vi.fn(fake.submit);
+    const start = { state: "QUIZ", mode: "ai", release: "R1", step: { kind: "quiz_item", item_id: items[3].item_id },
+      progress: { questions_used: 9, max_questions: 12 }, last_seq: 17, expires_at: "2030-01-01T00:00:00Z" } as QuizStart;
+    render(<QuizFlow api={{ ...fake, submit }} fillMs={0} slideMs={0} start={start} />);
+    await next(items[3].text);
+    press("1");
+    await waitFor(() => expect(submit).toHaveBeenCalled());
+    expect(submit.mock.calls[0][0][0]).toMatchObject({ client_seq: 18, item_id: items[3].item_id, value: "love" });
   });
 
   it("shows one tie-breaker when the top two are 100 and 75, then a reality check of at most 6 taps", async () => {

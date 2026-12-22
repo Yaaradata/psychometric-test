@@ -305,6 +305,7 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `COOKIE_SECURE` | api | no | `true` in the api; `false` in the local compose | `false` allowed only when `WEB_BIND_HOST` is localhost; startup refuses otherwise (C14). Browsers accept `Secure` cookies on `http://localhost`, so keep `true` if you can; the compose uses `false` because the `Secure` flag on plain HTTP is not honoured by every browser/webview |
 | `WEB_BIND_HOST` | compose, api | no | `127.0.0.1` | Host address the `web` port is published on |
 | `AI_ENABLED` | api | no | `true` | Kill switch → tap-only/template (C6) |
+| `REPORT_TEMPLATE_FALLBACK` | api | no | `false` | `true` uses the report sheet shipped with the api while the KB has none (local demo; `scripts/init-env.sh` sets it) |
 | `AI_GLOBAL_HOURLY_CALL_LIMIT` | api | no | `2000` | Global hourly breaker (C6) |
 | `AI_CALL_CAP` | api | no | `20` | Per-session conversation calls (+1 reserved report) |
 | `AI_TIMEOUT_CONVERSATION_S`, `AI_TIMEOUT_REPORT_S` | api | no | `8`, `30` | Per-attempt timeouts (ADR-0005) |

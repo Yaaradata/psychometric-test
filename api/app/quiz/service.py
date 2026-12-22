@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import Protocol
+from typing import Any, Protocol
 from uuid import UUID
 
 from opentelemetry import trace
@@ -194,6 +194,37 @@ class QuizService:
         look = _Lookup(self._store)
         stored = {a.item_id: a.value for a in await self._store.answers(row.id)}
         return self._view(row, stored, await self._next(row, stored, look))
+
+    # ------------------------------------------------------------------ profile
+    async def profile_part(self, session_id: UUID) -> dict[str, Any]:
+        """The quiz part of the structured profile (spec 5.2) from the saved answers: interest
+        scores and ranking, top and worth-exploring areas, strengths and the reality check."""
+        saved = await self._store.answers(session_id)  # answered order (client_seq)
+        answers = {a.item_id: a.value for a in saved}
+        s = engine.score_areas([i.engine for i in self._content.items], answers)
+        order = engine.order_areas(s.score, tie_results(answers))
+        top = engine.top_areas(s.score, order)
+        plan = engine.tie_plan(s.score)
+        out: dict[str, Any] = {
+            "interest_scores": dict(s.score),
+            "interest_ranking": order,
+            "interests_wide": bool(plan and plan.wide),
+            "worth_exploring": engine.worth_exploring(s.never, top),
+            "top_areas": top,
+            "strengths": dict(s.strengths),
+        }
+        rc = {a.item_id: a.value for a in saved if a.kind == "reality_check"}
+        if rc:
+            look = _Lookup(self._store)
+            for career in (
+                await look.idea(session_id),
+                await self._ranker.top_career(answers, order),
+            ):
+                ids = {q.question_id for q in await look.rc_set(career)} if career else set()
+                if career and set(rc) <= ids:
+                    out["reality_check"] = {"career_id": career, "answers": rc}
+                    break
+        return out
 
     # ------------------------------------------------------------------ batch
     async def submit(self, token: str | None, batch: Sequence[AnswerIn]) -> SessionView:

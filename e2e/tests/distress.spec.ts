@@ -45,10 +45,14 @@ test("distress pause blocks answers; resume continues at the same question", asy
   });
   expect(resumed.status()).toBe(200);
   const back = await resumed.json();
-  expect(back.state).toBe("CONVERSATION");
+  // The pause can start on the very first question, where the session is still NEW: it just must not stay paused.
+  expect(back.state).not.toBe("PAUSED_DISTRESS");
+  expect(back.step.kind).not.toBe("distress");
 
   // A reload shows the chat again, not the pause.
+  // A reload is a real return, so the app asks "Welcome back" first (FR-06).
   await page.goto("/chat");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.locator("#dock")).toBeAttached();
   await expect(page.locator("#col .msg").last()).toBeVisible();
 });
