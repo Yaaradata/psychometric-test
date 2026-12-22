@@ -18,12 +18,12 @@ from app.ai.fake import FakeGateway  # noqa: E402
 from app.config import Settings  # noqa: E402
 from app.conversation.ai import ConversationAi  # noqa: E402
 from app.conversation.controller import Controller  # noqa: E402
-from app.conversation.service import ConversationService, InMemoryConversationStore  # noqa: E402
+from app.conversation.service import ConversationService  # noqa: E402
 from app.conversation.slots import Catalogue  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.ratelimit import RateLimiter  # noqa: E402
 from app.session.service import SessionService  # noqa: E402
-from tests.fakes import FakeRateStore  # noqa: E402
+from tests.fakes import FakeRateStore, SessionRowConversationStore  # noqa: E402
 
 pytest_plugins = ["safety_fixtures"]  # fixtures for suites/safety
 
@@ -42,9 +42,7 @@ def harness(monkeypatch: pytest.MonkeyPatch) -> Iterator[Harness]:
     app = create_app(settings)
     store, clock = FakeStore(), FakeClock()
     app.state.session_service = SessionService(store, settings, clock)
-    app.state.rate_limiter = RateLimiter(
-        FakeRateStore(), settings, clock
-    )  # no DB in the suites
+    app.state.rate_limiter = RateLimiter(FakeRateStore(), settings, clock)  # no DB in the suites
     # The chat routes build a Postgres store unless one is set; the suites have no database.
     ctl = Controller(
         Catalogue(),
@@ -53,7 +51,7 @@ def harness(monkeypatch: pytest.MonkeyPatch) -> Iterator[Harness]:
         distress_copy={},
     )
     app.state.conversation_service = ConversationService(
-        InMemoryConversationStore(), ctl, clock
+        SessionRowConversationStore(store), ctl, clock
     )
     with TestClient(app) as client:
         yield Harness(client, store, clock)
