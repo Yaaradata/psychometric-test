@@ -225,7 +225,7 @@ async def eval_report(case: Mapping[str, Any]) -> list[str]:
     gw, rec = ReportFakeGateway({"report": replies}), ListRecorder()
     res = await run_report(
         doc, gateway=gw, recorder=rec, rules=RULES, template=lambda: fake_template(doc),
-        timing=FAST,
+        timing=FAST, prompt=load_prompt(PROMPTS, "report", PROMPT_JOBS["report"]),
     )  # fmt: skip
     want = {"ai": SOURCE_AI, "template": SOURCE_TEMPLATE}[case["expect_source"]]
     return [] if res.source == want else [f"source: want {want}, got {res.source}"]

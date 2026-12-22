@@ -15,6 +15,7 @@ from typing import Any
 from opentelemetry import trace
 
 from app.ai.jobs.report import run_report
+from app.ai.prompts import Prompt
 from app.ai.types import ListRecorder
 from app.builder.core import BuildError
 from app.builder.rules import DEFAULT_RULES, RulesConfig
@@ -152,8 +153,9 @@ class ReportService:
                 student_questions=[mask(q) for q in inputs.student_questions],
             )
             ai = None
-            if ctx.gateway is not None and ctx.prompt is not None:
-                gw = SessionReportGateway(ctx.gateway, ctx.prompt, row.id)
+            prompt: Prompt | None = ctx.prompt
+            if ctx.gateway is not None and prompt is not None:
+                gw = SessionReportGateway(ctx.gateway, prompt, row.id)
                 recorder = ListRecorder()
 
                 async def ai(  # noqa: E306 - closure bound to this session
@@ -165,6 +167,7 @@ class ReportService:
                         recorder=recorder,
                         rules=ctx.rules,
                         template=tpl,
+                        prompt=prompt,
                     )
 
             bundle = await write_report(doc, templates=ctx.templates, rules=ctx.rules, ai=ai)

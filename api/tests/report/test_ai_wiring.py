@@ -44,6 +44,7 @@ async def _make(
     questions: list[str],
     *,
     answer: bool = True,
+    prompts_dir: Path = PROMPTS,
 ) -> tuple[dict[str, Any], Rig]:
     for name in REQUIRED:
         monkeypatch.setenv(name, "test-placeholder")
@@ -55,7 +56,7 @@ async def _make(
     sid = rig.session()
     store = MemStore()
     store.profiles[sid] = inp
-    prompt = load_prompts(PROMPTS)["report"]
+    prompt = load_prompts(prompts_dir)["report"]
 
     async def ctx() -> ReportContext:
         return ReportContext(
@@ -109,3 +110,28 @@ async def test_a_failing_ai_is_logged_with_its_class_and_counted(
     assert writer.AI_FALLBACKS["RuntimeError"] == before + 1
     text = " ".join(r.getMessage() for r in caplog.records)
     assert "RuntimeError" in text and "9876543210" not in text
+
+
+async def test_report_prompt_comes_from_the_prompts_dir_not_the_source_tree(
+    monkeypatch: pytest.MonkeyPatch,
+    snapshot: Any,
+    templates: Any,
+    rules: Any,
+    tmp_path: Path,
+) -> None:
+    """The image keeps prompts/ at /srv/prompts, not next to the source (YAA-202)."""
+    import shutil
+
+    moved = tmp_path / "srv-prompts"
+    shutil.copytree(PROMPTS, moved)
+    monkeypatch.chdir(tmp_path)
+    out, rig = await _make(monkeypatch, snapshot, templates, rules, [], prompts_dir=moved)
+    assert out["body"]["source"] == "ai"
+    assert [r.job for r in rig.store.rows] == ["report"]
+
+
+def test_no_job_derives_its_prompt_path_from_file() -> None:
+    src = Path(__file__).resolve().parents[2] / "app"
+    bad = [p.name for p in src.rglob("*.py") if "system.md" in p.read_text(encoding="utf-8")
+           and p.name != "prompts.py"]  # fmt: skip
+    assert bad == []
