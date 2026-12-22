@@ -37,7 +37,7 @@ jobs:
       - name: Build images and start db + migrate + seed
         run: |
           docker compose up -d --build --wait db
-          docker compose up --build --exit-code-from migrate migrate
+          KB_SEED=none docker compose up --build --exit-code-from migrate migrate
       - name: Schema is present and runtime roles can log in
         run: |
           docker compose exec -T db psql -U careerguide -d careerguide -v ON_ERROR_STOP=1 -c "select count(*) from careers" -c "select rolname, rolcanlogin from pg_roles where rolname like 'app_%' order by 1"
@@ -45,7 +45,17 @@ jobs:
         run: |
           docker compose run --rm migrate alembic -c /work/db/alembic.ini downgrade base
           docker compose run --rm migrate alembic -c /work/db/alembic.ini upgrade head
+          KB_SEED=none docker compose up --exit-code-from migrate migrate
+      - name: wave1 seed (APP_ENV=dev from init-env) gives 59 approved careers, and a re-run changes nothing
+        run: |
+          # The down/up round trip above runs on an empty KB: audit rows are append-only, so a loaded KB cannot be downgraded.
           docker compose up --exit-code-from migrate migrate
+          q() { docker compose exec -T db psql -U careerguide -d careerguide -Atc "$1"; }
+          [ "$(q "select count(*) from careers where status='approved'")" = 59 ] || { echo "expected 59 approved careers"; exit 1; }
+          a=$(q "select count(*) from audit_log")
+          docker compose up --exit-code-from migrate migrate
+          [ "$(q "select count(*) from audit_log")" = "$a" ] || { echo "re-run wrote audit rows"; exit 1; }
+          [ "$(q "select count(*) from careers")" = 59 ] || { echo "re-run changed careers"; exit 1; }
       - name: App services (only once api/ and app/ are on main)
         run: |
           if [ -f api/pyproject.toml ] && [ -f app/package.json ]; then
