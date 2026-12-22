@@ -65,7 +65,9 @@ export async function act(page: Page, how: () => Promise<void>): Promise<View> {
     throw new Error("unreachable");
   }
   expect(res.status, res.body.slice(0, 300)).toBe(200);
-  return JSON.parse(res.body) as View;
+  const view = JSON.parse(res.body) as View;
+  if (!view.step) throw new Error(`answer returned no step: ${res.body.slice(0, 500)}`);
+  return view;
 }
 
 async function dump(page: Page, why: string): Promise<never> {
