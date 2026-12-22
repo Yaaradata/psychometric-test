@@ -825,3 +825,37 @@ def test_a_101_row_with_the_other_stages_line_is_refused(wave1: Path) -> None:
         "is not a copy of any action_templates.csv line" in p and "finished_12th" in p
         for p in problems_of(wave1)
     )
+
+
+# ---- distress_screen_text (YAA-135) ----------------------------------------------------
+
+
+def test_helpline_block_is_tele_manas_14416_and_112() -> None:
+    rows = dict(built(WAVE1)["distress_screen_text"])
+    en = rows["DS_HELPLINE_EN"]
+    assert en == {
+        "level": "any",
+        "part": "helpline_block",
+        "text": "Want to talk to someone now? Call Tele-MANAS on 14416. It is free and open "
+        "24 hours. In an emergency, call 112.",
+    }
+    for r in rows.values():
+        assert "14416" in str(r["text"]) and "112" in str(r["text"])
+        assert "1-800" not in str(r["text"])
+
+
+def test_distress_screen_level_and_part_must_be_known(wave1: Path) -> None:
+    edit(
+        wave1,
+        "distress_screen_text.csv",
+        lambda rs: row(rs, "id", "DS_HELPLINE_EN").update(level="high", part="footer"),
+    )
+    got = problems_of(wave1)
+    assert (
+        "distress_screen_text.csv: level for DS_HELPLINE_EN must be stress, self_harm or any."
+        in got
+    )
+    assert (
+        "distress_screen_text.csv: part for DS_HELPLINE_EN must be pause_text, helpline_block, "
+        "welcome_back or buttons." in got
+    )
