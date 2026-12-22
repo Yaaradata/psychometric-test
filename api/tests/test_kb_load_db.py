@@ -365,6 +365,9 @@ def _seed_module() -> Any:
 
 
 def _run_seed(mod: Any, db: str, monkeypatch: pytest.MonkeyPatch, app_env: str) -> None:
+    # the template already holds 4 active users and the limit is 5: free room for the two dev ones
+    with psycopg.connect(db.split("?")[0]) as c:
+        c.execute("UPDATE admin_user SET active = false WHERE username LIKE 'kb_%2'")
     monkeypatch.setattr(mod, "WAVE1_DIR", str(WAVE1))
     monkeypatch.setenv("DATABASE_URL_ADMIN", db)
     monkeypatch.setenv("APP_ENV", app_env)
