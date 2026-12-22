@@ -1,0 +1,17 @@
+# Prompt changelog
+
+One entry per prompt version. Changing a prompt means a new version folder (see README.md).
+
+## understand 1.0 (YAA-72, YAA-175)
+- First version: `system.md`, `schema.json`.
+- `examples.jsonl` (YAA-175): three worked input/output pairs taken from the job's test fixtures.
+  They are documentation and eval seeds only; the system prompt does not embed them.
+- Code, not the prompt, enforces the student-question reply rules (grounded in the snippets passed
+  in, at most 2 sentences / 45 words, no markup or Tamil script). A reply that breaks them is
+  retried once, then shown as "I don't have that information yet." (YAA-175).
+
+## word 1.0 (YAA-71)
+- First version.
+
+## report 1.0 (YAA-73)
+- First version.

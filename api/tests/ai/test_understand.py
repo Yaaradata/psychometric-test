@@ -72,6 +72,24 @@ def test_schema_matches_model() -> None:
     assert schema["properties"]["kind"]["enum"] == props["kind"]["enum"]
     assert schema["properties"]["distress"]["enum"] == props["distress"]["enum"]
     assert schema["additionalProperties"] is False
+    # N3: the items sub-schema, including the list branch's maxItems, matches the model.
+    item_schema = schema["properties"]["items"]["items"]
+    model_item = UnderstandOutput.model_json_schema()
+    item_model = model_item["$defs"]["Item"]
+    assert set(item_schema["properties"]) == set(item_model["properties"])
+    assert set(item_schema["required"]) == set(item_model["required"])
+    conf = item_model["properties"]["confidence"]
+    assert (
+        item_schema["properties"]["confidence"]["minimum"],
+        item_schema["properties"]["confidence"]["maximum"],
+    ) == (conf["minimum"], conf["maximum"])
+    list_branch = next(
+        b for b in item_schema["properties"]["value"]["anyOf"] if b["type"] == "array"
+    )
+    model_list = next(
+        b for b in item_model["properties"]["value"]["anyOf"] if b.get("type") == "array"
+    )
+    assert list_branch["maxItems"] == model_list["maxItems"] == 3
     assert PROMPT.schema_name == "understand_v1" and len(PROMPT.sha) == 64
 
 
@@ -186,3 +204,54 @@ async def test_unmasked_text_is_refused_before_any_call() -> None:
             bad, session_id=SID, gateway=gw, prompt=PROMPT, budget=BUDGET, rules=RULES,
             live_career_ids=LIVE,
         )  # fmt: skip
+
+
+BAD_Q = "question_ungrounded"
+
+
+async def test_decline_is_valid_no_retry() -> None:
+    """(a) null reply, empty kb_ids_used or no snippets: NO_INFO, one call, no tap_only."""
+    declined = {**R["ac21_neet"], "reply": None, "kb_ids_used": []}
+    res, gw = await run(req("What is NEET?", snippets=[NEET]), declined, R["ac21_neet"])
+    assert res.reply == NO_INFO and not res.tap_only and res.fallback == c.FALLBACK_NONE
+    assert gw.http_calls == 1
+
+
+async def test_failed_reply_then_good_one_gives_grounded_reply_after_two_calls() -> None:
+    res, gw = await run(req("What is NEET?", snippets=[NEET]), R[BAD_Q], R["ac21_neet"])
+    assert res.reply == NEET["text"] + " " + EXAM_DATES_LINE and res.kb_ids_used == ("EX_NEET_UG",)
+    assert gw.http_calls == 2 and not res.tap_only and res.fallback == c.FALLBACK_NONE
+
+
+async def test_two_failed_replies_give_no_info_no_tap_only_and_i_dont_know() -> None:
+    items = {"slot": "education.marks_band", "value": "60_75", "confidence": 0.9}
+    bad = {**R[BAD_Q], "items": [items], "suggested_career_ids": ["CA_DOCTOR"]}
+    gw = FakeGateway().script("understand", bad, bad)
+    r = req("What is NEET?", slot="education.marks_band", snippets=[NEET])
+    res = await run_understand(
+        r, session_id=SID, gateway=gw, prompt=PROMPT, budget=BUDGET, rules=RULES,
+        live_career_ids=LIVE,
+    )  # fmt: skip
+    assert gw.http_calls == 2
+    assert res.reply == NO_INFO and res.kb_ids_used == ()
+    assert not res.tap_only and res.tap_only_reason is None
+    assert res.fallback == c.FALLBACK_I_DONT_KNOW
+    assert [(i.slot, i.value) for i in res.items] == [("education.marks_band", "60_75")]
+    assert res.suggested_career_ids == ("CA_DOCTOR",)
+
+
+def test_check_rules_for_student_question_replies() -> None:
+    r = req("What is NEET?", snippets=[NEET])
+    assert check(R[BAD_Q], r, RULES) and check(R[BAD_Q], r, RULES)[0].startswith("reply:")
+    for case in ("question_three_sentences", "question_tamil_reply"):
+        assert check(R[case], r, RULES), case
+    assert check(R["ac21_neet"], r, RULES) == []
+    assert check({**R["ac21_neet"], "reply": None}, r, RULES) == []  # decline passes
+    assert check(R["ac21_neet"], req("What is NEET?"), RULES) == []  # no snippets: decline
+
+
+async def test_idea_slot_not_filled_when_only_other_slots_were_taken() -> None:
+    other = {**R["ac26_tanglish_doctor"], "suggested_career_ids": [],
+             "items": [{"slot": "worries", "value": ["money"], "confidence": 0.9}]}  # fmt: skip
+    res, _ = await run(req("fees are a worry"), other)
+    assert res.reask
