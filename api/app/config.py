@@ -10,6 +10,7 @@ import ipaddress
 import re
 from functools import lru_cache
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -49,6 +50,11 @@ class Settings(BaseSettings):
     max_text_chars: int = 500
     max_import_bytes: int = 2097152
     otel_traces_exporter: str = "none"
+    # Nightly maintenance (purge + determinism replay), in-process, one leader (architecture §2).
+    maintenance_enabled: bool = True
+    maintenance_at: str = "02:30"
+    maintenance_tz: str = "Asia/Kolkata"
+    replay_batch: int = 200
     # Prompt files (ai-call-design §8). The image copies prompts/ here; dev/tests use ./prompts.
     prompts_dir: str = "/srv/prompts"
 
@@ -61,6 +67,15 @@ class Settings(BaseSettings):
         admin, proxy = self.admin_networks(), self.trusted_proxy_networks()
         if any(a.overlaps(p) for a in admin for p in proxy):
             raise ValueError("ADMIN_ALLOWED_CIDRS must not overlap TRUSTED_PROXY")
+        # A bad schedule stops startup instead of silently never purging (C12).
+        if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", self.maintenance_at):
+            raise ValueError("MAINTENANCE_AT must be HH:MM (24 hour)")
+        try:
+            ZoneInfo(self.maintenance_tz)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError("MAINTENANCE_TZ is not a known time zone") from None
+        if not 1 <= self.replay_batch <= 500:
+            raise ValueError("REPLAY_BATCH must be 1..500")
         return self
 
     def admin_networks(self) -> list[IPNetwork]:

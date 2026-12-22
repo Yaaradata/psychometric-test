@@ -748,6 +748,8 @@ paths:
       responses:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '200':
           description: Page (JSON) or CSV export
           content:
@@ -760,7 +762,7 @@ paths:
                     type: array
                     items:
                       type: object
-                      required: [masked_text, stage, created_at]
+                      required: [masked_text, created_at]
                       properties:
                         masked_text: { type: string }
                         stage: { $ref: '#/components/schemas/Stage' }
@@ -769,7 +771,7 @@ paths:
                         created_at: { type: string, format: date-time }
                   next_cursor: { type: [string, 'null'] }
             text/csv:
-              schema: { type: string, description: "Cells starting with = + - @ TAB or CR are prefixed with ' (formula-injection guard)" }
+              schema: { type: string, description: "Up to 10,000 newest rows (cursor and limit are ignored). Cells starting with = + - @ TAB CR or LF are prefixed with ' (formula-injection guard)" }
 
   /api/admin/flagged-sessions:
     get:
@@ -784,6 +786,7 @@ paths:
       responses:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '200':
           description: Page
           content:
@@ -976,6 +979,11 @@ paths:
     get:
       tags: [admin-ops]
       summary: Aggregate success measures (tech-spec §10.3, MS-1…MS-5)
+      description: |
+        The `v_metric_*` aggregates cover all time (ADR-0007). `from` and `to` (inclusive, UTC dates)
+        select the period of `security_events` and `ai_hourly` only (default: the last 30 days, and
+        the last 24 hours for `ai_hourly`). `release` is accepted for forward compatibility and does
+        not filter yet. A measure with no data yet is left out of the response.
       operationId: getMetrics
       security: [{ adminCookie: [] }]
       x-roles: [editor, fact_checker, safety_reviewer, admin]
@@ -992,6 +1000,7 @@ paths:
       responses:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
         '200':
           description: Aggregates only
           content:
@@ -1563,6 +1572,18 @@ components:
         ai_tokens_last_hour: { type: integer }
         ai_breaker_open: { type: boolean, description: 'AI_GLOBAL_HOURLY_CALL_LIMIT reached in the current window' }
         ai_enabled: { type: boolean }
+        ai_hourly:
+          type: array
+          description: 'AI calls and tokens per hour with breaker activity (v_metric_ai_hourly)'
+          items:
+            type: object
+            required: [hour_start, calls, tokens, skipped_by_breaker, breaker_opened]
+            properties:
+              hour_start: { type: string, format: date-time }
+              calls: { type: integer }
+              tokens: { type: integer }
+              skipped_by_breaker: { type: integer }
+              breaker_opened: { type: integer }
         security_events:
           type: array
           description: 'security_event rows in the period (no IPs, no session IDs) (C13)'
