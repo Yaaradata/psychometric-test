@@ -100,9 +100,8 @@ class MemAiStore:
         s.mode, s.mode_reason = "tap_only", reason
         return True
 
-    async def insert_call(self, row: AiCallRow) -> int:
+    async def insert_call(self, row: AiCallRow) -> None:
         self.rows.append(row)
-        return len(self.rows)
 
 
 Handler = Callable[[httpx.Request], Any]

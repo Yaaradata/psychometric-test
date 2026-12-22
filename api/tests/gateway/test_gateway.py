@@ -296,8 +296,9 @@ async def test_every_attempt_and_every_skip_has_an_ai_call_row(settings: Setting
     rig = Rig(settings)
     sid = rig.session(ai_calls_used=17)
     rig.script = [hang, reply(), reply(provider="Nope")]
-    await rig.gateway.run(rig.request(sid))  # timeout, ok   -> 2 rows
-    await rig.gateway.run(rig.request(sid))  # rejected, skipped_budget -> 2 rows
+    first = await rig.gateway.run(rig.request(sid))  # timeout, ok   -> 2 rows
+    second = await rig.gateway.run(rig.request(sid))  # rejected, skipped_budget -> 2 rows
+    assert first.rows_written == second.rows_written == 2
     assert statuses(rig) == [
         (1, "timeout"),
         (2, "ok"),

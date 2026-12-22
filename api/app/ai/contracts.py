@@ -15,7 +15,7 @@ the job's checks, with the final status, `validation_errors` and `fallback`.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Final, Protocol
 from uuid import UUID
 
@@ -108,7 +108,8 @@ class AiOutcome:
     tap_only_reason: str | None = None
     """Set when this call switched the session to tap_only (conversation jobs only)."""
     validation_errors: tuple[str, ...] = ()
-    call_ids: tuple[int, ...] = field(default=())
+    rows_written: int = 0
+    """`ai_call` rows this call wrote (one per attempt or skip)."""
 
 
 class Gateway(Protocol):
@@ -116,7 +117,7 @@ class Gateway(Protocol):
 
     async def run(self, req: AiRequest) -> AiOutcome: ...
 
-    async def record_skip(self, req: AiRequest, *, status: str, fallback: str) -> int:
+    async def record_skip(self, req: AiRequest, *, status: str, fallback: str) -> None:
         """Write an `ai_call` row for a call the job decided not to make (for example the word
-        budget policy, §2 rule 2). No HTTP call, no budget used. Returns the row id."""
+        budget policy, §2 rule 2). No HTTP call, no budget used."""
         ...

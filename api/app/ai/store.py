@@ -65,8 +65,8 @@ class AiStore(Protocol):
     async def set_tap_only(self, session_id: UUID, reason: str) -> bool:
         """Switch the session to tap_only for good (FB-2). True if it was in ai mode."""
 
-    async def insert_call(self, row: AiCallRow) -> int:
-        """Write one `ai_call` row; returns its id."""
+    async def insert_call(self, row: AiCallRow) -> None:
+        """Write one `ai_call` row. No RETURNING: app_student has INSERT only, no SELECT."""
 
 
 class PgAiStore:
@@ -110,9 +110,9 @@ class PgAiStore:
             )
             return bool(res.rowcount)
 
-    async def insert_call(self, row: AiCallRow) -> int:
+    async def insert_call(self, row: AiCallRow) -> None:
         async with self._engine.begin() as conn:
-            res = await conn.execute(
+            await conn.execute(
                 text(
                     "INSERT INTO ai_call (session_id, trace_ref, job, slot, attempt, "
                     "model_requested, model_used, provider_used, prompt_version, prompt_sha, "
@@ -123,7 +123,7 @@ class PgAiStore:
                     ":masker_version, CAST(:input_masked AS jsonb), :input_sha, "
                     "CAST(:output AS jsonb), :status, :http_status, :error_code, "
                     ":validation_errors, :latency_ms, :tokens_in, :tokens_out, :cost_usd, "
-                    ":fallback) RETURNING id"
+                    ":fallback)"
                 ),
                 {
                     "session_id": row.session_id,
@@ -151,7 +151,6 @@ class PgAiStore:
                     "fallback": row.fallback,
                 },
             )
-            return int(res.scalar_one())
 
 
 def _json(value: Any) -> str | None:

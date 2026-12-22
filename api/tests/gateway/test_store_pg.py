@@ -60,7 +60,7 @@ async def test_full_ai_call_row_is_insertable_as_app_student(engine: AsyncEngine
     store, sid = PgAiStore(engine), await _session(engine)
     res = await store.reserve_conversation_call(sid, 20)
     assert res is not None
-    row_id = await store.insert_call(
+    await store.insert_call(
         AiCallRow(
             session_id=sid,
             trace_ref=res.trace_ref,
@@ -86,7 +86,6 @@ async def test_full_ai_call_row_is_insertable_as_app_student(engine: AsyncEngine
             fallback="none",
         )  # fmt: skip
     )
-    assert row_id > 0
-    async with engine.connect() as conn:  # app_student cannot read or change ai_call
+    async with engine.connect() as conn:  # app_student cannot read or change ai_call (INSERT only)
         with pytest.raises(DBAPIError, match="permission denied"):
             await conn.execute(text("UPDATE ai_call SET status = 'error'"))

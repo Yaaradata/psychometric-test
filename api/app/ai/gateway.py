@@ -153,7 +153,8 @@ class AiGateway:
         if config_problem:
             log.error("ai gateway not configured: %s (job=%s)", config_problem, job)
             att = _Attempt(c.ERROR, retryable=False, error_code=config_problem)
-            rows.append(await self._write(req, 1, att, None, fallback))
+            await self._write(req, 1, att, None, fallback)
+            rows.append(1)
             return await self._fail(req, att, 0, rows)
 
         started = self._monotonic()
@@ -186,23 +187,24 @@ class AiGateway:
             can_retry = attempt == 1 and last.retryable and retry_timeout is not None
             final = last.status == c.OK or not can_retry
             row_fallback = c.FALLBACK_NONE if last.status == c.OK or not final else fallback
-            rows.append(await self._write(req, attempt, last, reservation, row_fallback))
+            await self._write(req, attempt, last, reservation, row_fallback)
+            rows.append(attempt)
             if last.status == c.OK:
                 return AiOutcome(True, last.output, c.OK, attempts, c.FALLBACK_NONE, None, (),
-                                 tuple(rows))  # fmt: skip
+                                 len(rows))  # fmt: skip
             if final:
                 break
             timeout = retry_timeout or timeout
         assert last is not None
         return await self._fail(req, last, attempts, rows)
 
-    async def record_skip(self, req: AiRequest, *, status: str, fallback: str) -> int:
+    async def record_skip(self, req: AiRequest, *, status: str, fallback: str) -> None:
         check_request(req)
         if status not in c.SKIPPED:
             raise ValueError(f"record_skip: status must be one of {sorted(c.SKIPPED)}")
         if fallback not in c.FALLBACKS:
             raise ValueError("record_skip: unknown fallback")
-        return await self._write(req, 1, _Attempt(status, retryable=False), None, fallback)
+        await self._write(req, 1, _Attempt(status, retryable=False), None, fallback)
 
     # ------------------------------------------------------------------ steps
 
@@ -344,16 +346,17 @@ class AiGateway:
     ) -> AiOutcome:
         fallback = req.fallback_value()
         att = _Attempt(status, retryable=False)
-        rows.append(await self._write(req, attempt, att, reservation, fallback))
+        await self._write(req, attempt, att, reservation, fallback)
+        rows.append(attempt)
         tap = await self._tap_only(req, reason)
-        return AiOutcome(False, None, status, attempts, fallback, tap, (), tuple(rows))
+        return AiOutcome(False, None, status, attempts, fallback, tap, (), len(rows))
 
     async def _fail(
         self, req: AiRequest, last: _Attempt, attempts: int, rows: list[int]
     ) -> AiOutcome:
         tap = await self._tap_only(req, c.TAP_AI_FAILURES)
         return AiOutcome(False, None, last.status, attempts, req.fallback_value(), tap,
-                         last.validation_errors, tuple(rows))  # fmt: skip
+                         last.validation_errors, len(rows))  # fmt: skip
 
     async def _tap_only(self, req: AiRequest, reason: str) -> str | None:
         if req.job not in c.CONVERSATION_JOBS:
@@ -363,7 +366,7 @@ class AiGateway:
 
     async def _write(
         self, req: AiRequest, attempt: int, a: _Attempt, res: Reservation | None, fallback: str
-    ) -> int:
+    ) -> None:
         doc = canonical_json(req.user)
         row = AiCallRow(
             session_id=req.session_id,
@@ -391,7 +394,7 @@ class AiGateway:
             cost_usd=a.cost_usd,
             fallback=fallback,
         )
-        return await self._store.insert_call(row)
+        await self._store.insert_call(row)
 
 
 # ---------------------------------------------------------------------- helpers

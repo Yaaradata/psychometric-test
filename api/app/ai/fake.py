@@ -68,11 +68,10 @@ class FakeGateway:
     async def run(self, req: AiRequest) -> AiOutcome:
         check_request(req)
         self.calls.append(req)
-        n = len(self.calls)
         queue = self.scripts[req.job]
         reply: dict[str, Any] | Failure = queue.popleft() if queue else Failure(c.ERROR, 1)
         if isinstance(reply, Failure):
-            return self._failed(req, reply.status, reply.attempts, (), n)
+            return self._failed(req, reply.status, reply.attempts, ())
         output = dict(reply)
         if req.output_model is not None:
             try:
@@ -81,28 +80,27 @@ class FakeGateway:
                 errs = tuple(
                     f"schema:{'.'.join(map(str, x['loc']))}:{x['type']}" for x in e.errors()
                 )
-                return self._failed(req, c.INVALID, 2, errs, n)
+                return self._failed(req, c.INVALID, 2, errs)
         if req.validate is not None:
             errs = tuple(req.validate(output))
             if errs:
-                return self._failed(req, c.INVALID, 2, errs, n)
-        return AiOutcome(True, output, c.OK, 1, c.FALLBACK_NONE, None, (), (n,))
+                return self._failed(req, c.INVALID, 2, errs)
+        return AiOutcome(True, output, c.OK, 1, c.FALLBACK_NONE, None, (), 1)
 
-    async def record_skip(self, req: AiRequest, *, status: str, fallback: str) -> int:
+    async def record_skip(self, req: AiRequest, *, status: str, fallback: str) -> None:
         check_request(req)
         if status not in c.SKIPPED or fallback not in c.FALLBACKS:
             raise ValueError("record_skip: bad status or fallback")
         self.skips.append((req, status, fallback))
-        return -len(self.skips)
 
     @staticmethod
-    def _failed(
-        req: AiRequest, status: str, attempts: int, errs: tuple[str, ...], n: int
-    ) -> AiOutcome:
+    def _failed(req: AiRequest, status: str, attempts: int, errs: tuple[str, ...]) -> AiOutcome:
         tap = None
         if req.job in c.CONVERSATION_JOBS:
             tap = _TAP_FOR_SKIP.get(status, c.TAP_AI_FAILURES)
-        return AiOutcome(False, None, status, attempts, req.fallback_value(), tap, errs, (n,))
+        return AiOutcome(
+            False, None, status, attempts, req.fallback_value(), tap, errs, attempts or 1
+        )
 
 
 __all__ = ["FakeGateway", "Failure", "fail"]
