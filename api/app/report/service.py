@@ -28,6 +28,7 @@ from app.report.template import Templates
 from app.report.writer import ReportBundle, write_report
 from app.safety.errors import ApiError
 from app.safety.guardrails import GuardrailRules
+from app.safety.masker import mask
 from app.session.store import SessionRow
 
 _tracer = trace.get_tracer("app.report")
@@ -147,7 +148,8 @@ class ReportService:
                 inputs.profile,
                 ctx.snapshot,
                 unknown_slots=inputs.unknown_slots,
-                student_questions=inputs.student_questions,
+                # The gateway refuses free text that is not MaskedText (YAA-202).
+                student_questions=[mask(q) for q in inputs.student_questions],
             )
             ai = None
             if ctx.gateway is not None and ctx.prompt is not None:

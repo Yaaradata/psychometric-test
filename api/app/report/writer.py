@@ -14,11 +14,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections import Counter
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from opentelemetry import trace
+from opentelemetry import metrics, trace
 
 from app.report.parts import (
     NUDGE_MIN_UNKNOWN,
@@ -33,6 +34,11 @@ from app.safety.guardrails import GuardrailRules
 
 _tracer = trace.get_tracer("app.report")
 _log = logging.getLogger(__name__)
+_meter = metrics.get_meter("app.report")
+_fallbacks = _meter.create_counter(
+    "report.ai_fallback", description="AI report failed, template used (by exception class)"
+)
+AI_FALLBACKS: Counter[str] = Counter()  # in-process count per exception class (visible in tests)
 WORST_CASE_S = 35.0  # ADR-0005: 30 s + 3 s + a short template fill
 
 
@@ -62,6 +68,17 @@ class ReportBundle:
         }
 
 
+def _safe_message(e: BaseException) -> str:
+    """A short description with no student text: the location where it was raised."""
+    tb = e.__traceback__
+    while tb is not None and tb.tb_next is not None:
+        tb = tb.tb_next
+    if tb is None:
+        return "no location"
+    name = tb.tb_frame.f_code.co_filename.rsplit("/", 1)[-1]
+    return f"{name}:{tb.tb_lineno} in {tb.tb_frame.f_code.co_name}"
+
+
 def needs_nudge(doc: Mapping[str, Any]) -> bool:
     """FR-49: 4 or more stage slots unknown. The report is still shown in full."""
     return len(doc.get("profile_codes", {}).get("unknown_slots", ())) >= NUDGE_MIN_UNKNOWN
@@ -82,8 +99,19 @@ async def write_report(
             try:
                 res = await asyncio.wait_for(ai(doc, template), timeout=worst_case_s)
                 source, parts = res.source, res.parts
-            except Exception:  # noqa: BLE001 - the report never blocks (not BaseException)
-                _log.warning("report ai failed; using the template", exc_info=False)
+            except Exception as e:  # noqa: BLE001 - the report never blocks (not BaseException)
+                kind = type(e).__name__
+                AI_FALLBACKS[kind] += 1
+                _fallbacks.add(1, {"error": kind})
+                span.set_attribute("report.ai_error", kind)
+                # Class and a safe message only: never the exception text (it may hold student
+                # text) and never a traceback with locals.
+                _log.warning(
+                    "report ai failed; using the template (%s: %s)",
+                    kind,
+                    _safe_message(e),
+                    exc_info=False,
+                )
         if parts is None or source not in (SOURCE_AI, SOURCE_TEMPLATE):
             source, parts = SOURCE_TEMPLATE, fill_template(doc, templates, rules)
         nudge = needs_nudge(doc)
