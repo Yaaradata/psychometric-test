@@ -10,7 +10,8 @@ from tests.report.conftest import TEMPLATE_SHEET
 
 
 def test_bundled_sheet_is_the_approved_sheet() -> None:
-    assert DEV_TEMPLATE.read_bytes() == TEMPLATE_SHEET.read_bytes()
+    # Line endings differ by checkout (autocrlf); the content must not.
+    assert DEV_TEMPLATE.read_bytes().splitlines() == TEMPLATE_SHEET.read_bytes().splitlines()
 
 
 @pytest.mark.parametrize("env", ["dev", "test"])

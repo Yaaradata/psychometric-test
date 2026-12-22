@@ -37,7 +37,7 @@ DEV_TEMPLATE = Path(__file__).resolve().parents[1] / "report" / "dev_template.cs
 def report_templates(rows: Sequence[Mapping[str, Any]], app_env: str) -> Templates:
     """The KB's `report_template` rows. The KB loader does not load that sheet yet, so a local
     (dev/test) database has none: there the team-written sheet shipped with the api is used, so the
-    report still opens in a local demo. Production never falls back: an empty table stays an error."""
+    report still opens in a local demo. Production never falls back: an empty table is an error."""
     if rows or app_env == "prod":
         return Templates.from_rows(rows)
     log.warning("report_template is empty in the KB; using the bundled sheet (APP_ENV=%s)", app_env)
