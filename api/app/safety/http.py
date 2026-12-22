@@ -107,6 +107,8 @@ class RequestSafetyMiddleware:
             return
         rid = uuid.uuid4().hex
         scope.setdefault("state", {})["request_id"] = rid
+        ip = client_ip(scope, self.trusted.networks())
+        scope["state"]["client_ip"] = str(ip) if ip is not None else None  # rate-limit key input
         start = time.perf_counter()
         method: str = scope["method"]
         path: str = scope["path"]  # no query string
@@ -160,7 +162,7 @@ class RequestSafetyMiddleware:
         if self.s.app_env == "prod" and _header(scope, b"x-session") is not None:
             return error_response(401, "UNAUTHENTICATED", rid)  # C14
         if is_admin_path(path):
-            ip = client_ip(scope, self.trusted.networks())
+            ip = _parse_ip(scope["state"].get("client_ip"))
             if ip is None or not any(ip in net for net in self.admin_nets):
                 return error_response(404, "NOT_FOUND", rid)  # C7: same as an unknown route
         if method not in _SAFE_METHODS:
