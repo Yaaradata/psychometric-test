@@ -59,6 +59,9 @@ function done(tx: IDBTransaction): Promise<void> {
 export class AnswerQueue {
   private dbp: Promise<IDBDatabase>;
   private flushing: Promise<void> | null = null;
+  private lock: Promise<void> = Promise.resolve();
+  private gen = 0; // bumped by clear(): a late answer from the old session must not touch the new one
+  private lastGap: number | null = null;
   private again = false;
   private attempts = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -97,16 +100,46 @@ export class AnswerQueue {
   }
 
   /**
-   * The queue is the ONLY allocator of client_seq. Other session calls that carry a client_seq
-   * (/continue, /confirm, /distress/resume) must take theirs here; they are sent directly, not queued.
+   * The queue is the ONLY allocator of client_seq. Session calls that carry a client_seq
+   * (/continue, /confirm, /distress/resume) go through here: it holds the flush lock, calls `fn`
+   * with the first pending seq (or the next free one), and on success renumbers the pending entries
+   * after it. It works even while the queue is paused, so a distress resume can jump ahead of
+   * paused entries. A SEQ_GAP is retried once with the server's expected seq.
    */
-  async nextSeq(): Promise<number> {
+  async sendDirect(fn: (seq: number) => Promise<SendResult>): Promise<SendResult> {
+    const result = await this.withLock(async () => {
+      const gen = this.gen;
+      const pending = await this.pending();
+      const lastSeq = ((await this.getMeta("last_seq")) as number | undefined) ?? 0;
+      let seq = pending.length ? pending[0].client_seq : lastSeq + 1;
+      let r: SendResult;
+      try {
+        r = await fn(seq);
+        if (r.status === "seq_gap") {
+          seq = r.expected;
+          r = await fn(seq);
+        }
+      } catch {
+        r = { status: "retry" };
+      }
+      if (gen !== this.gen) return r; // session switched while in flight: the new session's seqs are not ours to touch
+      if (r.status === "ack" || r.status === "conflict") await this.resequence(seq + 1);
+      return r;
+    });
+    void this.flush();
+    return result;
+  }
+
+  private async getMeta(key: string): Promise<unknown> {
     const db = await this.dbp;
-    const tx = db.transaction(META, "readwrite");
-    const seq = ((await req(tx.objectStore(META).get("last_seq"))) as number | undefined ?? 0) + 1;
-    tx.objectStore(META).put(seq, "last_seq");
-    await done(tx);
-    return seq;
+    return req(db.transaction(META).objectStore(META).get(key));
+  }
+
+  /** Serialises flush runs and direct sends. */
+  private withLock<T>(fn: () => Promise<T>): Promise<T> {
+    const run = this.lock.then(fn, fn);
+    this.lock = run.then(() => undefined, () => undefined);
+    return run;
   }
 
   /** Session switch / resume: drop everything and continue numbering after the server's SessionView.last_seq. */
@@ -156,12 +189,12 @@ export class AnswerQueue {
       this.again = true; // an enqueue landed while running: go round once more
       return this.flushing;
     }
-    this.flushing = (async () => {
+    this.flushing = this.withLock(async () => {
       do {
         this.again = false;
         await this.run();
       } while (this.again);
-    })().finally(() => {
+    }).finally(() => {
       this.flushing = null;
     });
     return this.flushing;
@@ -171,12 +204,15 @@ export class AnswerQueue {
     for (;;) {
       const [first] = await this.pending(); // keyPath order = ascending client_seq
       if (!first) break;
+      const gen = this.gen;
       let r: SendResult;
       try {
         r = await this.transport(first);
       } catch {
         r = { status: "retry" };
       }
+      if (gen !== this.gen) break; // session switched while this was in flight: drop the late answer
+      if (r.status !== "seq_gap") this.lastGap = null;
       if (r.status === "retry") {
         this.scheduleRetry(r.afterMs);
         break;
@@ -191,13 +227,16 @@ export class AnswerQueue {
       }
       if (r.status === "seq_gap") {
         // A replay of an applied seq is answered 200 (idempotent), so a gap means a hole before
-        // this entry: renumber the pending entries from expected_seq and resend. Once per stall.
-        if (this.gapRetried) break;
-        this.gapRetried = true;
+        // this entry: renumber the pending entries from expected_seq and resend. Stop only when
+        // the server names the same expected_seq twice (renumbering did not help).
+        if (this.lastGap === r.expected) {
+          this.lastGap = null;
+          break;
+        }
+        this.lastGap = r.expected;
         await this.resequence(r.expected);
         continue;
       }
-      this.gapRetried = false;
       this.attempts = 0;
       await this.remove(first.client_seq);
       if (r.status === "ack" || r.status === "conflict") this.hooks.onAck?.(first, r.view); // conflict = stale tap ignored, current view returned
@@ -206,8 +245,6 @@ export class AnswerQueue {
     }
     await this.notify();
   }
-
-  private gapRetried = false;
 
   /** Backoff while online: 1s, 2s, 4s ... capped at 30s; a Retry-After from the server wins if longer. */
   private scheduleRetry(afterMs?: number): void {
@@ -232,7 +269,8 @@ export class AnswerQueue {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.attempts = 0;
-    this.gapRetried = false;
+    this.lastGap = null;
+    this.gen++;
     const db = await this.dbp;
     const tx = db.transaction([ENTRIES, META], "readwrite");
     tx.objectStore(ENTRIES).clear();

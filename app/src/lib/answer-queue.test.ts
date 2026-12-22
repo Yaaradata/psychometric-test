@@ -107,8 +107,7 @@ describe("AnswerQueue", () => {
   it("SEQ_GAP: renumbers from expected_seq so a whole offline batch is not lost", async () => {
     const { st, transport } = strictServer(1);
     const q = new AnswerQueue(transport, {}, `q${++n}`);
-    await q.nextSeq();
-    await q.nextSeq(); // two seqs spent on calls the server never applied: a hole
+    await q.reset(2); // two seqs spent on calls the server never applied: a hole
     for (let i = 0; i < 4; i++) await q.enqueue("quiz", quiz(1)); // seq 3..6, server expects 1
     await q.flush();
     await q.flush();
@@ -153,13 +152,78 @@ describe("AnswerQueue", () => {
     expect((await q.pending()).length).toBe(1);
   });
 
-  it("the queue is the only seq allocator: nextSeq() and reset(lastSeq)", async () => {
+  it("the queue is the only seq allocator: sendDirect() and reset(lastSeq)", async () => {
     const { q } = mk(api);
     api.online = false;
-    expect(await q.nextSeq()).toBe(1);
+    const used: number[] = [];
+    await q.sendDirect(async (s) => (used.push(s), { status: "ack" }));
+    expect(used).toEqual([1]);
     expect(await q.enqueue("quiz", quiz(1))).toBe(2);
     await q.reset(7); // resumed an older session whose last_seq is 7
     expect(await q.pending()).toEqual([]);
     expect(await q.enqueue("quiz", quiz(1))).toBe(8);
+  });
+
+  it("pause -> resume: the direct call takes the first pending seq and the paused entry follows it", async () => {
+    let paused = true;
+    const { st, transport } = strictServer(1, (e) => (paused && !(e.body as { direct?: boolean }).direct ? { status: "paused" } : undefined));
+    const q = new AnswerQueue(transport, {}, `q${++n}`);
+    await q.enqueue("quiz", quiz(1)); // seq 1, answered ok? paused -> kept
+    await q.flush();
+    expect((await q.pending()).map((e) => e.client_seq)).toEqual([1]);
+    // distress resume is sent outside the pause check but carries the first pending seq
+    const r = await q.sendDirect(async (seq) => transport({ client_seq: seq, kind: "chat", body: { client_seq: seq, direct: true } as never }));
+    expect(r.status).toBe("ack");
+    expect(st.applied).toEqual([1]);
+    expect((await q.pending()).map((e) => e.client_seq)).toEqual([2]);
+    paused = false;
+    await q.flush();
+    expect(st.applied).toEqual([1, 2]);
+    expect(await q.pending()).toEqual([]);
+  });
+
+  it("gapRetried does not stick: a gap, then a pause, then another gap is still renumbered", async () => {
+    const script: SendResult[] = [{ status: "seq_gap", expected: 1 }, { status: "paused" }, { status: "seq_gap", expected: 1 }];
+    const sent: number[] = [];
+    const q = new AnswerQueue(async (e) => {
+      const next = script.shift();
+      if (next) return next;
+      sent.push(e.client_seq);
+      return { status: "ack" };
+    }, {}, `q${++n}`);
+    await q.reset(1);
+    await q.enqueue("quiz", quiz(1));
+    await q.flush();
+    await q.flush();
+    expect(sent).toEqual([1]);
+    expect(await q.pending()).toEqual([]);
+  });
+
+  it("the same expected_seq twice in a row stops the queue instead of looping", async () => {
+    let calls = 0;
+    const q = new AnswerQueue(async () => (calls++, { status: "seq_gap", expected: 1 }), {}, `q${++n}`);
+    await q.enqueue("quiz", quiz(1));
+    await q.flush();
+    expect(calls).toBeLessThanOrEqual(4); // terminates (enqueue + flush may each run one pass)
+    expect((await q.pending()).length).toBe(1);
+  });
+
+  it("clear() while a send is in flight: the late ack cannot delete the new session's seq 1", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let first = true;
+    const q = new AnswerQueue(async () => {
+      if (first) { first = false; await gate; return { status: "ack" }; }
+      return { status: "retry" };
+    }, {}, `q${++n}`);
+    await q.enqueue("quiz", quiz(1)); // seq 1, in flight
+    await new Promise((r) => setTimeout(r, 10));
+    const clearing = q.clear();
+    await clearing;
+    const q2seq = await q.enqueue("quiz", quiz(2)); // new session seq 1
+    expect(q2seq).toBe(1);
+    release();
+    await new Promise((r) => setTimeout(r, 20));
+    expect((await q.pending()).map((e) => e.client_seq)).toEqual([1]);
   });
 });
