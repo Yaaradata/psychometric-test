@@ -1,7 +1,7 @@
 # One command: `make up`. Targets are thin wrappers over docker compose.
 COMPOSE ?= docker compose
 
-.PHONY: up up-app down logs psql test test-db check-env ps
+.PHONY: up up-app down logs psql purge test test-db check-env ps
 up: ## db + migrate + KB seed (the stack that exists on main today)
 	./scripts/init-env.sh
 	$(COMPOSE) up -d --build --wait db
@@ -17,6 +17,8 @@ ps:
 	$(COMPOSE) --profile app ps
 psql: ## psql as the owner inside the db container
 	$(COMPOSE) exec db psql -U careerguide -d careerguide
+purge: ## run the nightly purge and determinism replay once, now (api container, admin pool)
+	$(COMPOSE) exec api python -m app.jobs all
 test-db: ## db schema tests against a throwaway Postgres container (never the shared one)
 	./scripts/test-db.sh
 test: test-db

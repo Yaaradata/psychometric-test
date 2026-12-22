@@ -218,9 +218,12 @@ OpenRouter is the **only** external integration: `POST https://openrouter.ai/api
 | `distress_flag` | Older than 90 days | DELETE |
 | `rate_limit` | `window_start` older than 1 day | DELETE |
 | `security_event` | Older than 90 days | DELETE |
+| `ai_call.text_purged_at` | Stamp set when the text is cleared (migration 0014) | `app_admin` cannot SELECT the text columns, so the stamp is how the job finds rows still holding text and counts what it cleared |
 | `turn` / `profile` of expired sessions | Kept until DP-3 is decided (test data only) | Purge rule required before the pilot (P4) |
 
-Each run logs one summary line (counts only) and writes an `audit_log` row (`purge_run`). `make purge` runs it on demand; a time-travel test covers it (SEC-33). The Data Architect (YAA-25) gives `app_admin` exactly the UPDATE/DELETE rights the job needs on these tables, and no UPDATE, DELETE or TRUNCATE on `audit_log` (INSERT/SELECT only, ADR-0008).
+Each run logs one summary line (counts only) and writes an `audit_log` row (`purge_run`, actor `system:purge`). `make purge` runs it on demand (`python -m app.jobs purge`); a time-travel test covers it (SEC-33). The Data Architect (YAA-25) gives `app_admin` exactly the UPDATE/DELETE rights the job needs on these tables, and no UPDATE, DELETE or TRUNCATE on `audit_log` (INSERT/SELECT only, ADR-0008).
+
+**Determinism replay (YAA-85).** In the same run, under the same lock, the job rebuilds up to `REPLAY_BATCH` stored final results that have not been replayed yet: stored profile + the KB snapshot of the stored `kb_version` + the current rules, and compares the new `output_hash` with the stored one. The result goes to `determinism_replay` (read by `v_metric_determinism`; target 100% identical). The profile reaches the admin pool only through `determinism_replay_inputs()` (migration 0014, SECURITY DEFINER, no session id in the result); `app_admin` still has no grant on `profile` or `pathway_result`. Results built under other rules versions are skipped, not counted as mismatches.
 
 ## 8. Deployment view
 
@@ -310,6 +313,10 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `RESUME_GLOBAL_ALERT_THRESHOLD` | api | no | `200` | Wrong codes per 15 min, all IPs, before a `security_event` (C13) |
 | `MAX_STUDENT_BODY_BYTES`, `MAX_TEXT_CHARS`, `MAX_IMPORT_BYTES` | api | no | `16384`, `500`, `2097152` | Input limits (C5); lowering is allowed, raising needs a security review |
 | `OTEL_TRACES_EXPORTER` | api | no | `none` | No exporter in this build (ADR-0007) |
+| `MAINTENANCE_ENABLED` | api | no | `true` | Run the nightly purge and determinism replay inside the api (one leader, §7) |
+| `MAINTENANCE_AT` | api | no | `02:30` | Local time of the nightly run (`HH:MM`); a bad value stops startup |
+| `MAINTENANCE_TZ` | api | no | `Asia/Kolkata` | Time zone of `MAINTENANCE_AT` (IANA name) |
+| `REPLAY_BATCH` | api | no | `200` | Stored results replayed per night (1 to 500) |
 | `POSTGRES_PASSWORD` | db (compose only) | yes | generated | Owner password of the local `db` container; `make up` generates it and builds `DATABASE_URL` from it (YAA-91) |
 | `KB_SEED` | migrate (compose only) | no | `dev` | `dev` loads `db/seed/dev_seed.sql` (draft rows only) once; `none` loads nothing. The KB CSV loader (`python -m app.kb.load`, YAA-59) loads `content/` as drafts; it is not called by the compose seed yet |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | none | — | — | Reserved, unused (ADR-0007) |

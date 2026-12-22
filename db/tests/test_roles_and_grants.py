@@ -44,6 +44,7 @@ ADMIN = {
     "unmatched_idea_log": {"SELECT"},
     "missing_degree_log": {"SELECT"},
     "student_question_log": {"SELECT"},
+    "determinism_replay": {"INSERT"},   # 0014: the nightly replay writes its result
     "kb_tables": {"SELECT"},
     "kb_snapshot": {"SELECT"},
     "interest_area": {"SELECT"},
@@ -59,8 +60,9 @@ ADMIN_AI_CALL_COLUMNS = {
     "id", "job", "slot", "attempt", "model_requested", "model_used", "provider_used", "prompt_version",
     "prompt_sha", "masker_version", "input_sha", "status", "http_status", "error_code",
     "validation_errors", "latency_ms", "tokens_in", "tokens_out", "cost_usd", "fallback", "created_at",
+    "text_purged_at",   # 0014: stamp set by the purge job
 }
-ADMIN_COLUMN_UPDATES = {("ai_call", "input_masked"), ("ai_call", "output"),
+ADMIN_COLUMN_UPDATES = {("ai_call", "input_masked"), ("ai_call", "output"), ("ai_call", "text_purged_at"),
                         ("distress_flag", "reviewed"), ("distress_flag", "reviewed_on")}
 
 

@@ -1,3 +1,5 @@
+import asyncio
+import contextlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -8,6 +10,9 @@ from app.admin import routes as admin_routes
 from app.ai import wiring as ai_wiring
 from app.config import Settings, get_settings
 from app.db.pools import Pools
+from app.jobs.runner import run_maintenance, schedule_forever
+from app.kb.read.service import KbReadService
+from app.kb.read.source import PgKbSource
 from app.routers import chat, health, quiz, ratings, report, sessions
 from app.safety import errors
 from app.safety.http import RequestSafetyMiddleware
@@ -23,9 +28,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configure_logging()
     pools = Pools(settings)
 
+    async def nightly() -> None:
+        # Built at run time: no engine (and no database URL parsing) before the first slot.
+        engine = pools.admin_engine()
+        kb = KbReadService(PgKbSource(engine, settings.app_release), settings.app_release)
+        await run_maintenance(engine, kb, settings)
+
     @asynccontextmanager
     async def lifespan(a: FastAPI) -> AsyncIterator[None]:
+        task: asyncio.Task[None] | None = None
+        if settings.maintenance_enabled:
+            task = asyncio.create_task(schedule_forever(nightly, settings))
         yield
+        if task is not None:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
         await ai_wiring.aclose(a.state)
         await pools.dispose()
 
