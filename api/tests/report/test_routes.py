@@ -116,7 +116,9 @@ def make_env(
 
 
 @pytest.fixture
-def template_env(monkeypatch, snapshot, templates, rules) -> Iterator[Env]:  # type: ignore[no-untyped-def]
+def template_env(
+    monkeypatch: pytest.MonkeyPatch, snapshot: Any, templates: Any, rules: Any
+) -> Iterator[Env]:
     yield from make_env(monkeypatch, snapshot, templates, rules, None)
 
 
@@ -189,7 +191,9 @@ def test_nudge_when_four_stage_slots_are_unknown(template_env: Env) -> None:
     assert template_env.call("POST").json()["nudge"] is True
 
 
-def test_ai_off_or_failing_gives_the_template(monkeypatch, snapshot, templates, rules) -> None:  # type: ignore[no-untyped-def]
+def test_ai_off_or_failing_gives_the_template(
+    monkeypatch: pytest.MonkeyPatch, snapshot: Any, templates: Any, rules: Any
+) -> None:
     gw = StubGateway(ok=False)
     (env,) = list(_one(make_env(monkeypatch, snapshot, templates, rules, gw)))
     b = env.call("POST").json()
@@ -197,8 +201,8 @@ def test_ai_off_or_failing_gives_the_template(monkeypatch, snapshot, templates, 
 
 
 def test_ai_reply_is_used_once_and_never_called_again(
-    monkeypatch, snapshot, templates, rules
-) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch: pytest.MonkeyPatch, snapshot: Any, templates: Any, rules: Any
+) -> None:
     inp = ReportInputs(golden("divya")["input"]["profile"], [], [])
     from app.builder import build
     from app.report.doc import build_report_doc
@@ -217,11 +221,8 @@ def test_ai_reply_is_used_once_and_never_called_again(
 
 
 def _one(gen: Iterator[Env]) -> Iterator[Env]:
-    env = next(gen)
-    try:
-        yield env
-    finally:
-        gen.close()
+    yield next(gen)
+    gen.close()  # type: ignore[attr-defined]
 
 
 def test_every_persona_builds(template_env: Env) -> None:
