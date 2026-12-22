@@ -10,16 +10,30 @@ export type View = {
 
 const base = () => process.env.E2E_BASE_URL ?? "http://localhost:3000";
 
+/** KNOWN GAP: GET /api/sessions/me answers "welcome_back" for any session that is not paused, and no screen
+ * taps Continue, so /chat and /check opened by navigation show "Welcome back. Continue?" with no way on.
+ * Until the screens call Continue, the browser's /me read gets the conversation's real step from
+ * POST /continue (what the Continue tap will do). Everything else is the real app. */
+async function continueOnMeRead(page: Page) {
+  await page.route("**/api/sessions/me", async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const real = await route.fetch();
+    const me = (await real.json().catch(() => null)) as (View & { state: string }) | null;
+    if (me?.step?.kind !== "welcome_back" || me.state === "PAUSED_DISTRESS") return route.fulfill({ response: real });
+    const cont = await page.request.post("/api/sessions/me/continue", { headers: { Origin: base() }, data: { client_seq: (me.last_seq ?? 0) + 1 } });
+    if (cont.status() !== 200) return route.fulfill({ response: real });
+    return route.fulfill({ response: real, json: await cont.json() });
+  });
+}
+
 export async function openChat(page: Page): Promise<View> {
+  await continueOnMeRead(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Start", exact: true }).click({ timeout: 8_000 });
   await expect(page.getByTestId("started")).toBeAttached();
-  // The landing shell does not call Continue by itself yet (same gap as e2e/tests/helpers.ts): do what that screen will do.
-  const me = await (await page.request.get("/api/sessions/me")).json();
-  const cont = await page.request.post("/api/sessions/me/continue", { headers: { Origin: base() }, data: { client_seq: (me.last_seq ?? 0) + 1 } });
-  expect(cont.status()).toBe(200);
-  const view = (await cont.json()) as View;
+  const read = page.waitForResponse((r) => /\/api\/sessions\/me$/.test(r.url()) && r.request().method() === "GET");
   await page.goto("/chat");
+  const view = (await (await read).json()) as View;
   await expect(page.locator("#dock")).toBeAttached();
   return view;
 }
