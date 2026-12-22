@@ -520,7 +520,7 @@ async def test_not_sure_idea_row_shows_the_student_label_not_the_code() -> None:
     view = await r.tap(sl.NOT_SURE)  # C3 "Not sure yet"
     while view.state == "CONVERSATION":
         view = await r.tap(r.first_option())
-    rows = {x.slot: x for x in view.step.summary or []}  # type: ignore[union-attr]
+    rows = {x.slot: x for x in view.step.summary or []}
     assert rows["idea"].chips == ["Not sure yet"]
     assert rows["idea"].value_label == "Not sure yet"
     for row in rows.values():
