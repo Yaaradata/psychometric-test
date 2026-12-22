@@ -136,12 +136,13 @@ class PgRateLimitStore:
     async def security_event(
         self, kind: str, at: datetime, window_start: datetime, count: int, detail: dict[str, Any]
     ) -> bool:
+        # Bare ON CONFLICT: a conflict target needs SELECT, and app_student has INSERT only.
         async with self._engine.begin() as conn:
             res = await conn.execute(
                 text(
                     "INSERT INTO security_event (kind, at, window_start, count, detail) "
                     "VALUES (:kind, :at, :w, :n, CAST(:d AS jsonb)) "
-                    "ON CONFLICT (kind, window_start) DO NOTHING"
+                    "ON CONFLICT DO NOTHING"
                 ),
                 {"kind": kind, "at": at, "w": window_start, "n": count, "d": _json(detail)},
             )

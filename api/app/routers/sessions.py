@@ -7,6 +7,7 @@ The resume code is only read from a POST body and only returned once, by POST /a
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from fastapi import APIRouter, Request, Response
@@ -19,6 +20,8 @@ from app.session.clock import SESSION_TTL, utcnow
 from app.session.service import SessionService
 from app.session.store import PgSessionStore
 from app.session.views import ErrorEnvelope, SessionCreated, SessionView
+
+log = logging.getLogger(__name__)
 
 router = APIRouter()
 COOKIE = "cg_session"
@@ -149,10 +152,15 @@ async def resume_session(request: Request, response: Response) -> SessionView:
         body: ResumeBody = await _body(request, ResumeBody)
         resumed = await service(request).resume(body.code)
     except ApiError as exc:
-        if exc.code == "SESSION_EXPIRED":
-            await lim.resume_ok(ip, attempt)
-        else:
-            await lim.resume_wrong(ip, attempt)
+        try:
+            if exc.code == "SESSION_EXPIRED":
+                await lim.resume_ok(ip, attempt)
+            else:
+                await lim.resume_wrong(ip, attempt)
+        except Exception as store_exc:
+            # A limiter write must not turn the student's answer (e.g. 404 INVALID_CODE) into a
+            # 500. Log the class only: no IP, no code, no SQL parameters.
+            log.error("rate limiter write failed on resume: %s", type(store_exc).__name__)
         raise
     except BaseException:
         await lim.resume_ok(ip, attempt)  # our own failure (e.g. DB down) is not the student's try

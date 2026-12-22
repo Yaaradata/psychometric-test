@@ -239,3 +239,19 @@ async def test_parallel_wrong_resume_guesses_cannot_exceed_5_lookups(rig: Rig) -
     attempts = await asyncio.gather(*[rig.limiter.resume_attempt(IP_A) for _ in range(40)])
     assert sum(a.allowed for a in attempts) == 5
     assert RESUME_IP in {k[0] for k in rig.rstore.rows}
+
+
+def test_limiter_write_failure_keeps_the_students_404_not_500(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    rig = Rig(_settings(monkeypatch, RESUME_GLOBAL_ALERT_THRESHOLD="1"))
+
+    async def boom(*_a: object, **_k: object) -> bool:
+        raise RuntimeError("db down for 203.0.113.7 ZZZZZZ")
+
+    monkeypatch.setattr(rig.rstore, "security_event", boom)
+    with rig.client(IP_A) as c:
+        r = resume(c)
+    assert r.status_code == 404 and r.json()["error"]["code"] == "INVALID_CODE"
+    assert any("rate limiter write failed" in m for m in caplog.messages)
+    assert IP_A not in caplog.text and "ZZZZZZ" not in caplog.text
