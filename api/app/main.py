@@ -5,7 +5,7 @@ from fastapi import FastAPI
 
 from app.config import Settings, get_settings
 from app.db.pools import Pools
-from app.routers import health, sessions
+from app.routers import health, ratings, sessions
 from app.safety import errors
 from app.safety.http import RequestSafetyMiddleware
 from app.safety.logging import configure_logging
@@ -32,4 +32,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestSafetyMiddleware, settings=settings)
     app.include_router(health.router)
     app.include_router(sessions.router)
+    app.include_router(ratings.router)
     return app
