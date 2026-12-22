@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Response } from "@playwright/test";
 
 /** Stack-mode helpers (E2E_STACK=1): the real web + api + db with the scripted persona AI (AI_GATEWAY=fake). */
 type Opt = { value: string; label: string };
@@ -40,7 +40,17 @@ export async function openChat(page: Page): Promise<View> {
 
 /** Click one chat step and return the server's next view. `how` does the clicking. */
 export async function act(page: Page, how: () => Promise<void>): Promise<View> {
-  const resp = page.waitForResponse((r) => r.url().includes("/api/sessions/me/answers") && r.request().method() === "POST", { timeout: 20_000 });
+  // Read the body the moment the response arrives: the last answer navigates the page away.
+  const resp = new Promise<{ status: number; body: string }>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), 20_000);
+    const on = (r: Response) => {
+      if (!r.url().includes("/api/sessions/me/answers") || r.request().method() !== "POST") return;
+      page.off("response", on);
+      clearTimeout(timer);
+      r.text().then((body) => resolve({ status: r.status(), body }), () => resolve({ status: r.status(), body: "{}" }));
+    };
+    page.on("response", on);
+  });
   resp.catch(() => undefined); // reported below with the page state
   try {
     await how();
@@ -54,8 +64,8 @@ export async function act(page: Page, how: () => Promise<void>): Promise<View> {
     await dump(page, "no /answers call after the tap");
     throw new Error("unreachable");
   }
-  expect(res.status(), await res.text().catch(() => "")).toBe(200);
-  return (await res.json()) as View;
+  expect(res.status, res.body.slice(0, 300)).toBe(200);
+  return JSON.parse(res.body) as View;
 }
 
 async function dump(page: Page, why: string): Promise<never> {

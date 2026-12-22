@@ -30,7 +30,7 @@ test("@stack Other: no rule, two groups tie - both offered, plus None of these",
 
 test("@stack Other: no rule, one nearest group", async ({ page }) => {
   await otherGroup(page);
-  await typeText(page, "history geography economics");
+  await typeText(page, "economics computer applications");
   await expect(log(page)).toContainText("The nearest group is");
   await expect(log(page)).toContainText("Is that yours?");
 });
