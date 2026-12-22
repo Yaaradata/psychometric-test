@@ -28,6 +28,7 @@ async function continueOnMeRead(page: Page) {
 
 export async function openChat(page: Page): Promise<View> {
   await continueOnMeRead(page);
+  await takeAnswerBodies(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Start", exact: true }).click({ timeout: 8_000 });
   await expect(page.getByTestId("started")).toBeAttached();
@@ -38,19 +39,24 @@ export async function openChat(page: Page): Promise<View> {
   return view;
 }
 
+/** The last answer navigates the page away before a response body can be read, so one standing route takes the
+ * body of every /answers reply (and passes it on unchanged). */
+const taken = new WeakMap<Page, (r: { status: number; body: string }) => void>();
+async function takeAnswerBodies(page: Page) {
+  await page.route("**/api/sessions/me/answers", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    const real = await route.fetch();
+    const body = await real.text();
+    taken.get(page)?.({ status: real.status(), body });
+    await route.fulfill({ response: real, body });
+  });
+}
+
 /** Click one chat step and return the server's next view. `how` does the clicking. */
 export async function act(page: Page, how: () => Promise<void>): Promise<View> {
-  // Take the body inside the route: the last answer navigates the page away before a response body can be read.
   const resp = new Promise<{ status: number; body: string }>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("timeout")), 20_000);
-    void page.route("**/api/sessions/me/answers", async (route) => {
-      if (route.request().method() !== "POST") return route.fallback();
-      const real = await route.fetch();
-      const body = await real.text();
-      clearTimeout(timer);
-      resolve({ status: real.status(), body });
-      await route.fulfill({ response: real, body });
-    }, { times: 1 });
+    taken.set(page, (r) => (clearTimeout(timer), resolve(r)));
   });
   resp.catch(() => undefined); // reported below with the page state
   try {
