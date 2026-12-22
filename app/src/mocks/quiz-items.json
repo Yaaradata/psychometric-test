@@ -1,0 +1,697 @@
+{
+ "quiz_version": 1,
+ "items": [
+  {
+   "item_id": "ACT-HLT-1",
+   "kind": "activity",
+   "area": "HLT",
+   "text": "Give first aid to someone who gets hurt at a college event",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-BIZ-1",
+   "kind": "activity",
+   "area": "BIZ",
+   "text": "Convince local shops to sponsor your college fest",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-SCI-1",
+   "kind": "activity",
+   "area": "SCI",
+   "text": "Work in a lab, measuring and recording results carefully",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-NAT-1",
+   "kind": "activity",
+   "area": "NAT",
+   "text": "Grow vegetables on a terrace or small plot",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-GOV-1",
+   "kind": "activity",
+   "area": "GOV",
+   "text": "Read about a government scheme and explain who can apply",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-CRT-1",
+   "kind": "activity",
+   "area": "CRT",
+   "text": "Design a poster or Instagram post for a college event",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-PPL-1",
+   "kind": "activity",
+   "area": "PPL",
+   "text": "Explain a hard topic to a junior who is struggling",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-BLD-1",
+   "kind": "activity",
+   "area": "BLD",
+   "text": "Fix a fan or mixer that stopped working at home",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-NUM-1",
+   "kind": "activity",
+   "area": "NUM",
+   "text": "Keep the accounts for a class trip so every rupee is tracked",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-COD-1",
+   "kind": "activity",
+   "area": "COD",
+   "text": "Build a simple app or website for your college club",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-BIZ-2",
+   "kind": "activity",
+   "area": "BIZ",
+   "text": "Start a small business selling something online",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-SCI-2",
+   "kind": "activity",
+   "area": "SCI",
+   "text": "Watch a science video and check whether its claim is true",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-NAT-2",
+   "kind": "activity",
+   "area": "NAT",
+   "text": "Take care of cows, goats, poultry or pets",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-HLT-2",
+   "kind": "activity",
+   "area": "HLT",
+   "text": "Look after a sick family member and keep track of their medicines",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-CRT-2",
+   "kind": "activity",
+   "area": "CRT",
+   "text": "Shoot and edit a short video about your town",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-PPL-2",
+   "kind": "activity",
+   "area": "PPL",
+   "text": "Listen to a friend's problem and help them think it through",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-BLD-2",
+   "kind": "activity",
+   "area": "BLD",
+   "text": "Find out why a bike is making a strange noise",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-GOV-2",
+   "kind": "activity",
+   "area": "GOV",
+   "text": "Settle an argument fairly by following the rules",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-NUM-2",
+   "kind": "activity",
+   "area": "NUM",
+   "text": "Help a family shop keep its stock and bills in order",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "ACT-COD-2",
+   "kind": "activity",
+   "area": "COD",
+   "text": "Make a spreadsheet that totals a whole class's marks automatically",
+   "options": [
+    {
+     "value": "love",
+     "label": "Love it"
+    },
+    {
+     "value": "okay",
+     "label": "Okay"
+    },
+    {
+     "value": "not_for_me",
+     "label": "Not for me"
+    },
+    {
+     "value": "never_tried",
+     "label": "Never tried"
+    }
+   ]
+  },
+  {
+   "item_id": "STR-NAT",
+   "kind": "strength",
+   "area": "NAT",
+   "text": "Knowing about plants, animals or farming",
+   "options": [
+    {
+     "value": "strong",
+     "label": "Strong"
+    },
+    {
+     "value": "average",
+     "label": "Average"
+    },
+    {
+     "value": "not_yet",
+     "label": "Not yet"
+    }
+   ]
+  },
+  {
+   "item_id": "STR-BIZ",
+   "kind": "strength",
+   "area": "BIZ",
+   "text": "Talking to new people and convincing them",
+   "options": [
+    {
+     "value": "strong",
+     "label": "Strong"
+    },
+    {
+     "value": "average",
+     "label": "Average"
+    },
+    {
+     "value": "not_yet",
+     "label": "Not yet"
+    }
+   ]
+  },
+  {
+   "item_id": "STR-NUM",
+   "kind": "strength",
+   "area": "NUM",
+   "text": "Working with numbers and keeping records",
+   "options": [
+    {
+     "value": "strong",
+     "label": "Strong"
+    },
+    {
+     "value": "average",
+     "label": "Average"
+    },
+    {
+     "value": "not_yet",
+     "label": "Not yet"
+    }
+   ]
+  },
+  {
+   "item_id": "STR-HLT",
+   "kind": "strength",
+   "area": "HLT",
+   "text": "Biology, and staying calm when someone is unwell",
+   "options": [
+    {
+     "value": "strong",
+     "label": "Strong"
+    },
+    {
+     "value": "average",
+     "label": "Average"
+    },
+    {
+     "value": "not_yet",
+     "label": "Not yet"
+    }
+   ]
+  },
+  {
+   "item_id": "STR-PPL",
+   "kind": "strength",
+   "area": "PPL",
+   "text": "Explaining things and listening to people",
+   "options": [
+    {
+     "value": "strong",
+     "label": "Strong"
+    },
+    {
+     "value": "average",
+     "label": "Average"
+    },
+    {
+     "value": "not_yet",
+     "label": "Not yet"
+    }
+   ]
+  },
+  {
+   "item_id": "STR-COD",
+   "kind": "strength",
+   "area": "COD",
+   "text": "Using computers beyond basic apps",
+   "options": [
+    {
+     "value": "strong",
+     "label": "Strong"
+    },
+    {
+     "value": "average",
+     "label": "Average"
+    },
+    {
+     "value": "not_yet",
+     "label": "Not yet"
+    }
+   ]
+  },
+  {
+   "item_id": "STR-BLD",
+   "kind": "strength",
+   "area": "BLD",
+   "text": "Using tools and understanding how machines work",
+   "options": [
+    {
+     "value": "strong",
+     "label": "Strong"
+    },
+    {
+     "value": "average",
+     "label": "Average"
+    },
+    {
+     "value": "not_yet",
+     "label": "Not yet"
+    }
+   ]
+  },
+  {
+   "item_id": "STR-GOV",
+   "kind": "strength",
+   "area": "GOV",
+   "text": "Understanding rules and current affairs",
+   "options": [
+    {
+     "value": "strong",
+     "label": "Strong"
+    },
+    {
+     "value": "average",
+     "label": "Average"
+    },
+    {
+     "value": "not_yet",
+     "label": "Not yet"
+    }
+   ]
+  },
+  {
+   "item_id": "STR-SCI",
+   "kind": "strength",
+   "area": "SCI",
+   "text": "Science subjects and careful observation",
+   "options": [
+    {
+     "value": "strong",
+     "label": "Strong"
+    },
+    {
+     "value": "average",
+     "label": "Average"
+    },
+    {
+     "value": "not_yet",
+     "label": "Not yet"
+    }
+   ]
+  },
+  {
+   "item_id": "STR-CRT",
+   "kind": "strength",
+   "area": "CRT",
+   "text": "Drawing, writing or creating content",
+   "options": [
+    {
+     "value": "strong",
+     "label": "Strong"
+    },
+    {
+     "value": "average",
+     "label": "Average"
+    },
+    {
+     "value": "not_yet",
+     "label": "Not yet"
+    }
+   ]
+  }
+ ],
+ "tie_breakers": {
+  "BLD": "fix the college sound system before the fest",
+  "COD": "build the fest registration app",
+  "SCI": "test the water quality in your area",
+  "HLT": "run the first-aid desk at a marathon",
+  "PPL": "coach juniors for their board exams",
+  "CRT": "design the fest poster and promo video",
+  "BIZ": "find sponsors for the college fest",
+  "NUM": "manage the fest budget and accounts",
+  "GOV": "help your panchayat explain a new scheme to families",
+  "NAT": "start a terrace vegetable garden at college"
+ }
+}

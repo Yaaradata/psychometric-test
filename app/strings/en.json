@@ -12,5 +12,25 @@
     "lead": "Answer a few short questions and see career pathways that fit your strengths and interests.",
     "start": "Start",
     "resume": "Continue with my code"
+  },
+  "quiz": {
+    "progress": "Quiz progress",
+    "progressText": "Question {n} of {total}",
+    "activity": "Activity {n} of {total} · Would you enjoy doing this?",
+    "strength": "Strength {n} of {total} · How good are you at this right now?",
+    "firstHint": "Go with your first feeling. There are no right or wrong answers. On a laptop you can press 1 to 4.",
+    "pause": "Pause and come back later",
+    "saved": "Saved. Your code works for 7 days.",
+    "back": "Back",
+    "tieKicker": "Quick tie-breaker",
+    "tieLabel": "Quick tie-breaker {n} of {total}",
+    "rcKicker": "Reality check · {career}",
+    "rcLabel": "Reality check · {n} of {total}",
+    "loading": "Loading your questions",
+    "netTitle": "We can’t reach the server",
+    "netBody": "Your answers are saved on this device. Check your internet and try again. The quiz still works without internet.",
+    "retry": "Try again",
+    "building": "Making your pathway",
+    "buildingBody": "This usually takes less than half a minute. Your answers are saved."
   }
 }
