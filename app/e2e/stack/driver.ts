@@ -12,7 +12,7 @@ const base = () => process.env.E2E_BASE_URL ?? "http://localhost:3000";
 
 export async function openChat(page: Page): Promise<View> {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click({ timeout: 8_000 });
   await expect(page.getByTestId("started")).toBeAttached();
   // The landing shell does not call Continue by itself yet (same gap as e2e/tests/helpers.ts): do what that screen will do.
   const me = await (await page.request.get("/api/sessions/me")).json();
@@ -53,26 +53,26 @@ async function dump(page: Page, why: string): Promise<never> {
 export const dock = (page: Page) => page.locator("#dock");
 
 export async function tap(page: Page, label: string): Promise<View> {
-  return act(page, () => dock(page).getByRole("button", { name: label, exact: true }).click());
+  return act(page, () => dock(page).getByRole("button", { name: label, exact: true }).click({ timeout: 8_000 }));
 }
 
 export async function typeText(page: Page, text: string): Promise<View> {
   return act(page, async () => {
     const box = dock(page).getByRole("textbox");
-    if (!(await box.isVisible().catch(() => false))) await dock(page).getByRole("button", { name: "Type instead" }).click();
-    await box.fill(text);
-    await dock(page).getByRole("button", { name: "Send", exact: true }).click();
+    if (!(await box.isVisible().catch(() => false))) await dock(page).getByRole("button", { name: "Type instead" }).click({ timeout: 8_000 });
+    await box.fill(text, { timeout: 8_000 });
+    await dock(page).getByRole("button", { name: "Send", exact: true }).click({ timeout: 8_000 });
   });
 }
 
 export async function pickMany(page: Page, labels: string[]): Promise<View> {
   return act(page, async () => {
-    for (const l of labels) await dock(page).getByRole("button", { name: l, exact: true }).click();
-    await dock(page).getByRole("button", { name: "Done", exact: true }).click();
+    for (const l of labels) await dock(page).getByRole("button", { name: l, exact: true }).click({ timeout: 8_000 });
+    await dock(page).getByRole("button", { name: "Done", exact: true }).click({ timeout: 8_000 });
   });
 }
 
-export const skip = (page: Page) => act(page, () => dock(page).getByRole("button", { name: "Skip", exact: true }).click());
+export const skip = (page: Page) => act(page, () => dock(page).getByRole("button", { name: "Skip", exact: true }).click({ timeout: 8_000 }));
 
 export const labelOf = (v: View, value: string) => v.step.options?.find((o) => o.value === value)?.label ?? value;
 
