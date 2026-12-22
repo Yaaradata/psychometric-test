@@ -70,7 +70,7 @@ test("editor drafts a change, a different fact checker approves it in the browse
     await checker.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 10_000 });
     await expect(checker.getByText(/Approved\. The row is live/)).toBeVisible();
   } catch (e) {
-    throw new Error(`approve in the browser failed. PAGE: ${(await checker.locator("main").innerText()).replace(/\n+/g, " | ").slice(0, 900)}\n${String(e).slice(0, 400)}`);
+    throw new Error(`approve in the browser failed. PAGE: ${(await checker.locator("main").innerText()).replace(/\n+/g, " | ").replace(/^.*Draft \|/, "Draft |").replace(/CHANGED[^|]*\|/g, "").slice(0, 1500)}\nSTEP ERROR: ${String(e).slice(0, 600)}`);
   }
 
   // The server agrees: the new version is the live one.
