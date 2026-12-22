@@ -10,26 +10,27 @@ the guardrails (no markup, no links, no Tamil script). Never raises for a model 
 
 from __future__ import annotations
 
-import json
 import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from app.ai.types import (
+from app.ai.contracts import (
     FALLBACK_NONE,
     FALLBACK_TAP_ONLY,
-    INVALID,
-    OK,
     SKIPPED_BUDGET,
-    Budget,
-    CallRecord,
+    SKIPPED_DISABLED,
+    TAP_AI_DISABLED,
+    TAP_AI_FAILURES,
+    TAP_CAP,
+    AiRequest,
     Gateway,
-    Recorder,
 )
+from app.ai.gateway import session_uuid
+from app.ai.prompts import Prompt
+from app.ai.types import Budget
 from app.safety.distress import NONE as NO_DISTRESS
 from app.safety.distress import AiFlag, DistressResult, combine
 from app.safety.guardrails import (
@@ -38,10 +39,10 @@ from app.safety.guardrails import (
     insert_exam_dates_line,
     word_count,
 )
+from app.safety.masker import MaskedText
 
 JOB = "understand"
 VERSION = "1.0"
-PROMPT_DIR = Path(__file__).resolve().parents[4] / "prompts" / JOB / f"v{VERSION}"
 FREE_TEXT = "<free_text>"
 MIN_CONFIDENCE = 0.7
 QUESTION_MAX_WORDS, QUESTION_MAX_SENTENCES, OFF_TOPIC_MAX_WORDS = 45, 2, 20
@@ -74,7 +75,7 @@ class UnderstandRequest:
     stage: str
     current_slot: str
     question_shown: str
-    student_text: str  # masked by the caller
+    student_text: MaskedText  # masked by the caller (the gateway refuses a plain str)
     slots: Mapping[str, Sequence[str]]  # slot -> allowed codes (<= 12 entries)
     career_shortlist: Sequence[Mapping[str, str]] = ()  # [{id, title}], <= 15, from the matcher
     kb_snippets: Sequence[Mapping[str, str]] = ()  # [{id, type, text}], <= 3, approved rows only
@@ -109,16 +110,10 @@ class UnderstandResult:
     distress_source: str | None = None  # word_list | ai | both
     reask: bool = False  # attempts + 1 for the current slot
     tap_only: bool = False  # the retry failed or no budget: the session goes tap_only
+    tap_only_reason: str | None = None  # ai_disabled | cap | breaker | ai_failures
     from_ai: bool = False
     fallback: str = FALLBACK_NONE
-    dropped: tuple[str, ...] = field(default=())  # what code removed, for the ai_call row
-
-
-def load_prompt() -> tuple[str, dict[str, Any]]:
-    return (
-        (PROMPT_DIR / "system.md").read_text(encoding="utf-8"),
-        json.loads((PROMPT_DIR / "schema.json").read_text(encoding="utf-8")),
-    )
+    dropped: tuple[str, ...] = field(default=())  # what code removed (for logs and tests)
 
 
 _BOUNDARY = re.compile(r"[.!?]+(?=\s|$)")
@@ -205,7 +200,8 @@ def accept(out: UnderstandOutput, req: UnderstandRequest, rules: GuardrailRules,
 
 
 def _pause(word_list: DistressResult, ai_flag: str | None, from_ai: bool) -> UnderstandResult:
-    level, source = combine(word_list, ai_flag)  # type: ignore[arg-type]
+    # An unknown flag string is passed through on purpose: `combine` fails it safe to self_harm.
+    level, source = combine(word_list, cast(AiFlag | None, ai_flag))
     return UnderstandResult(
         kind="unclear", pause=True, distress_level=level, distress_source=source, from_ai=from_ai
     )
@@ -217,42 +213,57 @@ def _raw_distress(output: Mapping[str, Any] | None) -> str | None:
     return d if isinstance(d, str) and d != "none" else None
 
 
+def check(output: Mapping[str, Any]) -> list[str]:
+    """The job check the gateway runs on each reply (empty = accept, else invalid and retry).
+
+    The request has no `output_model` on purpose: the gateway would drop a schema-invalid reply
+    before this check, and with it a distress alarm. So any reply with `distress != none` passes
+    (the job then pauses and uses nothing else), and only the others are held to the schema.
+    """
+    if _raw_distress(output):
+        return []
+    try:
+        UnderstandOutput.model_validate(output)
+    except ValidationError as e:
+        return [f"schema:{'.'.join(map(str, x['loc']))}:{x['type']}" for x in e.errors()][:20]
+    return []
+
+
+def _fallback(reason: str | None, fallback: str = FALLBACK_TAP_ONLY) -> UnderstandResult:
+    return UnderstandResult(
+        "unclear", reask=True, tap_only=True, fallback=fallback, tap_only_reason=reason
+    )
+
+
 async def run_understand(
     req: UnderstandRequest,
     *,
+    session_id: str,
     gateway: Gateway,
-    recorder: Recorder,
+    prompt: Prompt,
     budget: Budget,
     rules: GuardrailRules,
     live_career_ids: Collection[str],
     word_list: DistressResult = NO_DISTRESS,
 ) -> UnderstandResult:
+    """Order (§10): word-list hit -> pause, no AI call, no row. Else one `gateway.run`: the
+    gateway does the retry, the `ai_call` rows (one per attempt, final status) and the tap-only
+    switch; this job supplies the check above and then applies the §6 acceptance rules."""
     if word_list.level > 0:
-        return _pause(word_list, None, from_ai=False)  # §10: no AI call after a word-list hit
-    if not budget.ai_enabled or budget.remaining < 1:
-        recorder.record(CallRecord(JOB, req.current_slot, 0, SKIPPED_BUDGET, FALLBACK_TAP_ONLY))
-        return UnderstandResult("unclear", reask=True, tap_only=True, fallback=FALLBACK_TAP_ONLY)
-    system, schema = load_prompt()
-    last_status = INVALID
-    for attempt in (1, 2):
-        res = await gateway.call(
-            job=JOB, slot=req.current_slot, attempt=attempt, system=system,
-            user=req.document(), schema=schema, version=VERSION,
-        )  # fmt: skip
-        last_status = res.status
-        if res.status == OK and res.output is not None:
-            if flag := _raw_distress(res.output):
-                return _pause(word_list, flag, from_ai=True)
-            try:
-                out = UnderstandOutput.model_validate(res.output)
-            except ValidationError as e:
-                errs = tuple(f"schema:{x['type']}" for x in e.errors())
-                recorder.record(CallRecord(JOB, req.current_slot, attempt, INVALID,
-                                           validation_errors=errs))  # fmt: skip
-                last_status = INVALID
-                continue
-            return accept(out, req, rules, live_career_ids)
-        if not res.retryable:
-            break  # config/credit problem or a refused call: fall back at once
-    recorder.record(CallRecord(JOB, req.current_slot, 2, last_status, FALLBACK_TAP_ONLY))
-    return UnderstandResult("unclear", reask=True, tap_only=True, fallback=FALLBACK_TAP_ONLY)
+        return _pause(word_list, None, from_ai=False)
+    ai = AiRequest(
+        job=JOB, session_id=session_uuid(session_id), prompt=prompt, user=req.document(),
+        slot=req.current_slot, fallback=FALLBACK_TAP_ONLY, validate=check,
+    )  # fmt: skip
+    if not budget.ai_enabled:  # kill switch: no call; the session goes tap_only (ai_disabled)
+        await gateway.record_skip(ai, status=SKIPPED_DISABLED, fallback=FALLBACK_TAP_ONLY)
+        return _fallback(TAP_AI_DISABLED)
+    if budget.remaining < 1:
+        await gateway.record_skip(ai, status=SKIPPED_BUDGET, fallback=FALLBACK_TAP_ONLY)
+        return _fallback(TAP_CAP)
+    out = await gateway.run(ai)
+    if not out.ok or out.output is None:
+        return _fallback(out.tap_only_reason or TAP_AI_FAILURES, out.fallback or FALLBACK_TAP_ONLY)
+    if flag := _raw_distress(out.output):
+        return _pause(word_list, flag, from_ai=True)
+    return accept(UnderstandOutput.model_validate(out.output), req, rules, live_career_ids)
