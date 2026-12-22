@@ -50,7 +50,9 @@ test("distress pause blocks answers; resume continues at the same question", asy
   expect(back.step.kind).not.toBe("distress");
 
   // A reload shows the chat again, not the pause.
+  // A reload is a real return, so the app asks "Welcome back" first (FR-06).
   await page.goto("/chat");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.locator("#dock")).toBeAttached();
   await expect(page.locator("#col .msg").last()).toBeVisible();
 });
