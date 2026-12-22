@@ -16,4 +16,5 @@ Format: Context · Decision · Consequences · Alternatives. Status values: Prop
 | [0010](0010-rate-limiting-in-postgres.md) | Rate limiting and admin auth on PostgreSQL (no Redis); domain-separated keys, Origin/XFF rules, admin network restriction | Accepted (amended) |
 | [0011](0011-career-idea-matching.md) | Career idea matching: aliases + trigram first, AI suggestions checked by code | Accepted |
 | [0012](0012-offline-queue-idempotent-answers.md) | Offline answer queue with idempotent `client_seq` writes | Accepted |
+| [0014](0014-direct-claude-api-option.md) | Direct Claude API (Anthropic Messages) as an option next to OpenRouter, chosen by `AI_PROVIDER`; same gateway, same controls | Accepted |
 | [0013](0013-kb-sheet-gaps.md) | KB sheet columns the tables could not hold: exam kind/competition/answer, student worry lines, banned-phrase reason, degree-first courses, glossary table (migration 0010) | Proposed |

@@ -10,7 +10,7 @@ AI career guide for students in Tamil Nadu (Class 12 to final year). Built by th
 ```sh
 make up
 ```
-`make up` creates `.env` from `.env.example` (mode 600, git-ignored), fills every empty secret with a random value, starts `db` (Postgres 16, port not published), then runs the one-shot `migrate` service: Alembic `upgrade head`, login + password for the `app_student` / `app_admin` roles, and the seed. To use AI, paste `OPENROUTER_API_KEY` (Usha creates it) into `.env`; empty means the app falls back to tap-only/template. There is no Langfuse service; `LANGFUSE_*` names are reserved and unused (ADR-0007).
+`make up` creates `.env` from `.env.example` (mode 600, git-ignored), fills every empty secret with a random value, starts `db` (Postgres 16, port not published), then runs the one-shot `migrate` service: Alembic `upgrade head`, login + password for the `app_student` / `app_admin` roles, and the seed. To use AI, paste `OPENROUTER_API_KEY` (Usha creates it) into `.env`. To call the Claude API directly instead, set `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL_CONVERSATION`, `ANTHROPIC_MODEL_REPORT` (exact versioned names) and `AI_PROVIDER_ALLOWLIST=anthropic` (ADR-0014); the startup log names the provider in use. An empty key means the app falls back to tap-only/template. There is no Langfuse service; `LANGFUSE_*` names are reserved and unused (ADR-0007).
 
 **App services (`api`, `web`)** are in compose profile `app` and need `api/` (YAA-54) and `app/` (YAA-55) on the branch: `make up-app`. Then open http://localhost:3000. Only `web` is published, on `${WEB_BIND_HOST:-127.0.0.1}:3000`. `api` and `web` run non-root, read-only root FS, all capabilities dropped, no Docker socket; every service logs json-file 10m x 3.
 

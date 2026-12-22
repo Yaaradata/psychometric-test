@@ -10,7 +10,7 @@ Solution Architect · YAA-24 · 18 Dec 2026 · v1.1 (threat-model changes C1–C
 
 ## 1. Context
 
-The core rule is that **code drives and AI talks** (ADR-0003). The student's phone only ever talks to our API. The API is the only part that talks to OpenRouter, and it sends nothing but masked text, slot codes and approved KB text.
+The core rule is that **code drives and AI talks** (ADR-0003). The student's phone only ever talks to our API. The API is the only part that talks to the AI provider (OpenRouter, or the Claude API directly), and it sends nothing but masked text, slot codes and approved KB text.
 
 ```mermaid
 flowchart LR
@@ -158,7 +158,7 @@ CSV in `content/wave1|wave2` → admin import (≤ 2 MB, UTF-8) → `draft` rows
 
 ### 4.4 Integrations
 
-OpenRouter is the **only** external integration: `POST https://openrouter.ai/api/v1/chat/completions` over TLS with the `OPENROUTER_API_KEY` bearer. There are no webhooks and no other outbound calls. Fonts and icons are self-hosted, with no CDNs for scripts.
+The AI provider is the **only** external integration, one of two chosen by `AI_PROVIDER` (ADR-0014): `openrouter` (default) = `POST https://openrouter.ai/api/v1/chat/completions` over TLS with the `OPENROUTER_API_KEY` bearer; `anthropic` = `POST https://api.anthropic.com/v1/messages` over TLS with the `ANTHROPIC_API_KEY` in `x-api-key`. Both sit behind the same gateway. There are no webhooks and no other outbound calls. Fonts and icons are self-hosted, with no CDNs for scripts.
 
 ## 5. Non-functional targets and how they are met
 
@@ -293,7 +293,7 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `DATABASE_URL` | migrate / bootstrap only | yes | — | Owner role; Alembic migrations, role/grant setup, first-admin bootstrap (C1) |
 | `DATABASE_URL_STUDENT` | api | yes | — | `app_student` pool for student routers and KB read (C1) |
 | `DATABASE_URL_ADMIN` | api | yes | — | `app_admin` pool for admin routers, KB approval, purge job (C1) |
-| `OPENROUTER_API_KEY` | api | yes | — | Dedicated key for this product (ADR-0002) |
+| `OPENROUTER_API_KEY` | api | yes (when `AI_PROVIDER=openrouter`) | — | Dedicated key for this product (ADR-0002) |
 | `RESUME_CODE_PEPPER` | api | yes | — | HMAC pepper for resume codes only (ADR-0006) |
 | `RATE_LIMIT_KEY` | api | yes | — | HMAC key for rate-limit buckets, domain-separated (C13) |
 | `ADMIN_SESSION_SECRET` | api | yes | — | Signs the admin session cookie (ADR-0010) |
@@ -311,6 +311,10 @@ Names only; values live in the git-ignored `.env` (mode 600). `.env.example` lis
 | `AI_TIMEOUT_CONVERSATION_S`, `AI_TIMEOUT_REPORT_S` | api | no | `8`, `30` | Per-attempt timeouts (ADR-0005) |
 | `OPENROUTER_MODEL_CONVERSATION`, `OPENROUTER_MODEL_REPORT` | api | no | — | Pinned model slugs (ADR-0002) |
 | `OPENROUTER_PROVIDER_ALLOWLIST` | api | no | — | Comma-separated provider slugs; also checked on every response (C6) |
+| `AI_PROVIDER` | api | no | `openrouter` | `openrouter` or `anthropic` (direct Claude API, ADR-0014). The startup log names the provider in use |
+| `ANTHROPIC_API_KEY` | api | yes | — | Only for `AI_PROVIDER=anthropic`; `OPENROUTER_API_KEY` may then stay empty |
+| `ANTHROPIC_MODEL_CONVERSATION`, `ANTHROPIC_MODEL_REPORT` | api | no | — | Exact versioned Claude model names, no aliases (ADR-0014) |
+| `AI_PROVIDER_ALLOWLIST` | api | no | `OPENROUTER_PROVIDER_ALLOWLIST` | Serving providers accepted on every response, for either provider; with `anthropic` it must contain `anthropic` |
 | `RESUME_GLOBAL_ALERT_THRESHOLD` | api | no | `200` | Wrong codes per 15 min, all IPs, before a `security_event` (C13) |
 | `MAX_STUDENT_BODY_BYTES`, `MAX_TEXT_CHARS`, `MAX_IMPORT_BYTES` | api | no | `16384`, `500`, `2097152` | Input limits (C5); lowering is allowed, raising needs a security review |
 | `OTEL_TRACES_EXPORTER` | api | no | `none` | No exporter in this build (ADR-0007) |

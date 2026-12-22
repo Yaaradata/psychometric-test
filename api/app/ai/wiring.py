@@ -12,15 +12,17 @@ connection, like the session routes' limiter. Tests set `app.state.ai_gateway` t
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
 
+from app.ai.anthropic import AnthropicTransport
 from app.ai.breaker import Breaker
 from app.ai.contracts import Gateway
 from app.ai.gateway import AiGateway, GatewayConfig
-from app.ai.openrouter import HttpxTransport
+from app.ai.openrouter import HttpxTransport, Transport
 from app.ai.prompts import PromptRegistry, load_prompts
 from app.ai.store import PgAiStore
 from app.ai.tracing import NoopTracer, Tracer, configure_otel
@@ -29,9 +31,39 @@ from app.db.pools import Pools
 from app.ratelimit import PgRateLimitStore, RateLimiter
 from app.session.clock import utcnow
 
+log = logging.getLogger("app.ai")
+
+
+def build_transport(settings: Settings) -> Transport:
+    key = settings.ai_api_key()
+    if settings.ai_provider == "anthropic":
+        return AnthropicTransport(api_key=key, client=None)
+    return HttpxTransport(api_key=key, client=None)
+
+
+def log_provider(settings: Settings) -> None:
+    """One startup line: which provider is used and whether it has a key. Never the key."""
+    cfg = GatewayConfig.from_settings(settings)
+    log.info(
+        "ai provider: %s (key %s; conversation model %r, report model %r, allow-list %s)",
+        settings.ai_provider,
+        "set" if settings.ai_api_key() else "EMPTY",
+        cfg.model_conversation, cfg.model_report, list(cfg.provider_allowlist),
+    )  # fmt: skip
+    other = (
+        settings.anthropic_api_key
+        if settings.ai_provider == "openrouter"
+        else (settings.openrouter_api_key)
+    )
+    if not settings.ai_api_key() and other is not None and other.get_secret_value():
+        log.warning(
+            "ai provider %s has no key but the other provider's key is set: "
+            "set AI_PROVIDER to use it", settings.ai_provider,
+        )  # fmt: skip
+
 
 def build_gateway(settings: Settings, pools: Pools, *, tracer: Tracer | None = None) -> AiGateway:
-    """The production gateway: OpenRouter over httpx, Postgres budget and log, BE6 breaker.
+    """The production gateway: OpenRouter or Anthropic (AI_PROVIDER), Postgres budget/log, breaker.
     No database connection is opened here (engines are lazy)."""
     engine = pools.student_engine()
     rstore = PgRateLimitStore(engine)
@@ -44,9 +76,7 @@ def build_gateway(settings: Settings, pools: Pools, *, tracer: Tracer | None = N
     )
     return AiGateway(
         config=GatewayConfig.from_settings(settings),
-        transport=HttpxTransport(
-            api_key=settings.openrouter_api_key.get_secret_value(), client=None
-        ),
+        transport=build_transport(settings),
         store=PgAiStore(engine),
         breaker=breaker,
         tracer=tracer or NoopTracer(),
@@ -56,6 +86,7 @@ def build_gateway(settings: Settings, pools: Pools, *, tracer: Tracer | None = N
 def install(app: FastAPI, settings: Settings) -> PromptRegistry:
     prompts: PromptRegistry = load_prompts(Path(settings.prompts_dir))
     configure_otel(settings.otel_traces_exporter)
+    log_provider(settings)
     app.state.prompts = prompts
     app.state.ai_gateway = None
     if settings.ai_gateway == "fake":  # Settings already refused this under APP_ENV=prod

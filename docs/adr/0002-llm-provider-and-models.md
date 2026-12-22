@@ -23,6 +23,8 @@ The approved Q&A (TO-1, B-4) chose OpenRouter, with at most 20 conversation call
 - **−** No spend cap at the account level (B-4). Cost is bounded by the per-session cap, session-creation rate limits and the hourly breaker (threat model §5.11). A per-key credit limit before the pilot is a BA Q&A item.
 - **−** When the breaker opens, everyone gets tap-only for the rest of the hour.
 
+Amended 22 Dec 2026 (YAA-197): a direct Claude API transport is available behind `AI_PROVIDER=anthropic`; see ADR-0014. OpenRouter stays the default.
+
 Amended 18 Dec 2026 (YAA-34): provider check, circuit breaker and kill switch from threat model C6.
 
 ## Alternatives

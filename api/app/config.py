@@ -24,10 +24,13 @@ class Settings(BaseSettings):
     # Secrets: required, no defaults.
     database_url_student: SecretStr
     database_url_admin: SecretStr
-    openrouter_api_key: SecretStr
     resume_code_pepper: SecretStr
     rate_limit_key: SecretStr
     admin_session_secret: SecretStr
+    # AI keys: only the chosen provider's key is needed. None = variable missing (an empty value
+    # is allowed and means "AI calls fail, the app falls back", as before).
+    openrouter_api_key: SecretStr | None = None
+    anthropic_api_key: SecretStr | None = None
 
     # Not secret.
     app_env: Literal["dev", "test", "prod"] = "prod"
@@ -49,6 +52,12 @@ class Settings(BaseSettings):
     ai_call_cap: int = 20
     ai_timeout_conversation_s: float = 8
     ai_timeout_report_s: float = 30
+    # Which transport the gateway uses (ADR-0014). Default keeps existing setups unchanged.
+    ai_provider: Literal["openrouter", "anthropic"] = "openrouter"
+    anthropic_model_conversation: str = ""
+    anthropic_model_report: str = ""
+    # Allowed serving providers for either transport; falls back to OPENROUTER_PROVIDER_ALLOWLIST.
+    ai_provider_allowlist: str = ""
     openrouter_model_conversation: str = ""
     openrouter_model_report: str = ""
     openrouter_provider_allowlist: str = ""
@@ -70,6 +79,14 @@ class Settings(BaseSettings):
         # C14: COOKIE_SECURE=false only when the web port is bound to localhost.
         if not self.cookie_secure and self.web_bind_host not in _LOCALHOST:
             raise ValueError("COOKIE_SECURE=false is only allowed when WEB_BIND_HOST is localhost")
+        if self.ai_provider == "openrouter" and self.openrouter_api_key is None:
+            raise ValueError("openrouter_api_key is required when AI_PROVIDER=openrouter")
+        if self.ai_provider == "anthropic":
+            if self.anthropic_api_key is None:
+                raise ValueError("anthropic_api_key is required when AI_PROVIDER=anthropic")
+            for m in (self.anthropic_model_conversation, self.anthropic_model_report):
+                if m.strip().lower().endswith("-latest"):
+                    raise ValueError("ANTHROPIC_MODEL_* must be exact versioned names, not aliases")
         if self.app_env == "prod" and self.ai_gateway != "real":
             raise ValueError("AI_GATEWAY=fake is not allowed when APP_ENV=prod")
         if self.app_env == "prod" and self.session_create_ip_limit != 30:
@@ -88,6 +105,14 @@ class Settings(BaseSettings):
         if not 1 <= self.replay_batch <= 500:
             raise ValueError("REPLAY_BATCH must be 1..500")
         return self
+
+    def provider_allowlist(self) -> tuple[str, ...]:
+        raw = self.ai_provider_allowlist.strip() or self.openrouter_provider_allowlist
+        return tuple(p.strip() for p in raw.split(",") if p.strip())
+
+    def ai_api_key(self) -> str:
+        key = self.anthropic_api_key if self.ai_provider == "anthropic" else self.openrouter_api_key
+        return key.get_secret_value() if key else ""
 
     def admin_networks(self) -> list[IPNetwork]:
         return _parse_networks(self.admin_allowed_cidrs, "ADMIN_ALLOWED_CIDRS")
