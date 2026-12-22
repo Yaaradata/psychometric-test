@@ -382,7 +382,8 @@ def test_wave1_seed_serves_59_approved_careers_and_a_rerun_changes_nothing(
 
     # (the loader logs one kb_import audit line per run; nothing else is written again)
     def state() -> tuple[Any, ...]:
-        return (counts(db), q(db, "SELECT count(*) FROM audit_log WHERE action = 'kb_approve'"), q(db, ADMINS))
+        approvals = q(db, "SELECT count(*) FROM audit_log WHERE action = 'kb_approve'")
+        return (counts(db), approvals, q(db, ADMINS))
 
     before = state()
     _run_seed(mod, db, monkeypatch, "test")
