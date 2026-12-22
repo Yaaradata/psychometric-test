@@ -1179,7 +1179,7 @@ components:
               group: { enum: [about_you, your_idea, your_plans], description: 'Which of the three check groups the row sits in (FR-19)' }
               chips: { type: array, items: { type: string }, description: 'Answer chips to show; for the career idea only the matched career or idea words, never the whole typed sentence; includes the student Other words' }
               multi: { type: boolean, description: 'Editor allows several picks (max_select applies)' }
-              values: { type: array, items: { type: string }, description: 'Option codes of the current picks, same order as chips; a multi editor starts with these selected' }
+              values: { type: array, items: { type: string }, description: 'Option codes of the current picks; a multi editor starts with these selected. Holds the code "other" when the student typed Other words (options then includes Other); the API keeps the typed words while other stays selected' }
               max_select: { type: integer, minimum: 1 }
               options: { type: array, items: { $ref: '#/components/schemas/Option' }, description: 'The API already leaves out options the student cannot pick (a subject liked cannot also be hardest)' }
         idea_choices:

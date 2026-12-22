@@ -6,9 +6,6 @@ import type { components } from "@/lib/api-types";
 type Step = components["schemas"]["Step"];
 type Row = NonNullable<Step["summary"]>[number];
 
-const SP = String.fromCharCode(32);
-const SEP = String.fromCharCode(44, 32);
-
 export interface ConfirmApi {
   edit: (slot: string, value: string | string[]) => Promise<Step>;
   pickIdea: (id: string) => Promise<Step>;
@@ -18,29 +15,37 @@ export interface ConfirmApi {
 const GROUPS = ["about_you", "your_idea", "your_plans"] as const;
 
 /** S4. Shows what the API sends; flow, groups, choices and exclusions all come from the step. */
-export function CheckAnswers({ step: first, api }: { step: Step; api: ConfirmApi }) {
+export function CheckAnswers({ step: first, api, onNext }: { step: Step; api: ConfirmApi; onNext?: (step: Step) => void }) {
   const t = strings.check;
   const [step, setStep] = useState(first);
   const [editing, setEditing] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const rows = step.summary ?? [];
   const titles = { about_you: t.aboutYou, your_idea: t.yourIdea, your_plans: t.yourPlans };
 
   async function run(p: Promise<Step>) {
     setBusy(true);
+    setFailed(false);
     try {
       setStep(await p);
       setEditing(null);
       setPicked([]);
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   }
   async function finish() {
     setBusy(true);
+    setFailed(false);
     try {
-      await api.done();
+      const next = await api.done();
+      onNext?.(next);
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -50,7 +55,7 @@ export function CheckAnswers({ step: first, api }: { step: Step; api: ConfirmApi
     const opts = r.options ?? [];
     const max = r.max_select ?? 1;
     return (
-      <div className="editor" role="group" aria-label={[t.changePrefix, r.label].join(SP)}>
+      <div className="editor" role="group" aria-label={[t.changePrefix, r.label].join(" ")}>
         <div className="opts">
           {opts.map((o) =>
             r.multi ? (
@@ -92,7 +97,7 @@ export function CheckAnswers({ step: first, api }: { step: Step; api: ConfirmApi
                   <div className="opts">
                     {(r.chips?.length ? r.chips : [r.value_label || t.notSure]).map((c) => (
                       <button type="button" key={c} className="chipx" disabled={!r.editable}
-                        aria-label={[r.label, c, t.tapToChange].join(SEP)} aria-expanded={editing === r.slot}
+                        aria-label={[r.label, c, t.tapToChange].join(", ")} aria-expanded={editing === r.slot}
                         onClick={() => { setPicked(r.values ?? []); setEditing(editing === r.slot || !r.options?.length ? null : r.slot); }}>
                         {c}
                       </button>
@@ -120,6 +125,7 @@ export function CheckAnswers({ step: first, api }: { step: Step; api: ConfirmApi
           </section>
         );
       })}
+      {failed && <p role="alert" className="error">{t.error}</p>}
       <div className="actions looks-right">
         <button type="button" className="btn block" disabled={busy} onClick={finish}>
           {t.looksRight}

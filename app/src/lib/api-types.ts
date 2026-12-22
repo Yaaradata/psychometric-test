@@ -712,7 +712,7 @@ export interface components {
                 chips?: string[];
                 /** @description Editor allows several picks (max_select applies) */
                 multi?: boolean;
-                /** @description Option codes of the current picks, same order as chips; a multi editor starts with these selected */
+                /** @description Option codes of the current picks; a multi editor starts with these selected. Holds the code "other" when the student typed Other words (options then includes Other); the API keeps the typed words while other stays selected */
                 values?: string[];
                 max_select?: number;
                 /** @description The API already leaves out options the student cannot pick (a subject liked cannot also be hardest) */

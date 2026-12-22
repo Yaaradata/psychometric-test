@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 afterEach(cleanup);
 import { CheckAnswers } from "./CheckAnswers";
 import { mockApi, mockStep } from "@/mocks/confirm";
@@ -73,5 +73,30 @@ describe("S4 check your answers", () => {
     fireEvent.click(b);
     await waitFor(() => {});
     expect(api.calls.filter((c) => c === "done")).toHaveLength(1);
+  });
+  it("keeps the Other words when a multi row is edited", async () => {
+    const { api } = setup();
+    await click(screen.getByRole("button", { name: /Hardest subject, Biology/ }));
+    const ed = screen.getByRole("group", { name: /Hardest subject/ });
+    expect(within(ed).getByRole("button", { name: "Other" })).toHaveAttribute("aria-pressed", "true");
+    await click(within(ed).getByRole("button", { name: "Physics" }));
+    await click(within(ed).getByRole("button", { name: "Save" }));
+    expect(api.edits[0].value).toContain("other");
+    expect(screen.getByRole("button", { name: /Hardest subject, Astronomy/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Hardest subject, Physics/ })).toBeInTheDocument();
+  });
+  it("a failed edit shows an alert and leaves the chips as they were", async () => {
+    const { api } = setup();
+    api.edit = vi.fn().mockRejectedValue(new Error("down"));
+    await click(screen.getByRole("button", { name: /Earning soon/ }));
+    await click(within(screen.getByRole("group", { name: /Earning soon/ })).getByRole("button", { name: "No" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/did not go through/i);
+    expect(screen.getByRole("button", { name: /Earning soon, Yes/ })).toBeInTheDocument();
+  });
+  it("a failed Looks right shows an alert", async () => {
+    const { api } = setup();
+    api.done = vi.fn().mockRejectedValue(new Error("down"));
+    await click(screen.getByRole("button", { name: "Looks right" }));
+    expect(screen.getByRole("alert")).toBeInTheDocument();
   });
 });

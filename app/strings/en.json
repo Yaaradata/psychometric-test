@@ -25,6 +25,7 @@
     "looksRight": "Looks right",
     "ideaWhich": "Which career do you mean?",
     "ideaNone": "None of these",
-    "changePrefix": "Change:"
+    "changePrefix": "Change:",
+    "error": "Sorry, that did not go through. Please try again."
   }
 }
