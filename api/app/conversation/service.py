@@ -12,6 +12,7 @@ wiring task, which only has to implement the same three methods.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Literal, Protocol
@@ -163,6 +164,32 @@ class ConversationService:
         return await self._commit(
             session_id, stored, new, client_seq, expires_at, kind="distress_resume"
         )
+
+    async def confirm(
+        self,
+        session_id: UUID,
+        *,
+        client_seq: int,
+        edits: Sequence[tuple[str, Any]],
+        idea_career_id: str | None,
+        done: bool,
+        expires_at: datetime,
+    ) -> SessionView:
+        stored = await self._load(session_id)
+        replay = self._replay(stored, client_seq, expires_at)
+        if replay is not None:
+            return replay
+        if stored.state.state == "PAUSED_DISTRESS":
+            raise self._conflict("SESSION_PAUSED", stored, expires_at)
+        try:
+            new = self._ctl.confirm(
+                stored.state, edits=edits, idea_career_id=idea_career_id, done=done
+            )
+        except ApiError as exc:
+            if exc.status == 409:
+                raise self._conflict(exc.code, stored, expires_at) from None
+            raise
+        return await self._commit(session_id, stored, new, client_seq, expires_at, kind="confirm")
 
     async def _commit(
         self,
