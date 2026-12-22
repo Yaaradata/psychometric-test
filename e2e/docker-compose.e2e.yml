@@ -6,6 +6,12 @@ services:
       AI_ENABLED: "true"
       REPORT_TEMPLATE_FALLBACK: "true"
       OPENROUTER_API_KEY: ""
+      # Test stack only. The browser reaches /admin through the web container, so the api sees a
+      # docker-bridge address. Trust no proxy header (a TEST-NET address matches nothing), so the
+      # socket peer is the client, and allow the private ranges docker hands out.
+      TRUSTED_PROXY: "203.0.113.1/32"
+      ADMIN_ALLOWED_CIDRS: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
     volumes:
       - ./e2e/e2e_app.py:/srv/e2e/e2e_app.py:ro
+      - ./e2e/seed_admins.py:/srv/e2e/seed_admins.py:ro
     command: ["uvicorn", "--app-dir", "/srv/e2e", "e2e_app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "2", "--no-access-log"]
