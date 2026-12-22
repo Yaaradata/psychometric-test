@@ -1,4 +1,6 @@
-"""Admin ops service: review logs, flagged sessions, users, passwords, config, metrics (YAA-180).
+"""Admin team service: flag review, users, passwords, config (YAA-180).
+
+The review logs, the flagged-sessions list and the metrics are YAA-85 (PR #76).
 
 All through the admin pool (`app_admin`). Nothing here reads or returns a session id, a resume
 code, an IP, a password, a token or a hash. Every change writes its audit row in the same
@@ -7,13 +9,7 @@ transaction as the change (ADR-0008).
 
 from __future__ import annotations
 
-import base64
-import csv
-import io
-import json
-from dataclasses import dataclass
-from datetime import date, datetime, timedelta
-from decimal import Decimal
+from datetime import datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -23,14 +19,14 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from app.admin import security
-from app.admin.auth import ROLES, Admin, audit
+from app.admin.auth import Admin, audit
 from app.config import Settings
 from app.ratelimit.limiter import RateLimiter
 from app.ratelimit.store import PgRateLimitStore
 from app.safety.errors import ApiError
 from app.session.clock import Clock, utcnow
 
-tracer = trace.get_tracer("app.admin.ops")
+tracer = trace.get_tracer("app.admin.team")
 
 SETUP_TOKEN_TTL = timedelta(hours=48)
 HARD_LIMITS: dict[str, int] = {
@@ -44,27 +40,6 @@ HARD_LIMITS: dict[str, int] = {
     "report_calls": 1,
     "resume_days": 7,
 }
-LOGS = {
-    "unmatched-ideas": (
-        "unmatched_idea_log",
-        "idea_text_masked",
-        "SELECT id, idea_text_masked AS masked_text, stage, group_code AS grp, "
-        "NULL::text AS degree, created_at FROM unmatched_idea_log",
-    ),
-    "missing-degrees": (
-        "missing_degree_log",
-        "degree_text_masked",
-        "SELECT id, degree_text_masked AS masked_text, stage, NULL::text AS grp, "
-        "NULL::text AS degree, created_at FROM missing_degree_log",
-    ),
-}
-_FORMULA = ("=", "+", "-", "@", "\t", "\r")
-
-
-@dataclass(frozen=True)
-class Page:
-    items: list[dict[str, Any]]
-    next_cursor: str | None
 
 
 def _fields(path: str, kind: str) -> dict[str, Any]:
@@ -73,39 +48,6 @@ def _fields(path: str, kind: str) -> dict[str, Any]:
 
 def invalid(path: str, kind: str = "invalid") -> ApiError:
     return ApiError(422, "VALIDATION_ERROR", _fields(path, kind))
-
-
-def _cursor(*parts: Any) -> str:
-    return base64.urlsafe_b64encode(json.dumps(parts).encode()).decode()
-
-
-def _uncursor(cursor: str | None, kinds: tuple[type, ...]) -> tuple[Any, ...] | None:
-    if not cursor:
-        return None
-    try:
-        parts = json.loads(base64.urlsafe_b64decode(cursor.encode()))
-        if not isinstance(parts, list):
-            raise ValueError
-        return tuple(k(p) for p, k in zip(parts, kinds, strict=True))
-    except (ValueError, TypeError):
-        raise invalid("cursor") from None
-
-
-def csv_cell(value: Any) -> str:
-    """One CSV cell; a leading = + - @ TAB or CR gets a quote in front (formula injection)."""
-    cell = "" if value is None else str(value)
-    return "'" + cell if cell.startswith(_FORMULA) else cell
-
-
-def to_csv(items: list[dict[str, Any]]) -> str:
-    out = io.StringIO()
-    w = csv.writer(out, lineterminator="\r\n")
-    w.writerow(["masked_text", "stage", "group", "degree", "created_at"])
-    for i in items:
-        w.writerow(
-            csv_cell(i.get(k)) for k in ("masked_text", "stage", "group", "degree", "created_at")
-        )
-    return out.getvalue()
 
 
 def _user_view(r: Any) -> dict[str, Any]:
@@ -132,101 +74,14 @@ def _db_conflict(exc: DBAPIError) -> ApiError | None:
     return None
 
 
-class OpsAdmin:
+class TeamAdmin:
     def __init__(self, engine: AsyncEngine, settings: Settings, clock: Clock = utcnow) -> None:
         self.engine = engine
         self.settings = settings
         self.clock = clock
         self.limiter = RateLimiter(PgRateLimitStore(engine), settings, clock)
 
-    # ---- review logs (FR-52) -----------------------------------------------------------
-
-    async def review_log(self, log: str, cursor: str | None, limit: int) -> Page:
-        with tracer.start_as_current_span("admin.review_log") as span:
-            span.set_attribute("log", log)
-            if log not in LOGS:
-                raise invalid("log", "enum")
-            after = _uncursor(cursor, (int,))
-            where = " WHERE id < :c" if after else ""
-            args: dict[str, Any] = {"lim": limit + 1}
-            if after:
-                args["c"] = after[0]
-            async with self.engine.connect() as conn:
-                rows = (
-                    (
-                        await conn.execute(
-                            text(f"{LOGS[log][2]}{where} ORDER BY id DESC LIMIT :lim"),  # noqa: S608
-                            args,
-                        )
-                    )
-                    .mappings()
-                    .all()
-                )
-            more = len(rows) > limit
-            rows = rows[:limit]
-            items = []
-            for r in rows:
-                item: dict[str, Any] = {
-                    "masked_text": r["masked_text"],
-                    "stage": r["stage"],
-                    "created_at": r["created_at"],
-                }
-                if log == "unmatched-ideas":
-                    item["group"] = r["grp"]
-                else:
-                    item["degree"] = r["masked_text"]
-                items.append(item)
-            return Page(items, _cursor(rows[-1]["id"]) if more and rows else None)
-
-    # ---- flagged sessions (GD-4) -------------------------------------------------------
-
-    async def flagged(self, cursor: str | None, limit: int) -> Page:
-        with tracer.start_as_current_span("admin.flagged_sessions"):
-            after = _uncursor(cursor, (str, str))
-            where = ""
-            args: dict[str, Any] = {"lim": limit + 1}
-            if after:
-                try:
-                    args["d"], args["f"] = date.fromisoformat(after[0]), UUID(after[1])
-                except ValueError:
-                    raise invalid("cursor") from None
-                where = "WHERE (created_on, flag_id) < (:d, :f)"
-            async with self.engine.connect() as conn:
-                rows = (
-                    (
-                        await conn.execute(
-                            text(
-                                "SELECT flag_id, level, source, masked_excerpt, stage, reviewed, "
-                                f"created_on FROM distress_flag {where} "  # noqa: S608
-                                "ORDER BY created_on DESC, flag_id DESC LIMIT :lim"
-                            ),
-                            args,
-                        )
-                    )
-                    .mappings()
-                    .all()
-                )
-            more = len(rows) > limit
-            rows = rows[:limit]
-            items = []
-            for r in rows:
-                item = {
-                    "flag_id": str(r["flag_id"]),
-                    "level": r["level"],
-                    "source": r["source"],
-                    "masked_excerpt": r["masked_excerpt"],
-                    "reviewed": r["reviewed"],
-                    "created_on": r["created_on"].isoformat(),
-                }
-                if r["stage"]:
-                    item["stage"] = r["stage"]
-                items.append(item)
-            nxt = (
-                _cursor(rows[-1]["created_on"].isoformat(), str(rows[-1]["flag_id"]))
-                if more and rows
-                else None
-            )
-            return Page(items, nxt)
+    # ---- flagged sessions: review (the list is YAA-85) --------------------------------
 
     async def mark_reviewed(self, flag_id: UUID) -> None:
         with tracer.start_as_current_span("admin.flag_review"):
@@ -580,103 +435,5 @@ class OpsAdmin:
             detail={"from": old, "to": block_id},
         )
 
-    # ---- metrics (tech-spec §10.3) -----------------------------------------------------
 
-    async def metrics(self, start: date | None, end: date | None) -> dict[str, Any]:
-        """Aggregates from the v_metric_* views (all time) plus the period's security events."""
-        with tracer.start_as_current_span("admin.metrics"):
-            end = end or self.clock().date()
-            start = start or end - timedelta(days=30)
-            if start > end:
-                raise invalid("from", "after_to")
-            async with self.engine.connect() as conn:
-
-                async def one(sql: str, **args: Any) -> dict[str, Any]:
-                    row = (await conn.execute(text(sql), args)).mappings().first()
-                    return dict(row) if row else {}
-
-                comp = await one("SELECT * FROM v_metric_completion")
-                tt = await one("SELECT * FROM v_metric_time_taken")
-                ai = await one("SELECT * FROM v_metric_ai_pass_rate")
-                det = await one("SELECT * FROM v_metric_determinism")
-                fb = await one("SELECT * FROM v_metric_fallback_sessions")
-                rat = await one("SELECT * FROM v_metric_ratings")
-                brk = await one("SELECT * FROM v_metric_ai_breaker")
-                hour = await one(
-                    "SELECT COALESCE(sum(calls + skipped_by_breaker), 0) AS calls, "
-                    "COALESCE(sum(tokens_in + tokens_out), 0) AS tokens "
-                    "FROM v_metric_ai_hourly WHERE hour_start = date_trunc('hour', now())"
-                )
-                mix = (
-                    (
-                        await conn.execute(
-                            text("SELECT category, reason, n FROM v_metric_fallback_mix")
-                        )
-                    )
-                    .mappings()
-                    .all()
-                )
-                unmatched = await one(
-                    "SELECT COALESCE(sum(times_logged), 0) AS n FROM v_metric_unmatched_ideas"
-                )
-                missing = await one(
-                    "SELECT COALESCE(sum(times_logged), 0) AS n FROM v_metric_missing_degrees"
-                )
-                events = (
-                    (
-                        await conn.execute(
-                            text(
-                                "SELECT kind, at, count FROM security_event "
-                                "WHERE at >= :a AND at < :b ORDER BY at DESC LIMIT 200"
-                            ),
-                            {"a": start, "b": end + timedelta(days=1)},
-                        )
-                    )
-                    .mappings()
-                    .all()
-                )
-            fallback_counts: dict[str, int] = {}
-            for m in mix:
-                fallback_counts[f"{m['category']}:{m['reason']}"] = int(m["n"])
-            out: dict[str, Any] = {
-                "sessions_started": comp.get("sessions_c1_answered"),
-                "finish_rate": comp.get("finish_rate_of_all"),
-                "distress_stops": comp.get("sessions_distress_stopped"),
-                "time_taken_median_s": _minutes_to_s(tt.get("median_minutes")),
-                "time_taken_p80_s": _minutes_to_s(tt.get("p80_minutes")),
-                "sounds_like_you_mean": rat.get("sounds_like_you_mean"),
-                "clarity_rise_mean": rat.get("clarity_rise_mean"),
-                "clarity_rise_share": rat.get("clarity_rose_share"),
-                "ai_pass_rate": ai.get("pass_rate"),
-                "sessions_without_fallback_share": fb.get("share_without_fallback"),
-                "determinism_replay_ok_share": det.get("identical_rate"),
-                "fallback_counts": fallback_counts,
-                "template_reports": fallback_counts.get("template_report:template", 0),
-                "unmatched_ideas": int(unmatched.get("n") or 0),
-                "missing_degrees": int(missing.get("n") or 0),
-                "ai_calls_last_hour": int(hour.get("calls") or 0),
-                "ai_tokens_last_hour": int(hour.get("tokens") or 0),
-                "ai_breaker_open": bool(brk.get("open_now")),
-                "ai_enabled": self.settings.ai_enabled,
-                "security_events": [
-                    {
-                        "kind": e["kind"],
-                        "at": e["at"],
-                        **({"count": e["count"]} if e["count"] is not None else {}),
-                    }
-                    for e in events
-                ],
-            }
-            # Undefined ratios (no data yet) are left out, not served as 0.
-            return {k: _num(v) for k, v in out.items() if v is not None}
-
-
-def _minutes_to_s(value: Any) -> float | None:
-    return None if value is None else float(value) * 60
-
-
-def _num(v: Any) -> Any:
-    return float(v) if isinstance(v, Decimal) else v
-
-
-__all__ = ["ROLES", "OpsAdmin", "Page", "csv_cell", "to_csv"]
+__all__ = ["TeamAdmin", "invalid"]

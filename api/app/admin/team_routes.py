@@ -1,13 +1,14 @@
-"""Admin ops routes (api/openapi.yaml, admin-ops + POST /api/admin/password), YAA-180.
+"""Admin team routes (api/openapi.yaml): flag review, users, password, config (YAA-180).
+
+The review logs, the flagged-sessions list and the metrics are YAA-85 (PR #76).
 
 Reuses the admin guards from `app.admin.auth` (cookie session, CSRF double-submit, `require`)
-and the audit rows from `app.admin.ops`. The request-safety middleware has already enforced the
+and the audit rows from `app.admin.team`. The request-safety middleware has already enforced the
 admin network, Origin and body-size rules (C5, C7, C8) before a handler runs.
 """
 
 from __future__ import annotations
 
-from datetime import date
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -17,8 +18,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.admin import auth
 from app.admin.auth import Admin, require
-from app.admin.ops import OpsAdmin, invalid, to_csv
 from app.admin.routes import parse
+from app.admin.team import TeamAdmin, invalid
 from app.db.admin import admin_engine
 from app.safety.errors import ApiError
 from app.session.clock import utcnow
@@ -40,17 +41,6 @@ def _ok(schema: dict[str, Any], description: str = "OK") -> dict[int | str, dict
     return {200: {"description": description, "content": {"application/json": {"schema": schema}}}}
 
 
-def _page(item: dict[str, Any]) -> dict[str, Any]:
-    return {
-        "type": "object",
-        "required": ["items", "next_cursor"],
-        "properties": {
-            "items": {"type": "array", "items": item},
-            "next_cursor": {"type": ["string", "null"]},
-        },
-    }
-
-
 _USER = {
     "type": "object",
     "required": ["username", "display_name", "roles", "disabled"],
@@ -60,31 +50,6 @@ _USER = {
         "roles": {"type": "array", "items": _ROLE_ENUM},
         "disabled": {"type": "boolean"},
         "last_login_at": {"type": ["string", "null"], "format": "date-time"},
-    },
-}
-_LOG_ITEM = {
-    "type": "object",
-    "required": ["masked_text", "stage", "created_at"],
-    "properties": {
-        "masked_text": {"type": "string"},
-        "stage": {"enum": _STAGES},
-        "group": {"type": ["string", "null"]},
-        "degree": {"type": ["string", "null"]},
-        "created_at": _DT,
-    },
-}
-_FLAG_ITEM = {
-    "type": "object",
-    "required": ["flag_id", "level", "source", "masked_excerpt", "created_on"],
-    "properties": {
-        "flag_id": {"type": "string", "format": "uuid"},
-        "level": {"enum": ["stress", "self_harm"]},
-        "source": {"enum": ["word_list", "ai", "both"]},
-        "masked_excerpt": {"type": "string", "maxLength": 200},
-        "stage": {"enum": _STAGES},
-        "outcome": {"enum": ["continued", "later", "start_fresh", "none"]},
-        "reviewed": {"type": "boolean"},
-        "created_on": {"type": "string", "format": "date"},
     },
 }
 _CONFIG = {
@@ -121,45 +86,6 @@ _CONFIG = {
         },
     },
 }
-_METRICS = {
-    "type": "object",
-    "properties": {
-        **{
-            k: {"type": "integer"}
-            for k in (
-                "sessions_started distress_stops template_reports unmatched_ideas "
-                "missing_degrees ai_calls_last_hour ai_tokens_last_hour"
-            ).split()
-        },
-        **{
-            k: {"type": "number"}
-            for k in (
-                "finish_rate time_taken_median_s time_taken_p80_s sounds_like_you_mean "
-                "clarity_rise_mean clarity_rise_share ai_pass_rate "
-                "sessions_without_fallback_share determinism_replay_ok_share"
-            ).split()
-        },
-        "fallback_counts": {"type": "object"},
-        "ai_breaker_open": {"type": "boolean"},
-        "ai_enabled": {"type": "boolean"},
-        "security_events": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "required": ["kind", "at"],
-                "properties": {
-                    "kind": {
-                        "enum": ["resume_bruteforce_suspected", "ai_breaker_open", "admin_lockout"]
-                    },
-                    "at": _DT,
-                    "count": {"type": "integer"},
-                },
-            },
-        },
-    },
-}
-
-
 # ---- request bodies --------------------------------------------------------------------------
 
 
@@ -202,84 +128,17 @@ class ConfigBody(BaseModel):
 # ---- wiring ----------------------------------------------------------------------------------
 
 
-def ops_admin(request: Request, engine: Annotated[AsyncEngine, Depends(admin_engine)]) -> OpsAdmin:
+def team_admin(
+    request: Request, engine: Annotated[AsyncEngine, Depends(admin_engine)]
+) -> TeamAdmin:
     state = request.app.state
-    if getattr(state, "ops_admin", None) is None:
-        state.ops_admin = OpsAdmin(engine, state.settings, getattr(state, "clock", utcnow))
-    return state.ops_admin  # type: ignore[no-any-return]
+    if getattr(state, "team_admin", None) is None:
+        state.team_admin = TeamAdmin(engine, state.settings, getattr(state, "clock", utcnow))
+    return state.team_admin  # type: ignore[no-any-return]
 
 
-Ops = Annotated[OpsAdmin, Depends(ops_admin)]
+Team = Annotated[TeamAdmin, Depends(team_admin)]
 ADMIN = require("admin")
-
-
-def paging(request: Request) -> tuple[str | None, int]:
-    """`cursor` and `limit` read by hand: the contract lists no 422 for these two routes."""
-    q = request.query_params
-    cursor = q.get("cursor")
-    if cursor is not None and len(cursor) > 200:
-        raise invalid("cursor", "too_long")
-    try:
-        limit = int(q.get("limit", 50))
-    except ValueError:
-        raise invalid("limit", "int") from None
-    if not 1 <= limit <= 100:
-        raise invalid("limit", "range")
-    return cursor, limit
-
-
-# ---- review logs, flagged sessions -----------------------------------------------------------
-
-
-@router.get(
-    "/logs/{log}",
-    tags=["admin-ops"],
-    operation_id="listReviewLog",
-    response_model=None,
-    responses={
-        **_ok(_page(_LOG_ITEM), "Page (JSON) or CSV export"),
-        **_err(401, 403),
-    },
-)
-async def list_review_log(
-    request: Request,
-    admin: Annotated[Admin, require("editor", "fact_checker", "admin")],
-    svc: Ops,
-) -> Any:
-    log = request.path_params["log"]
-    cursor, limit = paging(request)
-    format = request.query_params.get("format", "json")  # noqa: A001 - the contract's name
-    if format not in ("json", "csv"):
-        raise invalid("format", "enum")
-    page = await svc.review_log(log, cursor, limit)
-    if format == "csv":
-        return Response(
-            to_csv(page.items),
-            media_type="text/csv",
-            headers={
-                **_NO_STORE,
-                "Content-Disposition": f'attachment; filename="{log}.csv"',
-                "X-Next-Cursor": page.next_cursor or "",
-            },
-        )
-    return {"items": page.items, "next_cursor": page.next_cursor}
-
-
-@router.get(
-    "/flagged-sessions",
-    tags=["admin-ops"],
-    operation_id="listFlaggedSessions",
-    response_model=None,
-    responses={**_ok(_page(_FLAG_ITEM), "Page"), **_err(401, 403)},
-)
-async def list_flagged_sessions(
-    request: Request,
-    admin: Annotated[Admin, require("safety_reviewer", "admin")],
-    svc: Ops,
-) -> dict[str, Any]:
-    cursor, limit = paging(request)
-    page = await svc.flagged(cursor, limit)
-    return {"items": page.items, "next_cursor": page.next_cursor}
 
 
 @router.post(
@@ -292,7 +151,7 @@ async def list_flagged_sessions(
 async def mark_flag_reviewed(
     request: Request,
     admin: Annotated[Admin, require("safety_reviewer", "admin")],
-    svc: Ops,
+    svc: Team,
 ) -> Response:
     # Path and body are read by hand: the contract lists only 401/403/204 for this route.
     try:
@@ -320,7 +179,7 @@ async def mark_flag_reviewed(
         **_err(401, 403),
     },
 )
-async def list_admin_users(admin: Annotated[Admin, ADMIN], svc: Ops) -> list[dict[str, Any]]:
+async def list_admin_users(admin: Annotated[Admin, ADMIN], svc: Team) -> list[dict[str, Any]]:
     return await svc.list_users()
 
 
@@ -351,7 +210,7 @@ async def list_admin_users(admin: Annotated[Admin, ADMIN], svc: Ops) -> list[dic
     },
 )
 async def create_admin_user(
-    request: Request, response: Response, admin: Annotated[Admin, ADMIN], svc: Ops
+    request: Request, response: Response, admin: Annotated[Admin, ADMIN], svc: Team
 ) -> dict[str, Any]:
     body = await parse(request, NewUserBody)
     user, token, expires = await svc.create_user(
@@ -369,7 +228,7 @@ async def create_admin_user(
     responses={**_ok(_USER, "Updated"), **_err(401, 403)},
 )
 async def update_admin_user(
-    request: Request, admin: Annotated[Admin, ADMIN], svc: Ops
+    request: Request, admin: Annotated[Admin, ADMIN], svc: Team
 ) -> dict[str, Any]:
     username = request.path_params["username"]
     body = await parse(request, UpdateUserBody)
@@ -390,7 +249,7 @@ async def update_admin_user(
     responses=_err(401, 422, 429),
 )
 async def set_admin_password(
-    request: Request, svc: Ops, authsvc: Annotated[auth.AuthService, Depends(auth.auth_service)]
+    request: Request, svc: Team, authsvc: Annotated[auth.AuthService, Depends(auth.auth_service)]
 ) -> Response:
     """With `setup_token`: no session (first password). Without: signed in, CSRF-checked."""
     body = await parse(request, PasswordBody)
@@ -407,7 +266,7 @@ async def set_admin_password(
     return Response(status_code=204, headers=_NO_STORE)
 
 
-# ---- config, metrics -------------------------------------------------------------------------
+# ---- config --------------------------------------------------------------------------
 
 
 @router.get(
@@ -417,7 +276,7 @@ async def set_admin_password(
     response_model=None,
     responses={**_ok(_CONFIG, "Effective non-secret config"), **_err(401, 403)},
 )
-async def get_config(admin: Annotated[Admin, ADMIN], svc: Ops) -> dict[str, Any]:
+async def get_config(admin: Annotated[Admin, ADMIN], svc: Team) -> dict[str, Any]:
     return await svc.get_config()
 
 
@@ -429,36 +288,12 @@ async def get_config(admin: Annotated[Admin, ADMIN], svc: Ops) -> dict[str, Any]
     responses={**_ok(_CONFIG, "Updated"), **_err(401, 403)},
 )
 async def update_config(
-    request: Request, admin: Annotated[Admin, ADMIN], svc: Ops
+    request: Request, admin: Annotated[Admin, ADMIN], svc: Team
 ) -> dict[str, Any]:
     body = await parse(request, ConfigBody)
     return await svc.update_config(
         admin, release=body.release, helpline_block_id=body.helpline_block_id
     )
-
-
-@router.get(
-    "/metrics",
-    tags=["admin-ops"],
-    operation_id="getMetrics",
-    response_model=None,
-    responses={**_ok(_METRICS, "Aggregates only"), **_err(401, 403)},
-)
-async def get_metrics(
-    request: Request,
-    admin: Annotated[Admin, require("editor", "fact_checker", "safety_reviewer", "admin")],
-    svc: Ops,
-) -> dict[str, Any]:
-    # Query read by hand (the contract lists no 422 here); bad values are still a 422.
-    q = request.query_params
-    try:
-        start = date.fromisoformat(q["from"]) if "from" in q else None
-        end = date.fromisoformat(q["to"]) if "to" in q else None
-    except ValueError:
-        raise invalid("from" if "from" in q else "to", "date") from None
-    if q.get("release", "R1") not in ("R1", "R2"):
-        raise invalid("release", "enum")
-    return await svc.metrics(start, end)
 
 
 __all__ = ["router"]

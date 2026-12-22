@@ -1,15 +1,13 @@
 # ruff: noqa: E501
-"""Admin ops API against a throwaway PostgreSQL, as role `app_admin` (YAA-180).
+"""Admin team API against a throwaway PostgreSQL, as role `app_admin` (YAA-180).
 
-Skipped unless TEST_DATABASE_URL is set (superuser URL on a disposable server). Covers review
-logs, flagged sessions, users, the setup-token and change-password flows, config and metrics,
+Skipped unless TEST_DATABASE_URL is set (superuser URL on a disposable server). Covers flag review,
+users, the setup-token and change-password flows and config,
 with the real migrations, grants and triggers.
 """
 
 from __future__ import annotations
 
-import csv
-import io
 import os
 import subprocess
 import sys
@@ -82,83 +80,29 @@ def signed(env: Env, user: str) -> TestClient:
     return c
 
 
-# ---- review logs -----------------------------------------------------------------------------
-
-
-def test_review_logs_page_export_csv_and_guard_formulas(api: tuple[Env, TestClient]) -> None:
-    env, _ = api
-    for i in range(3):
-        run(env, "INSERT INTO unmatched_idea_log (idea_text_masked, stage) VALUES (%s, %s)",
-            f"=cmd|'idea {i}'", "final_year")  # fmt: skip
-    run(env, "INSERT INTO missing_degree_log (degree_text_masked) VALUES ('BSc Foo')")
-    c = signed(env, "editor1")
-    r = env.call(c, "editor1", "GET", "/logs/unmatched-ideas", params={"limit": 2})
-    assert r.status_code == 200
-    body = r.json()
-    assert len(body["items"]) == 2 and body["next_cursor"]
-    assert set(body["items"][0]) <= {"masked_text", "stage", "group", "degree", "created_at"}
-    r2 = env.call(
-        c, "editor1", "GET", "/logs/unmatched-ideas",
-        params={"limit": 2, "cursor": body["next_cursor"]},
-    )  # fmt: skip
-    assert len(r2.json()["items"]) == 1 and r2.json()["next_cursor"] is None
-    csv_r = env.call(c, "editor1", "GET", "/logs/unmatched-ideas", params={"format": "csv"})
-    assert csv_r.headers["content-type"].startswith("text/csv")
-    rows = list(csv.reader(io.StringIO(csv_r.text)))
-    assert rows[0][0] == "masked_text" and all(r[0].startswith("'=") for r in rows[1:])
-    d = env.call(c, "editor1", "GET", "/logs/missing-degrees").json()
-    assert d["items"][0]["degree"] == "BSc Foo"
-    assert env.call(c, "editor1", "GET", "/logs/nope").status_code == 422
-    assert (
-        env.call(c, "editor1", "GET", "/logs/missing-degrees", params={"limit": 0}).status_code
-        == 422
-    )
-    s = signed(env, "safety1")
-    assert env.call(s, "safety1", "GET", "/logs/missing-degrees").status_code == 403
-
-
 # ---- flagged sessions ------------------------------------------------------------------------
 
 
-def test_flagged_sessions_are_masked_and_reviewable(api: tuple[Env, TestClient]) -> None:
+def test_a_flag_can_be_marked_reviewed(api: tuple[Env, TestClient]) -> None:
     env, _ = api
-    for i in range(3):
-        run(env, "INSERT INTO distress_flag (level, source, masked_excerpt, stage) "
-            "VALUES ('stress', 'ai', %s, 'final_year')", f"I feel {i} [x]")  # fmt: skip
-    s = signed(env, "safety1")
-    r = env.call(s, "safety1", "GET", "/flagged-sessions", params={"limit": 2})
-    assert r.status_code == 200
-    page = r.json()
-    assert len(page["items"]) == 2 and page["next_cursor"]
-    item = page["items"][0]
-    assert set(item) == {"flag_id", "level", "source", "masked_excerpt", "stage", "reviewed",
-                         "created_on"}  # fmt: skip
-    assert len(item["created_on"]) == 10  # a date, no time of day
-    nxt = env.call(s, "safety1", "GET", "/flagged-sessions", params={"cursor": page["next_cursor"]})
-    assert len(nxt.json()["items"]) == 1
-    fid = item["flag_id"]
-    assert (
-        env.call(
-            s, "safety1", "POST", f"/flagged-sessions/{fid}/review", json={"note": "ok"}
-        ).status_code
-        == 204
+    run(
+        env,
+        "INSERT INTO distress_flag (level, source, masked_excerpt) VALUES ('stress', 'ai', 'x')",
     )
-    assert env.call(s, "safety1", "POST", f"/flagged-sessions/{fid}/review").status_code == 204
-    assert env.sql(
-        "SELECT reviewed, reviewed_on IS NOT NULL FROM distress_flag WHERE flag_id = %s", fid
-    ) == [(True, True)]
+    fid = str(env.sql("SELECT flag_id FROM distress_flag")[0][0])
+    s = signed(env, "safety1")
+    path = f"/flagged-sessions/{fid}/review"
+    assert env.call(s, "safety1", "POST", path, json={"note": "ok"}).status_code == 204
+    assert env.call(s, "safety1", "POST", path).status_code == 204  # again: still 204
+    assert env.sql("SELECT reviewed, reviewed_on IS NOT NULL FROM distress_flag") == [(True, True)]
     assert (
         env.call(s, "safety1", "POST", f"/flagged-sessions/{uuid.uuid4()}/review").status_code
         == 404
     )
     assert env.call(s, "safety1", "POST", "/flagged-sessions/not-a-uuid/review").status_code == 404
-    assert (
-        env.call(s, "safety1", "POST", f"/flagged-sessions/{fid}/review", json={"x": 1}).status_code
-        == 422
-    )
+    assert env.call(s, "safety1", "POST", path, json={"x": 1}).status_code == 422
     e = signed(env, "editor1")
-    assert env.call(e, "editor1", "GET", "/flagged-sessions").status_code == 403
-    assert env.call(e, "editor1", "POST", f"/flagged-sessions/{fid}/review").status_code == 403
+    assert env.call(e, "editor1", "POST", path).status_code == 403
 
 
 # ---- users and passwords ---------------------------------------------------------------------
@@ -337,37 +281,3 @@ def test_config_read_and_update(api: tuple[Env, TestClient]) -> None:
     ]
     e = signed(env, "editor1")
     assert env.call(e, "editor1", "GET", "/config").status_code == 403
-
-
-# ---- metrics ---------------------------------------------------------------------------------
-
-
-def test_metrics_on_an_empty_database_and_with_security_events(api: tuple[Env, TestClient]) -> None:
-    env, _ = api
-    e = signed(env, "editor1")
-    r = env.call(e, "editor1", "GET", "/metrics")
-    assert r.status_code == 200
-    m = r.json()
-    assert m["ai_enabled"] is True and m["ai_breaker_open"] is False
-    assert m["unmatched_ideas"] == 0 and m["security_events"] == []
-    assert "finish_rate" not in m  # no data yet: left out rather than served as 0
-    run(
-        env,
-        "INSERT INTO security_event (kind, window_start, count) VALUES ('admin_lockout', now(), 3)",
-    )
-    run(env, "INSERT INTO unmatched_idea_log (idea_text_masked) VALUES ('a'), ('a'), ('b')")
-    m = env.call(e, "editor1", "GET", "/metrics").json()
-    assert (
-        m["security_events"][0]["kind"] == "admin_lockout" and m["security_events"][0]["count"] == 3
-    )
-    assert m["unmatched_ideas"] == 3
-    assert (
-        env.call(
-            e, "editor1", "GET", "/metrics", params={"from": "2020-01-01", "to": "2020-01-02"}
-        ).json()["security_events"]
-        == []
-    )
-    assert env.call(e, "editor1", "GET", "/metrics", params={"from": "nope"}).status_code == 422
-    assert env.call(e, "editor1", "GET", "/metrics", params={"release": "R9"}).status_code == 422
-    s = signed(env, "safety1")
-    assert env.call(s, "safety1", "GET", "/metrics").status_code == 200
