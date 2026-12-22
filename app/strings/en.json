@@ -12,5 +12,21 @@
     "lead": "Answer a few short questions and see career pathways that fit your strengths and interests.",
     "start": "Start",
     "resume": "Continue with my code"
+  },
+  "check": {
+    "title": "Here is what I understood",
+    "lead": "Tap an answer to change it. Then we move on.",
+    "aboutYou": "About you",
+    "yourIdea": "Your idea",
+    "yourPlans": "Your plans",
+    "tapToChange": "Tap to change.",
+    "notSure": "Not sure",
+    "save": "Save",
+    "looksRight": "Looks right",
+    "ideaWhich": "Which career do you mean?",
+    "ideaNone": "None of these",
+    "saved": "Saved.",
+    "changePrefix": "Change:",
+    "label": "Check your answers"
   }
 }

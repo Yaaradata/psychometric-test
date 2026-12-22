@@ -703,6 +703,18 @@ export interface components {
                 editable: boolean;
                 /** @description Changed silently by a contradiction */
                 highlighted?: boolean;
+                /**
+                 * @description Which of the three check groups the row sits in (FR-19)
+                 * @enum {unknown}
+                 */
+                group?: "about_you" | "your_idea" | "your_plans";
+                /** @description Answer chips to show; for the career idea only the matched career or idea words, never the whole typed sentence; includes the student Other words */
+                chips?: string[];
+                /** @description Editor allows several picks (max_select applies) */
+                multi?: boolean;
+                max_select?: number;
+                /** @description Slot whose current picks the editor must hide (a subject cannot be both liked and hardest) */
+                hide_picked_in?: string;
                 options?: components["schemas"]["Option"][];
             }[];
             /** @description confirmation only; ≤ 3 career matches (+ none) */
