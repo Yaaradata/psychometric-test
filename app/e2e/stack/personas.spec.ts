@@ -14,6 +14,7 @@ type Profile = {
   education: { group: string; marks_band: string };
   worries: string[];
   constraints: { study_years: string; earn_soon: string };
+  subjects?: { liked: string[]; hard: string[] };
   idea: { text: string; source: string; confidence: number } | null;
 };
 type Golden = {
@@ -31,6 +32,10 @@ function answersFor(p: Profile): Record<string, string | string[] | null> {
     "constraints.study_years": p.constraints.study_years,
     "constraints.earn_soon": p.constraints.earn_soon,
   };
+  if (p.subjects) {
+    a["subjects.liked"] = p.subjects.liked;
+    a["subjects.hard"] = p.subjects.hard;
+  }
   if (p.idea) {
     a.idea = `I want to be a ${p.idea.text}`;
     a["idea.source"] = p.idea.source;
@@ -40,6 +45,12 @@ function answersFor(p: Profile): Record<string, string | string[] | null> {
 }
 
 /** Answer chat steps from the persona's answers until the server asks to confirm. Slots with no answer are skipped. */
+/** The offered label for a golden value: by code, else by label, ignoring case ("Biology" -> "Biology"). */
+function pickLabel(v: View, x: string): string {
+  const o = v.step.options?.find((o) => o.value === x || o.label.toLowerCase() === x.toLowerCase());
+  return o?.label ?? x;
+}
+
 async function runChat(page: Page, v: View, ans: Record<string, string | string[] | null>): Promise<View> {
   for (let i = 0; i < 40 && v.step.kind === "question"; i++) {
     const slot = v.step.slot ?? "";
@@ -48,7 +59,7 @@ async function runChat(page: Page, v: View, ans: Record<string, string | string[
     if (slot === "idea" && typeof a === "string" && a !== "not_sure") v = await typeText(page, a);
     else if (slot === "idea") v = await tap(page, labelOf(v, "not_sure"));
     else if (a == null) v = v.step.allow_skip ? await skip(page) : await tap(page, opts[0].label);
-    else if (Array.isArray(a)) v = await pickMany(page, a.map((x) => labelOf(v, x)));
+    else if (Array.isArray(a)) v = await pickMany(page, a.map((x) => pickLabel(v, x)));
     else v = await tap(page, labelOf(v, a));
   }
   return v;
@@ -109,7 +120,8 @@ for (const persona of PERSONAS) {
     await expect(page).toHaveURL(/\/report/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Your main pathway:", { timeout: 45_000 });
     const report = (await (await rep).json()) as { pathways?: { main?: { career_id: string }; alternatives?: { career_id: string }[] } };
-    expect(report.pathways?.main?.career_id).toBe(g.output.main_career_id);
+    const why = JSON.stringify(report).slice(0, 700);
+    expect(report.pathways?.main?.career_id, why).toBe(g.output.main_career_id);
     expect(report.pathways?.alternatives?.map((a) => a.career_id)).toEqual(g.output.alt_career_ids);
   });
 }
