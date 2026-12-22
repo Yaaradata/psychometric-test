@@ -1,0 +1,13 @@
+{
+ "doctor": [
+  "CA_DOCTOR"
+ ],
+ "youtuber": [
+  "CA_VIDEO_EDITOR",
+  "CA_DIGITAL_MARKETER",
+  "CA_JOURNALIST"
+ ],
+ "software engineer": [
+  "CA_SOFTWARE_DEV"
+ ]
+}

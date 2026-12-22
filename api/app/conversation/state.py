@@ -25,6 +25,12 @@ class SlotState:
     tap_only: bool = False
     asked: bool = False
     """Shown at least once (counted once, re-asks are free)."""
+    clarified: bool = False
+    """A contradiction clarifier was asked (or skipped as over the limit). At most one (FR-16)."""
+    highlighted: bool = False
+    """Changed silently by a contradiction: highlighted on the confirmation card (§4.4)."""
+    other_words: str | None = None
+    """The student's own words after "Other" / "Got a seat" (masked, ≤ 120 chars)."""
 
 
 @dataclass
@@ -68,6 +74,20 @@ class ConversationState:
     messages: list[dict[str, str]] = field(default_factory=list)
     """Bot lines for the next view only (cleared at the start of every turn)."""
     unknown_slots: list[str] = field(default_factory=list)
+    pending: dict[str, Any] | None = None
+    """A sub-step inside the current question (not counted unless noted): a contradiction
+    clarifier `{"kind": "clarifier", "slot", "old", "new"}` (counted when asked), the Other text
+    box `{"kind": "other_text", "slot"}`, or the 12th-group check
+    `{"kind": "group_check", "choices": [...], "words", "rule": bool}`."""
+    nudging: bool = False
+    """FR-49: the unknown stage slots were reopened as tap-only steps from the report."""
+    idea_choices: list[tuple[str, str]] = field(default_factory=list)
+    """(career id, title) offered at confirmation, at most 3 (FR-19)."""
+    idea_choice: str | None = None
+    """A career id from `idea_choices`, or "none"."""
+    corrections: list[dict[str, Any]] = field(default_factory=list)
+    """Tap edits made in the confirmation round: `{slot, value}`."""
+    profile_confirmed: bool = False
 
     def slot(self, code: str) -> SlotState:
         return self.slots.setdefault(code, SlotState())
@@ -76,9 +96,44 @@ class ConversationState:
         return copy.deepcopy(self)
 
     def profile(self) -> dict[str, Any]:
-        """Flat `slot → value` view of what is filled (the profile builder nests it, BE11)."""
+        """Flat `slot → value` view of what is filled (option lists depend on it)."""
         out: dict[str, Any] = {"stage": self.stage}
         for code, s in self.slots.items():
             if s.status == "filled":
                 out[code] = s.value
         return out
+
+    def profile_doc(self) -> dict[str, Any]:
+        """The conversation part of the structured profile (spec §5.2): nested, `unknown` kept,
+        free text masked. The "Other" words sit beside their codes as `other_words`
+        (`{slot: words}`); they are context only and the builder never reads them."""
+        doc: dict[str, Any] = {"stage": self.stage}
+        words: dict[str, str] = {}
+        for code, s in self.slots.items():
+            if code in ("stage",) or s.status == "open":
+                continue
+            value: Any = s.value
+            if code == "idea" and isinstance(value, dict):
+                value = {k: value[k] for k in ("text", "matched_career_ids") if k in value}
+            node = doc
+            parts = code.split(".")
+            for part in parts[:-1]:
+                node = node.setdefault(part, {})
+                if not isinstance(node, dict):  # "idea" text vs "idea.source"
+                    break
+            else:
+                if (
+                    parts[-1] in node
+                    and isinstance(node[parts[-1]], dict)
+                    and isinstance(value, dict)
+                ):
+                    node[parts[-1]].update(value)
+                else:
+                    node[parts[-1]] = value
+            if s.other_words:
+                words[code] = s.other_words
+        doc["other_words"] = words
+        doc["questions_asked_by_student"] = list(self.student_questions)
+        doc["unknown_slots"] = list(self.unknown_slots)
+        doc["profile_confirmed"] = self.profile_confirmed
+        return doc

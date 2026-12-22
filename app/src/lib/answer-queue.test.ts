@@ -274,4 +274,33 @@ describe("AnswerQueue", () => {
     expect(r2.status).toBe("ack");
     expect(st.applied).toEqual(["1:answer I1", "2:continue"]);
   });
+
+  it("C3: a direct call whose response is lost reserves its seq; the queue never reuses it", async () => {
+    let dropResponse = true;
+    const { st, transport } = strictServer(1);
+    // the answer stays pending: the session is paused
+    let paused = true;
+    const t: Transport = async (e) => (paused && e.kind === "quiz" ? { status: "paused" } : transport(e));
+    const q2 = new AnswerQueue(t, {}, `q${++n}`);
+    await q2.enqueue("quiz", quiz(1));
+    expect((await q2.pending()).map((e) => e.client_seq)).toEqual([1]);
+    const direct = (seq: number) => transport({ client_seq: seq, kind: "chat", body: { client_seq: seq, direct: true } as never });
+    // server applies the call but the response is dropped
+    const r1 = await q2.sendDirect(async (seq) => {
+      const r = await direct(seq);
+      return dropResponse ? { status: "retry" } : r;
+    });
+    expect(r1.status).toBe("retry");
+    expect(st.applied).toContain(1);
+    paused = false;
+    await q2.flush(); // must not send the answer as seq 1
+    expect(st.applied.filter((s) => s === 1)).toHaveLength(1);
+    expect((await q2.pending()).map((e) => e.client_seq)).toEqual([2]);
+    dropResponse = false;
+    const r2 = await q2.sendDirect(direct); // retried under the same seq: replayed ack
+    expect(r2.status).toBe("ack");
+    await q2.flush();
+    expect(st.applied).toEqual([1, 2]); // direct at 1, the answer saved at 2
+    expect(await q2.pending()).toEqual([]);
+  });
 });

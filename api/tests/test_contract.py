@@ -34,7 +34,7 @@ def _shape(schema: dict[str, Any]) -> dict[str, Any]:
         out["type"] = schema["type"]
     values = schema.get("enum") or ([schema["const"]] if "const" in schema else None)
     if values is not None:
-        out["values"] = sorted(values)
+        out["values"] = sorted(values, key=str)
     return out
 
 
@@ -73,3 +73,26 @@ def test_served_routes_match_contract(client: TestClient) -> None:
     for key, op in served.items():
         assert key in contract, f"{key} is served but not in api/openapi.yaml"
         assert _summary(op) == _summary(contract[key]), f"{key} differs from the contract"
+
+
+def test_summary_row_matches_the_contract() -> None:
+    """`Step.summary` is served as a bare array (`_shape` skips `items`), so the row model is
+    compared on its own: field names, required, enums and item types (FE4 review, PR #54)."""
+    from app.session.views import SummaryItem
+
+    doc = yaml.safe_load(CONTRACT.read_text())
+    raw = doc["components"]["schemas"]["Step"]["properties"]["summary"]["items"]
+    row = _resolve(raw, doc)
+    model = SummaryItem.model_json_schema()
+    assert sorted(model["properties"]) == sorted(row["properties"])
+    assert sorted(model.get("required", [])) == sorted(row["required"])
+    assert model["properties"]["group"]["enum"] == row["properties"]["group"]["enum"]
+    scalar = {"string": "str", "boolean": "bool", "integer": "int"}
+    for name, spec in raw["properties"].items():
+        ann = str(SummaryItem.model_fields[name].annotation).replace("app.session.views.", "")
+        if spec.get("type") == "array":
+            item = spec.get("items", {})
+            want = item["$ref"].rsplit("/", 1)[-1] if "$ref" in item else scalar[item["type"]]
+            assert f"list[{want}]" in ann, (name, ann)
+        elif spec.get("type") in scalar:
+            assert scalar[spec["type"]] in ann, (name, ann)

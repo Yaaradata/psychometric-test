@@ -35,6 +35,7 @@ STUDENT_COLUMN_UPDATES = {("report", "nudge")}
 ADMIN = {
     "admin_user": {"SELECT", "INSERT", "UPDATE"},
     "admin_session": {"SELECT", "INSERT", "UPDATE", "DELETE"},
+    "admin_setup_token": {"SELECT", "INSERT", "UPDATE", "DELETE"},
     "app_config": {"SELECT", "UPDATE"},
     "audit_log": {"SELECT", "INSERT"},
     "distress_flag": {"SELECT", "DELETE"},

@@ -252,12 +252,16 @@ def _distress_screen(r: Row) -> Content:
 
 def _slug(prefix: str, text: str) -> str:
     """Stable id from the exact words: a readable slug plus 6 hex of the text's hash, so
-    'sure shot' and 'sure-shot' stay different rows."""
-    out = "".join(c if c.isalnum() else "_" for c in text.upper()).strip("_")
+    'sure shot' and 'sure-shot' stay different rows.
+
+    Only ASCII letters and digits go into the readable part: an id must match the loader's id
+    rule, and Tamil-script letters do not (YAA-184). A Tamil term gets the prefix and the hash.
+    """
+    out = "".join(c if c.isascii() and c.isalnum() else "_" for c in text.upper()).strip("_")
     while "__" in out:
         out = out.replace("__", "_")
     tag = hashlib.sha256(text.strip().lower().encode()).hexdigest()[:6]
-    return f"{prefix}{out[:60]}_{tag}"
+    return f"{prefix}{out[:60]}_{tag}" if out else f"{prefix}{tag}"
 
 
 SHEETS: tuple[Sheet, ...] = (
