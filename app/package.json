@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "gen:api": "openapi-typescript ../api/openapi.yaml -o src/lib/api-types.ts",
-    "check:api": "npm run gen:api && git diff --exit-code src/lib/api-types.ts"
+    "check:api": "npm run gen:api && git diff --exit-code src/lib/api-types.ts",
+    "e2e": "playwright test",
+    "e2e:load": "node scripts/load-sessions.mjs"
   },
   "dependencies": {
     "next": "^15.1.0",
@@ -18,7 +20,9 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.1.0",
     "@testing-library/user-event": "^14.6.15",
