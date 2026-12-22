@@ -32,12 +32,7 @@ KB_TEXT_COLUMNS = {
 }
 
 # (file, row id column value) -> violation codes. See the [Bug] task for IISER.
-KNOWN_FINDINGS: dict[tuple[str, str], set[str]] = {
-    ("action_templates.csv", "ACT_RESEARCH_SCI_STU_2"): {"college:IISER"},
-    ("action_templates.csv", "ACT_RESEARCH_SCI_FIN_1"): {"college:IISER"},
-    ("pathway_steps.csv", "CA_RESEARCH_SCI_N12"): {"college:IISER"},
-    ("pathway_steps.csv", "CA_RESEARCH_SCI_N21"): {"college:IISER"},
-}
+KNOWN_FINDINGS: dict[tuple[str, str], set[str]] = {}  # the 4 IISER rows were reworded in #45
 
 
 def _rows(name: str) -> list[dict[str, str]]:
