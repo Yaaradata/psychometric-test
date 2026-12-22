@@ -1188,6 +1188,9 @@ components:
           items: { $ref: '#/components/schemas/Option' }
         item_id: { type: string, description: 'quiz_item / tie_breaker / reality_check id' }
         career_id: { type: string, description: 'reality_check career' }
+        career_title: { type: string, description: 'reality_check: career name shown beside the question' }
+        step_no: { type: integer, minimum: 1, description: 'tie_breaker / reality_check: position, e.g. 1 of 3' }
+        step_total: { type: integer, minimum: 1, maximum: 6, description: 'tie_breaker / reality_check: how many screens in this run (reality check <= 6, AC-33)' }
         distress:
           type: object
           description: distress only; text and helpline block come from approved KB data
