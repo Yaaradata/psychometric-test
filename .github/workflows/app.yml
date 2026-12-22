@@ -2,10 +2,10 @@ name: app
 
 on:
   pull_request:
-    paths: ["app/**", "api/openapi.yaml", ".github/workflows/app.yml"]
+    paths: ["app/**", "api/**", "deploy/**", "docker-compose.yml", ".github/workflows/app.yml"]
   push:
     branches: [main]
-    paths: ["app/**", "api/openapi.yaml", ".github/workflows/app.yml"]
+    paths: ["app/**", "api/**", "deploy/**", "docker-compose.yml", ".github/workflows/app.yml"]
 
 permissions:
   contents: read
@@ -69,3 +69,51 @@ jobs:
         with:
           name: playwright-report
           path: app/playwright-report
+
+  # Persona click-through, "Other" flow and load numbers (YAA-86, AC-50, AC-69) on the real compose stack with the
+  # scripted persona AI (AI_GATEWAY=fake, deploy/compose.e2e.yml; APP_ENV=test). No model call is made.
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      E2E_BASE_URL: http://localhost:3000
+      E2E_STACK: "1"
+      # The migrate step seeds the wave-1 KB as approved only under APP_ENV dev/test (YAA-195); the API gets APP_ENV=test from the override.
+      APP_ENV: test
+      KB_SEED: wave1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare .env (random secrets, CI only)
+        run: ./scripts/init-env.sh
+      - name: Start db + migrate + api + web
+        run: docker compose -f docker-compose.yml -f deploy/compose.e2e.yml --profile app up -d --build --wait
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install Playwright and Chromium
+        working-directory: app
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: 5 persona click-throughs and the Other flow
+        working-directory: app
+        run: npx playwright test
+      - name: Load, 200 sessions, non-AI p95 under 300 ms
+        working-directory: app
+        run: |
+          node scripts/load-sessions.mjs "$E2E_BASE_URL" 200 20 | tee /tmp/load.txt
+          { echo '### Load (AC-69)'; echo '```'; cat /tmp/load.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-stack-report
+          path: |
+            app/playwright-report
+            app/test-results
+      - name: Logs on failure
+        if: failure()
+        run: docker compose --profile app logs --no-color --tail=100
+      - run: docker compose --profile app down -v
+        if: always()
