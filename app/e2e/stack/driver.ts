@@ -92,7 +92,10 @@ export async function tap(page: Page, label: string): Promise<View> {
 export async function typeText(page: Page, text: string): Promise<View> {
   return act(page, async () => {
     const box = dock(page).getByRole("textbox");
-    if (!(await box.isVisible().catch(() => false))) await dock(page).getByRole("button", { name: "Type instead" }).click({ timeout: 8_000 });
+    const more = dock(page).getByRole("button", { name: "Type instead" });
+    await expect(box.or(more)).toBeVisible(); // the step may still be swapping from the buttons
+    if (!(await box.isVisible())) await more.click({ timeout: 8_000 });
+    await expect(box).toBeVisible();
     await box.fill(text, { timeout: 8_000 });
     await dock(page).getByRole("button", { name: "Send", exact: true }).click({ timeout: 8_000 });
   });

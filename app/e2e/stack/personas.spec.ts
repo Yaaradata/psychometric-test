@@ -78,7 +78,9 @@ for (const persona of PERSONAS) {
     const building = page.getByRole("heading", { name: "Making your pathway" });
     const tie = [...g.input.prototype.tie_breakers.map((t) => t[0])];
     const rc = [...(g.input.prototype.reality_check?.answers ?? [])];
+    const t0 = Date.now();
     for (let i = 0; i < 200 && !(await building.isVisible().catch(() => false)); i++) {
+      if (Date.now() - t0 > 100_000) throw new Error(`quiz stuck after ${n} quiz answers, ${rc.length} reality answers left. PAGE: ${(await page.locator("main").innerText().catch(() => "?")).replace(/\s+/g, " ").slice(0, 500)}`);
       const buttons = page.locator("main .qopts button.opt, main .tbopts button.opt");
       await expect(buttons.first().or(building)).toBeVisible();
       if (await building.isVisible().catch(() => false)) break;
