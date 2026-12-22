@@ -905,6 +905,8 @@ export interface components {
             created: number;
             unchanged: number;
             failed: number;
+            /** @description Problems that belong to no single row (e.g. a table-wide rule). When present nothing was written. */
+            problems?: string[];
             rows: {
                 line?: number;
                 id?: string;
@@ -1561,6 +1563,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            422: components["responses"]["ValidationError"];
             429: components["responses"]["RateLimited"];
         };
     };
@@ -1637,6 +1640,7 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
         };
     };
     createKbDraft: {
@@ -1667,6 +1671,8 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
         };
     };
@@ -1694,7 +1700,10 @@ export interface operations {
                     };
                 };
             };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationError"];
         };
     };
     editKbRow: {
@@ -1724,8 +1733,10 @@ export interface operations {
                     "application/json": components["schemas"]["KbRow"];
                 };
             };
+            401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
         };
     };
@@ -1760,6 +1771,7 @@ export interface operations {
                     };
                 };
             };
+            401: components["responses"]["Unauthenticated"];
             /** @description FORBIDDEN (no fact_checker role), SELF_APPROVAL (approver is the author or last editor) or ORIGIN_REJECTED */
             403: {
                 headers: {
@@ -1804,8 +1816,11 @@ export interface operations {
                     "application/json": components["schemas"]["KbRow"];
                 };
             };
+            401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationError"];
         };
     };
     importKbSheet: {
@@ -1839,7 +1854,9 @@ export interface operations {
                     "application/json": components["schemas"]["ImportReport"];
                 };
             };
+            401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["ValidationError"];
         };
@@ -1870,6 +1887,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationError"];
         };
     };
     listReviewLog: {
