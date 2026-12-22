@@ -703,9 +703,22 @@ export interface components {
                 editable: boolean;
                 /** @description Changed silently by a contradiction */
                 highlighted?: boolean;
+                /**
+                 * @description Which of the three check groups the row sits in (FR-19)
+                 * @enum {unknown}
+                 */
+                group?: "about_you" | "your_idea" | "your_plans";
+                /** @description Answer chips to show; for the career idea only the matched career or idea words, never the whole typed sentence; includes the student Other words */
+                chips?: string[];
+                /** @description Editor allows several picks (max_select applies) */
+                multi?: boolean;
+                /** @description Option codes of the current picks; a multi editor starts with these selected. Holds the code "other" when the student typed Other words (options then includes Other); the API keeps the typed words while other stays selected */
+                values?: string[];
+                max_select?: number;
+                /** @description The API already leaves out options the student cannot pick (a subject liked cannot also be hardest) */
                 options?: components["schemas"]["Option"][];
             }[];
-            /** @description confirmation only; ≤ 3 career matches (+ none) */
+            /** @description confirmation only; ≤ 3 career matches. The client adds its own none choice, which sends idea_career_id "none" */
             idea_choices?: components["schemas"]["Option"][];
             /** @description quiz_item / tie_breaker / reality_check id */
             item_id?: string;

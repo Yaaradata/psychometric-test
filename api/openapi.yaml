@@ -1176,10 +1176,15 @@ components:
               value_label: { type: string }
               editable: { type: boolean }
               highlighted: { type: boolean, description: 'Changed silently by a contradiction' }
-              options: { type: array, items: { $ref: '#/components/schemas/Option' } }
+              group: { enum: [about_you, your_idea, your_plans], description: 'Which of the three check groups the row sits in (FR-19)' }
+              chips: { type: array, items: { type: string }, description: 'Answer chips to show; for the career idea only the matched career or idea words, never the whole typed sentence; includes the student Other words' }
+              multi: { type: boolean, description: 'Editor allows several picks (max_select applies)' }
+              values: { type: array, items: { type: string }, description: 'Option codes of the current picks; a multi editor starts with these selected. Holds the code "other" when the student typed Other words (options then includes Other); the API keeps the typed words while other stays selected' }
+              max_select: { type: integer, minimum: 1 }
+              options: { type: array, items: { $ref: '#/components/schemas/Option' }, description: 'The API already leaves out options the student cannot pick (a subject liked cannot also be hardest)' }
         idea_choices:
           type: array
-          description: confirmation only; ≤ 3 career matches (+ none)
+          description: confirmation only; ≤ 3 career matches. The client adds its own none choice, which sends idea_career_id "none"
           items: { $ref: '#/components/schemas/Option' }
         item_id: { type: string, description: 'quiz_item / tie_breaker / reality_check id' }
         career_id: { type: string, description: 'reality_check career' }

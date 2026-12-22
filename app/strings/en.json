@@ -17,6 +17,21 @@
     "notice": "No name or phone needed. Your answers are anonymous and used to improve this guide. Our team may review flagged chats without knowing who you are.",
     "startError": "We could not start just now. Please try again in a moment."
   },
+  "check": {
+    "title": "Here is what I understood",
+    "lead": "Tap an answer to change it. Then we move on.",
+    "aboutYou": "About you",
+    "yourIdea": "Your idea",
+    "yourPlans": "Your plans",
+    "tapToChange": "Tap to change.",
+    "notSure": "Not sure",
+    "save": "Save",
+    "looksRight": "Looks right",
+    "ideaWhich": "Which career do you mean?",
+    "ideaNone": "None of these",
+    "changePrefix": "Change:",
+    "error": "Sorry, that did not go through. Please try again."
+  },
   "quiz": {
     "progress": "Quiz progress",
     "progressText": "Question {n} of {total}",
