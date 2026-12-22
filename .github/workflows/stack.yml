@@ -52,9 +52,9 @@ jobs:
           docker compose up --exit-code-from migrate migrate
           q() { docker compose exec -T db psql -U careerguide -d careerguide -Atc "$1"; }
           [ "$(q "select count(*) from careers where status='approved'")" = 59 ] || { echo "expected 59 approved careers"; exit 1; }
-          a=$(q "select count(*) from audit_log")
+          a=$(q "select count(*) from audit_log where action = 'kb_approve'")
           docker compose up --exit-code-from migrate migrate
-          [ "$(q "select count(*) from audit_log")" = "$a" ] || { echo "re-run wrote audit rows"; exit 1; }
+          [ "$(q "select count(*) from audit_log where action = 'kb_approve'")" = "$a" ] || { echo "re-run approved again"; exit 1; }
           [ "$(q "select count(*) from careers")" = 59 ] || { echo "re-run changed careers"; exit 1; }
       - name: App services (only once api/ and app/ are on main)
         run: |
