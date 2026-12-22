@@ -1,29 +1,38 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import type { Report, ReportApi } from "@/lib/report-api";
+import type { Report, ReportApi, SessionView } from "@/lib/report-api";
 import { strings } from "@/lib/strings";
 import { ReportView } from "./ReportView";
 
-/** Longest the student waits on S8 before we stop and show the saved report or the error (FR-44: 30 s). */
-export const BUILD_LIMIT_MS = 30_000;
+/** The server answers the build call in at most 35 s (contract); after that we show the saved report or the error. */
+export const BUILD_WAIT_MS = 35_000;
+
+/** The session step screen is not on main yet: keep the view for the student flow entry and go there. */
+export const NUDGE_VIEW_KEY = "career.nudgeView";
+function goToStep(view: SessionView) {
+  sessionStorage.setItem(NUDGE_VIEW_KEY, JSON.stringify(view));
+  window.location.assign("/");
+}
 
 /** S8 "Making your pathway" then S9. The API returns the AI report or the template; either way the report opens. */
-export function ReportFlow({ api }: { api: ReportApi }) {
+export function ReportFlow({ api, onNudge = goToStep }: { api: ReportApi; onNudge?: (view: SessionView) => void }) {
   const [report, setReport] = useState<Report | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     setFailed(false);
-    const timer = new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), BUILD_LIMIT_MS + 5_000));
+    let id: ReturnType<typeof setTimeout> | undefined;
+    const timer = new Promise<never>((_, rej) => { id = setTimeout(() => rej(new Error("timeout")), BUILD_WAIT_MS); });
     try {
       setReport(await Promise.race([api.build(), timer]));
     } catch {
       try { setReport(await api.get()); } catch { setFailed(true); }
+    } finally {
+      clearTimeout(id);
     }
   }, [api]);
   useEffect(() => { void load(); }, [load]);
-  const refresh = async () => { try { setReport(await api.get()); } catch { setFailed(true); } };
 
-  if (report) return <ReportView report={report} api={api} onNudge={refresh} />;
+  if (report) return <ReportView report={report} api={api} onNudge={onNudge} />;
   const t = strings.building;
   return (
     <main id="main" className="wrap narrow">

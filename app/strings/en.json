@@ -16,8 +16,7 @@
   "building": {
     "title": "Making your pathway",
     "lead": "This usually takes less than half a minute. Your answers are saved.",
-    "loading": "Working on it",
-    "slow": "This is taking longer than usual. Your report will use our standard wording."
+    "loading": "Working on it"
   },
   "report": {
     "label": "Your pathway",
@@ -33,7 +32,6 @@
     "ideaTitle": "Your career idea, checked",
     "enjoyTitle": "What you enjoy",
     "topArea": "Top area",
-    "aboutTitle": "About you",
     "nextTitle": "Your next 3 months",
     "talkTitle": "Talk it over",
     "questionsTitle": "Your questions",
@@ -53,11 +51,7 @@
     "nudgeText": "A few of your answers are still unknown. Answer a few more taps and we will make your pathways sharper.",
     "nudgeButton": "Answer a few more",
     "nudgeFailed": "We could not start that. Please try again.",
-    "templateNote": "This report uses our standard wording.",
     "loadFailed": "We could not open your report. Please try again.",
-    "retry": "Try again",
-    "ratingGroup": "Choose from 1 to 5",
-    "tabsLabel": "Pathway tabs",
-    "stepsOf": "Steps"
+    "retry": "Try again"
   }
 }

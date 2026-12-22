@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { Report, ReportApi } from "@/lib/report-api";
+import type { Report, ReportApi, SessionView } from "@/lib/report-api";
 import { strings } from "@/lib/strings";
 import { CodeDialog } from "./CodeDialog";
 import { RatingTaps } from "./RatingTaps";
@@ -9,7 +9,7 @@ import { ExamMark, Timeline } from "./Timeline";
 const P = ({ text }: { text: string }) => <p>{text}</p>;
 
 /** S9. Every string from the API is rendered as a text node, never as HTML. */
-export function ReportView({ report, api, onNudge }: { report: Report; api: ReportApi; onNudge?: () => void }) {
+export function ReportView({ report, api, onNudge }: { report: Report; api: ReportApi; onNudge?: (view: SessionView) => void }) {
   const t = strings.report;
   const [codeOpen, setCodeOpen] = useState(false);
   const [nudgeError, setNudgeError] = useState(false);
@@ -20,12 +20,12 @@ export function ReportView({ report, api, onNudge }: { report: Report; api: Repo
   const startNudge = async () => {
     setNudgeError(false);
     try {
-      await api.nudge();
-      onNudge?.();
+      onNudge?.(await api.nudge());
     } catch {
       setNudgeError(true);
     }
   };
+  // TODO(BE8): pick compare facts by a step kind from the API; matching English titles breaks with other wording or languages.
   const facts = (steps: NonNullable<typeof main>["steps"]) =>
     steps.filter((s) => s.exam_dates || /course|job/i.test(s.title)).map((s) => (
       <div key={s.title}>

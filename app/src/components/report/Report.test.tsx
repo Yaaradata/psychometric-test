@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { ReportFlow } from "./ReportFlow";
 import { ReportView } from "./ReportView";
-import { createMockReportApi, divyaReport } from "@/mocks/report";
+import { createMockReportApi, divyaReport, nudgeView } from "@/mocks/report";
 import { strings } from "@/lib/strings";
 import fs from "node:fs";
 import path from "node:path";
@@ -50,10 +50,22 @@ describe("S9 report", () => {
   it("AC-49: shows the nudge and still shows all 7 parts", async () => {
     const api = createMockReportApi({}, 0);
     const spy = vi.spyOn(api, "nudge");
-    render(<ReportView report={{ ...divyaReport, nudge: true }} api={api} />);
+    const onNudge = vi.fn();
+    render(<ReportView report={{ ...divyaReport, nudge: true }} api={api} onNudge={onNudge} />);
     for (const part of Object.values(divyaReport.parts)) expect(screen.getByText(part!.text)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: strings.report.nudgeButton }));
     await waitFor(() => expect(spy).toHaveBeenCalled());
+    await waitFor(() => expect(onNudge).toHaveBeenCalledWith(nudgeView));
+    expect(nudgeView.step.kind).toBe("question");
+  });
+
+  it("AC-49: the flow routes to the first extra tap step and keeps the view", async () => {
+    const onNudge = vi.fn();
+    render(<ReportFlow api={createMockReportApi({ nudge: true }, 0)} onNudge={onNudge} />);
+    fireEvent.click(await screen.findByRole("button", { name: strings.report.nudgeButton }));
+    await waitFor(() => expect(onNudge).toHaveBeenCalledWith(nudgeView));
+    // the nudge flag is the API's to clear, so the button is still there
+    expect(screen.getByRole("button", { name: strings.report.nudgeButton })).toBeInTheDocument();
   });
 
   it("hides the nudge when the API does not ask for it", () => {
@@ -79,9 +91,13 @@ describe("S9 report", () => {
     expect(btn).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("AC-50: the seven parts are at most 450 words", () => {
-    const words = Object.values(divyaReport.parts).reduce((n, p) => n + wordCount(p!.text), 0);
-    expect(words).toBeLessThanOrEqual(450);
+  it("AC-50: at 360 px the rendered report a student reads is at most 450 words (A4 page count is left to Playwright)", () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 360 });
+    window.dispatchEvent(new Event("resize"));
+    render(<ReportView report={divyaReport} api={createMockReportApi()} />);
+    const main = document.querySelector("main")!.cloneNode(true) as HTMLElement;
+    main.querySelectorAll(".noprint, dialog").forEach((n) => n.remove());
+    expect(wordCount(main.textContent ?? "")).toBeLessThanOrEqual(450);
   });
 
   it("renders API text as text, never as HTML", () => {

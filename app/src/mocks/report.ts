@@ -1,4 +1,4 @@
-import type { Report, ReportApi, RatingKind } from "@/lib/report-api";
+import type { RatingKind, Report, ReportApi, SessionView } from "@/lib/report-api";
 
 const DATES = "Check the official website for this year's dates.";
 
@@ -46,6 +46,15 @@ export const divyaReport: Report = {
 };
 export const exampleDates = DATES;
 
+/** Shape of the first extra tap step the real nudge endpoint returns. The mock does not clear report.nudge, like the real API. */
+export const nudgeView: SessionView = {
+  state: "CLARITY_BEFORE",
+  mode: "tap_only",
+  step: { kind: "question", slot: "nudge.extra", text: "Which of these sounds most like you?", options: [{ value: "a", label: "A" }, { value: "b", label: "B" }] },
+  progress: { questions_used: 12, max_questions: 12 },
+  expires_at: "2026-12-28T00:00:00Z",
+};
+
 /** In-memory fake for every report endpoint. Wire the real client by passing httpReportApi instead. */
 export function createMockReportApi(over: Partial<Report> = {}, delayMs = 800): ReportApi {
   let report: Report = { ...divyaReport, ...over, ratings: { ...(over.ratings ?? {}) } };
@@ -54,6 +63,6 @@ export function createMockReportApi(over: Partial<Report> = {}, delayMs = 800): 
     build: async () => (await wait(), report),
     get: async () => report,
     rate: async (kind: RatingKind, value: number) => void (report = { ...report, ratings: { ...report.ratings, [kind]: value } }),
-    nudge: async () => void (report = { ...report, nudge: false }),
+    nudge: async () => nudgeView,
   };
 }
