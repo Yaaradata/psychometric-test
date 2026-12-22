@@ -30,6 +30,9 @@ export async function startSession(page: Page) {
   const after = await cont.json();
   // KNOWN GAP (YAA-189): nothing calls ConversationService.start in the real app, so the session stays
   // NEW. Shown as "fixme" in the report (not a silent pass); goes live by itself once the API fixes it.
+  // E2E_STRICT=1 (set in CI once YAA-189/YAA-192 land) turns this skip into a failure: the release gate
+  // must never go green by skipping the student journey.
+  if (after.state === "NEW" && process.env.E2E_STRICT) throw new Error("YAA-189: continue did not start the conversation (session still NEW)");
   test.fixme(after.state === "NEW", "YAA-189: continue does not start the conversation yet");
   await page.goto("/chat");
   await expect(page.locator("#dock")).toBeAttached();

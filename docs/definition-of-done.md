@@ -8,7 +8,9 @@ they all passed while the real app was broken at the first tap (YAA-192).
    (Chromium) against the real docker compose stack (db, migrate, api, web; only the AI gateway is
    faked): landing, Start, chat, check your answers, quiz, report; distress pause and resume;
    resume with a code; admin login and a KB draft approved by a second person.
-3. No `test.fixme` hides a known gap in that journey. A fixme is allowed only with an open task
+3. The journey is not skipped. While YAA-189/YAA-192 are open the student-run and distress specs skip
+   themselves (`test.fixme`); once they land, set `E2E_STRICT=1` in `.github/workflows/e2e.yml` so a skip is a
+   failure. No `test.fixme` hides a known gap in that journey. A fixme is allowed only with an open task
    that names it, and the task is not Done while the fixme stays.
 4. A new screen or step in the journey adds or updates its e2e spec in the same PR (`e2e/tests/`).
 5. Docs and strings updated; no secrets in the diff.
