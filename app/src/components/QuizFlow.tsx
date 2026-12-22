@@ -146,15 +146,19 @@ export function QuizFlow({ api, fillMs = 140, slideMs = 160, onDone, start }: Pr
 
   const sendingRef = useRef(false);
   sendingRef.current = sending;
+  // The key listener is attached once, on mount, and reads the current options from a ref. Re-attaching it
+  // whenever the options changed left a gap (after the card was painted, before the effect ran) where a key was lost.
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.("input,textarea,select")) return;
-      const o = options[Number(e.key) - 1];
+      const o = optionsRef.current[Number(e.key) - 1];
       if (o && !sendingRef.current) void pickRef.current(o.value);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [options]);
+  }, []);
 
   const pause = () => {
     void flush().catch(() => undefined);
