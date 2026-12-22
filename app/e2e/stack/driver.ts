@@ -26,12 +26,28 @@ export async function openChat(page: Page): Promise<View> {
 
 /** Click one chat step and return the server's next view. `how` does the clicking. */
 export async function act(page: Page, how: () => Promise<void>): Promise<View> {
-  const [res] = await Promise.all([
-    page.waitForResponse((r) => r.url().includes("/api/sessions/me/answers") && r.request().method() === "POST"),
-    how(),
-  ]);
+  const resp = page.waitForResponse((r) => r.url().includes("/api/sessions/me/answers") && r.request().method() === "POST", { timeout: 20_000 });
+  resp.catch(() => undefined); // reported below with the page state
+  try {
+    await how();
+  } catch (e) {
+    await dump(page, `click failed: ${String(e).split("\n")[0]}`);
+  }
+  let res;
+  try {
+    res = await resp;
+  } catch {
+    await dump(page, "no /answers call after the tap");
+    throw new Error("unreachable");
+  }
   expect(res.status(), await res.text().catch(() => "")).toBe(200);
   return (await res.json()) as View;
+}
+
+async function dump(page: Page, why: string): Promise<never> {
+  const body = (await page.locator("body").innerText().catch(() => "?")).replace(/\s+/g, " ").slice(0, 700);
+  const me = await page.request.get("/api/sessions/me").then(async (r) => `${r.status()} ${(await r.text()).slice(0, 700)}`).catch(() => "?");
+  throw new Error(`${why}\nURL: ${page.url()}\nPAGE: ${body}\nGET /me: ${me}`);
 }
 
 export const dock = (page: Page) => page.locator("#dock");
