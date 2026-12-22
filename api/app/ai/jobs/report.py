@@ -43,6 +43,15 @@ SOURCE_AI, SOURCE_TEMPLATE = "ai", "template"  # report.source
 
 # Named in the report system prompt (ai-call-design §7) on top of the KB `banned_phrases` list.
 PROMPT_BANNED = ("best career", "guaranteed", "you can't", "you cannot", "not for people like you")
+# "This does not mean you cannot become a doctor" encourages the student: a "you can't / you
+# cannot" right after a negation ("does not mean", "doesn't mean", "never means") is not the
+# discouraging phrase, so it is blanked before the prompt-banned check. The KB list still runs on
+# the full text.
+_NEGATED_CANNOT = re.compile(
+    r"\b(?:does\s+not|doesn['\u2019]t|do\s+not|don['\u2019]t|never)\s+mean(?:s)?\s+(?:that\s+)?"
+    r"you\s+(?:cannot|can\s*not|can['\u2019]t)\b",
+    re.I,
+)
 
 # Telling the student to drop a low-fit idea (AC-42). The KB banned phrases catch the fixed
 # phrases; this catches the wording around "your idea / dream / plan / it".
@@ -195,7 +204,8 @@ def validate(
             f"{name}:{v}"
             for v in check_output(p.text, rules, ids_used=p.ids_used, container_ids=allowed)
         ]
-        errs += [f"{name}:banned_phrase:{h}" for h in banned_hits(p.text, PROMPT_BANNED)]
+        kept = _NEGATED_CANNOT.sub(" ", p.text)
+        errs += [f"{name}:banned_phrase:{h}" for h in banned_hits(kept, PROMPT_BANNED)]
     p5 = parts["part5"]
     for alt in doc.get("alternatives", []):
         if p5 is not None and not re.search(re.escape(alt["title"]), p5.text, re.I):

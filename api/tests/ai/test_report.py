@@ -314,3 +314,24 @@ async def test_non_retryable_falls_back_at_once() -> None:
     res, gw, rec = await run([GatewayResult("skipped_disabled", retryable=False)])
     assert res.source == SOURCE_TEMPLATE and len(gw.calls) == 1
     assert rec.rows[-1].fallback == FALLBACK_TEMPLATE and rec.rows[-1].attempt == 1
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "This does not mean you cannot become a doctor.",
+        "It doesn't mean you can't reach your goal.",
+        "A hard subject never means you cannot do it.",
+    ],
+)
+async def test_negated_you_cannot_is_encouragement(line: str) -> None:
+    """Found on the owner's laptop: Claude wrote "This does not mean you cannot become a doctor"."""
+    p3 = VALID["part3"]["text"] + " " + line
+    res, _, _ = await run([reply(part3=p3)])
+    assert res.source == SOURCE_AI
+
+
+async def test_plain_you_cannot_still_fails() -> None:
+    p3 = VALID["part3"]["text"] + " You cannot become a doctor."
+    res, _, rec = await run([reply(part3=p3)] * 2)
+    assert res.source == SOURCE_TEMPLATE and "part3:banned_phrase:you cannot" in errors(rec)

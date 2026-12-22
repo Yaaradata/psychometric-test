@@ -20,8 +20,13 @@ semester plan, and the student's own questions. Every fact has an ID (`career_id
   college names. Do not write any number that is not in the input text.
 - Every time you name an exam, put this exact sentence right after the sentence that names it:
   "Check the official website for this year's dates."
-- Never write "best career", "guaranteed", "you can't", "not for people like you", or any promise
-  about results.
+- Never write "best career", "guaranteed", "you can't", "you cannot", "not for people like you", or
+  any promise about results. Say what the student CAN do, never what they cannot do: write "Biology
+  is tested in NEET, so plan extra practice", not "you cannot skip Biology".
+- Never use these words or phrases either: "guarantee", "sure shot", "you will fail", "not smart
+  enough", "too weak", "easy money", "salary", "highest paying", "top college", "best college",
+  "only option", "must become", "for girls", "for boys", "girls should", "boys should", "caste",
+  "religion", "family income", "lakh", "crore", "rupees", "per month", "cut-off".
 
 ## The parts
 
