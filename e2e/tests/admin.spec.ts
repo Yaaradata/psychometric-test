@@ -36,11 +36,11 @@ test("editor drafts a change, a different fact checker approves it in the browse
   const editor = await editorCtx.newPage();
   await login(editor, "e2e_editor");
   const me = await (await editor.request.get("/api/admin/me")).json();
-  const listRes = await editor.request.get("/api/admin/kb/careers?status=approved&limit=1");
+  const listRes = await editor.request.get("/api/admin/kb/careers?limit=100");
   const list = await listRes.json();
   expect(listRes.status(), JSON.stringify(list).slice(0, 300)).toBe(200);
-  expect(list.items.length).toBeGreaterThan(0);
-  const live = list.items[0];
+  const live = list.items.find((r: { status: string }) => r.status === "approved");
+  expect(live, `an approved career row; got ${list.items.length} rows: ${JSON.stringify(list.items.slice(0, 3)).slice(0, 400)}`).toBeTruthy();
   const field = Object.keys(live.data).find((k) => k !== "id" && typeof live.data[k] === "string" && live.data[k].length > 3);
   expect(field, "a text field to edit").toBeTruthy();
   const stamp = ` (e2e ${Date.now()})`;
