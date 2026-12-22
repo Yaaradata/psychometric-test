@@ -1,0 +1,312 @@
+{
+  "persona": "meena",
+  "kind": "engine",
+  "source": {
+    "content_commit": "4dc55d0",
+    "content": "content/wave1",
+    "script": "prototype/tests/export_golden.js"
+  },
+  "prototype_fingerprint": "34efa507",
+  "expected_fingerprint": "34efa507",
+  "input": {
+    "prototype": {
+      "stage": 1,
+      "answers": {
+        "C2": "Arts",
+        "C3": "I want to be a YouTuber",
+        "C4": "Film or social media",
+        "C5": "4",
+        "M": "60–75",
+        "SUBJ": [
+          [
+            "English"
+          ],
+          [
+            "Economics"
+          ]
+        ],
+        "EX1": [
+          "No exam, admission by 12th marks (e.g. TNEA, arts and science)"
+        ],
+        "C6": [
+          "Don’t know my options"
+        ],
+        "YRS": "3",
+        "EARN": "In a few years is fine"
+      },
+      "quiz": [
+        "Not for me",
+        "Love it",
+        "Not for me",
+        "Never tried",
+        "Okay",
+        "Love it",
+        "Okay",
+        "Not for me",
+        "Okay",
+        "Okay",
+        "Okay",
+        "Not for me",
+        "Not for me",
+        "Not for me",
+        "Love it",
+        "Okay",
+        "Not for me",
+        "Not for me",
+        "Not for me",
+        "Okay",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Strong"
+      ],
+      "tie_breakers": [
+        [
+          "CRT",
+          "BIZ"
+        ]
+      ],
+      "reality_check": {
+        "career": "CA_VIDEO_EDITOR",
+        "answers": [
+          "Yes",
+          "Yes",
+          "Not sure",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      }
+    },
+    "profile": {
+      "stage": "studying_12th",
+      "education": {
+        "group": "arts",
+        "degree": null,
+        "year": null,
+        "marks_band": "60_75",
+        "score_band": null
+      },
+      "subjects": {
+        "liked": [
+          "English"
+        ],
+        "hard": [
+          "Economics"
+        ]
+      },
+      "idea": {
+        "text": "YouTuber",
+        "matched_career_ids": [
+          "CA_VIDEO_EDITOR",
+          "CA_DIGITAL_MARKETER",
+          "CA_JOURNALIST"
+        ],
+        "source": "media",
+        "confidence": 4
+      },
+      "worries": [
+        "dont_know_options"
+      ],
+      "constraints": {
+        "study_years": "3",
+        "earn_soon": "few_years_ok"
+      },
+      "interest_scores": {
+        "BLD": 0,
+        "COD": 50,
+        "SCI": 0,
+        "HLT": 0,
+        "PPL": 50,
+        "CRT": 100,
+        "BIZ": 75,
+        "NUM": 25,
+        "GOV": 25,
+        "NAT": 0
+      },
+      "interest_ranking": [
+        "CRT",
+        "BIZ",
+        "COD",
+        "PPL",
+        "NUM",
+        "GOV",
+        "BLD",
+        "SCI",
+        "HLT",
+        "NAT"
+      ],
+      "interests_wide": false,
+      "worth_exploring": [
+        "NAT"
+      ],
+      "top_areas": [
+        "CRT",
+        "BIZ"
+      ],
+      "strengths": {
+        "NAT": "average",
+        "BIZ": "average",
+        "NUM": "average",
+        "HLT": "average",
+        "PPL": "average",
+        "COD": "average",
+        "BLD": "average",
+        "GOV": "average",
+        "SCI": "average",
+        "CRT": "strong"
+      },
+      "reality_check": {
+        "career_id": "CA_VIDEO_EDITOR",
+        "answers": {
+          "CA_VIDEO_EDITOR_Q1": "yes",
+          "CA_VIDEO_EDITOR_Q2": "yes",
+          "CA_VIDEO_EDITOR_Q3": "not_sure",
+          "CA_VIDEO_EDITOR_Q4": "yes",
+          "CA_VIDEO_EDITOR_Q5": "yes",
+          "CA_VIDEO_EDITOR_Q6": "yes"
+        }
+      }
+    }
+  },
+  "output": {
+    "main_career_id": "CA_VIDEO_EDITOR",
+    "alt_career_ids": [
+      "CA_GRAPHIC_DESIGNER",
+      "CA_DIGITAL_MARKETER"
+    ],
+    "main_rule": "Fit is strong, so your idea stays as the main pathway.",
+    "idea_career_id": "CA_VIDEO_EDITOR",
+    "idea_fit": "strong",
+    "concerns": [],
+    "high_competition": false,
+    "rank_top8": [
+      {
+        "career_id": "CA_GRAPHIC_DESIGNER",
+        "rank_score": 132.5,
+        "rank_score_half_points": 265,
+        "conflicts": [
+          "long_study"
+        ],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_JOURNALIST",
+        "rank_score": 130,
+        "rank_score_half_points": 260,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_VIDEO_EDITOR",
+        "rank_score": 130,
+        "rank_score_half_points": 260,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_ANIMATOR",
+        "rank_score": 130,
+        "rank_score_half_points": 260,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_DIGITAL_MARKETER",
+        "rank_score": 125,
+        "rank_score_half_points": 250,
+        "conflicts": [],
+        "strength_adj": 0
+      },
+      {
+        "career_id": "CA_UX_DESIGNER",
+        "rank_score": 120,
+        "rank_score_half_points": 240,
+        "conflicts": [
+          "long_study"
+        ],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_MARKETING_EXEC",
+        "rank_score": 115,
+        "rank_score_half_points": 230,
+        "conflicts": [
+          "long_study"
+        ],
+        "strength_adj": 0
+      },
+      {
+        "career_id": "CA_SALES_EXEC",
+        "rank_score": 100,
+        "rank_score_half_points": 200,
+        "conflicts": [],
+        "strength_adj": 0
+      }
+    ],
+    "tie_notes": {
+      "main": [],
+      "alternatives": [
+        3
+      ]
+    },
+    "tie_note_text": {
+      "main": [],
+      "alternatives": [
+        "Journalist / content writer and Animator / VFX artist scored the same. Journalist / content writer uses more of the subjects you like (1 against 0), so it came first."
+      ]
+    },
+    "steps": [
+      "CA_VIDEO_EDITOR_S1",
+      "CA_VIDEO_EDITOR_S2",
+      "CA_VIDEO_EDITOR_S3",
+      "CA_VIDEO_EDITOR_S4",
+      "CA_VIDEO_EDITOR_S5",
+      "CA_VIDEO_EDITOR_S6"
+    ],
+    "courses": [
+      "CO_BSC_VISCOM"
+    ],
+    "skills": [
+      "SK_VIDEO",
+      "SK_WRITING",
+      "SK_COMMUNICATION"
+    ],
+    "exams": [],
+    "alt_steps": [
+      [
+        "CA_GRAPHIC_DESIGNER_S2",
+        "CA_GRAPHIC_DESIGNER_S3",
+        "CA_GRAPHIC_DESIGNER_S5"
+      ],
+      [
+        "CA_DIGITAL_MARKETER_S2",
+        "CA_DIGITAL_MARKETER_S3",
+        "CA_DIGITAL_MARKETER_S5"
+      ]
+    ],
+    "next_actions": [
+      "ACT_VIDEO_EDITOR_STU_1",
+      "ACT_VIDEO_EDITOR_STU_2",
+      "ACT_VIDEO_EDITOR_STU_3"
+    ],
+    "worry_lines": [
+      "dont_know_options"
+    ],
+    "talk_it_over": [
+      "TK03",
+      "TK10",
+      "TK17"
+    ],
+    "worth_exploring": [
+      "NAT"
+    ],
+    "interests_wide": false
+  }
+}

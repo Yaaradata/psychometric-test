@@ -60,3 +60,7 @@ Careers still without content (not written in this task): 12 with no reality che
 ## Career-fact corrections (YAA-44 proposal, applied in YAA-119, 21 Dec 2026)
 10 careers corrected: Vet, Lawyer, Agricultural officer, Horticulturist, School teacher, Armed forces, Nurse, Pharmacist route, Physiotherapist, Environmental consultant (science groups only). Files: `careers.csv`, `courses.csv`, `entrance_exams.csv`, `pathway_steps.csv`; script `tools/corrections_held.py` (run after `draft4_fixes.py`).
 **Approved by the owner on 21 Dec 2026 (09:26), in place of Ranjith's review.** This approves applying the corrections, not the row facts: every changed row stays `draft`, `facts_approval` pending, `source_url_opened=no`. Nurse, Physiotherapist and Pharmacist routes come from the Release 1 pack row EX_TN_MEDICAL_COUNSELLING; no official page was opened for them, so the fact checker must open it.
+
+## Distress screen text (YAA-135)
+
+`wave1/distress_screen_text.csv` holds the distress screen wording (table `distress_screen_text`: `level` stress / self_harm / any, `part` pause_text / helpline_block / welcome_back / buttons). Helpline decided by the owner on 21 Dec: `DS_HELPLINE_EN` = "Want to talk to someone now? Call Tele-MANAS on 14416. It is free and open 24 hours. In an emergency, call 112." Not AI-drafted; status draft until a fact checker opens the Tele-MANAS source and approves it. The table has no language column, so the Tamil row uses the id suffix `_TA` and needs Usha's Tamil check before it is merged.

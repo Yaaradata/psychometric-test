@@ -15,12 +15,13 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
+from app.ratelimit import RateLimiter
 from app.routers.sessions import service, token_from
 from app.session import codes
 from app.session.service import SessionService
 from app.session.store import SessionRow
 from tests.conftest import REQUIRED
-from tests.fakes import FakeStore, FrozenClock
+from tests.fakes import FakeRateStore, FakeStore, FrozenClock
 
 ORIGIN = {"Origin": "https://localhost:3000"}
 
@@ -52,6 +53,7 @@ def env(monkeypatch: pytest.MonkeyPatch) -> Iterator[Env]:
     app = create_app(settings)
     store, clock = FakeStore(), FrozenClock()
     app.state.session_service = SessionService(store, settings, clock)
+    app.state.rate_limiter = RateLimiter(FakeRateStore(), settings, clock)
     with TestClient(app) as client:
         yield Env(client, store, clock)
 
@@ -107,6 +109,7 @@ def test_secure_cookie_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
     settings = Settings(_env_file=None)
     app = create_app(settings)
     app.state.session_service = SessionService(FakeStore(), settings, FrozenClock())
+    app.state.rate_limiter = RateLimiter(FakeRateStore(), settings, FrozenClock())
     with TestClient(app) as c:
         r = c.post("/api/sessions", headers=ORIGIN)
     assert "Secure" in r.headers["set-cookie"]
@@ -272,6 +275,7 @@ def test_x_session_is_refused_in_prod(monkeypatch: pytest.MonkeyPatch) -> None:
     app = create_app(settings)
     store = FakeStore()
     app.state.session_service = SessionService(store, settings, FrozenClock())
+    app.state.rate_limiter = RateLimiter(FakeRateStore(), settings, FrozenClock())
     with TestClient(app) as c:
         r = c.post("/api/sessions", headers=ORIGIN)
         token = re.search(r"cg_session=([^;]+)", r.headers["set-cookie"]).group(1)  # type: ignore[union-attr]

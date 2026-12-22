@@ -1,0 +1,61 @@
+{
+  "persona": "priya",
+  "kind": "r2_fixed_sample",
+  "source": {
+    "content_commit": "4dc55d0",
+    "content": "content/wave1",
+    "script": "prototype/tests/export_golden.js"
+  },
+  "note": "Release 2 sample: the prototype shows a fixed, hand-made report (FIXED in index.html), not an engine result.",
+  "input": {
+    "stage": "college_1_3",
+    "interest_scores": {
+      "BLD": 25,
+      "COD": 100,
+      "SCI": 75,
+      "HLT": 0,
+      "PPL": 25,
+      "CRT": 50,
+      "BIZ": 25,
+      "NUM": 50,
+      "GOV": 0,
+      "NAT": 25
+    },
+    "never_tried": {
+      "PPL": 1,
+      "HLT": 2
+    }
+  },
+  "output": {
+    "main_career_id": "CA_DATA_ANALYST",
+    "alt_career_ids": [
+      "CA_SOFTWARE_DEV",
+      "CA_STATISTICIAN"
+    ],
+    "interest_ranking": [
+      "COD",
+      "SCI",
+      "CRT",
+      "NUM",
+      "BLD",
+      "PPL",
+      "BIZ",
+      "NAT",
+      "HLT",
+      "GOV"
+    ],
+    "top_areas": [
+      "COD",
+      "SCI"
+    ],
+    "worth_exploring": [
+      "HLT",
+      "PPL"
+    ],
+    "areas": [
+      "COD",
+      "COD",
+      "SCI"
+    ]
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "persona": "sneha",
+  "kind": "engine",
+  "source": {
+    "content_commit": "4dc55d0",
+    "content": "content/wave1",
+    "script": "prototype/tests/export_golden.js"
+  },
+  "prototype_fingerprint": "6b8bbf2b",
+  "expected_fingerprint": "6b8bbf2b",
+  "input": {
+    "prototype": {
+      "stage": 1,
+      "answers": {
+        "C2": "Maths–Computer Science",
+        "C3": "I want to be a software engineer",
+        "C4": "My own interest",
+        "C5": "5",
+        "M": "75–90",
+        "SUBJ": [
+          [
+            "English"
+          ],
+          [
+            "Maths"
+          ]
+        ],
+        "EX1": [
+          "No exam, admission by 12th marks (e.g. TNEA, arts and science)"
+        ],
+        "C6": [
+          "Too much competition"
+        ],
+        "YRS": "4 to 5",
+        "EARN": "In a few years is fine"
+      },
+      "quiz": [
+        "Not for me",
+        "Okay",
+        "Okay",
+        "Not for me",
+        "Okay",
+        "Love it",
+        "Love it",
+        "Not for me",
+        "Okay",
+        "Okay",
+        "Okay",
+        "Okay",
+        "Not for me",
+        "Not for me",
+        "Love it",
+        "Okay",
+        "Not for me",
+        "Not for me",
+        "Not for me",
+        "Not for me",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Average",
+        "Not yet",
+        "Average",
+        "Average",
+        "Average",
+        "Strong"
+      ],
+      "tie_breakers": [
+        [
+          "CRT",
+          "PPL"
+        ]
+      ],
+      "reality_check": {
+        "career": "CA_SOFTWARE_DEV",
+        "answers": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      }
+    },
+    "profile": {
+      "stage": "studying_12th",
+      "education": {
+        "group": "maths_cs",
+        "degree": null,
+        "year": null,
+        "marks_band": "75_90",
+        "score_band": null
+      },
+      "subjects": {
+        "liked": [
+          "English"
+        ],
+        "hard": [
+          "Maths"
+        ]
+      },
+      "idea": {
+        "text": "software engineer",
+        "matched_career_ids": [
+          "CA_SOFTWARE_DEV"
+        ],
+        "source": "own_interest",
+        "confidence": 5
+      },
+      "worries": [
+        "competition"
+      ],
+      "constraints": {
+        "study_years": "4_5",
+        "earn_soon": "few_years_ok"
+      },
+      "interest_scores": {
+        "BLD": 0,
+        "COD": 25,
+        "SCI": 50,
+        "HLT": 0,
+        "PPL": 75,
+        "CRT": 100,
+        "BIZ": 50,
+        "NUM": 25,
+        "GOV": 25,
+        "NAT": 0
+      },
+      "interest_ranking": [
+        "CRT",
+        "PPL",
+        "SCI",
+        "BIZ",
+        "COD",
+        "NUM",
+        "GOV",
+        "BLD",
+        "HLT",
+        "NAT"
+      ],
+      "interests_wide": false,
+      "worth_exploring": [],
+      "top_areas": [
+        "CRT",
+        "PPL"
+      ],
+      "strengths": {
+        "NAT": "average",
+        "BIZ": "average",
+        "NUM": "average",
+        "HLT": "average",
+        "PPL": "average",
+        "COD": "not_yet",
+        "BLD": "average",
+        "GOV": "average",
+        "SCI": "average",
+        "CRT": "strong"
+      },
+      "reality_check": {
+        "career_id": "CA_SOFTWARE_DEV",
+        "answers": {
+          "DD_SOFTWARE_DEV_1": "yes",
+          "DD_SOFTWARE_DEV_2": "yes",
+          "DD_SOFTWARE_DEV_3": "yes",
+          "DD_SOFTWARE_DEV_4": "yes",
+          "DD_SOFTWARE_DEV_5": "yes"
+        }
+      }
+    }
+  },
+  "output": {
+    "main_career_id": "CA_SOFTWARE_DEV",
+    "alt_career_ids": [
+      "CA_JOURNALIST",
+      "CA_GRAPHIC_DESIGNER"
+    ],
+    "main_rule": "Fit is low but you are very sure (5 of 5), so your idea stays as the main pathway, with the concerns and alternatives.",
+    "idea_career_id": "CA_SOFTWARE_DEV",
+    "idea_fit": "low",
+    "concerns": [],
+    "high_competition": false,
+    "rank_top8": [
+      {
+        "career_id": "CA_JOURNALIST",
+        "rank_score": 142.5,
+        "rank_score_half_points": 285,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_GRAPHIC_DESIGNER",
+        "rank_score": 130,
+        "rank_score_half_points": 260,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_VIDEO_EDITOR",
+        "rank_score": 117.5,
+        "rank_score_half_points": 235,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_ANIMATOR",
+        "rank_score": 117.5,
+        "rank_score_half_points": 235,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_UX_DESIGNER",
+        "rank_score": 117.5,
+        "rank_score_half_points": 235,
+        "conflicts": [],
+        "strength_adj": 5
+      },
+      {
+        "career_id": "CA_MARKETING_EXEC",
+        "rank_score": 100,
+        "rank_score_half_points": 200,
+        "conflicts": [],
+        "strength_adj": 0
+      },
+      {
+        "career_id": "CA_DIGITAL_MARKETER",
+        "rank_score": 100,
+        "rank_score_half_points": 200,
+        "conflicts": [],
+        "strength_adj": 0
+      },
+      {
+        "career_id": "CA_HOTEL_MANAGER",
+        "rank_score": 87.5,
+        "rank_score_half_points": 175,
+        "conflicts": [],
+        "strength_adj": 0
+      }
+    ],
+    "tie_notes": {
+      "main": [],
+      "alternatives": []
+    },
+    "tie_note_text": {
+      "main": [],
+      "alternatives": []
+    },
+    "steps": [
+      "CA_SOFTWARE_DEV_S1",
+      "CA_SOFTWARE_DEV_S2",
+      "CA_SOFTWARE_DEV_S3",
+      "CA_SOFTWARE_DEV_S4",
+      "CA_SOFTWARE_DEV_S5",
+      "CA_SOFTWARE_DEV_S6",
+      "CA_SOFTWARE_DEV_S7"
+    ],
+    "courses": [
+      "CO_BE_CSE_IT",
+      "CO_BSC_CS",
+      "CO_BCA"
+    ],
+    "skills": [
+      "SK_PROGRAMMING",
+      "SK_SQL",
+      "SK_WEBDEV"
+    ],
+    "exams": [
+      "EX_TNEA"
+    ],
+    "alt_steps": [
+      [
+        "CA_JOURNALIST_S2",
+        "CA_JOURNALIST_S3",
+        "CA_JOURNALIST_S5"
+      ],
+      [
+        "CA_GRAPHIC_DESIGNER_S2",
+        "CA_GRAPHIC_DESIGNER_S3",
+        "CA_GRAPHIC_DESIGNER_S5"
+      ]
+    ],
+    "next_actions": [
+      "ACT_SOFTWARE_DEV_STU_1",
+      "ACT_SOFTWARE_DEV_STU_2",
+      "ACT_SOFTWARE_DEV_STU_3"
+    ],
+    "worry_lines": [
+      "competition"
+    ],
+    "talk_it_over": [
+      "TK08",
+      "TK13",
+      "TK17"
+    ],
+    "worth_exploring": [],
+    "interests_wide": false
+  }
+}

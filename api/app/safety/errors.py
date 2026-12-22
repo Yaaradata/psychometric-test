@@ -26,6 +26,7 @@ _MESSAGES = {
     "SESSION_PAUSED": "This test is paused.",
     "STATE_CONFLICT": "That step is not available now.",
     "SEQ_GAP": "An earlier step is missing.",
+    "RATE_LIMITED": "Too many requests. Please wait a little and try again.",
 }
 _STATUS_CODES = {401: "UNAUTHENTICATED", 403: "FORBIDDEN", 404: "NOT_FOUND"}
 
@@ -60,11 +61,15 @@ class ApiError(Exception):
         self.status = status
         self.code = code
         self.details = details
+        self.headers: dict[str, str] | None = None
 
 
 async def api_error_handler(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, ApiError)
-    return error_response(exc.status, exc.code, _request_id(request), exc.details)
+    res = error_response(exc.status, exc.code, _request_id(request), exc.details)
+    if exc.headers:
+        res.headers.update(exc.headers)
+    return res
 
 
 async def validation_handler(request: Request, exc: Exception) -> JSONResponse:
