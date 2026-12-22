@@ -7,7 +7,7 @@ from app.admin import routes as admin_routes
 from app.ai import wiring as ai_wiring
 from app.config import Settings, get_settings
 from app.db.pools import Pools
-from app.routers import chat, health, quiz, ratings, sessions
+from app.routers import chat, health, quiz, ratings, report, sessions
 from app.safety import errors
 from app.safety.http import RequestSafetyMiddleware
 from app.safety.logging import configure_logging
@@ -41,4 +41,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(ratings.router)
     app.include_router(quiz.router)
     app.include_router(chat.router)
+    app.include_router(report.router)
     return app
