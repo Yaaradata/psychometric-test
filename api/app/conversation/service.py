@@ -18,7 +18,7 @@ from typing import Any, Literal, Protocol
 from uuid import UUID
 
 from app.conversation.controller import Controller
-from app.conversation.state import ConversationState
+from app.conversation.state import ConversationState, DistressFlag
 from app.safety.errors import ApiError
 from app.session.clock import Clock
 from app.session.views import Progress, SessionView
@@ -38,12 +38,16 @@ class ConversationStore(Protocol):
     async def save(
         self, session_id: UUID, stored: Stored, *, seq: int | None, response: dict[str, Any] | None
     ) -> None:
-        """Save the whole state; with `seq`, also record the turn's response (one transaction)."""
+        """Save the whole state; with `seq`, also record the turn's response. If
+        `state.pending_distress_flag` is set, write that `distress_flag` row and clear the field.
+        All in one transaction."""
 
 
 class InMemoryConversationStore:
     def __init__(self) -> None:
         self.rows: dict[UUID, Stored] = {}
+        self.distress_flags: list[DistressFlag] = []
+        """Written `distress_flag` rows (no session id, like the reviewer view)."""
 
     async def load(self, session_id: UUID) -> Stored | None:
         found = self.rows.get(session_id)
@@ -55,6 +59,9 @@ class InMemoryConversationStore:
         self, session_id: UUID, stored: Stored, *, seq: int | None, response: dict[str, Any] | None
     ) -> None:
         copy = Stored(stored.state.copy(), stored.last_seq, dict(stored.responses))
+        if copy.state.pending_distress_flag is not None:
+            self.distress_flags.append(copy.state.pending_distress_flag)
+            copy.state.pending_distress_flag = None
         if seq is not None and response is not None:
             copy.responses[seq] = response
             copy.last_seq = seq
@@ -134,7 +141,7 @@ class ConversationService:
         if replay is not None:
             return replay
         try:
-            new = self._ctl.distress_resume(stored.state, choice)
+            new = self._ctl.distress_resume(stored.state, choice, self._clock())
         except ApiError as exc:
             raise self._conflict(exc.code, stored, expires_at) from None
         return await self._commit(session_id, stored, new, client_seq, expires_at)

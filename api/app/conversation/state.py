@@ -28,6 +28,19 @@ class SlotState:
 
 
 @dataclass
+class DistressFlag:
+    """A `distress_flag` row waiting to be written with the state (architecture §3, ADR-0008).
+    Reviewers see level, source, masked excerpt, stage and date; never the session id."""
+
+    level: Literal["stress", "self_harm"]
+    source: Literal["word_list", "ai", "both"]
+    masked_excerpt: str
+    """`screen.excerpt()` of the masked text, ≤ 200 characters."""
+    stage: str | None
+    at: datetime
+
+
+@dataclass
 class ConversationState:
     release: str
     state: str = "NEW"
@@ -50,6 +63,8 @@ class ConversationState:
     distress_level: Literal["stress", "self_harm"] | None = None
     resume_armed: bool = False
     """Set by a fresh GET /sessions/me during a self_harm pause; used once by distress/resume."""
+    pending_distress_flag: DistressFlag | None = None
+    """Set by a pause; the store writes the `distress_flag` row and clears it."""
     messages: list[dict[str, str]] = field(default_factory=list)
     """Bot lines for the next view only (cleared at the start of every turn)."""
     unknown_slots: list[str] = field(default_factory=list)

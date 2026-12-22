@@ -42,7 +42,7 @@ from app.conversation.ai import (
     word_problems,
 )
 from app.conversation.slots import Catalogue, Slot
-from app.conversation.state import ConversationState
+from app.conversation.state import ConversationState, DistressFlag
 from app.safety import distress
 from app.safety.errors import ApiError
 from app.safety.guardrails import (
@@ -53,7 +53,7 @@ from app.safety.guardrails import (
     word_count,
 )
 from app.safety.masker import MaskedText
-from app.safety.screen import screen_typed_text
+from app.safety.screen import Screened, excerpt, screen_typed_text
 from app.session.views import BotMessage, Distress, Option, Step, SummaryItem
 
 _tracer = trace.get_tracer("career-guide-api")
@@ -133,12 +133,25 @@ class Controller:
         with _tracer.start_as_current_span("conversation.answer") as span:
             span.set_attribute("cg.slot", slot)
             span.set_attribute("cg.input", input)
+            screened = None
+            if input == "text" and text:
+                # Every typed message is masked and word-list checked first, whatever the step,
+                # mode or length: a distress hit pauses even where typing is not accepted
+                # (ai-call-design §10, spec §4.7). The raw text goes no further than this call.
+                screened = screen_typed_text(text, self.distress_terms)
+                if not screened.ai_allowed:
+                    if st.state == "CONVERSATION":
+                        self._tick_clock(st, now)
+                    self._pause(st, screened.distress.db_level or "self_harm", "word_list",
+                                screened.text, now)  # fmt: skip
+                    span.set_attribute("cg.state", st.state)
+                    return st
             if st.state in ("NEW", "STAGE"):
                 self._answer_stage(st, input, value)
             elif st.state == "CLARITY_BEFORE":
                 await self._answer_clarity(session_id, st, input, value, now)
             else:
-                await self._answer_slot(session_id, st, input, value, text, now)
+                await self._answer_slot(session_id, st, input, value, screened, text, now)
             span.set_attribute("cg.state", st.state)
             span.set_attribute("cg.mode", st.mode)
             span.set_attribute("cg.questions_used", st.questions_used)
@@ -187,6 +200,7 @@ class Controller:
         st: ConversationState,
         input: str,
         value: object,
+        screened: Screened | None,
         text: str | None,
         now: datetime,
     ) -> None:
@@ -201,7 +215,7 @@ class Controller:
         elif input == "tap":
             self._save(st, slot, self._validate_tap(st, slot, value))
         elif input == "text":
-            if text is None or not text.strip():
+            if screened is None or text is None or not text.strip():
                 raise _invalid("text")
             if len(text) > MAX_TEXT:
                 raise ApiError(422, "TEXT_TOO_LONG", {"fields": [{"path": "text"}]})
@@ -209,7 +223,7 @@ class Controller:
                 if crossed:  # typed just as the clock ran out: show it again as buttons
                     return
                 raise _invalid("input")
-            await self._answer_text(sid, st, slot, text)
+            await self._answer_text(sid, st, slot, screened, now)
             if st.state == "PAUSED_DISTRESS" or ss.status == "open":
                 return
         else:
@@ -218,13 +232,10 @@ class Controller:
 
     # ------------------------------------------------------------------ typed answers
 
-    async def _answer_text(self, sid: UUID, st: ConversationState, slot: Slot, raw: str) -> None:
-        """Mask, distress check, then one `understand` call (spec §4.3 step 5-6, §4.7)."""
-        screened = screen_typed_text(raw, self.distress_terms)
-        del raw  # the raw text stays inside this request (ADR-0009)
-        if not screened.ai_allowed:
-            self._pause(st, screened.distress.db_level or "self_harm")
-            return
+    async def _answer_text(
+        self, sid: UUID, st: ConversationState, slot: Slot, screened: Screened, now: datetime
+    ) -> None:
+        """One `understand` call on the masked, word-list-checked text (spec §4.3 5-6, §4.7)."""
         assert st.stage is not None
         found = list(self.snippets(screened.text))[:3]
         res = None
@@ -243,9 +254,9 @@ class Controller:
             self._unclear(st, slot)
             return
         out = UnderstandOut.model_validate(res.output)
-        level, _source = distress.combine(screened.distress, out.distress)
+        level, source = distress.combine(screened.distress, out.distress)
         if level is not None:
-            self._pause(st, level)
+            self._pause(st, level, source or "ai", screened.text, now)
             return
         ss = st.slot(slot.code)
         if out.kind != "off_topic":
@@ -492,12 +503,26 @@ class Controller:
             return True
         return not banned_hits(text, self.rules.banned_phrases)
 
-    def _pause(self, st: ConversationState, level: str) -> None:
-        """§4.7: the career questions stop; nothing continues without a tap (FR-06)."""
+    def _pause(
+        self, st: ConversationState, level: str, source: str, text: MaskedText, now: datetime
+    ) -> None:
+        """§4.7: the career questions stop; nothing continues without a tap (FR-06).
+
+        Also queues the `distress_flag` row (architecture §3, ADR-0008): level, source, masked
+        excerpt, stage and date, no session id in the reviewer view. The store writes it in the
+        same transaction as the state and clears `pending_distress_flag`."""
+        lvl: Literal["stress", "self_harm"] = "self_harm" if level == "self_harm" else "stress"
         st.paused_from = st.state
-        st.distress_level = "self_harm" if level == "self_harm" else "stress"
+        st.distress_level = lvl
         st.state = "PAUSED_DISTRESS"
         st.messages = []
+        st.pending_distress_flag = DistressFlag(
+            level=lvl,
+            source=source if source in ("word_list", "ai", "both") else "ai",  # type: ignore[arg-type]
+            masked_excerpt=str(excerpt(text)),
+            stage=st.stage,
+            at=now,
+        )
 
     # ------------------------------------------------------------------ distress pause
 
@@ -510,7 +535,10 @@ class Controller:
         return current
 
     def distress_resume(
-        self, current: ConversationState, choice: Literal["continue", "start_fresh", "later"]
+        self,
+        current: ConversationState,
+        choice: Literal["continue", "start_fresh", "later"],
+        now: datetime | None = None,
     ) -> ConversationState:
         if current.state != "PAUSED_DISTRESS":
             raise ApiError(409, "STATE_CONFLICT")
@@ -525,6 +553,8 @@ class Controller:
             raise ApiError(409, "STATE_CONFLICT")
         st.state = st.paused_from or "CONVERSATION"
         st.paused_from, st.distress_level, st.resume_armed = None, None, False
+        if now is not None and st.state == "CONVERSATION":
+            st.last_turn_at = now  # time on the distress screen is not conversation time
         return st  # back to the same question, same wording, nothing re-counted
 
     # ------------------------------------------------------------------ the view
