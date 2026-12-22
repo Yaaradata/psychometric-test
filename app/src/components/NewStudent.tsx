@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { strings } from "@/lib/strings";
 import { getApi } from "@/lib/session-api";
 import { clearDevice } from "@/lib/clear-device";
@@ -9,11 +9,18 @@ export function NewStudent({ onCleared }: { onCleared: () => void }) {
   const t = strings.newStudent;
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState(false);
+  const [done, setDone] = useState(false);
+  const dialog = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (asking) dialog.current?.focus();
+  }, [asking]);
 
   async function confirm() {
     try {
       await (await getApi()).forgetMySession();
       await clearDevice();
+      setError(false);
+      setDone(true);
       setAsking(false);
       onCleared();
     } catch {
@@ -23,13 +30,23 @@ export function NewStudent({ onCleared }: { onCleared: () => void }) {
 
   if (!asking) {
     return (
-      <button type="button" className="btn ghost" onClick={() => setAsking(true)}>
-        {t.button}
-      </button>
+      <>
+        <button
+          type="button"
+          className="btn ghost"
+          onClick={() => {
+            setDone(false);
+            setAsking(true);
+          }}
+        >
+          {t.button}
+        </button>
+        <p role="status">{done ? t.done : ""}</p>
+      </>
     );
   }
   return (
-    <div role="alertdialog" aria-label={t.button} className="tile">
+    <div role="alertdialog" aria-label={t.button} className="tile" ref={dialog} tabIndex={-1}>
       <p>{t.confirm}</p>
       {error && <p role="alert">{t.error}</p>}
       <div className="actions">

@@ -1,25 +1,42 @@
 "use client";
 import { useState } from "react";
 import { strings } from "@/lib/strings";
-import { getApi, type SessionView } from "@/lib/session-api";
+import { ApiError, getApi, type SessionView } from "@/lib/session-api";
 import { clearDevice } from "@/lib/clear-device";
 import { Landing } from "./Landing";
 import { ResumeCode } from "./ResumeCode";
 import { WelcomeBack } from "./WelcomeBack";
 
-type Screen = { name: "landing" } | { name: "resume" } | { name: "expired" } | { name: "welcome"; view: SessionView } | { name: "started" } | { name: "continued" };
+type Screen = { name: "landing" } | { name: "resume" } | { name: "expired" } | { name: "welcome"; view: SessionView } | { name: "started" } | { name: "continued"; view: SessionView };
 
 /** Entry flow S1 → S2 → S11. Landing never opens a session by itself (C4). */
 export function LandingShell() {
   const [screen, setScreen] = useState<Screen>({ name: "landing" });
   const go = (name: "landing" | "resume") => setScreen(name === "landing" ? { name: "landing" } : { name: "resume" });
 
+  const [wbError, setWbError] = useState<string | null>(null);
+
   async function startFresh() {
+    setWbError(null);
     try {
       await (await getApi()).forgetMySession();
       await clearDevice();
-    } finally {
-      go("landing");
+    } catch {
+      return setWbError(strings.welcomeBack.startFreshError);
+    }
+    go("landing");
+  }
+
+  /** Only runs on the student's tap (FR-06). 410 → expired screen; 401/409 → message, stay on S11. */
+  async function continueSession(view: SessionView) {
+    setWbError(null);
+    try {
+      const next = await (await getApi()).continueSession((view.last_seq ?? 0) + 1);
+      setScreen({ name: "continued", view: next });
+    } catch (err) {
+      const status = err instanceof ApiError ? err.status : 0;
+      if (status === 410) setScreen({ name: "expired" });
+      else setWbError(status === 401 ? strings.welcomeBack.sessionGone : strings.welcomeBack.continueError);
     }
   }
 
@@ -30,7 +47,7 @@ export function LandingShell() {
       </a>
       {screen.name === "landing" && <Landing onHaveCode={() => go("resume")} onStarted={() => setScreen({ name: "started" })} />}
       {screen.name === "resume" && (
-        <ResumeCode onBack={() => go("landing")} onResumed={(view) => setScreen({ name: "welcome", view })} onExpired={() => setScreen({ name: "expired" })} />
+        <ResumeCode onBack={() => go("landing")} onResumed={(view) => (setWbError(null), setScreen({ name: "welcome", view }))} onExpired={() => setScreen({ name: "expired" })} />
       )}
       {screen.name === "expired" && (
         <main id="main" className="wrap narrow">
@@ -41,7 +58,7 @@ export function LandingShell() {
           </button>
         </main>
       )}
-      {screen.name === "welcome" && <WelcomeBack view={screen.view} onContinue={() => setScreen({ name: "continued" })} onStartFresh={startFresh} />}
+      {screen.name === "welcome" && <WelcomeBack view={screen.view} error={wbError} onContinue={() => continueSession(screen.view)} onStartFresh={startFresh} />}
       {(screen.name === "started" || screen.name === "continued") && <main id="main" data-testid={screen.name} />}
     </>
   );

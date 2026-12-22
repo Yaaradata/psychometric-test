@@ -20,4 +20,7 @@ export const fakeApi: SessionApi = {
     throw new ApiError(404, "INVALID_CODE");
   },
   async forgetMySession() {},
+  async continueSession() {
+    return view;
+  },
 };

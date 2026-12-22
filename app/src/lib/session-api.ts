@@ -16,6 +16,7 @@ export interface SessionApi {
   createSession(): Promise<SessionCreated>;
   resumeSession(code: string): Promise<SessionView>;
   forgetMySession(): Promise<void>;
+  continueSession(clientSeq: number): Promise<SessionView>;
 }
 
 async function call(path: string, init: RequestInit): Promise<Response> {
@@ -40,7 +41,15 @@ export const realApi: SessionApi = {
     return (await call("/sessions/resume", { method: "POST", body: JSON.stringify({ code }) })).json();
   },
   async forgetMySession() {
-    await call("/sessions/me", { method: "DELETE" });
+    try {
+      await call("/sessions/me", { method: "DELETE" });
+    } catch (err) {
+      // 401 = the token is already revoked or gone: same end state as 204, so the device is still cleared.
+      if (!(err instanceof ApiError && err.status === 401)) throw err;
+    }
+  },
+  async continueSession(clientSeq) {
+    return (await call("/sessions/me/continue", { method: "POST", body: JSON.stringify({ client_seq: clientSeq }) })).json();
   },
 };
 

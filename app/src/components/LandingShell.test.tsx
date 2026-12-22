@@ -33,6 +33,7 @@ async function enter(user: ReturnType<typeof userEvent.setup>, code: string) {
 
 describe("landing (S1)", () => {
   it("shows notice, Start, I have a code, how it works and preview, asks no personal field, calls nothing", () => {
+    process.env.NEXT_PUBLIC_API_MOCK = "0"; // real client: any call would hit the fetch spy
     render(<LandingShell />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(en.landing.title);
     expect(screen.getByText(en.landing.notice)).toBeInTheDocument();
@@ -41,6 +42,12 @@ describe("landing (S1)", () => {
     expect(screen.getByText(en.preview.hint)).toBeInTheDocument();
     expect(document.querySelectorAll("input, textarea, select")).toHaveLength(0);
     expect(calls).toHaveLength(0);
+  });
+  it("fails the no-calls check if the real client is used (guard for the test itself)", async () => {
+    process.env.NEXT_PUBLIC_API_MOCK = "0";
+    const { getApi } = await import("@/lib/session-api");
+    await (await getApi()).createSession().catch(() => null);
+    expect(calls).toEqual(["/api/sessions"]);
   });
   it("opens a how-it-works panel on tap", async () => {
     const user = userEvent.setup();
@@ -59,6 +66,20 @@ describe("resume code (S2)", () => {
     await enter(user, "ABCDO1");
     expect(screen.getByText(en.resume.badChars)).toBeInTheDocument();
   });
+  it("local code check makes no API call", async () => {
+    process.env.NEXT_PUBLIC_API_MOCK = "0";
+    const user = await openResume();
+    await enter(user, "ABC");
+    await enter(user, "ABCDO1");
+    expect(calls).toHaveLength(0);
+  });
+  it("accepts a pasted code that contains a space", async () => {
+    const user = await openResume();
+    await user.click(screen.getByLabelText(en.resume.inputLabel));
+    await user.paste("GKK M22");
+    await user.click(screen.getByRole("button", { name: en.resume.submit }));
+    expect(await screen.findByRole("heading", { name: en.welcomeBack.heading })).toBeInTheDocument();
+  });
   it("shows not found, lockout and expired", async () => {
     let user = await openResume();
     await enter(user, "ZZZZZZ");
@@ -73,13 +94,40 @@ describe("resume code (S2)", () => {
     expect(screen.getByRole("button", { name: en.landing.start })).toBeInTheDocument();
     user = userEvent.setup();
   });
-  it("welcome back needs a tap to continue", async () => {
+  it("welcome back calls continue only after the tap, exactly once", async () => {
+    const { fakeApi } = await import("@/mocks/session-fake");
+    const spy = vi.spyOn(fakeApi, "continueSession");
     const user = await openResume();
     await enter(user, "gkkm22");
     expect(await screen.findByRole("heading", { name: en.welcomeBack.heading })).toBeInTheDocument();
+    expect(spy).not.toHaveBeenCalled();
     expect(screen.queryByTestId("continued")).toBeNull();
     await user.click(screen.getByRole("button", { name: en.welcomeBack.continue }));
-    expect(screen.getByTestId("continued")).toBeInTheDocument();
+    expect(await screen.findByTestId("continued")).toBeInTheDocument();
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+  it("continue 410 shows the expired screen; 409 shows a message and stays", async () => {
+    const { fakeApi } = await import("@/mocks/session-fake");
+    const { ApiError } = await import("@/lib/session-api");
+    const spy = vi.spyOn(fakeApi, "continueSession").mockRejectedValueOnce(new ApiError(409, "STATE_CONFLICT"));
+    const user = await openResume();
+    await enter(user, "gkkm22");
+    await user.click(await screen.findByRole("button", { name: en.welcomeBack.continue }));
+    expect(await screen.findByText(en.welcomeBack.continueError)).toBeInTheDocument();
+    spy.mockRejectedValueOnce(new ApiError(410, "SESSION_EXPIRED"));
+    await user.click(screen.getByRole("button", { name: en.welcomeBack.continue }));
+    expect(await screen.findByRole("heading", { name: en.expired.heading })).toBeInTheDocument();
+  });
+  it("Start fresh failing shows an error, keeps S11 and does not clear storage", async () => {
+    const { fakeApi } = await import("@/mocks/session-fake");
+    const { ApiError } = await import("@/lib/session-api");
+    vi.spyOn(fakeApi, "forgetMySession").mockRejectedValueOnce(new ApiError(0, "NETWORK"));
+    localStorage.setItem("code", "GKKM22");
+    const user = await openResume();
+    await enter(user, "gkkm22");
+    await user.click(await screen.findByRole("button", { name: en.welcomeBack.startFresh }));
+    expect(await screen.findByText(en.welcomeBack.startFreshError)).toBeInTheDocument();
+    expect(localStorage.getItem("code")).toBe("GKKM22");
   });
 });
 
@@ -93,6 +141,19 @@ describe("New student", () => {
     expect(localStorage.getItem("code")).toBe("GKKM22");
     await user.click(screen.getByRole("button", { name: en.newStudent.yes }));
     await waitFor(() => expect(localStorage.length).toBe(0));
+    expect(await screen.findByText(en.newStudent.done)).toBeInTheDocument();
+  });
+  it("moves focus into the confirm dialog", async () => {
+    const user = userEvent.setup();
+    render(<LandingShell />);
+    await user.click(screen.getByRole("button", { name: en.newStudent.button }));
+    expect(screen.getByRole("alertdialog")).toHaveFocus();
+  });
+  it("real client treats 401 on DELETE like 204", async () => {
+    process.env.NEXT_PUBLIC_API_MOCK = "0";
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: "UNAUTHENTICATED", message: "x" } }), { status: 401 }));
+    const { realApi } = await import("@/lib/session-api");
+    await expect(realApi.forgetMySession()).resolves.toBeUndefined();
   });
 });
 

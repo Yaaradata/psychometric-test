@@ -21,9 +21,21 @@
     "dotLabel": "How it works, step {n} of 3: {title}",
     "stepWord": "Step",
     "steps": [
-      { "n": "One", "title": "Tell us where you are", "text": "A short chat, about twelve questions. Tap an answer or type your own." },
-      { "n": "Two", "title": "Tap what you enjoy", "text": "Thirty quick taps about activities and strengths, then a few checks on your idea." },
-      { "n": "Three", "title": "Get your pathway", "text": "A report with the steps from today to a first job, and two other options." }
+      {
+        "n": "One",
+        "title": "Tell us where you are",
+        "text": "A short chat, about twelve questions. Tap an answer or type your own."
+      },
+      {
+        "n": "Two",
+        "title": "Tap what you enjoy",
+        "text": "Thirty quick taps about activities and strengths, then a few checks on your idea."
+      },
+      {
+        "n": "Three",
+        "title": "Get your pathway",
+        "text": "A report with the steps from today to a first job, and two other options."
+      }
     ]
   },
   "preview": {
@@ -33,9 +45,18 @@
     "mainTitle": "MBBS to doctor",
     "hint": "An example for a made-up student, Divya, in 12th Maths–Biology. Tap a step to read it.",
     "steps": [
-      { "title": "Prepare for NEET", "text": "Keep Physics, Chemistry and Biology strong in 12th and prepare for the entrance exam." },
-      { "title": "Join a medical college", "text": "Admission is through counselling based on the exam rank." },
-      { "title": "Study and train", "text": "A long course followed by a year of hospital training before you practise." }
+      {
+        "title": "Prepare for NEET",
+        "text": "Keep Physics, Chemistry and Biology strong in 12th and prepare for the entrance exam."
+      },
+      {
+        "title": "Join a medical college",
+        "text": "Admission is through counselling based on the exam rank."
+      },
+      {
+        "title": "Study and train",
+        "text": "A long course followed by a year of hospital training before you practise."
+      }
     ]
   },
   "resume": {
@@ -63,7 +84,10 @@
     "atChat": "You were on question {used} of up to {max}.",
     "generic": "Take your time. You can pick up where you left off, or start again.",
     "continue": "Continue",
-    "startFresh": "Start fresh"
+    "startFresh": "Start fresh",
+    "continueError": "We could not continue just now. Please try again.",
+    "startFreshError": "We could not clear this device. Please try again.",
+    "sessionGone": "Your session is no longer open on this device. Enter your code again."
   },
   "newStudent": {
     "button": "New student",

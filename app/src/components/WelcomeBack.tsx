@@ -3,10 +3,10 @@ import { strings } from "@/lib/strings";
 import { fmt } from "@/lib/fmt";
 import type { SessionView } from "@/lib/session-api";
 
-type Props = { view: SessionView; onContinue: () => void; onStartFresh: () => void };
+type Props = { view: SessionView; onContinue: () => void; onStartFresh: () => void; error?: string | null };
 
 /** S11. Nothing continues by itself: the student must tap Continue or Start fresh. */
-export function WelcomeBack({ view, onContinue, onStartFresh }: Props) {
+export function WelcomeBack({ view, onContinue, onStartFresh, error }: Props) {
   const t = strings.welcomeBack;
   const p = view.progress;
   const where =
@@ -26,6 +26,7 @@ export function WelcomeBack({ view, onContinue, onStartFresh }: Props) {
         <button type="button" className="btn ghost" onClick={onStartFresh}>
           {t.startFresh}
         </button>
+        <div role="alert">{error && <p className="note">{error}</p>}</div>
       </div>
     </main>
   );

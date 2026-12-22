@@ -24,7 +24,7 @@ export function ResumeCode({ onBack, onResumed, onExpired }: Props) {
     } catch (err) {
       const c = err instanceof ApiError ? err.code : "NETWORK";
       if (c === "SESSION_EXPIRED") onExpired();
-      else setMessage(c === "RESUME_LOCKED" ? t.locked : c === "INVALID_CODE" ? t.notFound : t.network);
+      else setMessage(c === "RESUME_LOCKED" ? t.locked : c === "INVALID_CODE" ? t.notFound : c === "VALIDATION_ERROR" ? t.badChars : t.network);
     } finally {
       setBusy(false);
     }
@@ -41,7 +41,7 @@ export function ResumeCode({ onBack, onResumed, onExpired }: Props) {
         <input
           className="codeinput"
           type="text"
-          maxLength={6}
+          maxLength={12}
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
