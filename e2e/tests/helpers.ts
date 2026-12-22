@@ -29,7 +29,7 @@ export async function answerChatStep(page: Page, otherText = "Something else"): 
   const before = await page.locator("#col .msg").count();
   const options = dock.locator("button.opt:not(.skip)");
   const textbox = dock.getByRole("textbox");
-  const actionable = options.first().or(textbox).or(dock.getByRole("button", { name: T.skip }));
+  const actionable = options.first().or(textbox).or(dock.getByRole("button", { name: T.skip })).first();
   // The last answer sets location to /check after the view is adopted, so the dock can vanish first.
   try {
     await expect
