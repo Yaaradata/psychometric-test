@@ -441,6 +441,7 @@ paths:
               schema: { $ref: '#/components/schemas/AdminMe' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '429': { $ref: '#/components/responses/RateLimited' }
+        '422': { $ref: '#/components/responses/ValidationError' }
   /api/admin/logout:
     post:
       tags: [admin-auth]
@@ -501,6 +502,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
     post:
       tags: [admin-kb]
       summary: Create a new draft row
@@ -523,6 +525,8 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /api/admin/kb/{table}/{id}:
     parameters:
@@ -546,6 +550,9 @@ paths:
                   id: { type: string }
                   versions: { type: array, items: { $ref: '#/components/schemas/KbRow' } }
         '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
     put:
       tags: [admin-kb]
       summary: Edit = create a new draft version; the live version stays until approved (KB-4)
@@ -568,6 +575,8 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
 
   /api/admin/kb/{table}/{id}/versions/{version}/approve:
     parameters:
@@ -612,6 +621,7 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
 
   /api/admin/kb/{table}/{id}/versions/{version}/reject:
     parameters:
@@ -621,6 +631,9 @@ paths:
     post:
       tags: [admin-kb]
       summary: Reject a draft with a reason (fact checker only)
+      description: |
+        Four-eyes (C2) as for approve: the rejecter must not be the draft's `created_by` or an
+        editor of it; otherwise 403 SELF_APPROVAL.
       operationId: rejectKbRow
       security: [{ adminCookie: [] }]
       x-roles: [fact_checker]
@@ -641,8 +654,13 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/KbRow' }
-        '403': { $ref: '#/components/responses/Forbidden' }
+        '403':
+          description: FORBIDDEN (no fact_checker role), SELF_APPROVAL (rejecter is the author or an editor) or ORIGIN_REJECTED
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
         '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   /api/admin/kb/import:
     post:
@@ -681,6 +699,8 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '422': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /api/admin/audit-log:
     get:
@@ -705,6 +725,7 @@ paths:
                 properties:
                   items: { type: array, items: { $ref: '#/components/schemas/AuditEntry' } }
                   next_cursor: { type: [string, 'null'] }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   # ---------------------------------------------------------------- admin: ops
   /api/admin/logs/{log}:
@@ -1465,6 +1486,10 @@ components:
         created: { type: integer }
         unchanged: { type: integer }
         failed: { type: integer }
+        problems:
+          type: array
+          description: 'Problems that belong to no single row (e.g. a table-wide rule). When present nothing was written.'
+          items: { type: string }
         rows:
           type: array
           items:
