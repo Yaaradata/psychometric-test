@@ -11,7 +11,7 @@ export function distressView(level: "stress" | "self_harm", choices?: ("continue
       distress: {
         level,
         message: "It sounds like things feel heavy right now. That is okay, and you are not alone. The career questions can wait.",
-        helpline_block: "Tele-MANAS 14416 (free, 24 hours). In an emergency, call 112.",
+        helpline_block: "Want to talk to someone now? Call Tele-MANAS on 14416. It is free and open 24 hours. In an emergency, call 112.",
         choices: choices ?? (level === "self_harm" ? ["later"] : undefined),
       },
     },

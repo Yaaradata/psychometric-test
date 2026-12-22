@@ -44,7 +44,7 @@ describe("Distress S10", () => {
     render(<Distress view={distressView("self_harm")} resume={resume} onView={vi.fn()} />);
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(screen.getByText(en.distress.cannotCounsel)).toBeInTheDocument();
-    expect(screen.getByText(/Tele-MANAS 14416/)).toBeInTheDocument();
+    expect(screen.getByText("Want to talk to someone now? Call Tele-MANAS on 14416. It is free and open 24 hours. In an emergency, call 112.")).toBeInTheDocument();
     fireEvent.click(screen.getByText(en.distress.later));
     await waitFor(() => expect(screen.getByText(en.distress.savedHeadline)).toBeInTheDocument());
     expect(resume).toHaveBeenCalledWith("later");
