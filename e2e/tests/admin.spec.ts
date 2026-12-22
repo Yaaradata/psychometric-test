@@ -10,7 +10,11 @@ async function login(page: Page, username: string) {
   await page.goto("/admin");
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Log in" }).click();
+  const [res] = await Promise.all([
+    page.waitForResponse((r) => r.url().endsWith("/api/admin/login")),
+    page.getByRole("button", { name: "Log in" }).click(),
+  ]);
+  expect(res.status(), `login as ${username}: ${(await res.text()).slice(0, 200).replace(/\n/g, " ")}`).toBe(200);
   try {
     await expect(page.getByRole("navigation", { name: "Admin sections" })).toBeVisible();
   } catch (e) {
