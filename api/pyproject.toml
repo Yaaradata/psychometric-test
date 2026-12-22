@@ -24,6 +24,8 @@ dev = [
   "mypy>=1.11",
   "PyYAML>=6",
   "types-PyYAML",
+  "jsonschema>=4",
+  "types-jsonschema",
 ]
 
 [tool.setuptools.packages.find]

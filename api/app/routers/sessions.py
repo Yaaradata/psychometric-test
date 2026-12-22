@@ -7,17 +7,21 @@ The resume code is only read from a POST body and only returned once, by POST /a
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.db.student import student_engine
+from app.ratelimit import PgRateLimitStore, RateLimiter
 from app.safety.errors import ApiError
 from app.session.clock import SESSION_TTL, utcnow
 from app.session.service import SessionService
 from app.session.store import PgSessionStore
 from app.session.views import ErrorEnvelope, SessionCreated, SessionView
+
+log = logging.getLogger(__name__)
 
 router = APIRouter()
 COOKIE = "cg_session"
@@ -37,6 +41,28 @@ def service(request: Request) -> SessionService:
             PgSessionStore(student_engine(request)), state.settings, utcnow
         )
     return state.session_service  # type: ignore[no-any-return]
+
+
+def limiter(request: Request) -> RateLimiter:
+    """Built once per app on `app.state` (tests replace the store and clock)."""
+    state = request.app.state
+    if getattr(state, "rate_limiter", None) is None:
+        state.rate_limiter = RateLimiter(
+            PgRateLimitStore(student_engine(request)), state.settings, utcnow
+        )
+    return state.rate_limiter  # type: ignore[no-any-return]
+
+
+def client_ip_of(request: Request) -> str | None:
+    """The IP the middleware resolved (one trusted proxy hop only, C8), or None if unknown."""
+    ip = request.scope.get("state", {}).get("client_ip")
+    return ip if isinstance(ip, str) else None
+
+
+def _limited(code: str, retry_after: int) -> ApiError:
+    err = ApiError(429, code)
+    err.headers = {"Retry-After": str(retry_after)}
+    return err
 
 
 def token_from(request: Request) -> str | None:
@@ -94,6 +120,9 @@ async def _body(request: Request, model: type[BaseModel]) -> Any:
     responses=_err(429),
 )
 async def create_session(request: Request, response: Response) -> SessionCreated:
+    decision = await limiter(request).session_create(client_ip_of(request))
+    if not decision.allowed:
+        raise _limited("RATE_LIMITED", decision.retry_after)
     created = await service(request).create()
     response.headers.update(_NO_STORE)
     _set_cookie(request, response, created.token)
@@ -112,8 +141,31 @@ async def create_session(request: Request, response: Response) -> SessionCreated
     responses=_err(404, 410, 422, 429),
 )
 async def resume_session(request: Request, response: Response) -> SessionView:
-    body: ResumeBody = await _body(request, ResumeBody)
-    resumed = await service(request).resume(body.code)
+    # The limiter runs first, before the body is read and before any code lookup (S1). Every
+    # answer except a right code (200, or 410 for a right code on an expired session) counts
+    # as a wrong try.
+    lim, ip = limiter(request), client_ip_of(request)
+    attempt = await lim.resume_attempt(ip)
+    if not attempt.allowed:
+        raise _limited("RESUME_LOCKED", attempt.retry_after)
+    try:
+        body: ResumeBody = await _body(request, ResumeBody)
+        resumed = await service(request).resume(body.code)
+    except ApiError as exc:
+        try:
+            if exc.code == "SESSION_EXPIRED":
+                await lim.resume_ok(ip, attempt)
+            else:
+                await lim.resume_wrong(ip, attempt)
+        except Exception as store_exc:
+            # A limiter write must not turn the student's answer (e.g. 404 INVALID_CODE) into a
+            # 500. Log the class only: no IP, no code, no SQL parameters.
+            log.error("rate limiter write failed on resume: %s", type(store_exc).__name__)
+        raise
+    except BaseException:
+        await lim.resume_ok(ip, attempt)  # our own failure (e.g. DB down) is not the student's try
+        raise
+    await lim.resume_ok(ip, attempt)
     response.headers.update(_NO_STORE)
     _set_cookie(request, response, resumed.token)
     return resumed.view

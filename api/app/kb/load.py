@@ -53,6 +53,8 @@ class Report:
     counts: dict[str, dict[str, int]] = field(default_factory=dict)  # table -> action -> n
     not_loaded: dict[str, str] = field(default_factory=dict)
     not_stored: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    # file -> rows read but not loaded because another sheet holds them (pathway_steps 101+).
+    skipped: dict[str, int] = field(default_factory=dict)
     approved: int = 0
 
     @property
@@ -260,6 +262,11 @@ def load(
         sheets = {t.sheet.table: t.sheet for t in tables.values()}
         report.not_loaded = {f: NOT_LOADED[f] for f in unloaded}
         report.not_stored = {s.file: s.dropped for s in sheets.values() if s.dropped}
+        report.skipped = {
+            t.sheet.file: n
+            for t in tables.values()
+            if t.sheet.skip and (n := sum(1 for r in t.rows if t.sheet.skip(r)))
+        }
 
         conn: psycopg.Connection[Any] | None = None
         try:
@@ -311,8 +318,12 @@ def format_report(report: Report, dry_run: bool) -> str:
         lines.append(f"  approved {report.approved} rows (dev testing only)")
     for f, why in report.not_loaded.items():
         lines.append(f"  not loaded: {f} ({why})")
+    for f, n in report.skipped.items():
+        lines.append(f"  skipped {n} row(s) of {f}: copies of action_templates.csv lines")
     for f, cols in report.not_stored.items():
-        lines.append(f"  not stored from {f}: {', '.join(cols)} (no column for them yet)")
+        lines.append(
+            f"  not stored from {f}: {', '.join(cols)} (no column for them, by decision: ADR-0013)"
+        )  # noqa: E501
     return "\n".join(lines)
 
 
