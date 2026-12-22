@@ -17,6 +17,26 @@
     "notice": "No name or phone needed. Your answers are anonymous and used to improve this guide. Our team may review flagged chats without knowing who you are.",
     "startError": "We could not start just now. Please try again in a moment."
   },
+  "distress": {
+    "label": "Take a moment",
+    "headline": "Thank you for telling me.",
+    "trust": "Please talk to someone you trust, such as a family member or a teacher.",
+    "cannotContact": "This app cannot contact anyone for you, and it does not know who you are.",
+    "cannotCounsel": "This app cannot counsel you.",
+    "stressQuestion": "How stressed do you feel right now?",
+    "levels": [
+      "A little",
+      "Quite a lot",
+      "Very much"
+    ],
+    "okContinue": "I’m okay, continue",
+    "later": "Continue later",
+    "savedHeadline": "Take your time.",
+    "savedBody": "Your answers are saved. When you open the guide again, you can continue or start fresh.",
+    "continue": "Continue",
+    "startFresh": "Start fresh",
+    "error": "Something went wrong. Please try again."
+  },
   "building": {
     "title": "Making your pathway",
     "lead": "This usually takes less than half a minute. Your answers are saved.",
