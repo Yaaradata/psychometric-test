@@ -78,6 +78,9 @@ jobs:
     env:
       E2E_BASE_URL: http://localhost:3000
       E2E_STACK: "1"
+      # The migrate step seeds the wave-1 KB as approved only under APP_ENV dev/test (YAA-195); the API gets APP_ENV=test from the override.
+      APP_ENV: test
+      KB_SEED: wave1
     steps:
       - uses: actions/checkout@v4
       - name: Prepare .env (random secrets, CI only)

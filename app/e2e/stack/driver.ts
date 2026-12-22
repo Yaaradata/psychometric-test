@@ -8,38 +8,18 @@ export type View = {
   step: { kind: string; slot?: string; text?: string; options?: Opt[]; multi?: boolean; allow_skip?: boolean; allow_text?: boolean };
 };
 
-const base = () => process.env.E2E_BASE_URL ?? "http://localhost:3000";
 
-/** KNOWN GAP: GET /api/sessions/me answers "welcome_back" for any session that is not paused, and no screen
- * taps Continue, so /chat and /check opened by navigation show "Welcome back. Continue?" with no way on.
- * Until the screens call Continue, the browser's /me read gets the conversation's real step from
- * POST /continue (what the Continue tap will do). Everything else is the real app. */
-async function continueOnMeRead(page: Page) {
-  await page.route("**/api/sessions/me", async (route) => {
-    if (route.request().method() !== "GET") return route.fallback();
-    const real = await route.fetch();
-    const me = (await real.json().catch(() => null)) as (View & { state: string }) | null;
-    if (me?.step?.kind !== "welcome_back" || me.state === "PAUSED_DISTRESS") return route.fulfill({ response: real });
-    const cont = await page.request.post("/api/sessions/me/continue", { headers: { Origin: base() }, data: { client_seq: (me.last_seq ?? 0) + 1 } });
-    if (cont.status() !== 200) return route.fulfill({ response: real });
-    return route.fulfill({ response: real, json: await cont.json() });
-  });
-}
-
+/** Start, copy nothing, Continue to the questions: the chat opens on the stage question. Returns that first view. */
 export async function openChat(page: Page): Promise<View> {
-  await continueOnMeRead(page);
   await takeAnswerBodies(page);
   await page.goto("/");
   await page.waitForLoadState("networkidle"); // a tap before hydration does nothing
-  const created = page.waitForResponse((r) => /\/api\/sessions$/.test(r.url()) && r.request().method() === "POST", { timeout: 8_000 });
-  created.catch(() => undefined);
-  await page.getByRole("button", { name: "Start", exact: true }).click({ timeout: 8_000 });
-  const res = await created.catch(() => null);
-  if (!res || res.status() >= 300) await dump(page, `Start: POST /api/sessions -> ${res ? `${res.status()} ${(await res.text().catch(() => "")).slice(0, 300)}` : "no call"}`);
-  await expect(page.getByTestId("started")).toBeAttached();
-  const read = page.waitForResponse((r) => /\/api\/sessions\/me$/.test(r.url()) && r.request().method() === "GET");
-  await page.goto("/chat");
-  const view = (await (await read).json()) as View;
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByTestId("resume-code")).toBeVisible();
+  const first = page.waitForResponse((r) => /\/api\/sessions\/me\/continue$/.test(r.url()) && r.request().method() === "POST");
+  await page.getByRole("button", { name: "Continue to the questions" }).click();
+  await page.waitForURL(/\/chat/);
+  const view = (await (await first).json()) as View;
   await expect(page.locator("#dock")).toBeAttached();
   return view;
 }

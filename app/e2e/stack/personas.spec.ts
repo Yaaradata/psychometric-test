@@ -80,14 +80,16 @@ for (const persona of PERSONAS) {
     const quiz = g.input.prototype.quiz;
     let n = 0;
     const building = page.getByRole("heading", { name: "Making your pathway" });
+    const rep = page.waitForResponse((r) => /\/api\/sessions\/me\/report$/.test(r.url()) && r.request().method() === "POST", { timeout: 120_000 });
+    rep.catch(() => undefined);
     const tie = [...g.input.prototype.tie_breakers.map((t) => t[0])];
     const rc = [...(g.input.prototype.reality_check?.answers ?? [])];
     const t0 = Date.now();
-    for (let i = 0; i < 200 && !(await building.isVisible().catch(() => false)); i++) {
+    for (let i = 0; i < 200 && !page.url().includes("/report"); i++) {
       if (Date.now() - t0 > 100_000) throw new Error(`quiz stuck after ${n} quiz answers, ${rc.length} reality answers left. PAGE: ${(await page.locator("main").innerText().catch(() => "?")).replace(/\s+/g, " ").slice(0, 500)}`);
       const buttons = page.locator("main .qopts button.opt, main .tbopts button.opt");
-      await expect(buttons.first().or(building)).toBeVisible();
-      if (await building.isVisible().catch(() => false)) break;
+      await expect.poll(async () => page.url().includes("/report") || (await buttons.first().or(building).isVisible().catch(() => false))).toBe(true);
+      if (page.url().includes("/report") || (await building.isVisible().catch(() => false))) break;
       if (i % 6 === 0) log(`quiz step ${i}`);
       const before = await page.locator("main").innerText();
       const kicker = (await page.locator("main .kicker").first().innerText().catch(() => "")).toLowerCase();
@@ -100,15 +102,13 @@ for (const persona of PERSONAS) {
         void tie.shift();
         await buttons.first().click();
       }
-      await expect.poll(async () => (await building.isVisible().catch(() => false)) || (await page.locator("main").innerText()) !== before).toBe(true);
+      await expect.poll(async () => page.url().includes("/report") || (await building.isVisible().catch(() => false)) || (await page.locator("main").innerText().catch(() => before)) !== before).toBe(true);
     }
-    await expect(building).toBeVisible();
 
-    // KNOWN GAP: the quiz page does not move on to /report by itself yet (see student-run.spec in e2e/).
-    const rep = page.waitForResponse((r) => r.url().includes("/api/sessions/me/report") && r.request().method() === "POST", { timeout: 60_000 });
-    await page.goto("/report");
-    const report = (await (await rep).json()) as { pathways?: { main?: { career_id: string }; alternatives?: { career_id: string }[] } };
+    // The quiz hands over to the report screen by itself (YAA-192).
+    await expect(page).toHaveURL(/\/report/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Your main pathway:", { timeout: 45_000 });
+    const report = (await (await rep).json()) as { pathways?: { main?: { career_id: string }; alternatives?: { career_id: string }[] } };
     expect(report.pathways?.main?.career_id).toBe(g.output.main_career_id);
     expect(report.pathways?.alternatives?.map((a) => a.career_id)).toEqual(g.output.alt_career_ids);
   });
