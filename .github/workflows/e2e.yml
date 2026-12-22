@@ -27,10 +27,11 @@ jobs:
           echo "::add-mask::$pw"
           echo "E2E_ADMIN_PASSWORD=$pw" >> "$GITHUB_ENV"
           docker compose -f docker-compose.yml -f e2e/docker-compose.e2e.yml --profile app exec -T -e E2E_ADMIN_PASSWORD="$pw" api python /srv/e2e/seed_admins.py
-      - name: Load the wave-1 KB and approve it (local database only, as two different people)
+      - name: Load the test KB (6 tagged copies of wave-1 careers, approved in this throwaway database only)
         run: |
-          docker compose -f docker-compose.yml -f e2e/docker-compose.e2e.yml --profile app exec -T -e APP_ENV=dev api \
-            python -m app.kb.load /srv/content/wave1 --release R1 --author e2e_editor --approve-all-as e2e_checker
+          C="docker compose -f docker-compose.yml -f e2e/docker-compose.e2e.yml --profile app exec -T"
+          $C api python - /srv/content/wave1 /tmp/kb-e2e < e2e/make_test_kb.py
+          $C -e APP_ENV=dev api python -m app.kb.load /tmp/kb-e2e --release R1 --author e2e_editor --approve-all-as e2e_checker
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
