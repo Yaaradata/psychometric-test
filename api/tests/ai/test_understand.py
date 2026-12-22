@@ -211,7 +211,7 @@ BAD_Q = "question_ungrounded"
 
 async def test_decline_is_valid_no_retry() -> None:
     """(a) null reply, empty kb_ids_used or no snippets: NO_INFO, one call, no tap_only."""
-    declined = {**R["ac21_neet"], "reply": None, "kb_ids_used": []}
+    declined: dict[str, Any] = {**R["ac21_neet"], "reply": None, "kb_ids_used": []}
     res, gw = await run(req("What is NEET?", snippets=[NEET]), declined, R["ac21_neet"])
     assert res.reply == NO_INFO and not res.tap_only and res.fallback == c.FALLBACK_NONE
     assert gw.http_calls == 1
