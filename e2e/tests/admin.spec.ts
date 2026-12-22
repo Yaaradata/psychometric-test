@@ -11,7 +11,11 @@ async function login(page: Page, username: string) {
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page.getByRole("navigation", { name: "Admin sections" })).toBeVisible();
+  try {
+    await expect(page.getByRole("navigation", { name: "Admin sections" })).toBeVisible();
+  } catch (e) {
+    throw new Error(`admin login as ${username} did not reach the console. PAGE: ${(await page.locator("body").innerText()).slice(0, 400)}\n${String(e)}`);
+  }
 }
 
 test("a wrong password is refused", async ({ page }) => {
@@ -28,7 +32,9 @@ test("editor drafts a change, a different fact checker approves it in the browse
   const editor = await editorCtx.newPage();
   await login(editor, "e2e_editor");
   const me = await (await editor.request.get("/api/admin/me")).json();
-  const list = await (await editor.request.get("/api/admin/kb/careers?status=approved&limit=1")).json();
+  const listRes = await editor.request.get("/api/admin/kb/careers?status=approved&limit=1");
+  const list = await listRes.json();
+  expect(listRes.status(), JSON.stringify(list).slice(0, 300)).toBe(200);
   expect(list.items.length).toBeGreaterThan(0);
   const live = list.items[0];
   const field = Object.keys(live.data).find((k) => k !== "id" && typeof live.data[k] === "string" && live.data[k].length > 3);
