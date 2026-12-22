@@ -14,7 +14,9 @@ def test_the_contract_checker_rejects_a_bad_reply() -> None:
     view = contract.schema("SessionView")
     assert contract.errors(stage1_doctor.CLARITY_VIEW, view) == []
     assert contract.errors({**stage1_doctor.CLARITY_VIEW, "state": "NOPE"}, view)
-    assert contract.errors({k: v for k, v in stage1_doctor.CLARITY_VIEW.items() if k != "step"}, view)
+    assert contract.errors(
+        {k: v for k, v in stage1_doctor.CLARITY_VIEW.items() if k != "step"}, view
+    )
     bad_step = {**stage1_doctor.CLARITY_VIEW["step"], "kind": "invented"}
     assert contract.errors({**stage1_doctor.CLARITY_VIEW, "step": bad_step}, view)
 
@@ -94,8 +96,9 @@ def test_a_fake_reply_is_checked_against_the_contract_response(harness) -> None:
 
 
 def test_templated_routes_are_matched_as_real() -> None:
-    import runner
     from types import SimpleNamespace
+
+    import runner
 
     app = SimpleNamespace(openapi=lambda: {"paths": {"/api/things/{id}": {"get": {}}}})
     h = SimpleNamespace(client=SimpleNamespace(app=app))
