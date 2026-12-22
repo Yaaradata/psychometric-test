@@ -187,11 +187,13 @@ class ConversationService:
         session_id: UUID,
         *,
         client_seq: int,
-        edits: Sequence[tuple[str, Any]],
-        idea_career_id: str | None,
-        done: bool,
+        edits: Sequence[tuple[str, Any]] = (),
+        idea_career_id: str | None = None,
+        done: bool = False,
         expires_at: datetime,
     ) -> SessionView:
+        """POST /sessions/me/confirm (FR-20). Same `client_seq` rules as answers. The response is
+        the updated card, or with `done=true` the first quiz step (state QUIZ)."""
         stored = await self._load(session_id)
         replay = self._replay(stored, client_seq, expires_at)
         if replay is not None:

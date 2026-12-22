@@ -2,7 +2,8 @@
 `slot_state`, `turn` and `distress_flag`, in one transaction per turn.
 
 What the session columns cannot hold goes in `session.conv_extra` (migration 0012): the current
-wording, the conversation clock, per-slot tap-only / asked flags and the masked student questions.
+wording, the conversation clock, per-slot tap-only / asked / clarifier flags and masked "Other"
+words, the pending sub-step and the masked student questions.
 Nothing raw or personal is stored: typed text is masked before it reaches the controller (ADR-0009).
 
 Concurrency: a turn with a `client_seq` writes `session` only if `last_seq` is still the value it
@@ -50,8 +51,16 @@ def _extra(st: ConversationState) -> dict[str, Any]:
         "corrections": st.corrections,
         "idea_choice": st.idea_choice,
         "profile_confirmed": st.profile_confirmed,
+        "pending": st.pending,
         "slots": {
-            code: {"asked": s.asked, "tap_only": s.tap_only, "off_topic_streak": s.off_topic_streak}
+            code: {
+                "asked": s.asked,
+                "tap_only": s.tap_only,
+                "off_topic_streak": s.off_topic_streak,
+                "clarified": s.clarified,
+                "highlighted": s.highlighted,
+                "other_words": s.other_words,
+            }
             for code, s in st.slots.items()
         },
     }
@@ -78,6 +87,7 @@ def _from_rows(
     st.corrections = list(extra.get("corrections") or [])
     st.idea_choice = extra.get("idea_choice")
     st.profile_confirmed = bool(extra.get("profile_confirmed"))
+    st.pending = extra.get("pending")
     flags = extra.get("slots") or {}
     for r in slot_rows:
         f = flags.get(r.slot, {})
@@ -88,6 +98,9 @@ def _from_rows(
             off_topic_streak=int(f.get("off_topic_streak", 0)),
             tap_only=bool(f.get("tap_only", False)),
             asked=bool(f.get("asked", r.status != "open")),
+            clarified=bool(f.get("clarified", False)),
+            highlighted=bool(f.get("highlighted", False)),
+            other_words=f.get("other_words"),
         )
     return st
 

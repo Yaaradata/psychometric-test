@@ -158,6 +158,11 @@ def build_report_doc(
                 if c in worry_by_code
             ],
             "unknown_slots": list(unknown_slots),
+            # The student's own words after "Other" / "Got a seat" (masked at capture, banned
+            # phrases already dropped by the controller), for part 1 "About you" (BE11).
+            "other_words": {
+                str(k): str(v) for k, v in (profile.get("other_words") or {}).items() if v
+            },
         },
         "interests": {
             "top": [{"code": c, "label": area_labels.get(c, c)} for c in top],

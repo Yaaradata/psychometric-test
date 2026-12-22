@@ -106,8 +106,17 @@ async def test_confirmation_round_row_feeds_the_quiz_idea_career(
     st.slot("education.group").status = "filled"
     st.slot("education.group").value = "commerce"
     st.idea_choices = [("c_doctor", "Doctor")]
+    g = st.slot("education.group")
+    g.clarified, g.highlighted, g.other_words = True, True, "home science"
+    st.pending = {"kind": "other_text", "slot": "education.group"}
     await store.save(row.id, stored, seq=None, response=None, now=NOW)
     assert await PgQuizStore(engine).idea_career(row.id) is None
+    back = await store.load(row.id)  # BE11 flags, "Other" words and the sub-step survive
+    assert back is not None
+    bg = back.state.slots["education.group"]
+    assert (bg.clarified, bg.highlighted, bg.other_words) == (True, True, "home science")
+    assert back.state.pending == {"kind": "other_text", "slot": "education.group"}
+    st.pending = None
 
     st.idea_choice, st.profile_confirmed, st.state = "c_doctor", True, "QUIZ"
     st.corrections = [{"slot": "education.group", "value": "arts"}]

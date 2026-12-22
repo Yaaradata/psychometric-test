@@ -95,6 +95,11 @@ class QuizService:
         self._by_id = {i.item_id: i for i in self._content.items}
 
     # ------------------------------------------------------------------ steps
+    def first_step(self) -> Step:
+        """The first quiz step, for the view "Looks right" returns (BE11 confirm, done=true)."""
+        return self._step(next_step(self._content, {}, idea_career=None, top_career=None,
+                                    rc_sets={}))  # fmt: skip
+
     async def _next(self, row: SessionRow, answers: Mapping[str, str], look: _Lookup) -> Next:
         idea = await look.idea(row.id)
         sets = {idea: await look.rc_set(idea)} if idea else {}
