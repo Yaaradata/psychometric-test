@@ -1,4 +1,4 @@
-import { expect, type Page, type Response } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 /** Stack-mode helpers (E2E_STACK=1): the real web + api + db with the scripted persona AI (AI_GATEWAY=fake). */
 type Opt = { value: string; label: string };
@@ -40,16 +40,17 @@ export async function openChat(page: Page): Promise<View> {
 
 /** Click one chat step and return the server's next view. `how` does the clicking. */
 export async function act(page: Page, how: () => Promise<void>): Promise<View> {
-  // Read the body the moment the response arrives: the last answer navigates the page away.
+  // Take the body inside the route: the last answer navigates the page away before a response body can be read.
   const resp = new Promise<{ status: number; body: string }>((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("timeout")), 20_000);
-    const on = (r: Response) => {
-      if (!r.url().includes("/api/sessions/me/answers") || r.request().method() !== "POST") return;
-      page.off("response", on);
+    void page.route("**/api/sessions/me/answers", async (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      const real = await route.fetch();
+      const body = await real.text();
       clearTimeout(timer);
-      r.text().then((body) => resolve({ status: r.status(), body }), () => resolve({ status: r.status(), body: "{}" }));
-    };
-    page.on("response", on);
+      resolve({ status: real.status(), body });
+      await route.fulfill({ response: real, body });
+    }, { times: 1 });
   });
   resp.catch(() => undefined); // reported below with the page state
   try {
