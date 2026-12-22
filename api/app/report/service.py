@@ -155,7 +155,7 @@ class ReportService:
             ai = None
             prompt: Prompt | None = ctx.prompt
             if ctx.gateway is not None and prompt is not None:
-                gw = SessionReportGateway(ctx.gateway, prompt, row.id)
+                gw = SessionReportGateway(ctx.gateway, prompt, row.id, ctx.rules)
                 recorder = ListRecorder()
 
                 async def ai(  # noqa: E306 - closure bound to this session
