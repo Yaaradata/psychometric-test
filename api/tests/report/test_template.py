@@ -240,3 +240,24 @@ def test_exam_line_appears_once_per_exam_sentence(
     p4 = fill_template(docs["divya"], templates, rules)["part4"]
     assert p4 is not None
     assert p4.text.count(EXAM_DATES_LINE) == p4.text.count("NEET")
+
+
+def test_exams_named_in_shown_steps_are_in_the_container(
+    docs: dict[str, Any], snapshot: Any
+) -> None:
+    """An alternative's approved step "Prepare for CUET (UG)" puts that exam in the container, so
+    an AI report that repeats the step passes the KB-title check (found on the owner's laptop)."""
+    import re
+
+    exams = {str(r["name"]): str(r["id"]) for r in snapshot.table("entrance_exams")}
+    checked = 0
+    for d in docs.values():
+        ids = container_ids(d)
+        for block in (d["main"], *d["alternatives"]):
+            text = " ".join(s["text"] for s in block["steps"])
+            for name, eid in exams.items():
+                if re.search(rf"(?<![A-Za-z0-9]){re.escape(name)}(?![A-Za-z0-9])", text):
+                    assert eid in ids, (block["career_id"], name)
+                    assert eid in {e["id"] for e in block["exams"]}
+                    checked += 1
+    assert checked > 0

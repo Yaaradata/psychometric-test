@@ -60,6 +60,19 @@ def build_report_doc(
             if re.search(rf"(?<![A-Za-z0-9]){re.escape(str(c['name']))}(?![A-Za-z0-9])", text)
         ]
 
+    def exams_named_in(rows: Sequence[Mapping[str, str]]) -> list[str]:
+        """Exams an approved step text names (an alternative's step "Prepare for CUET (UG)"). They
+        join the container like named courses, so the AI may repeat the approved step."""
+        text = " ".join(r["text"] for r in rows)
+        return [
+            i
+            for i, e in exams.items()
+            if re.search(rf"(?<![A-Za-z0-9]){re.escape(str(e['name']))}(?![A-Za-z0-9])", text)
+        ]
+
+    def exam_list(ids: Iterable[str]) -> list[dict[str, str]]:
+        return [{"id": i, "name": str(exams[i]["name"])} for i in ids if i in exams]
+
     def career_title(cid: str) -> str:
         return str(careers[cid]["title"])
 
@@ -73,11 +86,9 @@ def build_report_doc(
         "career_id": main_id,
         "title": career_title(main_id),
         "steps": main_steps,
-        "exams": [
-            {"id": i, "name": str(exams[i]["name"])}
-            for i in container.get("exams", ())
-            if i in exams
-        ],
+        "exams": exam_list(
+            dict.fromkeys([*container.get("exams", ()), *exams_named_in(main_steps)])
+        ),
         "courses": course_list(
             dict.fromkeys([*container.get("courses", ()), *named_in(main_steps)])
         ),
@@ -94,6 +105,7 @@ def build_report_doc(
                 "career_id": cid,
                 "title": career_title(cid),
                 "steps": alt_steps,
+                "exams": exam_list(exams_named_in(alt_steps)),
                 "courses": course_list(
                     dict.fromkeys([*(x for x in linked if x in courses), *named_in(alt_steps)])
                 ),
