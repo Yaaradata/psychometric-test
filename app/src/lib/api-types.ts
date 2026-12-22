@@ -423,7 +423,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reject a draft with a reason (fact checker only) */
+        /**
+         * Reject a draft with a reason (fact checker only)
+         * @description Four-eyes (C2) as for approve: the rejecter must not be the draft's `created_by` or an
+         *     editor of it; otherwise 403 SELF_APPROVAL.
+         */
         post: operations["rejectKbRow"];
         delete?: never;
         options?: never;
@@ -1860,7 +1864,15 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
-            403: components["responses"]["Forbidden"];
+            /** @description FORBIDDEN (no fact_checker role), SELF_APPROVAL (rejecter is the author or an editor) or ORIGIN_REJECTED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["ValidationError"];
