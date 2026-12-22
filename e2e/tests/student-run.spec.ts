@@ -11,8 +11,6 @@ test("student run: start, chat, check, quiz, report", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/quiz/);
   await driveQuiz(page);
-  await expect(page.getByRole("heading", { name: T.building })).toBeVisible();
-
   // The quiz hands over to the report screen by itself (YAA-192).
   await expect(page).toHaveURL(/\/report/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(T.mainIs, { timeout: 45_000 });

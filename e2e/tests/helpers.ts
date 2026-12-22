@@ -66,16 +66,18 @@ export async function driveChatToCheck(page: Page, maxSteps = 40) {
 }
 
 export async function driveQuiz(page: Page, maxSteps = 120) {
+  // The quiz is over when "Making your pathway" shows, or the report page is already open (a fast build).
   const building = page.getByRole("heading", { name: T.building });
+  const over = async () => page.url().includes("/report") || (await building.isVisible().catch(() => false));
   for (let i = 0; i < maxSteps; i++) {
-    if (await building.isVisible().catch(() => false)) return;
+    if (await over()) return;
     const opt = page.locator("main button.opt:enabled").first();
-    await expect(opt.or(building)).toBeVisible();
-    if (await building.isVisible().catch(() => false)) return;
+    await expect.poll(async () => (await over()) || (await opt.isVisible().catch(() => false))).toBe(true);
+    if (await over()) return;
     const label = await page.locator("main").innerText();
     await opt.click();
     // The card changes (next question, tie-breaker, reality check) or the quiz ends.
-    await expect.poll(async () => (await building.isVisible().catch(() => false)) || (await page.locator("main").innerText()) !== label).toBe(true);
+    await expect.poll(async () => (await over()) || (await page.locator("main").innerText().catch(() => label)) !== label).toBe(true);
   }
   throw new Error(`quiz did not finish in ${maxSteps} taps`);
 }
