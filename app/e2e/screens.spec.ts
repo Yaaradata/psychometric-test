@@ -15,6 +15,8 @@ for (const s of SCREENS) {
         await page.goto(s.path);
         await page.locator("main").first().waitFor();
         await s.act?.(page);
+        const marker = s.marker ?? (typeof s.session?.step.text === "string" ? s.session.step.text : undefined);
+        if (marker) await expect(page.getByText(marker).first(), `${s.name} @ ${w}px did not render "${marker}"`).toBeVisible();
         await page.waitForTimeout(150);
         const r = await audit(page, { contrast: w === 1280 });
         const at = `${s.name} @ ${w}px`;

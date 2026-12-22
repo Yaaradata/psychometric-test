@@ -11,7 +11,7 @@ test("report prints on A4", async ({ page }) => {
   await page.emulateMedia({ media: "print" });
   const pr = await page.evaluate(() => {
     const vis = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== "none"; };
-    const screenOnly = [".site", ".foot", ".noprint", "button"].filter((q) => [...document.querySelectorAll(q)].some(vis));
+    const screenOnly = [".site", ".foot", ".noprint", "button:not(.stbtn)"]  /* timeline steps stay (shown open) */.filter((q) => [...document.querySelectorAll(q)].some(vis));
     const wide = [...document.querySelectorAll("body *")].filter((e) => vis(e) && e.getBoundingClientRect().right > 675 && !e.closest("svg")).length;
     return { screenOnly, wide, sw: document.documentElement.scrollWidth };
   });
