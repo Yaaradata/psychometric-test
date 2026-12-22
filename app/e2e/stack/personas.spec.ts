@@ -90,17 +90,17 @@ for (const persona of PERSONAS) {
       const buttons = page.locator("main .qopts button.opt, main .tbopts button.opt");
       await expect.poll(async () => page.url().includes("/report") || (await buttons.first().or(building).isVisible().catch(() => false))).toBe(true);
       if (page.url().includes("/report") || (await building.isVisible().catch(() => false))) break;
-      if (i % 6 === 0) log(`quiz step ${i}`);
+      log(`quiz step ${i}: ${(await page.locator("main").innerText().catch(() => "?")).replace(/\s+/g, " ").slice(0, 90)}`);
       const before = await page.locator("main").innerText();
       const kicker = (await page.locator("main .kicker").first().innerText().catch(() => "")).toLowerCase();
       let label: string | undefined;
       if (await page.locator("main .tbopts").count()) label = undefined; // tie-breaker: choose by area below
       else if (kicker) label = rc.shift();
       else label = quiz[n++];
-      if (label) await page.locator("main button.opt").filter({ hasText: new RegExp(`^\\s*\\d?\\s*${label}\\s*$`, "i") }).first().click();
+      if (label) await page.locator("main button.opt").filter({ hasText: new RegExp(`^\\s*\\d?\\s*${label}\\s*$`, "i") }).first().click({ timeout: 8_000 });
       else {
         void tie.shift();
-        await buttons.first().click();
+        await buttons.first().click({ timeout: 8_000 });
       }
       await expect.poll(async () => page.url().includes("/report") || (await building.isVisible().catch(() => false)) || (await page.locator("main").innerText().catch(() => before)) !== before).toBe(true);
     }
