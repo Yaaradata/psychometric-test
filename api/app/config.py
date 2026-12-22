@@ -11,7 +11,7 @@ import re
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import SecretStr, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _LOCALHOST = {"127.0.0.1", "localhost", "::1"}
@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     cookie_secure: bool = True
     web_bind_host: str = "127.0.0.1"
     ai_enabled: bool = True
+    # "fake" installs the scripted persona gateway (dev/test only, for browser acceptance).
+    ai_gateway: Literal["real", "fake"] = "real"
+    # Per-IP session creations per hour. Raising it is allowed only outside prod (e2e runs).
+    session_create_ip_limit: int = Field(default=30, ge=1)
     ai_global_hourly_call_limit: int = 2000
     ai_call_cap: int = 20
     ai_timeout_conversation_s: float = 8
@@ -57,6 +61,10 @@ class Settings(BaseSettings):
         # C14: COOKIE_SECURE=false only when the web port is bound to localhost.
         if not self.cookie_secure and self.web_bind_host not in _LOCALHOST:
             raise ValueError("COOKIE_SECURE=false is only allowed when WEB_BIND_HOST is localhost")
+        if self.app_env == "prod" and self.ai_gateway != "real":
+            raise ValueError("AI_GATEWAY=fake is not allowed when APP_ENV=prod")
+        if self.app_env == "prod" and self.session_create_ip_limit != 30:
+            raise ValueError("SESSION_CREATE_IP_LIMIT can only be changed when APP_ENV is not prod")
         # C7/C8: bad network settings stop startup rather than silently opening admin routes.
         admin, proxy = self.admin_networks(), self.trusted_proxy_networks()
         if any(a.overlaps(p) for a in admin for p in proxy):

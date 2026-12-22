@@ -52,6 +52,7 @@ from app.conversation.ai import (
 from app.conversation.slots import Catalogue, Slot
 from app.conversation.state import ConversationState, DistressFlag, SlotState
 from app.matching.matcher import MatchResult
+from app.report.parts import NUDGE_MIN_UNKNOWN
 from app.safety import distress
 from app.safety.errors import ApiError
 from app.safety.guardrails import (
@@ -152,6 +153,8 @@ class Controller:
     """BE9. Without it an idea keeps its words and has no career choices."""
     first_quiz_step: Callable[[], Step] | None = None
     """The quiz's first step, shown when "Looks right" moves the session to QUIZ."""
+    career_titles: Mapping[str, str] = field(default_factory=dict)
+    """Approved career id → title, for the "is this the career you meant" choices."""
 
     # ------------------------------------------------------------------ the turn
 
@@ -761,24 +764,47 @@ class Controller:
                     st.unknown_slots.remove(code)
                 self._save(st, slot, picked)
                 ss.other_words, ss.highlighted = words, False
+                st.corrections.append({"slot": code, "value": picked})
                 self._revalidate(st)
                 rows = {r.slot: r for r in self._summary(st)}
             if idea_career_id is not None:
                 self._pick_idea(st, idea_career_id)
             if done:
-                st.profile_confirmed = True
-                st.state = "QUIZ"
+                st.profile_confirmed, st.state = True, "QUIZ"
+                st.current_slot, st.current_text, st.current_source = None, None, None
             span.set_attribute("cg.state", st.state)
         return st
 
     def _pick_idea(self, st: ConversationState, career_id: str) -> None:
-        idea = st.slot(sl.IDEA_SLOT)
-        value = idea.value if isinstance(idea.value, dict) else None
-        choices = [str(c[0]) for c in (value or {}).get("choices", [])]
-        if value is None or not choices or (career_id != IDEA_NONE and career_id not in choices):
+        """One of the offered matches (`st.idea_choices`) or "none"; choices close after it."""
+        offered = dict(st.idea_choices)
+        if st.idea_choice is not None or (career_id != IDEA_NONE and career_id not in offered):
             raise _invalid("idea_career_id")
-        value["picked"] = career_id
-        value["matched_career_ids"] = [] if career_id == IDEA_NONE else [career_id]
+        st.idea_choice = career_id
+        idea = st.slot(sl.IDEA_SLOT)
+        if isinstance(idea.value, dict):
+            value = idea.value
+            if not value.get("choices"):
+                value["choices"] = [[c, t] for c, t in st.idea_choices]
+            value["picked"] = career_id
+            value["matched_career_ids"] = [] if career_id == IDEA_NONE else [career_id]
+
+    def _offered_ideas(self, st: ConversationState) -> list[tuple[str, str]]:
+        """≤ 3 (career id, title) offered at confirmation (FR-19): the matcher's choices (BE9),
+        else the idea's matched ids that have an approved title."""
+        value = st.slot(sl.IDEA_SLOT).value
+        if not isinstance(value, dict) or value.get("picked"):
+            return []
+        out: list[tuple[str, str]] = []
+        if value.get("choices"):
+            for cid, title in value["choices"]:
+                if all(str(cid) != o[0] for o in out):
+                    out.append((str(cid), str(title)))
+            return out[:3]
+        for cid in value.get("matched_career_ids") or []:
+            if cid in self.career_titles and all(cid != o[0] for o in out):
+                out.append((str(cid), self.career_titles[cid]))
+        return out[:3]
 
     # ------------------------------------------------------------------ taps and saving
 
@@ -814,6 +840,8 @@ class Controller:
             return
         ss = st.slot(slot.code)
         ss.status, ss.value, ss.off_topic_streak = "filled", value, 0
+        if slot.code in st.unknown_slots:
+            st.unknown_slots.remove(slot.code)
 
     def _save_unknown(self, st: ConversationState, code: str) -> None:
         ss = st.slot(code)
@@ -861,8 +889,13 @@ class Controller:
         for s in self.catalogue.applicable(st.stage):
             if st.slot(s.code).status == "open" and not (s.needs_idea and not _has_idea(st)):
                 self._save_unknown(st, s.code)
+        if st.nudging:  # FR-49: the report is rebuilt from the answers (no confirmation round)
+            st.nudging, st.state = False, "BUILDING"
+            st.current_slot, st.current_text, st.current_source = None, None, None
+            return
         st.state = "CONFIRMATION"
         st.current_slot, st.current_text, st.current_source = None, None, None
+        st.idea_choices = self._offered_ideas(st)
 
     async def _word(self, sid: UUID, st: ConversationState, slot: Slot) -> None:
         assert st.stage is not None
@@ -959,6 +992,43 @@ class Controller:
             at=now,
         )
 
+    # ------------------------------------------------------------------ nudge (FR-49)
+
+    def nudge(self, current: ConversationState) -> ConversationState:
+        """From the report: reopens the unknown stage slots as tap-only steps (no AI, not
+        counted again). Answers come through `answer`; after the last one the state is
+        `BUILDING` and the report is rebuilt. Asking again while nudging returns the same step."""
+        if current.state == "PAUSED_DISTRESS":
+            raise ApiError(409, "SESSION_PAUSED")
+        if current.state == "CONVERSATION" and current.nudging:
+            return current
+        if current.state not in ("REPORT", "DONE") or current.stage is None:
+            raise ApiError(409, "STATE_CONFLICT")
+        st = current.copy()
+        st.messages = []
+        reopen = [
+            s
+            for s in self.catalogue.applicable(st.stage or "")
+            if s.code in st.unknown_slots
+            and s.input != "text"  # a free-text slot has no tap options
+            and not (s.needs_idea and not _has_idea(st))
+        ]
+        if len(st.unknown_slots) < NUDGE_MIN_UNKNOWN or not reopen:
+            raise ApiError(409, "STATE_CONFLICT")
+        for s in reopen:
+            ss = st.slot(s.code)
+            ss.status, ss.value, ss.asked, ss.tap_only = "open", None, True, True
+            ss.attempts = ss.off_topic_streak = 0
+            st.unknown_slots.remove(s.code)
+        st.nudging, st.state = True, "CONVERSATION"
+        with _tracer.start_as_current_span("conversation.nudge") as span:
+            span.set_attribute("cg.nudge.slots", len(reopen))
+        first = self._next_slot(st)
+        assert first is not None
+        st.current_slot = first.code
+        st.current_text, st.current_source = first.text(st.stage or ""), "standard"
+        return st
+
     # ------------------------------------------------------------------ distress pause
 
     def on_get(self, current: ConversationState) -> ConversationState:
@@ -1046,6 +1116,8 @@ class Controller:
             )  # fmt: skip
         if st.state == "QUIZ":
             return self.first_quiz_step() if self.first_quiz_step else Step(kind="quiz_item")
+        if st.state == "BUILDING":
+            return Step(kind="building")
         return Step(kind="question")
 
     def messages(self, st: ConversationState) -> list[BotMessage]:
@@ -1162,11 +1234,9 @@ class Controller:
 
     def _idea_choices(self, st: ConversationState) -> list[Option]:
         """≤ 3 career matches (BE9) until the student picks one or "none" (QF-8, AC-24)."""
-        idea = st.slot(sl.IDEA_SLOT)
-        v = idea.value
-        if idea.status != "filled" or not isinstance(v, dict) or v.get("picked"):
+        if st.idea_choice is not None:
             return []
-        return [Option(value=str(i), label=str(t)) for i, t in v.get("choices", [])][:3]
+        return [Option(value=c, label=t) for c, t in st.idea_choices][:3]
 
     # ------------------------------------------------------------------ helpers
 

@@ -186,7 +186,11 @@ class AiGateway:
             retry_timeout = self._retry_timeout(job, started, timeout)
             can_retry = attempt == 1 and last.retryable and retry_timeout is not None
             final = last.status == c.OK or not can_retry
-            row_fallback = c.FALLBACK_NONE if last.status == c.OK or not final else fallback
+            row_fallback = (
+                c.FALLBACK_NONE
+                if last.status == c.OK or not final
+                else req.fallback_for(last.status, last.error_code, last.validation_errors)
+            )
             await self._write(req, attempt, last, reservation, row_fallback)
             rows.append(attempt)
             if last.status == c.OK:
@@ -354,9 +358,11 @@ class AiGateway:
     async def _fail(
         self, req: AiRequest, last: _Attempt, attempts: int, rows: list[int]
     ) -> AiOutcome:
-        tap = await self._tap_only(req, c.TAP_AI_FAILURES)
-        return AiOutcome(False, None, last.status, attempts, req.fallback_value(), tap,
-                         last.validation_errors, len(rows))  # fmt: skip
+        soft = req.soft_check_failure(last.status, last.error_code, last.validation_errors)
+        tap = None if soft else await self._tap_only(req, c.TAP_AI_FAILURES)
+        fb = req.fallback_for(last.status, last.error_code, last.validation_errors)
+        return AiOutcome(False, None, last.status, attempts, fb, tap, last.validation_errors,
+                         len(rows))  # fmt: skip
 
     async def _tap_only(self, req: AiRequest, reason: str) -> str | None:
         if req.job not in c.CONVERSATION_JOBS:

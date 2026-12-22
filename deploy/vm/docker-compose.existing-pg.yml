@@ -1,0 +1,16 @@
+# Override for the VM: use an EXISTING PostgreSQL instead of the bundled `db` container.
+# Use together with the base file (needs Docker Compose >= 2.24 for !override / !reset):
+#   docker compose -f docker-compose.yml -f deploy/vm/docker-compose.existing-pg.yml --profile app ...
+# DATABASE_URL* in .env must point at the existing server (host/port/dbname placeholders in
+# deploy/vm/env.vm.example). Nothing here is applied until the owner gives the go-ahead.
+services:
+  db:
+    # Never started on the VM: only runs if someone asks for the "local-db" profile.
+    profiles: !override ["local-db"]
+  migrate:
+    depends_on: !reset {}
+    # The base `internal` network has no route out, so the existing PostgreSQL is unreachable from it.
+    networks: !override [edge]
+  api:
+    depends_on: !override
+      migrate: { condition: service_completed_successfully }

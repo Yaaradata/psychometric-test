@@ -24,6 +24,7 @@ from typing import Any, Final
 PROMPT_JOBS: Final[dict[str, str]] = {
     "word": "1.0",
     "understand": "1.0",
+    "report": "1.0",
     # job -> prompt version. A job PR adds its line here together with its prompts/ folder;
     # tests/gateway/test_prompts.py checks that this list and the repo's prompts/ folder match.
 }

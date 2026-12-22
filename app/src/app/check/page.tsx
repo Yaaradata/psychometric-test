@@ -1,11 +1,15 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { CheckAnswers } from "@/components/CheckAnswers";
-import { mockApi, mockStep } from "@/mocks/confirm";
+import { SessionGate } from "@/components/SessionGate";
+import { createConfirmApi } from "@/lib/confirm-api";
+import type { SessionView } from "@/lib/paused";
 
-/** Wired to the mock until POST /api/sessions/me/confirm is merged (YAA-79). */
+function Check({ view }: { view: SessionView }) {
+  const api = useMemo(() => createConfirmApi(view.last_seq ?? 0), [view]);
+  return <CheckAnswers step={view.step} api={api} onNext={() => window.location.assign("/quiz")} />;
+}
+
 export default function Page() {
-  const [done, setDone] = useState(false);
-  const api = useMemo(() => mockApi(() => setDone(true)), []);
-  return done ? <main id="main" className="wrap" /> : <CheckAnswers step={mockStep()} api={api} />;
+  return <SessionGate>{(view) => <Check view={view} />}</SessionGate>;
 }

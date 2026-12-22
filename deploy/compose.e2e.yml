@@ -1,0 +1,19 @@
+# Browser-acceptance override (YAA-86): the real stack with the scripted persona AI and relaxed
+# per-IP limits. NEVER for a shared or public host: it needs APP_ENV=test (the API refuses
+# AI_GATEWAY=fake under APP_ENV=prod, and a changed session limit too).
+#
+#   docker compose -f docker-compose.yml -f deploy/compose.e2e.yml --profile app up -d --build
+#
+# The limiter stays on; only the per-IP session-creation count per hour is raised, so 200
+# simulated sessions from one address are not throttled. No model call is made.
+services:
+  api:
+    environment:
+      APP_ENV: test
+      AI_GATEWAY: fake
+      COOKIE_SECURE: "false"
+      SESSION_CREATE_IP_LIMIT: "1000"
+      AI_GLOBAL_HOURLY_CALL_LIMIT: "100000"
+  web:
+    environment:
+      APP_ENV: test

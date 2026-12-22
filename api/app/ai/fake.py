@@ -58,6 +58,7 @@ class FakeGateway:
     )
     calls: list[AiRequest] = field(default_factory=list)
     skips: list[tuple[AiRequest, str, str]] = field(default_factory=list)
+    http_calls: int = 0  # model calls made, counting the retry (a gateway attempt each)
 
     def script(self, job: str, *replies: dict[str, Any] | Failure) -> FakeGateway:
         if job not in c.JOBS:
@@ -69,23 +70,47 @@ class FakeGateway:
         check_request(req)
         self.calls.append(req)
         queue = self.scripts[req.job]
-        reply: dict[str, Any] | Failure = queue.popleft() if queue else Failure(c.ERROR, 1)
-        if isinstance(reply, Failure):
-            return self._failed(req, reply.status, reply.attempts, ())
+        first = queue.popleft() if queue else Failure(c.ERROR, 1)
+        if isinstance(first, Failure):
+            return self._failed(req, first.status, first.attempts, ())
+        out, errs = self._check(req, first)
+        if out is not None:
+            self.http_calls += 1
+            return AiOutcome(True, out, c.OK, 1, c.FALLBACK_NONE, None, (), 1)
+        # Like the gateway: an invalid reply is retried once. The retry takes the next scripted
+        # reply if there is one (so a test can script "bad, then good").
+        self.http_calls += 1
+        if not queue:
+            self.http_calls += 1
+            return self._failed(req, c.INVALID, 2, errs)
+        second = queue.popleft()
+        self.http_calls += 1
+        if isinstance(second, Failure):
+            return self._failed(req, second.status, 2, ())
+        out, errs = self._check(req, second)
+        if out is not None:
+            return AiOutcome(True, out, c.OK, 2, c.FALLBACK_NONE, None, (), 2)
+        return self._failed(req, c.INVALID, 2, errs)
+
+    @staticmethod
+    def _check(
+        req: AiRequest, reply: dict[str, Any]
+    ) -> tuple[dict[str, Any] | None, tuple[str, ...]]:
+        """(output, ()) when the reply passes the schema and the job checks, else (None, errors).
+        Job-check errors are returned as-is; schema errors start with `schema:`."""
         output = dict(reply)
         if req.output_model is not None:
             try:
                 output = req.output_model.model_validate(output).model_dump(mode="json")
             except ValidationError as e:
-                errs = tuple(
+                return None, tuple(
                     f"schema:{'.'.join(map(str, x['loc']))}:{x['type']}" for x in e.errors()
                 )
-                return self._failed(req, c.INVALID, 2, errs)
         if req.validate is not None:
             errs = tuple(req.validate(output))
             if errs:
-                return self._failed(req, c.INVALID, 2, errs)
-        return AiOutcome(True, output, c.OK, 1, c.FALLBACK_NONE, None, (), 1)
+                return None, errs
+        return output, ()
 
     async def record_skip(self, req: AiRequest, *, status: str, fallback: str) -> None:
         check_request(req)
@@ -96,11 +121,12 @@ class FakeGateway:
     @staticmethod
     def _failed(req: AiRequest, status: str, attempts: int, errs: tuple[str, ...]) -> AiOutcome:
         tap = None
-        if req.job in c.CONVERSATION_JOBS:
+        code = "job_check" if status == c.INVALID else None
+        soft = req.soft_check_failure(status, code, errs)
+        if req.job in c.CONVERSATION_JOBS and not soft:
             tap = _TAP_FOR_SKIP.get(status, c.TAP_AI_FAILURES)
-        return AiOutcome(
-            False, None, status, attempts, req.fallback_value(), tap, errs, attempts or 1
-        )
+        fallback = req.fallback_for(status, code, errs)
+        return AiOutcome(False, None, status, attempts, fallback, tap, errs, attempts or 1)
 
 
 __all__ = ["FakeGateway", "Failure", "fail"]

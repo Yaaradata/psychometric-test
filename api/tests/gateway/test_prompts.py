@@ -107,3 +107,11 @@ def test_image_copies_prompts_to_the_prompts_dir() -> None:
     assert "!prompts/**" in ignore
     compose = (root / "docker-compose.yml").read_text(encoding="utf-8")
     assert "build: { context: ., dockerfile: deploy/api.Dockerfile }" in compose
+
+
+def test_image_ships_prompts_and_the_dockerignore_allows_them() -> None:
+    """N1: prompts/ is copied into the API image and is not excluded from the build context."""
+    root = Path(__file__).resolve().parents[3] / "deploy"
+    assert "COPY prompts/ /srv/prompts/" in (root / "api.Dockerfile").read_text(encoding="utf-8")
+    ignore = (root / "api.Dockerfile.dockerignore").read_text(encoding="utf-8").splitlines()
+    assert "!prompts/**" in ignore
