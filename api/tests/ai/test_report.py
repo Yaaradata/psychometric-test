@@ -23,9 +23,9 @@ from app.ai.jobs.report import (
     ReportResult,
     Timing,
     container_ids,
-    load_prompt,
     run_report,
 )
+from app.ai.prompts import PROMPT_JOBS, Prompt, load_prompt
 from app.ai.types import INVALID, GatewayResult, ListRecorder
 from app.safety.guardrails import EXAM_DATES_LINE, GuardrailRules
 from tests.ai.fake_gateway import FakeGateway
@@ -33,6 +33,7 @@ from tests.ai.fake_report_template import fake_template
 
 FIX = Path(__file__).parent / "fixtures"
 REPO = Path(__file__).resolve().parents[3]
+PROMPT: Prompt = load_prompt(REPO / "prompts", "report", PROMPT_JOBS["report"])
 DOC: dict[str, Any] = json.loads((FIX / "report_doc.json").read_text())
 VALID: dict[str, Any] = json.loads((FIX / "report_reply_valid.json").read_text())
 with (REPO / "docs/brief/kb-release1/banned_phrases.csv").open(encoding="utf-8") as f:
@@ -65,7 +66,13 @@ async def run(
 ) -> tuple[ReportResult, FakeGateway, ListRecorder]:
     gw, rec = FakeGateway({"report": replies}), ListRecorder()
     res = await run_report(
-        doc, gateway=gw, recorder=rec, rules=RULES, template=lambda: fake_template(doc), timing=FAST
+        doc,
+        gateway=gw,
+        recorder=rec,
+        rules=RULES,
+        template=lambda: fake_template(doc),
+        prompt=PROMPT,
+        timing=FAST,
     )
     return res, gw, rec
 
@@ -75,7 +82,7 @@ def errors(rec: ListRecorder) -> list[str]:
 
 
 def test_schema_matches_model() -> None:
-    _, schema = load_prompt()
+    schema = PROMPT.schema
     assert schema["required"] == list(PARTS) == list(ReportOutput.model_fields)
     assert set(schema["properties"]) == set(PARTS)
     part = schema["$defs"]["part"]
@@ -112,7 +119,13 @@ async def test_any_gateway_exception_retries_once_then_template_within_bound() -
     gw, rec = Boom({}), ListRecorder()
     t0 = time.monotonic()
     res = await run_report(
-        DOC, gateway=gw, recorder=rec, rules=RULES, template=lambda: fake_template(DOC), timing=FAST
+        DOC,
+        gateway=gw,
+        recorder=rec,
+        rules=RULES,
+        template=lambda: fake_template(DOC),
+        prompt=PROMPT,
+        timing=FAST,
     )
     assert time.monotonic() - t0 <= 0.35
     assert res.source == SOURCE_TEMPLATE and len(gw.calls) == 2
@@ -144,7 +157,13 @@ async def test_ac45_two_timeouts_template_within_bound() -> None:
     )
     t0 = time.monotonic()
     res = await run_report(
-        DOC, gateway=gw, recorder=rec, rules=RULES, template=lambda: fake_template(DOC), timing=FAST
+        DOC,
+        gateway=gw,
+        recorder=rec,
+        rules=RULES,
+        template=lambda: fake_template(DOC),
+        prompt=PROMPT,
+        timing=FAST,
     )
     assert time.monotonic() - t0 <= 0.35
     assert res.source == SOURCE_TEMPLATE and len(gw.calls) == 2
@@ -163,7 +182,13 @@ async def test_ac45_hung_call_is_cut_at_the_deadline_without_a_late_retry() -> N
     gw, rec = Hang({}), ListRecorder()
     t0 = time.monotonic()
     res = await run_report(
-        DOC, gateway=gw, recorder=rec, rules=RULES, template=lambda: fake_template(DOC), timing=FAST
+        DOC,
+        gateway=gw,
+        recorder=rec,
+        rules=RULES,
+        template=lambda: fake_template(DOC),
+        prompt=PROMPT,
+        timing=FAST,
     )
     assert time.monotonic() - t0 <= 0.35
     assert res.source == SOURCE_TEMPLATE and len(gw.calls) == 1  # no retry past the 35 s bound

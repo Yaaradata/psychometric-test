@@ -5,24 +5,23 @@ The model only words the 7 parts from the input document the report writer built
 if it can still finish within the 35 s bound, and otherwise the report writer's template report from
 the same container is used. Never raises for a model problem: the report never blocks.
 
-The hook for BE12: `run_report(doc, gateway=..., recorder=..., rules=..., template=...)`, where
-`template()` returns the template report's parts for the same document.
+The hook for BE12: `run_report(doc, gateway=, recorder=, rules=, template=, prompt=)`,
+where `template()` returns the template report's parts for the same document.
 """
 
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import re
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app.ai.prompts import Prompt
 from app.ai.types import INVALID, OK, CallRecord, Gateway, Recorder
 from app.safety.guardrails import (
     GuardrailRules,
@@ -35,7 +34,6 @@ from app.safety.guardrails import (
 _log = logging.getLogger(__name__)
 JOB = "report"
 VERSION = "1.0"
-PROMPT_DIR = Path(__file__).resolve().parents[4] / "prompts" / JOB / f"v{VERSION}"
 PARTS = ("part1", "part2", "part3", "part4", "part5", "part6", "part7", "semester_plan")
 TOTAL_WORDS = 450  # parts 1-7 (§8.1)
 FALLBACK_TEMPLATE = "template"  # ai_call.fallback (§9)
@@ -97,13 +95,6 @@ class Timing:
     attempt_s: float = 30.0
     retry_delay_s: float = 3.0
     min_retry_s: float = 8.0
-
-
-def load_prompt() -> tuple[str, dict[str, Any]]:
-    return (
-        (PROMPT_DIR / "system.md").read_text(encoding="utf-8"),
-        json.loads((PROMPT_DIR / "schema.json").read_text(encoding="utf-8")),
-    )
 
 
 def container_ids(doc: Mapping[str, Any]) -> frozenset[str]:
@@ -196,12 +187,15 @@ async def run_report(
     recorder: Recorder,
     rules: GuardrailRules,
     template: Callable[[], Mapping[str, Part | None]],
+    prompt: Prompt,
     timing: Timing | None = None,
 ) -> ReportResult:
     """Word the report with AI, or return the template report. Ends within `timing.deadline_s`."""
     timing = timing or Timing()
     start = time.monotonic()
-    system, schema = load_prompt()
+    # From the prompt registry (PROMPTS_DIR), never a path derived from __file__: the image keeps
+    # prompts/ at /srv/prompts (YAA-202).
+    system, schema = prompt.system, dict(prompt.schema)
 
     def left() -> float:
         return timing.deadline_s - (time.monotonic() - start)
