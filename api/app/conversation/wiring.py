@@ -9,7 +9,7 @@ KB approval takes effect on the next request without a restart. Tests put a read
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from fastapi import Request
@@ -18,7 +18,7 @@ from app.ai import wiring as ai_wiring
 from app.conversation.ai import ConversationAi, Snippet
 from app.conversation.controller import Controller
 from app.conversation.service import ConversationService, ConversationStore
-from app.conversation.slots import Catalogue
+from app.conversation.slots import Catalogue, OptionSource
 from app.db.student import student_engine
 from app.kb.read.service import KbReadService
 from app.kb.read.snapshot import KbSnapshot
@@ -27,6 +27,7 @@ from app.safety.distress import DistressTerm
 from app.safety.guardrails import GuardrailRules
 from app.safety.masker import MaskedText
 from app.session.clock import utcnow
+from app.session.views import Option
 
 _MAX_SNIPPET_WORDS = 60
 
@@ -108,12 +109,52 @@ def snippet_finder(snap: KbSnapshot) -> Any:
     return find
 
 
+def _subject_value(name: str) -> str:
+    """The stored code of a subject: its lower-case name, as the builder compares it."""
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", name.lower())).strip()
+
+
+def kb_options(snap: KbSnapshot) -> OptionSource:
+    """Degree list and subject lists from one snapshot (spec C2, S1-2/S2-2/S3-2).
+
+    Subjects: the 12th group's `group_subjects` (stages 1-2) or the degree's `degree_subjects`
+    (stage 3); every list ends with "None". Without KB rows the list is "None" only (and the
+    degree list "Other" only), so a student is never stuck.
+    """
+    degrees = tuple(Option(value=str(r["id"]), label=str(r["name"])) for r in snap.table("degrees"))
+    group_subjects: dict[str, list[str]] = {}
+    for r in snap.table("group_subjects"):
+        group_subjects.setdefault(str(r["group_code"]), []).extend(r.get("subjects") or ())
+    degree_subjects: dict[str, list[str]] = {}
+    for r in snap.table("degree_subjects"):
+        degree_subjects.setdefault(str(r["degree_id"]), []).append(str(r["subject"]))
+    tail = (Option(value="none", label="None"),)
+
+    def source(slot: str, stage: str, profile: Mapping[str, object]) -> Sequence[Option]:
+        if slot == "education.degree":
+            return (*degrees, Option(value="other", label="Other"))
+        if not slot.startswith("subjects."):
+            return ()
+        if stage in ("college_1_3", "final_year"):
+            names = degree_subjects.get(str(profile.get("education.degree")), [])
+        else:
+            names = group_subjects.get(str(profile.get("education.group")), [])
+        seen: dict[str, Option] = {}
+        for n in names:
+            v = _subject_value(n)
+            if v and v != "none" and v not in seen:
+                seen[v] = Option(value=v, label=n.strip())
+        return (*seen.values(), *tail)
+
+    return source
+
+
 def build_controller(request: Request, snap: KbSnapshot) -> Controller:
     state = request.app.state
     gw = ai_wiring.gateway(state)
     ai = ConversationAi(gw, state.prompts)
     return Controller(
-        Catalogue(),
+        Catalogue(kb_options=kb_options(snap)),
         ai,
         distress_terms=distress_terms(snap),
         snippets=snippet_finder(snap),
