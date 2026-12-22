@@ -59,6 +59,7 @@ test("editor drafts a change, a different fact checker approves it in the browse
   try {
     await checker.getByRole("button", { name: "Approve queue" }).click();
     await checker.getByRole("button", { name: `${draft.id} · v${draft.version}` }).click({ timeout: 15_000 });
+    await expect(checker.getByLabel("Checked on")).toBeVisible(); // the review panel has rendered
     const source = checker.getByRole("link", { name: "Open the source" });
     if (await source.count()) {
       await source.evaluate((a) => a.addEventListener("click", (e) => e.preventDefault())); // stay on the page
