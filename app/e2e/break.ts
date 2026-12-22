@@ -7,7 +7,7 @@ import type { Page } from "@playwright/test";
 export async function applyBreakage(page: Page) {
   const mode = process.env.E2E_BREAK;
   if (!mode) return;
-  const css = mode === "button40" ? "button,a.btn{height:40px!important;min-height:0!important}" : mode === "font14" ? "p,.lead{font-size:14px!important}" : "";
+  const css = mode === "button40" ? "button,a.btn{height:40px!important;min-height:0!important}" : mode === "font14" ? "main h1,main h2,main p,main .cap{font-size:14px!important}" : "";
   await page.addInitScript((c) => {
     document.addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = c; document.head.appendChild(s); });
   }, css);
