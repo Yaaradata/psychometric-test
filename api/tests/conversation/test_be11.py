@@ -511,3 +511,17 @@ async def test_other_text_box_is_not_offered_after_the_clock_switch() -> None:
     view = await r.tap("other")
     assert view.mode == "tap_only"
     assert view.step.slot == "idea"  # kept as Other, no typing (the clock's promise)
+
+
+async def test_not_sure_idea_row_shows_the_student_label_not_the_code() -> None:
+    r, _ = rig()
+    await r.to_conversation()
+    await r.tap("maths_bio")
+    view = await r.tap(sl.NOT_SURE)  # C3 "Not sure yet"
+    while view.state == "CONVERSATION":
+        view = await r.tap(r.first_option())
+    rows = {x.slot: x for x in view.step.summary or []}  # type: ignore[union-attr]
+    assert rows["idea"].chips == ["Not sure yet"]
+    assert rows["idea"].value_label == "Not sure yet"
+    for row in rows.values():
+        assert "not_sure" not in [*(row.chips or []), row.value_label]
