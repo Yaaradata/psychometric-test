@@ -1337,6 +1337,24 @@ components:
         resume_code_hint: { type: string, description: 'Last 2 chars only, as a reminder' }
         expires_at: { type: string, format: date-time }
 
+    ResolvedPathway:
+      type: object
+      required: [career_id, title, area, steps]
+      properties:
+        career_id: { type: string }
+        title: { type: string }
+        area: { type: string }
+        note: { type: [string, 'null'] }
+        steps:
+          type: array
+          items:
+            type: object
+            required: [title, text]
+            properties:
+              title: { type: string }
+              text: { type: string, description: 'Plain text. Never rendered as HTML.' }
+              exam_dates: { type: boolean, description: 'True when the step carries the "check the official website for this year''s dates" marker' }
+
     ReportPart:
       type: object
       required: [title, text]
