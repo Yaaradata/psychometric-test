@@ -84,9 +84,7 @@ def c(app: FastAPI) -> TestClient:
 
 # --- C8 origin -------------------------------------------------------------------------------
 def test_cross_origin_post_is_403(c: TestClient) -> None:
-    r = c.post(
-        "/api/probe/answer", json={"text": "hi"}, headers={"Origin": "https://evil.example"}
-    )
+    r = c.post("/api/probe/answer", json={"text": "hi"}, headers={"Origin": "https://evil.example"})
     assert r.status_code == 403
     assert r.json()["error"]["code"] == "ORIGIN_REJECTED"
 
@@ -96,10 +94,7 @@ def test_post_without_origin_is_403(c: TestClient) -> None:
 
 
 def test_same_origin_post_passes_and_get_needs_no_origin(c: TestClient) -> None:
-    assert (
-        c.post("/api/probe/answer", json={"text": "hi"}, headers=OK_HEADERS).status_code
-        == 200
-    )
+    assert c.post("/api/probe/answer", json={"text": "hi"}, headers=OK_HEADERS).status_code == 200
     assert c.get("/api/health").status_code == 200
 
 
@@ -358,9 +353,7 @@ def test_admin_cidr_overlapping_proxy_stops_startup(env: pytest.MonkeyPatch) -> 
 
 
 def test_422_path_does_not_echo_client_chosen_keys(c: TestClient) -> None:
-    r = c.post(
-        "/api/probe/answer", json={"text": "ok", "asha@example.com": 1}, headers=OK_HEADERS
-    )
+    r = c.post("/api/probe/answer", json={"text": "ok", "asha@example.com": 1}, headers=OK_HEADERS)
     assert r.status_code in (200, 422)
     assert "asha" not in r.text
 
