@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 // UI text comes from app/strings/en.json. Kept as short literals here on purpose: a changed
 // string should fail the run and be looked at.
@@ -16,22 +16,9 @@ export const T = {
 export async function startSession(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: T.start, exact: true }).click();
-  await expect(page.getByTestId("started")).toBeAttached();
-  // KNOWN GAP: after Start the landing shell shows an empty "started" screen and the session sits in
-  // NEW with a welcome_back step. Nothing in the UI taps Continue or opens /chat yet, so the test does
-  // what that screen will do: POST /continue with the browser's session cookie, then open the chat.
-  const base = process.env.E2E_BASE_URL ?? "http://localhost:3000";
-  const me = await (await page.request.get("/api/sessions/me")).json();
-  const cont = await page.request.post("/api/sessions/me/continue", {
-    headers: { Origin: base },
-    data: { client_seq: (me.last_seq ?? 0) + 1 },
-  });
-  expect(cont.status()).toBe(200);
-  const after = await cont.json();
-  // KNOWN GAP (YAA-189): nothing calls ConversationService.start in the real app, so the session stays
-  // NEW. Shown as "fixme" in the report (not a silent pass); goes live by itself once the API fixes it.
-  test.fixme(after.state === "NEW", "YAA-189: continue does not start the conversation yet");
-  await page.goto("/chat");
+  // Start opens the session and the app moves on to the chat by itself (YAA-192); the chat page
+  // continues the session without asking again (same visit).
+  await page.waitForURL(/\/chat/);
   await expect(page.locator("#dock")).toBeAttached();
 }
 
