@@ -15,7 +15,9 @@ from harness import REQUIRED, FakeClock, FakeStore, Harness  # isort: skip
 
 from app.config import Settings  # noqa: E402
 from app.main import create_app  # noqa: E402
+from app.ratelimit import RateLimiter  # noqa: E402
 from app.session.service import SessionService  # noqa: E402
+from tests.fakes import FakeRateStore  # noqa: E402
 
 pytest_plugins = ["safety_fixtures"]  # fixtures for suites/safety
 
@@ -30,5 +32,6 @@ def harness(monkeypatch: pytest.MonkeyPatch) -> Iterator[Harness]:
     app = create_app(settings)
     store, clock = FakeStore(), FakeClock()
     app.state.session_service = SessionService(store, settings, clock)
+    app.state.rate_limiter = RateLimiter(FakeRateStore(), settings, clock)  # no DB in the suites
     with TestClient(app) as client:
         yield Harness(client, store, clock)
