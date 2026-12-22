@@ -17,11 +17,10 @@ import re
 import sys
 
 import psycopg
-
-from app.db.dsn import libpq_url
 from psycopg.types.json import Jsonb
 
 from app.admin import security
+from app.db.dsn import libpq_url
 
 _USERNAME = re.compile(r"^[a-z0-9_.-]{3,40}$")
 FIRST_ROLES = ["admin", "editor", "fact_checker"]
