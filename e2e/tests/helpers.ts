@@ -1,0 +1,70 @@
+import { expect, type Page } from "@playwright/test";
+
+// UI text comes from app/strings/en.json. Kept as short literals here on purpose: a changed
+// string should fail the run and be looked at.
+export const T = {
+  start: "Start",
+  typeInstead: "Type instead",
+  done: "Done",
+  skip: "Skip",
+  looksRight: "Looks right",
+  building: "Making your pathway",
+  mainIs: "Your main pathway:",
+  savePdf: "Save as PDF",
+};
+
+export async function startSession(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: T.start, exact: true }).click();
+  await expect(page.getByTestId("started")).toBeAttached();
+  // The landing shell has no redirect yet; the session cookie is set, so open the chat.
+  await page.goto("/chat");
+  await expect(page.locator("#dock")).toBeAttached();
+}
+
+/** Answer one chat step the way a student with no opinion would. Returns false when the chat has left /chat. */
+export async function answerChatStep(page: Page, otherText = "Something else"): Promise<boolean> {
+  if (!page.url().includes("/chat")) return false;
+  const dock = page.locator("#dock");
+  const before = await page.locator("#col .msg").count();
+  const options = dock.locator("button.opt:not(.skip)");
+  const textbox = dock.getByRole("textbox");
+  await expect(options.first().or(textbox).or(dock.getByRole("button", { name: T.skip }))).toBeVisible();
+  if (await options.count()) {
+    await options.first().click();
+    const done = dock.getByRole("button", { name: T.done, exact: true });
+    if (await done.isVisible().catch(() => false)) await done.click();
+  } else if (await textbox.isVisible().catch(() => false)) {
+    await textbox.fill(otherText);
+    await dock.getByRole("button", { name: "Send", exact: true }).click();
+  } else {
+    await dock.getByRole("button", { name: T.skip }).click();
+  }
+  // Either a new line appears in the log, or the app moved on to /check.
+  await expect
+    .poll(async () => page.url().includes("/check") || (await page.locator("#col .msg").count()) > before)
+    .toBe(true);
+  return !page.url().includes("/check");
+}
+
+export async function driveChatToCheck(page: Page, maxSteps = 40) {
+  for (let i = 0; i < maxSteps; i++) {
+    if (!(await answerChatStep(page))) return;
+  }
+  throw new Error(`chat did not reach /check in ${maxSteps} steps`);
+}
+
+export async function driveQuiz(page: Page, maxSteps = 120) {
+  const building = page.getByRole("heading", { name: T.building });
+  for (let i = 0; i < maxSteps; i++) {
+    if (await building.isVisible().catch(() => false)) return;
+    const opt = page.locator("main button.opt:enabled").first();
+    await expect(opt.or(building)).toBeVisible();
+    if (await building.isVisible().catch(() => false)) return;
+    const label = await page.locator("main").innerText();
+    await opt.click();
+    // The card changes (next question, tie-breaker, reality check) or the quiz ends.
+    await expect.poll(async () => (await building.isVisible().catch(() => false)) || (await page.locator("main").innerText()) !== label).toBe(true);
+  }
+  throw new Error(`quiz did not finish in ${maxSteps} taps`);
+}

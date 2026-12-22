@@ -1,0 +1,15 @@
+{
+  "name": "career-guide-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser tests of the full student run against the real compose stack (db + api + web)",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

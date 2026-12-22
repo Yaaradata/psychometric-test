@@ -1,0 +1,10 @@
+# Overlay for the browser tests: same stack, but the api builds its AI gateway as a FakeGateway
+# (no OpenRouter, no network, no key). Use: docker compose -f docker-compose.yml -f e2e/docker-compose.e2e.yml --profile app up -d --build --wait
+services:
+  api:
+    environment:
+      AI_ENABLED: "true"
+      OPENROUTER_API_KEY: ""
+    volumes:
+      - ./e2e/e2e_app.py:/srv/e2e/e2e_app.py:ro
+    command: ["uvicorn", "--app-dir", "/srv/e2e", "e2e_app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "2", "--no-access-log"]
