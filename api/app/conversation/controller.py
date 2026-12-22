@@ -105,6 +105,8 @@ class Controller:
     call_cap: int = 20
     distress_copy: Mapping[str, tuple[str | None, str | None]] = field(default_factory=dict)
     """level → (message, helpline_block), both from approved KB rows."""
+    career_titles: Mapping[str, str] = field(default_factory=dict)
+    """Approved career id → title, for the "is this the career you meant" choices."""
 
     # ------------------------------------------------------------------ the turn
 
@@ -435,6 +437,7 @@ class Controller:
             return
         st.state = "CONFIRMATION"
         st.current_slot, st.current_text, st.current_source = None, None, None
+        st.idea_choices = self._idea_choices(st)
 
     async def _word(self, sid: UUID, st: ConversationState, slot: Slot) -> None:
         assert st.stage is not None
@@ -568,6 +571,57 @@ class Controller:
         st.current_text, st.current_source = first.text(st.stage or ""), "standard"
         return st
 
+    # ------------------------------------------------------------------ confirmation round
+
+    def _idea_choices(self, st: ConversationState) -> list[tuple[str, str]]:
+        value = st.slot(sl.IDEA_SLOT).value
+        ids = value.get("matched_career_ids") if isinstance(value, dict) else None
+        out: list[tuple[str, str]] = []
+        for cid in ids or []:
+            if cid in self.career_titles and all(cid != o[0] for o in out):
+                out.append((str(cid), self.career_titles[cid]))
+        return out[:3]
+
+    def confirm(
+        self,
+        current: ConversationState,
+        *,
+        edits: Sequence[tuple[str, Any]],
+        idea_career_id: str | None,
+        done: bool,
+    ) -> ConversationState:
+        """One round of tap edits, the idea choice and the final "done" (FR-19, FR-20). Nothing
+        is saved unless the whole request is valid. Edits never count toward the 12 questions."""
+        if current.state != "CONFIRMATION":
+            raise ApiError(409, "STATE_CONFLICT")
+        st = current.copy()
+        st.messages = []
+        with _tracer.start_as_current_span("conversation.confirm") as span:
+            editable = {
+                s.code for s in self.catalogue.applicable(st.stage or "studying_12th")
+                if s.input != "text" and st.slot(s.code).status == "filled"
+            }  # fmt: skip
+            for i, (code, value) in enumerate(edits):
+                if code not in editable:
+                    raise _invalid(f"edits.{i}.slot")
+                slot = self.catalogue_slot(code)
+                try:
+                    clean = self._validate_tap(st, slot, value)
+                except ApiError:
+                    raise _invalid(f"edits.{i}.value") from None
+                self._save(st, slot, clean)
+                st.corrections.append({"slot": code, "value": clean})
+            if idea_career_id is not None:
+                if idea_career_id != "none" and idea_career_id not in dict(st.idea_choices):
+                    raise _invalid("idea_career_id")
+                st.idea_choice = idea_career_id
+            if done:
+                st.profile_confirmed, st.state = True, "QUIZ"
+                st.current_slot, st.current_text, st.current_source = None, None, None
+            span.set_attribute("cg.edits", len(edits))
+            span.set_attribute("cg.done", done)
+        return st
+
     # ------------------------------------------------------------------ distress pause
 
     def on_get(self, current: ConversationState) -> ConversationState:
@@ -646,7 +700,11 @@ class Controller:
                 attempt=ss.attempts,
             )
         if st.state == "CONFIRMATION":
-            return Step(kind="confirmation", summary=self._summary(st))
+            return Step(
+                kind="confirmation",
+                summary=self._summary(st),
+                idea_choices=[Option(value=c, label=t) for c, t in st.idea_choices],
+            )
         if st.state == "BUILDING":
             return Step(kind="building")
         return Step(kind="question")
@@ -683,7 +741,7 @@ class Controller:
             labels = {o.value: o.label for o in self._options(st, s)}
             items.append(
                 SummaryItem(slot=s.code, label=s.label, value_label=_label(ss.value, labels),
-                            editable=True)
+                            editable=s.input != "text")
             )  # fmt: skip
         return items
 

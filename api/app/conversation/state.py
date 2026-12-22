@@ -70,6 +70,13 @@ class ConversationState:
     unknown_slots: list[str] = field(default_factory=list)
     nudging: bool = False
     """FR-49: the unknown stage slots were reopened as tap-only steps from the report."""
+    idea_choices: list[tuple[str, str]] = field(default_factory=list)
+    """(career id, title) offered at confirmation, at most 3 (FR-19)."""
+    idea_choice: str | None = None
+    """A career id from `idea_choices`, or "none"."""
+    corrections: list[dict[str, Any]] = field(default_factory=list)
+    """Tap edits made in the confirmation round: `{slot, value}`."""
+    profile_confirmed: bool = False
 
     def slot(self, code: str) -> SlotState:
         return self.slots.setdefault(code, SlotState())

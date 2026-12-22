@@ -120,6 +120,7 @@ def build_controller(request: Request, snap: KbSnapshot) -> Controller:
         rules=guardrail_rules(snap),
         call_cap=state.settings.ai_call_cap,
         distress_copy=distress_copy(snap),
+        career_titles={str(r["id"]): str(r["title"]) for r in snap.table("careers")},
     )
 
 

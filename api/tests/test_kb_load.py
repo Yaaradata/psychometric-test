@@ -11,6 +11,7 @@ from __future__ import annotations
 import csv
 import io
 import shutil
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
@@ -690,8 +691,17 @@ def test_distress_language_comes_from_the_sheet() -> None:
         "romba pressure",
         "romba tension",
     }
-    assert {t for t, lang in rows.items() if lang == "tanglish"} == tanglish
-    assert len(rows) == 45 and {lang for t, lang in rows.items() if t not in tanglish} == {"en"}
+    assert tanglish <= {t for t, lang in rows.items() if lang == "tanglish"}
+    # 45 team-written terms + 60 Tamil-script/Tanglish terms (YAA-184).
+    assert Counter(rows.values()) == {"en": 39, "ta": 47, "tanglish": 19}
+
+
+def test_a_tamil_script_term_gets_a_valid_id() -> None:
+    # The id rule takes ASCII only; Tamil letters used to make every Tamil row fail (YAA-184).
+    rid = _slug("DT_", "தற்கொலை")
+    assert rid.startswith("DT_") and rid.isascii() and len(rid) == 9
+    assert _slug("DT_", "தற்கொலைக்கு") != rid
+    assert _slug("DT_", "kill myself").startswith("DT_KILL_MYSELF_")
 
 
 @pytest.mark.parametrize("bad", ["", " ", "tamil", "EN", "hi"])

@@ -39,6 +39,7 @@ STEPS = [
         body={"client_seq": 3, "slot": "stage", "input": "text", "text": TEXT},
         schema="SessionView",
         reply=CLARITY_VIEW,
+        fake=True,  # the route exists, but typed multi-slot fill (BE11) is not merged
     ),
     Step(
         "tap the clarity score",
@@ -46,6 +47,7 @@ STEPS = [
         "/api/sessions/me/answers",
         body={"client_seq": 4, "slot": "clarity_before", "input": "tap", "value": "3"},
         schema="SessionView",
+        fake=True,
         reply={
             **CLARITY_VIEW,
             "state": "CONVERSATION",
