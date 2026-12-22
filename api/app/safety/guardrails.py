@@ -289,7 +289,11 @@ def insert_exam_dates_line(text: str, exam_names: Sequence[str]) -> str:
             if not re.search(r"[.!?]$", out[-1]):
                 out[-1] += "."
             out.append(EXAM_DATES_LINE)
-    return " ".join(out)
+    # Approved text often already ends with the line. Once every exam sentence has its own, a copy
+    # that follows some other sentence only repeats it.
+    return " ".join(
+        s for i, s in enumerate(out) if not (_is_exam_line(s) and i and not rx.search(out[i - 1]))
+    )
 
 
 def exam_line_violations(text: str, exam_names: Sequence[str]) -> list[Violation]:

@@ -83,6 +83,14 @@ describe("S9 report", () => {
     expect(container.querySelector("#fn")).toHaveTextContent(strings.report.examFootnote);
   });
 
+  it("puts each part's text under its own heading (spec 8.1: 2 enjoy, 4 main pathway, 5 two others)", () => {
+    const { container } = render(<ReportView report={divyaReport} api={createMockReportApi()} />);
+    const { part2, part4, part5 } = divyaReport.parts;
+    expect(container.querySelector("#enjoy")).toHaveTextContent(part2.text);
+    expect(container.querySelector("#main-path")).toHaveTextContent(part4.text);
+    expect(container.querySelector("#compare")).toHaveTextContent(part5.text);
+  });
+
   it("steps open on tap", () => {
     render(<ReportView report={divyaReport} api={createMockReportApi()} />);
     const btn = screen.getAllByRole("button", { name: /Entrance exam/ })[0];
