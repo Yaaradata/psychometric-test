@@ -26,7 +26,7 @@ export async function startSession(page: Page): Promise<string> {
 }
 
 /** Answer one chat step the way a student with no opinion would. Returns false when the chat has left /chat. */
-export async function answerChatStep(page: Page, otherText = "Something else"): Promise<boolean> {
+export async function answerChatStep(page: Page, otherText = "Something else", preferNotSure = false): Promise<boolean> {
   if (!page.url().includes("/chat")) return false;
   const dock = page.locator("#dock");
   const before = await page.locator("#col .msg").count();
@@ -45,7 +45,11 @@ export async function answerChatStep(page: Page, otherText = "Something else"): 
   }
   if (page.url().includes("/check")) return false;
   if (await options.count()) {
-    await options.first().click();
+    // "Not sure" (offered on tap-only steps) when asked for, otherwise the first option, which on the
+    // subjects question is a real subject from the KB.
+    const notSure = dock.locator("button.opt:not(.skip)", { hasText: /^Not sure/ });
+    if (preferNotSure && (await notSure.count())) await notSure.first().click();
+    else await options.first().click();
     const done = dock.getByRole("button", { name: T.done, exact: true });
     if (await done.isVisible().catch(() => false)) await done.click();
   } else if (await textbox.isVisible().catch(() => false)) {
@@ -61,9 +65,9 @@ export async function answerChatStep(page: Page, otherText = "Something else"): 
   return !page.url().includes("/check");
 }
 
-export async function driveChatToCheck(page: Page, maxSteps = 40) {
+export async function driveChatToCheck(page: Page, maxSteps = 40, preferNotSure = false) {
   for (let i = 0; i < maxSteps; i++) {
-    if (!(await answerChatStep(page))) return;
+    if (!(await answerChatStep(page, "Something else", preferNotSure))) return;
   }
   throw new Error(`chat did not reach /check in ${maxSteps} steps`);
 }

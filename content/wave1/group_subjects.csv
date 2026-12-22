@@ -1,0 +1,7 @@
+group_code,subjects,version,status,ai_drafted,source_name,source_url,source_url_opened,checked_by,checked_on,approved_by,approved_at
+MATHS_BIO,Maths|Physics|Chemistry|Biology|Botany|Zoology|English|Computer Science,1,draft,true,Tamil Nadu State Board of School Examinations - Higher Secondary groups,https://dge.tn.gov.in,,,,,
+MATHS_CS,Maths|Physics|Chemistry|Computer Science|English,1,draft,true,Tamil Nadu State Board of School Examinations - Higher Secondary groups,https://dge.tn.gov.in,,,,,
+PURE_SCI_BIO,Physics|Chemistry|Biology|Botany|Zoology|English,1,draft,true,Tamil Nadu State Board of School Examinations - Higher Secondary groups,https://dge.tn.gov.in,,,,,
+COMMERCE,Accountancy|Commerce|Economics|Business Maths|Computer Applications|English,1,draft,true,Tamil Nadu State Board of School Examinations - Higher Secondary groups,https://dge.tn.gov.in,,,,,
+ARTS,History|Geography|Political Science|Economics|Tamil|English,1,draft,true,Tamil Nadu State Board of School Examinations - Higher Secondary groups,https://dge.tn.gov.in,,,,,
+VOCATIONAL,Basic Maths|Trade theory|Practical work|Computer Applications|English,1,draft,true,Tamil Nadu State Board of School Examinations - Higher Secondary groups,https://dge.tn.gov.in,,,,,

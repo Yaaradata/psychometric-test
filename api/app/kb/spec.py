@@ -238,6 +238,10 @@ def _worry(r: Row) -> Content:
     }
 
 
+def _group_subjects(r: Row) -> Content:
+    return {"group_code": r["group_code"].strip().lower(), "subjects": split(r["subjects"])}
+
+
 def _glossary(r: Row) -> Content:
     return {"term": r["term"].strip(), "student_answer": r["student_answer"].strip()}
 
@@ -464,6 +468,16 @@ SHEETS: tuple[Sheet, ...] = (
         required=("worry_code", "label", "line", "action"),
         # No id column in the sheet: one live line per worry code, so the code is the id.
         derive_id=lambda r: "WL_" + r.get("worry_code", "").strip().upper(),
+    ),
+    Sheet(
+        "group_subjects.csv",
+        "group_subjects",
+        "",
+        "group_subjects",
+        _group_subjects,
+        array_cols=("subjects",),
+        required=("group_code", "subjects"),
+        derive_id=lambda r: "GS_" + r.get("group_code", "").strip().upper(),
     ),
     Sheet(
         "glossary.csv",

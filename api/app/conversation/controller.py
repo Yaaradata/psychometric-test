@@ -817,8 +817,12 @@ class Controller:
         options: Sequence[Option] | None = None,
     ) -> Any:
         allowed = {o.value for o in (self._options(st, slot) if options is None else options)}
-        if options is None and self._not_sure_offered(st, slot) and value == sl.NOT_SURE:
-            return None  # → unknown
+        if (
+            options is None
+            and self._not_sure_offered(st, slot)
+            and (value == sl.NOT_SURE or (slot.input == "multi" and value == [sl.NOT_SURE]))
+        ):
+            return None  # → unknown (a multi question sends its picks as a list)
         if slot.input == "multi":
             vals = [value] if isinstance(value, str) else value
             if (
