@@ -41,3 +41,64 @@ def test_stage1_doctor_scenario(harness) -> None:  # type: ignore[no-untyped-def
     assert result.real_steps == ["create session"]
     # behaviour of these steps is NOT tested: the controller is not merged, the reply is canned
     assert result.fake_steps == ["typed multi-slot answer", "tap the clarity score"]
+
+
+def test_checker_handles_nullable_type_lists() -> None:
+    node = {"type": ["string", "null"]}
+    assert contract.errors(None, node) == []
+    assert contract.errors("x", node) == []
+    assert contract.errors(3, node)
+
+
+def test_checker_checks_number_and_integer() -> None:
+    assert contract.errors(1.5, {"type": "number", "maximum": 1}) != []
+    assert contract.errors(0.5, {"type": "number", "maximum": 1}) == []
+    assert contract.errors(True, {"type": "number"})
+    assert contract.errors(1.5, {"type": "integer"})
+
+
+def test_checker_enforces_minitems_minlength_allof() -> None:
+    assert contract.errors([1], {"type": "array", "minItems": 2})
+    assert contract.errors([1, 2], {"type": "array", "minItems": 2}) == []
+    assert contract.errors("", {"type": "string", "minLength": 1})
+    both = {"allOf": [{"type": "object", "required": ["a"]}, {"type": "object", "required": ["b"]}]}
+    assert contract.errors({"a": 1}, both) == ["$.b: required"]
+    assert contract.errors({"a": 1, "b": 2}, both) == []
+
+
+def test_checker_raises_on_an_unknown_keyword() -> None:
+    with pytest.raises(ValueError, match="does not support"):
+        contract.errors(1, {"type": "integer", "multipleOf": 2})
+
+
+def test_checker_rejects_a_non_mapping_properties() -> None:
+    with pytest.raises(ValueError, match="properties"):
+        contract.errors({}, {"type": "object", "properties": ["a"]})
+
+
+def test_a_fake_reply_is_checked_against_the_contract_response(harness) -> None:  # type: ignore[no-untyped-def]
+    from runner import Step
+
+    steps = [
+        Step("create", "POST", "/api/sessions", status=201),
+        Step(
+            "bad reply",
+            "POST",
+            "/api/sessions/me/answers",
+            body={"client_seq": 3, "slot": "stage", "input": "text", "text": "x"},
+            reply={"state": "NOPE"},
+        ),
+    ]
+    with pytest.raises(AssertionError, match="reply breaks the contract"):
+        run(harness, steps)
+
+
+def test_templated_routes_are_matched_as_real() -> None:
+    import runner
+    from types import SimpleNamespace
+
+    app = SimpleNamespace(openapi=lambda: {"paths": {"/api/things/{id}": {"get": {}}}})
+    h = SimpleNamespace(client=SimpleNamespace(app=app))
+    assert runner._is_real(h, "GET", "/api/things/42")
+    assert not runner._is_real(h, "POST", "/api/things/42")
+    assert not runner._is_real(h, "GET", "/api/other/42")

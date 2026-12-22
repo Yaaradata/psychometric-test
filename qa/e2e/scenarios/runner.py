@@ -45,7 +45,11 @@ def _get(body: Any, dotted: str) -> Any:
 
 def _is_real(harness: Harness, method: str, path: str) -> bool:
     """The served OpenAPI lists exactly the routes the app has (same source test_contract uses)."""
-    return method.lower() in harness.client.app.openapi()["paths"].get(path, {})
+    served = harness.client.app.openapi()["paths"]
+    return any(
+        method.lower() in ops and re.fullmatch(re.sub(r"\{[^/]+\}", "[^/]+", p), path)
+        for p, ops in served.items()
+    )
 
 
 def run(harness: Harness, steps: list[Step]) -> Result:
@@ -67,9 +71,13 @@ def run(harness: Harness, steps: list[Step]) -> Result:
             status, body = fake.status_code, fake.body
             result.fake_steps.append(s.name)
         assert status == s.status, f"{s.name}: status {status}, wanted {s.status}: {body}"
-        if s.schema:
+        want = contract.response_schema(s.method, s.path, s.status)
+        assert want is not None, f"{s.name}: the contract has no {s.status} JSON reply"
+        bad = contract.errors(body, want)
+        assert not bad, f"{s.name}: reply breaks the contract: {bad}"
+        if s.schema:  # optional cross-check against a named schema
             bad = contract.errors(body, contract.schema(s.schema))
-            assert not bad, f"{s.name}: reply breaks the contract: {bad}"
+            assert not bad, f"{s.name}: reply breaks {s.schema}: {bad}"
         if s.name in result.real_steps:
             for dotted, want in s.expect.items():
                 assert _get(body, dotted) == want, f"{s.name}: {dotted}"
