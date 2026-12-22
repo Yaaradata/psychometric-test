@@ -95,6 +95,11 @@ class QuizService:
         self._by_id = {i.item_id: i for i in self._content.items}
 
     # ------------------------------------------------------------------ steps
+    def first_step(self) -> Step:
+        """The first quiz step, for the view "Looks right" returns (BE11 confirm, done=true)."""
+        return self._step(next_step(self._content, {}, idea_career=None, top_career=None,
+                                    rc_sets={}))  # fmt: skip
+
     async def _next(self, row: SessionRow, answers: Mapping[str, str], look: _Lookup) -> Next:
         idea = await look.idea(row.id)
         sets = {idea: await look.rc_set(idea)} if idea else {}
@@ -182,6 +187,13 @@ class QuizService:
         if a.value not in allowed.get(n.kind, set()):
             raise _bad_value(a)
         return n.kind, None, None
+
+    async def current(self, token: str | None) -> SessionView:
+        """The view of the current quiz step (the first one right after confirmation)."""
+        row = await self._sessions.authenticate(token)
+        look = _Lookup(self._store)
+        stored = {a.item_id: a.value for a in await self._store.answers(row.id)}
+        return self._view(row, stored, await self._next(row, stored, look))
 
     # ------------------------------------------------------------------ batch
     async def submit(self, token: str | None, batch: Sequence[AnswerIn]) -> SessionView:

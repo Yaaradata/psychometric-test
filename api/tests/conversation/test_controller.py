@@ -27,7 +27,8 @@ async def test_ac10_stage_buttons_follow_the_release_and_never_show_graduated() 
     view = await r1.start("R1")
     assert view.step.slot == "stage"
     assert values(view) == ["studying_12th", "finished_12th"]
-    assert view.step.allow_skip is False and view.step.allow_text is False
+    assert view.step.allow_skip is False
+    assert view.step.allow_text is True  # BE11/AC-12: C1 may be typed while mode is ai
     r2 = make()
     view2 = await r2.start("R2")
     assert values(view2) == ["studying_12th", "finished_12th", "college_1_3", "final_year"]

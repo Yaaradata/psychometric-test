@@ -54,6 +54,7 @@ class RateLimiter:
     def __init__(self, store: RateLimitStore, settings: Settings, clock: Clock) -> None:
         self._store = store
         self._secret = settings.rate_limit_key.get_secret_value()
+        self._session_limit = settings.session_create_ip_limit
         self._global_threshold = settings.resume_global_alert_threshold
         self._clock = clock
 
@@ -94,7 +95,7 @@ class RateLimiter:
         """30 per IP per hour. The 31st is refused until the hour rolls over."""
         key = keys.ip_key(self._secret, ip)
         return await self.acquire(
-            SESSION_CREATE_IP, key, limit=SESSION_LIMIT, window=SESSION_WINDOW
+            SESSION_CREATE_IP, key, limit=self._session_limit, window=SESSION_WINDOW
         )
 
     # ------------------------------------------------------------ resume code (S1, AC-04)

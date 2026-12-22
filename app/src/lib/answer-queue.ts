@@ -62,6 +62,8 @@ export class AnswerQueue {
   private lock: Promise<void> = Promise.resolve();
   private gen = 0; // bumped by clear(): a late answer from the old session must not touch the new one
   private lastGap: number | null = null;
+  /** Seq a direct call may have consumed (outcome unknown). Held until that call is acked/rejected. */
+  private reserved: number | null = null;
   private again = false;
   private attempts = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -110,13 +112,17 @@ export class AnswerQueue {
     const result = await this.withLock(async () => {
       const gen = this.gen;
       // Older answers go first: a direct call must not jump ahead of them or reuse a seq they hold.
-      const stop = await this.run(true);
-      if (gen !== this.gen) return { status: "retry" } as SendResult;
-      if (stop && stop.status !== "paused") return stop; // retry / blocked / stuck: report it, do not call fn
+      // While a seq is reserved the pending entries already sit after it: do not drain them.
+      const held = this.reserved;
+      if (held === null) {
+        const stop = await this.run(true);
+        if (gen !== this.gen) return { status: "retry" } as SendResult;
+        if (stop && stop.status !== "paused") return stop; // retry / blocked / stuck: report it, do not call fn
+      }
       const pending = await this.pending();
       const lastSeq = ((await this.getMeta("last_seq")) as number | undefined) ?? 0;
       // Empty queue: next free seq. Only a paused drain (distress resume) leaves entries to jump ahead of.
-      let seq = pending.length ? pending[0].client_seq : lastSeq + 1;
+      let seq = held ?? (pending.length ? pending[0].client_seq : lastSeq + 1);
       let r: SendResult;
       try {
         r = await fn(seq);
@@ -124,7 +130,7 @@ export class AnswerQueue {
           seq = r.expected;
           r = await fn(seq);
         }
-        if (r.status === "ack" && r.view?.replayed === true && pending.length && gen === this.gen) {
+        if (held === null && r.status === "ack" && r.view?.replayed === true && pending.length && gen === this.gen) {
           // Replay: the server already applied pending[0] under this seq (its ack was lost), so this
           // call did nothing. Drop that entry as applied and send the direct call under the next seq.
           const first = pending[0];
@@ -137,7 +143,18 @@ export class AnswerQueue {
         r = { status: "retry" };
       }
       if (gen !== this.gen) return r; // session switched while in flight: the new session's seqs are not ours to touch
-      if (r.status === "ack" || r.status === "conflict") await this.resequence(seq + 1);
+      if (r.status === "ack" || r.status === "conflict") {
+        this.reserved = null;
+        await this.resequence(seq + 1);
+      } else if (r.status === "retry") {
+        // Unknown outcome: the server may have applied fn at `seq`. Keep that seq for the next direct
+        // call and move the pending entries behind it, so the queue never reuses it (it would be
+        // answered "replayed" and the answer deleted unsaved).
+        this.reserved = seq;
+        await this.resequence(seq + 1);
+      } else {
+        this.reserved = null; // paused / blocked / reject: definitively not applied under this seq
+      }
       return r;
     });
     void this.flush();
@@ -204,6 +221,7 @@ export class AnswerQueue {
       return this.flushing;
     }
     this.flushing = this.withLock(async () => {
+      if (this.reserved !== null) return; // the direct call holding the reserved seq goes first
       do {
         this.again = false;
         await this.run();
@@ -293,6 +311,7 @@ export class AnswerQueue {
     this.timer = null;
     this.attempts = 0;
     this.lastGap = null;
+    this.reserved = null;
     this.gen++;
     const db = await this.dbp;
     const tx = db.transaction([ENTRIES, META], "readwrite");

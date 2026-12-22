@@ -13,7 +13,12 @@ import pytest
 from fastapi import Depends, FastAPI, Request
 from fastapi.testclient import TestClient
 
+from app.ai.fake import FakeGateway
 from app.config import Settings
+from app.conversation.ai import ConversationAi
+from app.conversation.controller import Controller
+from app.conversation.service import ConversationService
+from app.conversation.slots import Catalogue
 from app.main import create_app
 from app.ratelimit import RateLimiter
 from app.routers.sessions import service, token_from
@@ -21,7 +26,7 @@ from app.session import codes
 from app.session.service import SessionService
 from app.session.store import SessionRow
 from tests.conftest import REQUIRED
-from tests.fakes import FakeRateStore, FakeStore, FrozenClock
+from tests.fakes import FakeRateStore, FakeStore, FrozenClock, SessionRowConversationStore
 
 ORIGIN = {"Origin": "https://localhost:3000"}
 
@@ -54,6 +59,11 @@ def env(monkeypatch: pytest.MonkeyPatch) -> Iterator[Env]:
     store, clock = FakeStore(), FrozenClock()
     app.state.session_service = SessionService(store, settings, clock)
     app.state.rate_limiter = RateLimiter(FakeRateStore(), settings, clock)
+    app.state.conversation_service = ConversationService(
+        SessionRowConversationStore(store),
+        Controller(Catalogue(), ConversationAi(FakeGateway(), {})),
+        clock,
+    )
     with TestClient(app) as client:
         yield Env(client, store, clock)
 
@@ -121,7 +131,9 @@ def test_secure_cookie_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_resume_on_another_client_after_5_answers_waits_for_continue(env: Env) -> None:
     token, code = env.create()
     sid = env.only_row().id
-    env.store.seed(sid, state="CONVERSATION", questions_used=5, last_seq=5, current_slot="q6.slot")
+    env.store.seed(
+        sid, state="CONVERSATION", questions_used=5, last_seq=5, current_slot="education.group"
+    )
     env.clock.advance(timedelta(hours=2))
 
     other = TestClient(env.client.app)  # a different browser: no cookies
@@ -141,7 +153,8 @@ def test_resume_on_another_client_after_5_answers_waits_for_continue(env: Env) -
     # Only the Continue tap hands back the 6th question.
     cont = other.post("/api/sessions/me/continue", headers=ORIGIN, json={"client_seq": 6})
     assert cont.status_code == 200
-    assert cont.json()["step"] == {"kind": "question", "slot": "q6.slot"}
+    assert cont.json()["step"]["slot"] == "education.group"
+    assert cont.json()["step"]["kind"] == "question"
     assert cont.json()["last_seq"] == 6
 
     # The old browser's token was rotated out.

@@ -181,7 +181,8 @@ def test_all_of_wave1_loads_into_the_0010_columns_and_glossary(db: str) -> None:
     # distress_terms.language from the sheet
     assert q(db, "SELECT language, count(*) FROM distress_terms GROUP BY 1 ORDER BY 1") == [
         ("en", 39),
-        ("tanglish", 6),
+        ("ta", 47),  # YAA-184: Tamil-script terms load with ASCII ids
+        ("tanglish", 19),
     ]
 
     # courses.needs_degree_first

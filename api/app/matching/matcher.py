@@ -97,6 +97,11 @@ class CareerMatcher:
             out = tuple(ids[:MAX_IDS])
             return MatchResult(out, "ai" if out else "none")
 
+    async def titles(self, ids: Iterable[str]) -> dict[str, str]:
+        """Live titles for career IDs (the confirmation round's idea choices)."""
+        live = await self._store.live_careers()
+        return {i: live[i] for i in ids if i in live}
+
     async def log_unmatched(self, idea: str, *, stage: str | None, group: str | None) -> None:
         """One masked row. The table has no session column and none is passed."""
         with _tracer.start_as_current_span("matching.log_unmatched"):

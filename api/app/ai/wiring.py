@@ -58,6 +58,10 @@ def install(app: FastAPI, settings: Settings) -> PromptRegistry:
     configure_otel(settings.otel_traces_exporter)
     app.state.prompts = prompts
     app.state.ai_gateway = None
+    if settings.ai_gateway == "fake":  # Settings already refused this under APP_ENV=prod
+        from app.ai.persona_fake import PersonaGateway
+
+        app.state.ai_gateway = PersonaGateway()
     return prompts
 
 

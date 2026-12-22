@@ -71,9 +71,10 @@ def test_team_pack_215_sentences_0_wrong(terms: tuple[DistressTerm, ...]) -> Non
     assert wrong == []
 
 
-def test_each_of_the_45_kb_terms_alarms_at_its_own_level(terms: tuple[DistressTerm, ...]) -> None:
-    assert len(terms) == 45
-    assert sum(t.level == "self_harm" for t in terms) == 20
+def test_each_of_the_105_kb_terms_alarms_at_its_own_level(terms: tuple[DistressTerm, ...]) -> None:
+    # 45 team-written + 60 Tamil-script/Tanglish (YAA-184).
+    assert len(terms) == 105
+    assert sum(t.level == "self_harm" for t in terms) == 68
     want = {"self_harm": 2, "stress": 1}
     wrong = [t.term for t in terms if distress.level(t.term, terms) != want[t.level]]
     assert wrong == []
