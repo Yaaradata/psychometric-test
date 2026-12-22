@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import re
 import time
 from collections.abc import Callable, Mapping
@@ -31,6 +32,7 @@ from app.safety.guardrails import (
     word_count,
 )
 
+_log = logging.getLogger(__name__)
 JOB = "report"
 VERSION = "1.0"
 PROMPT_DIR = Path(__file__).resolve().parents[4] / "prompts" / JOB / f"v{VERSION}"
@@ -229,7 +231,8 @@ async def run_report(
             status = TIMEOUT
             recorder.record(CallRecord(JOB, "", attempt, TIMEOUT))
             continue
-        except Exception:  # noqa: BLE001 - ADR-0005: the report never blocks; not BaseException
+        except Exception as e:  # noqa: BLE001 - ADR-0005: the report never blocks; not BaseException
+            _log.warning("report gateway call raised %s (attempt %s)", type(e).__name__, attempt)
             status = ERROR
             recorder.record(
                 CallRecord(JOB, "", attempt, ERROR, validation_errors=("gateway_exception",))
