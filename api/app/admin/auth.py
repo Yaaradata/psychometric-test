@@ -130,7 +130,7 @@ class AuthService:
                     await audit(
                         conn,
                         actor_id=user["id"] if user else None,
-                        actor=name or "unknown",
+                        actor=user["username"] if user else "unknown",
                         action="login_failed_lockout" if count >= LOGIN_LIMIT else "login_failed",
                     )
                 raise ApiError(401, "UNAUTHENTICATED")

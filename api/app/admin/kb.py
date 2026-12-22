@@ -78,8 +78,21 @@ def _quote(ident: str) -> str:
 def _as_text(value: Any) -> str:
     if isinstance(value, str):
         return value
-    if isinstance(value, list):
-        return " | ".join(str(v) for v in value if isinstance(v, str))
+    if isinstance(value, (list, dict)):  # string arrays and jsonb such as question options
+        found: list[str] = []
+
+        def walk(x: Any) -> None:
+            if isinstance(x, str):
+                found.append(x)
+            elif isinstance(x, list):
+                for y in x:
+                    walk(y)
+            elif isinstance(x, dict):
+                for y in x.values():
+                    walk(y)
+
+        walk(value)
+        return " | ".join(found)
     return ""
 
 
@@ -95,6 +108,14 @@ def _sha(content: dict[str, Any], source_name: str | None, source_url: str | Non
 
 def _cursor(*parts: Any) -> str:
     return base64.urlsafe_b64encode(json.dumps(parts).encode()).decode()
+
+
+def _cursor_vals(parts: list[Any], kinds: tuple[type, ...]) -> tuple[Any, ...]:
+    """Cursor parts coerced to the given types, else 422 instead of a 500."""
+    try:
+        return tuple(k(p) for p, k in zip(parts, kinds, strict=True))
+    except (ValueError, TypeError):
+        raise ApiError(422, "VALIDATION_ERROR", _fields(("cursor", "invalid"))) from None
 
 
 def _uncursor(cursor: str | None) -> list[Any] | None:
@@ -152,13 +173,21 @@ def career_problems(data: dict[str, Any]) -> list[str]:
     return out
 
 
+def _scan(
+    table: str, rid: str, cols: dict[str, str], url: str | None
+) -> tuple[list[str], list[tuple[str, str, str]]]:
+    """scan_row for a stored or incoming row. A table with no CSV sheet has no text column list,
+    so every content column gets the C11 checks (instruction-like text, off-source URLs)."""
+    sheet = SHEET_BY_TABLE.get(table)
+    if sheet:
+        return scan_row(table, rid, cols, url or "", sheet.text_cols)
+    return scan_row(table, rid, cols, url or "", (), tuple(cols))
+
+
 def validation_of(table: str, row: dict[str, Any]) -> dict[str, Any]:
     """RowValidation for one stored row: errors fail approval, blocking warnings must be cleared."""
-    sheet = SHEET_BY_TABLE.get(table)
     cols = {k: _as_text(v) for k, v in row["data"].items()}
-    errors, blocking = scan_row(
-        table, row["id"], cols, row.get("source_url") or "", sheet.text_cols if sheet else ()
-    )
+    errors, blocking = _scan(table, row["id"], cols, row.get("source_url"))
     if table == "careers":
         errors += career_problems(row["data"])
     return {
@@ -268,7 +297,7 @@ class KbAdmin:
             args["q"] = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         if after and len(after) == 2:
             where.append("(t.id, t.version) > (:ci, :cv)")
-            args["ci"], args["cv"] = str(after[0]), int(after[1])
+            args["ci"], args["cv"] = _cursor_vals(after, (str, int))
         sql = (
             _SELECT.format(table=table)
             + " WHERE "
@@ -411,10 +440,7 @@ class KbAdmin:
                 )
                 rel = release or (latest or {}).get("release") or self.release
                 cols = {k: _as_text(v) for k, v in content.items()}
-                sheet = SHEET_BY_TABLE.get(table)
-                problems, _ = scan_row(
-                    table, rid, cols, url or "", sheet.text_cols if sheet else ()
-                )
+                problems, _ = _scan(table, rid, cols, url)
                 if problems:
                     bad = sorted({c for c in cols if any(f" {c} of " in p for p in problems)})
                     raise ApiError(
@@ -703,7 +729,7 @@ class KbAdmin:
         where = ""
         if after and len(after) == 1:
             where = "WHERE id < :c"
-            args["c"] = int(after[0])
+            args["c"] = _cursor_vals(after, (int,))[0]
         async with self.engine.connect() as conn:
             res = await conn.execute(
                 text(

@@ -448,12 +448,13 @@ def _check_refs(tables: dict[str, Table], known: dict[str, set[str]], problems: 
 
 
 def scan_row(
-    f: str, rid: str, r: Row, own: str, text_cols: tuple[str, ...]
+    f: str, rid: str, r: Row, own: str, text_cols: tuple[str, ...], c11_cols: tuple[str, ...] = ()
 ) -> tuple[list[str], list[tuple[str, str, str]]]:
     """Text checks for one row: (problems, blocking). `blocking` is (row id, column, code) for the
     C11 findings (instruction-like text, a web address other than the row's own source_url).
 
     Shared by the CSV load checks and the admin API, which scans a draft again when it is approved.
+    `c11_cols` are columns that get only the C11 checks (tables with no CSV sheet).
     """
     problems: list[str] = []
     blocking: list[tuple[str, str, str]] = []
@@ -465,9 +466,9 @@ def scan_row(
                 f"{f}: {col} of {rid} starts with {value[0]!r}, which a spreadsheet would run "
                 "as a formula. Remove that character."
             )
-        if col not in text_cols:
+        if col not in text_cols and col not in c11_cols:
             continue
-        for label, pat in _DATE_FEE_COLLEGE:
+        for label, pat in _DATE_FEE_COLLEGE if col in text_cols else ():
             m = pat.search(value)
             if m:
                 problems.append(
