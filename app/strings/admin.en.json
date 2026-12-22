@@ -1,6 +1,16 @@
 {
   "title": "Team admin",
-  "nav": { "list": "Knowledge base", "queue": "Approve queue", "logout": "Log out", "label": "Admin sections" },
+  "nav": {
+    "list": "Knowledge base",
+    "queue": "Approve queue",
+    "logout": "Log out",
+    "label": "Admin sections",
+    "flagged": "Flagged sessions",
+    "users": "Users",
+    "audit": "Audit log",
+    "settings": "Settings",
+    "metrics": "Metrics"
+  },
   "login": {
     "heading": "Team login",
     "username": "Username",
@@ -17,9 +27,20 @@
     "search": "Search",
     "empty": "No rows match.",
     "loading": "Loading...",
-    "cols": { "row": "Row", "version": "Version", "status": "Status", "source": "Source", "actions": "Actions" },
+    "cols": {
+      "row": "Row",
+      "version": "Version",
+      "status": "Status",
+      "source": "Source",
+      "actions": "Actions"
+    },
     "edit": "Edit",
-    "statuses": { "draft": "Draft", "approved": "Approved", "superseded": "Superseded", "rejected": "Rejected" }
+    "statuses": {
+      "draft": "Draft",
+      "approved": "Approved",
+      "superseded": "Superseded",
+      "rejected": "Rejected"
+    }
   },
   "edit": {
     "heading": "Edit row",
@@ -65,5 +86,171 @@
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "session": "Your session has ended. Please log in again."
+  },
+  "common": {
+    "loadMore": "Load more",
+    "empty": "Nothing to show.",
+    "loading": "Loading...",
+    "save": "Save",
+    "never": "Never",
+    "done": "Done"
+  },
+  "flagged": {
+    "heading": "Flagged sessions",
+    "lead": "Masked distress flags for the weekly review. There is no session ID or code here, on purpose.",
+    "level": {
+      "stress": "Stress",
+      "self_harm": "Self-harm"
+    },
+    "source": {
+      "word_list": "Word list",
+      "ai": "AI",
+      "both": "Both"
+    },
+    "outcome": {
+      "continued": "Continued",
+      "later": "Came back later",
+      "start_fresh": "Started fresh",
+      "none": "No choice made"
+    },
+    "cols": {
+      "date": "Date",
+      "level": "Level",
+      "source": "Detected by",
+      "excerpt": "Masked excerpt",
+      "outcome": "What the student did",
+      "status": "Status",
+      "action": "Action"
+    },
+    "reviewed": "Reviewed",
+    "pending": "To review",
+    "markReviewed": "Mark reviewed",
+    "note": "Note (optional)",
+    "done": "Marked as reviewed."
+  },
+  "users": {
+    "heading": "Team users",
+    "lead": "Up to 5 people. A new person sets their own password with a one-time link.",
+    "cols": {
+      "username": "Username",
+      "name": "Name",
+      "roles": "Roles",
+      "status": "Status",
+      "lastLogin": "Last login",
+      "actions": "Actions"
+    },
+    "active": "Active",
+    "disabled": "Disabled",
+    "disable": "Disable",
+    "enable": "Enable",
+    "create": "Add a user",
+    "username": "Username (lowercase letters, digits, . _ -)",
+    "displayName": "Display name",
+    "roles": "Roles",
+    "roleNames": {
+      "editor": "Editor",
+      "fact_checker": "Fact checker",
+      "safety_reviewer": "Safety reviewer",
+      "admin": "Admin"
+    },
+    "submit": "Create user",
+    "created": "User created. Share this one-time setup token with them now. It is shown only once.",
+    "token": "Setup token",
+    "expires": "Expires",
+    "changeRoles": "Change roles",
+    "password": "Your password (to confirm role changes)",
+    "saveRoles": "Save roles",
+    "updated": "User updated.",
+    "needRole": "Pick at least one role.",
+    "badUsername": "Usernames start with a letter and use 3 to 32 lowercase letters, digits, . _ or -.",
+    "max": "The team is full (5 people)."
+  },
+  "audit": {
+    "heading": "Audit log",
+    "lead": "Approvals, rejections, role and config changes.",
+    "cols": {
+      "at": "When",
+      "actor": "Who",
+      "action": "Action",
+      "target": "Target",
+      "detail": "Detail"
+    },
+    "actions": {
+      "kb_approve": "Approved a row",
+      "kb_reject": "Rejected a row",
+      "kb_import": "Imported rows",
+      "kb_edit": "Edited a row",
+      "user_create": "Created a user",
+      "user_update": "Updated a user",
+      "config_update": "Changed settings",
+      "login_failed": "Failed login",
+      "login_failed_lockout": "Login locked out",
+      "purge_run": "Purge ran"
+    }
+  },
+  "settings": {
+    "heading": "Settings",
+    "lead": "Only non-secret settings can be changed here. Secrets are never shown.",
+    "release": "Release",
+    "helpline": "Helpline block (approved row ID)",
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "securityHeading": "Security (read-only, set in the environment)",
+    "limitsHeading": "Hard limits (read-only, set in code)",
+    "security": {
+      "app_env": "Environment",
+      "ai_enabled": "AI enabled",
+      "ai_global_hourly_call_limit": "AI calls per hour (all sessions)",
+      "admin_allowed_cidrs": "Admin network allow-list",
+      "cookie_secure": "Secure cookies"
+    },
+    "limits": {
+      "attempts_per_slot": "Attempts per question",
+      "max_questions": "Most questions",
+      "conversation_seconds": "Conversation seconds",
+      "max_words_per_message": "Most words per message",
+      "off_topic_streak": "Off-topic streak",
+      "student_questions_in_chat": "Student questions in chat",
+      "ai_call_cap": "AI calls per session",
+      "report_calls": "Report calls",
+      "resume_days": "Days a code works"
+    },
+    "yes": "Yes",
+    "no": "No"
+  },
+  "metrics": {
+    "heading": "Success measures",
+    "lead": "Totals only. No names, IPs or session IDs.",
+    "from": "From",
+    "to": "To",
+    "apply": "Show",
+    "breakerOpen": "The AI hourly limit has been reached. AI is paused until the window resets.",
+    "breakerOk": "The AI hourly limit has not been reached.",
+    "fallbacks": "Fallbacks used",
+    "security": "Security events",
+    "none": "None in this period.",
+    "items": {
+      "sessions_started": "Sessions started",
+      "finish_rate": "Finish rate",
+      "distress_stops": "Stopped for distress",
+      "time_taken_median_s": "Median time (seconds)",
+      "time_taken_p80_s": "80th percentile time (seconds)",
+      "sounds_like_you_mean": "\"Sounds like you\" (mean)",
+      "clarity_rise_mean": "Clarity rise (mean)",
+      "clarity_rise_share": "Share whose clarity rose",
+      "ai_pass_rate": "AI checks passed",
+      "sessions_without_fallback_share": "Sessions with no fallback",
+      "determinism_replay_ok_share": "Replays that matched",
+      "template_reports": "Template reports",
+      "unmatched_ideas": "Unmatched ideas",
+      "missing_degrees": "Missing degrees",
+      "ai_calls_last_hour": "AI calls, last hour",
+      "ai_tokens_last_hour": "AI tokens, last hour"
+    },
+    "kinds": {
+      "resume_bruteforce_suspected": "Resume guessing suspected",
+      "ai_breaker_open": "AI limit reached",
+      "admin_lockout": "Admin lockout"
+    }
   }
 }
