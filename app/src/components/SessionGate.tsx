@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { strings } from "@/lib/strings";
 import { useSession } from "@/lib/use-session";
 import type { SessionView } from "@/lib/paused";
 
@@ -12,7 +13,7 @@ export function SessionGate({ children }: { children: (view: SessionView) => Rea
     <main id="main" className="wrap">
       {s.status === "loading" ? null : (
         <p>
-          {s.status === "gone" ? "Your session has ended." : "Something went wrong. Please try again."} <Link href="/">Start again</Link>
+          {s.status === "gone" ? strings.chat.expired : strings.chat.sendFailed} <Link href="/">{strings.chat.restart}</Link>
         </p>
       )}
     </main>
