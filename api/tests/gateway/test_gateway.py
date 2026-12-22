@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import replace
 from typing import Any
 
 import httpx
@@ -324,3 +325,27 @@ async def test_missing_model_config_fails_without_http(settings: Settings) -> No
     out = await rig.gateway.run(rig.request(sid))
     assert not out.ok and rig.requests == []
     assert rig.store.rows[0].error_code == "model_not_configured"
+
+
+async def test_soft_job_check_failure_records_check_fallback_and_keeps_session_mode(
+    rig: Rig,
+) -> None:
+    """check_fallback: two job-check failures -> one final row with that fallback, no tap_only."""
+
+    def only_hi(o: dict[str, Any]) -> list[str]:
+        return [] if o.get("text") == "hi" else ["reply:ungrounded"]
+
+    sid = rig.session()
+    rig.script = [reply({"text": "no"}), reply({"text": "nope"})]
+    req = replace(rig.request(sid), output_model=None, validate=only_hi,
+                  check_fallback=c.FALLBACK_I_DONT_KNOW)  # fmt: skip
+    out = await rig.gateway.run(req)
+    assert not out.ok and out.attempts == 2 and out.tap_only_reason is None
+    assert out.fallback == c.FALLBACK_I_DONT_KNOW
+    assert [r.fallback for r in rig.store.rows] == [c.FALLBACK_NONE, c.FALLBACK_I_DONT_KNOW]
+    assert rig.store.sessions[sid].mode_reason is None
+    # A schema failure is not a soft failure: it still switches the session to tap_only.
+    sid2 = rig.session()
+    rig.script = [reply(raw="not json {"), reply({"text": 3, "extra": 1})]
+    out = await rig.gateway.run(rig.request(sid2, check_fallback=c.FALLBACK_I_DONT_KNOW))
+    assert out.fallback == c.FALLBACK_TAP_ONLY and out.tap_only_reason == "ai_failures"

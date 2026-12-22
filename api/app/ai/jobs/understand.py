@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass, field
-from typing import Any, Literal, cast
+from dataclasses import dataclass, field, replace
+from typing import Annotated, Any, Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.ai.contracts import (
+    FALLBACK_I_DONT_KNOW,
     FALLBACK_NONE,
     FALLBACK_TAP_ONLY,
     SKIPPED_BUDGET,
@@ -54,7 +55,7 @@ Kind = Literal["answer", "dont_know", "student_question", "off_topic", "unclear"
 class Item(BaseModel):
     model_config = ConfigDict(extra="forbid")
     slot: str
-    value: str | list[str] = Field(union_mode="left_to_right")
+    value: str | Annotated[list[str], Field(max_length=3)] = Field(union_mode="left_to_right")
     confidence: float = Field(ge=0, le=1)
 
 
@@ -139,6 +140,23 @@ def _shown_reply(text: str, rules: GuardrailRules, max_words: int, ids: Sequence
     return shown, errs
 
 
+def _question_errors(
+    out: UnderstandOutput, req: UnderstandRequest, rules: GuardrailRules
+) -> list[str] | None:
+    """None: the model declined (no reply, no KB ID used, or no snippets) - a valid answer.
+    Else the reasons this reply may not be shown (empty list: it passes every check)."""
+    snippet_ids = [k["id"] for k in req.kb_snippets]
+    text = (out.reply or "").strip()
+    if not (text and snippet_ids and out.kb_ids_used):
+        return None
+    _, errs = _shown_reply(text, rules, QUESTION_MAX_WORDS, out.kb_ids_used, snippet_ids)
+    if not set(out.kb_ids_used) <= set(snippet_ids):
+        errs.append("ungrounded")
+    if (n := _sentence_count(text)) > QUESTION_MAX_SENTENCES:
+        errs.append(f"sentences:{n}>{QUESTION_MAX_SENTENCES}")
+    return errs
+
+
 def accept(out: UnderstandOutput, req: UnderstandRequest, rules: GuardrailRules,
            live_career_ids: Collection[str]) -> UnderstandResult:  # fmt: skip
     """§6 code acceptance rules for a schema-valid, distress-free response."""
@@ -168,18 +186,16 @@ def accept(out: UnderstandOutput, req: UnderstandRequest, rules: GuardrailRules,
     reply: str | None = None
     kb_used: tuple[str, ...] = ()
     if out.kind == "student_question":
-        snippet_ids = [k["id"] for k in req.kb_snippets]
-        text = (out.reply or "").strip()
-        ok = bool(text and snippet_ids and out.kb_ids_used)
-        ok = ok and set(out.kb_ids_used) <= set(snippet_ids)
-        ok = ok and _sentence_count(text) <= QUESTION_MAX_SENTENCES
-        shown, errs = _shown_reply(text, rules, QUESTION_MAX_WORDS, out.kb_ids_used, snippet_ids)
-        if ok and not errs:
-            reply = shown
-            kb_used = tuple(out.kb_ids_used)
-        else:
+        # check() already rejected a reply that cited a foreign ID or broke a rule, so a reply
+        # that reaches here is grounded or a decline. These rules stay as a second line.
+        if (errs := _question_errors(out, req, rules)) is None:  # declined: NO_INFO, no retry
             reply = NO_INFO
-            dropped.append("reply:" + (",".join(errs) or "ungrounded"))
+        elif errs:
+            reply = NO_INFO
+            dropped.append("reply:" + ",".join(errs))
+        else:
+            reply = insert_exam_dates_line((out.reply or "").strip(), rules.exam_names)
+            kb_used = tuple(out.kb_ids_used)
     elif out.kind == "off_topic" and out.reply:
         text = out.reply.strip()
         shown, errs = _shown_reply(text, rules, OFF_TOPIC_MAX_WORDS, (), ())
@@ -189,8 +205,10 @@ def accept(out: UnderstandOutput, req: UnderstandRequest, rules: GuardrailRules,
             reply = shown
 
     free_text_slot = FREE_TEXT in req.slots.get(req.current_slot, ())
+    # caller: the idea (free-text) slot counts as filled by an answer only if it named a live
+    # career or the student gave nothing for other slots; the controller owns the final call.
     filled = any(a.slot == req.current_slot for a in items) or (
-        out.kind == "answer" and free_text_slot
+        out.kind == "answer" and free_text_slot and (bool(careers) or not items)
     )
     reask = out.kind == "unclear" or (out.kind == "answer" and not filled)
     return UnderstandResult(
@@ -213,20 +231,40 @@ def _raw_distress(output: Mapping[str, Any] | None) -> str | None:
     return d if isinstance(d, str) and d != "none" else None
 
 
-def check(output: Mapping[str, Any]) -> list[str]:
-    """The job check the gateway runs on each reply (empty = accept, else invalid and retry).
-
-    The request has no `output_model` on purpose: the gateway would drop a schema-invalid reply
-    before this check, and with it a distress alarm. So any reply with `distress != none` passes
-    (the job then pauses and uses nothing else), and only the others are held to the schema.
-    """
-    if _raw_distress(output):
-        return []
+def validate_schema(output: Mapping[str, Any]) -> list[str]:
     try:
         UnderstandOutput.model_validate(output)
     except ValidationError as e:
         return [f"schema:{'.'.join(map(str, x['loc']))}:{x['type']}" for x in e.errors()][:20]
     return []
+
+
+def check(
+    output: Mapping[str, Any],
+    req: UnderstandRequest | None = None,
+    rules: GuardrailRules | None = None,
+) -> list[str]:
+    """The job check the gateway runs on each reply (empty = accept, else invalid and retry).
+
+    The request has no `output_model` on purpose: the gateway would drop a schema-invalid reply
+    before this check, and with it a distress alarm. So any reply with `distress != none` passes
+    (the job then pauses and uses nothing else), and only the others are held to the schema.
+
+    With `req` and `rules` it also holds a student-question reply to the reply rules: a reply
+    that cites an ID not in the snippets, is over 2 sentences / 45 words, breaks check_output, or
+    has markup or Tamil script is invalid (the gateway retries once). A decline (no reply, no
+    KB ID used, or no snippets) is a valid answer and passes: it shows NO_INFO with no retry.
+    """
+    if _raw_distress(output):
+        return []
+    if errs := validate_schema(output):
+        return errs
+    if req is None or rules is None:
+        return []
+    out = UnderstandOutput.model_validate(output)
+    if out.kind != "student_question":
+        return []
+    return [f"reply:{e}" for e in _question_errors(out, req, rules) or []]
 
 
 def _fallback(reason: str | None, fallback: str = FALLBACK_TAP_ONLY) -> UnderstandResult:
@@ -251,9 +289,18 @@ async def run_understand(
     switch; this job supplies the check above and then applies the §6 acceptance rules."""
     if word_list.level > 0:
         return _pause(word_list, None, from_ai=False)
+    last_valid: list[dict[str, Any]] = []  # the latest schema-valid reply, for the final fallback
+
+    def job_check(output: dict[str, Any]) -> list[str]:
+        errs = check(output, req, rules)
+        if not validate_schema(output) and not _raw_distress(output):
+            last_valid[:] = [output]
+        return errs
+
     ai = AiRequest(
         job=JOB, session_id=session_uuid(session_id), prompt=prompt, user=req.document(),
-        slot=req.current_slot, fallback=FALLBACK_TAP_ONLY, validate=check,
+        slot=req.current_slot, fallback=FALLBACK_TAP_ONLY, validate=job_check,
+        check_fallback=FALLBACK_I_DONT_KNOW,
     )  # fmt: skip
     if not budget.ai_enabled:  # kill switch: no call; the session goes tap_only (ai_disabled)
         await gateway.record_skip(ai, status=SKIPPED_DISABLED, fallback=FALLBACK_TAP_ONLY)
@@ -262,6 +309,11 @@ async def run_understand(
         await gateway.record_skip(ai, status=SKIPPED_BUDGET, fallback=FALLBACK_TAP_ONLY)
         return _fallback(TAP_CAP)
     out = await gateway.run(ai)
+    if not out.ok and out.fallback == FALLBACK_I_DONT_KNOW and last_valid:
+        # Both replies were schema-valid but the student-question reply broke a rule: keep the
+        # items and careers, show NO_INFO, and do not switch the session to tap_only.
+        kept = accept(UnderstandOutput.model_validate(last_valid[0]), req, rules, live_career_ids)
+        return replace(kept, reply=NO_INFO, kb_ids_used=(), fallback=FALLBACK_I_DONT_KNOW)
     if not out.ok or out.output is None:
         return _fallback(out.tap_only_reason or TAP_AI_FAILURES, out.fallback or FALLBACK_TAP_ONLY)
     if flag := _raw_distress(out.output):

@@ -90,8 +90,29 @@ class AiRequest:
     """What the caller shows if this call fails (recorded on the last row). Defaults: word and
     understand → tap_only, report → template."""
 
+    check_fallback: str | None = None
+    """If set, a final failure caused by the job's own checks (the reply was valid JSON and
+    schema-valid but broke a rule) records this fallback and does NOT switch the session to
+    tap_only. Other failures (timeout, network, schema) still use `fallback` and tap_only."""
+
     def fallback_value(self) -> str:
         return self.fallback or DEFAULT_FALLBACK[self.job]
+
+    def soft_check_failure(self, status: str, error_code: str | None, errs: Sequence[str]) -> bool:
+        """A job-check failure that is not a schema or crash failure (those stay tap_only)."""
+        return (
+            self.check_fallback is not None
+            and status == INVALID
+            and error_code == "job_check"
+            and bool(errs)
+            and not any(e.startswith("schema:") or e == "job_check_crashed" for e in errs)
+        )
+
+    def fallback_for(self, status: str, error_code: str | None, errs: Sequence[str] = ()) -> str:
+        if self.soft_check_failure(status, error_code, errs):
+            assert self.check_fallback is not None
+            return self.check_fallback
+        return self.fallback_value()
 
 
 @dataclass(frozen=True, slots=True)
