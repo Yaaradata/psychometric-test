@@ -38,6 +38,7 @@ PARTS = ("part1", "part2", "part3", "part4", "part5", "part6", "part7", "semeste
 TOTAL_WORDS = 450  # parts 1-7 (§8.1)
 FALLBACK_TEMPLATE = "template"  # ai_call.fallback (§9)
 TIMEOUT = "timeout"  # ai_call.status (§9)
+ERROR = "error"  # ai_call.status: the gateway raised something other than a timeout
 SOURCE_AI, SOURCE_TEMPLATE = "ai", "template"  # report.source
 
 # Named in the report system prompt (ai-call-design §7) on top of the KB `banned_phrases` list.
@@ -46,6 +47,7 @@ PROMPT_BANNED = ("best career", "guaranteed", "you can't", "you cannot", "not fo
 # Telling the student to drop a low-fit idea (AC-42). The KB banned phrases catch the fixed
 # phrases; this catches the wording around "your idea / dream / plan / it".
 _DROP = re.compile(
+    r"(?<!don't )(?<!don\u2019t )(?<!do not )(?<!never )"  # "don't forget it" is encouragement
     r"\b(?:drop|give up|giving up|quit|abandon|forget about|forget|let go of|move on from|"
     r"stop (?:thinking about|chasing|pursuing|dreaming of)|rethink|reconsider|walk away from)\s+"
     r"(?:on\s+)?(?:(?:your|this|that|the)\s+(?:own\s+)?(?:idea|dream|plan|goal|choice|wish|career)\b|it\b)",
@@ -124,7 +126,9 @@ def container_ids(doc: Mapping[str, Any]) -> frozenset[str]:
 
 
 def finalise(out: ReportOutput, rules: GuardrailRules) -> dict[str, Part | None]:
-    """Insert the exam dates line where code must (§7); checks run on what will be shown."""
+    """Insert the exam dates line where code must (§7); checks run on what will be shown.
+
+    The inserted line counts against the part's word budget: validate() runs on this output."""
     parts: dict[str, Part | None] = {}
     for name in PARTS:
         p: Part | None = getattr(out, name)
@@ -201,11 +205,13 @@ async def run_report(
         return timing.deadline_s - (time.monotonic() - start)
 
     status = INVALID
+    last_attempt = 0
     for attempt in (1, 2):
         if attempt == 2:
             if left() < timing.retry_delay_s + timing.min_retry_s:
                 break  # a retry could not finish within the 35 s bound
             await asyncio.sleep(timing.retry_delay_s)
+        last_attempt = attempt
         try:
             res = await asyncio.wait_for(
                 gateway.call(
@@ -223,6 +229,12 @@ async def run_report(
             status = TIMEOUT
             recorder.record(CallRecord(JOB, "", attempt, TIMEOUT))
             continue
+        except Exception:  # noqa: BLE001 - ADR-0005: the report never blocks; not BaseException
+            status = ERROR
+            recorder.record(
+                CallRecord(JOB, "", attempt, ERROR, validation_errors=("gateway_exception",))
+            )
+            continue
         status = res.status
         if res.status == OK and res.output is not None:
             try:
@@ -237,5 +249,5 @@ async def run_report(
             recorder.record(CallRecord(JOB, "", attempt, INVALID, validation_errors=tuple(errs)))
         elif not res.retryable:
             break  # config, credit, kill switch or breaker: the gateway wrote its own row
-    recorder.record(CallRecord(JOB, "", 2, status, FALLBACK_TEMPLATE))
+    recorder.record(CallRecord(JOB, "", last_attempt, status, FALLBACK_TEMPLATE))
     return ReportResult(SOURCE_TEMPLATE, template())

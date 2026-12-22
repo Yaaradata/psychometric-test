@@ -100,7 +100,29 @@ async def test_ac46_course_not_in_container_uses_template() -> None:
     res, gw, rec = await run([bad, bad])
     assert res.source == SOURCE_TEMPLATE and len(gw.calls) == 2
     assert "part5:kb_title:CO_BPHARM:B.Pharm" in errors(rec)
+    assert rec.rows[-1].fallback == FALLBACK_TEMPLATE and rec.rows[-1].attempt == 2
+
+
+async def test_any_gateway_exception_retries_once_then_template_within_bound() -> None:
+    class Boom(FakeGateway):
+        async def call(self, *, job: str, **kw: Any) -> GatewayResult:
+            self.calls.append({"job": job, **kw})
+            raise RuntimeError("provider exploded")
+
+    gw, rec = Boom({}), ListRecorder()
+    t0 = time.monotonic()
+    res = await run_report(
+        DOC, gateway=gw, recorder=rec, rules=RULES, template=lambda: fake_template(DOC), timing=FAST
+    )
+    assert time.monotonic() - t0 <= 0.35
+    assert res.source == SOURCE_TEMPLATE and len(gw.calls) == 2
+    assert [(r.status, r.attempt) for r in rec.rows] == [("error", 1), ("error", 2), ("error", 2)]
     assert rec.rows[-1].fallback == FALLBACK_TEMPLATE
+
+
+async def test_dont_forget_it_is_not_a_drop_it_phrase() -> None:
+    res, _, _ = await run([reply(part3="Don't forget it: your idea fits well with this path.")])
+    assert res.source == SOURCE_AI
 
 
 async def test_ac46_id_not_in_container_uses_template() -> None:
@@ -128,6 +150,7 @@ async def test_ac45_two_timeouts_template_within_bound() -> None:
     assert res.source == SOURCE_TEMPLATE and len(gw.calls) == 2
     assert res.parts == fake_template(DOC)  # the template from the same container
     assert rec.rows[-1].status == TIMEOUT and rec.rows[-1].fallback == FALLBACK_TEMPLATE
+    assert [r.attempt for r in rec.rows] == [2]  # the gateway wrote rows for attempts 1 and 2
 
 
 async def test_ac45_hung_call_is_cut_at_the_deadline_without_a_late_retry() -> None:
@@ -145,6 +168,7 @@ async def test_ac45_hung_call_is_cut_at_the_deadline_without_a_late_retry() -> N
     assert time.monotonic() - t0 <= 0.35
     assert res.source == SOURCE_TEMPLATE and len(gw.calls) == 1  # no retry past the 35 s bound
     assert [r.status for r in rec.rows] == [TIMEOUT, TIMEOUT]
+    assert [r.attempt for r in rec.rows] == [1, 1]  # the retry never ran: the fallback says 1
 
 
 async def test_ac47_code_inserts_missing_exam_dates_line() -> None:
@@ -244,4 +268,4 @@ async def test_schema_failure_then_valid_retry_is_ai() -> None:
 async def test_non_retryable_falls_back_at_once() -> None:
     res, gw, rec = await run([GatewayResult("skipped_disabled", retryable=False)])
     assert res.source == SOURCE_TEMPLATE and len(gw.calls) == 1
-    assert rec.rows[-1].fallback == FALLBACK_TEMPLATE
+    assert rec.rows[-1].fallback == FALLBACK_TEMPLATE and rec.rows[-1].attempt == 1
