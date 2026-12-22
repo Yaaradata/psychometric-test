@@ -233,7 +233,6 @@ def test_a_gap_is_refused_with_the_expected_number(env: Env) -> None:
     assert r.json()["error"]["code"] == "SEQ_GAP"
     assert r.json()["error"]["details"] == {"expected_seq": 1}
     assert env.quiz.saves == 0
-    assert r.json()["error"]["details"]["view"]["state"] == "QUIZ"
 
 
 def test_wrong_item_after_a_good_one_returns_view_with_the_saved_answer(env: Env) -> None:
@@ -257,6 +256,7 @@ def test_answer_for_the_wrong_item_is_a_state_conflict(env: Env) -> None:
     r = env.post([env.answer(CONTENT.items[5].item_id, "love")])
     assert r.status_code == 409 and r.json()["error"]["code"] == "STATE_CONFLICT"
     assert env.quiz.saves == 0
+    assert r.json()["error"]["details"]["view"]["state"] == "QUIZ"
 
 
 @pytest.mark.parametrize("value", ["strong", "a", "yes", "love "])
