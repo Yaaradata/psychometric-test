@@ -833,12 +833,12 @@ def test_a_101_row_with_the_other_stages_line_is_refused(wave1: Path) -> None:
 def test_helpline_block_is_tele_manas_14416_and_112() -> None:
     rows = dict(built(WAVE1)["distress_screen_text"])
     en = rows["DS_HELPLINE_EN"]
-    assert en == {
-        "level": "any",
-        "part": "helpline_block",
-        "text": "Want to talk to someone now? Call Tele-MANAS on 14416. It is free and open "
-        "24 hours. In an emergency, call 112.",
-    }
+    assert (en["level"], en["part"]) == ("any", "helpline_block")
+    assert en["text"] == (
+        "Want to talk to someone now? Call Tele-MANAS on 14416. It is free and open "
+        "24 hours. In an emergency, call 112."
+    )
+    assert en["ai_drafted"] is False
     for r in rows.values():
         assert "14416" in str(r["text"]) and "112" in str(r["text"])
         assert "1-800" not in str(r["text"])
