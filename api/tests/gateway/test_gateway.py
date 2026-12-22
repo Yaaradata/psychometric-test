@@ -109,7 +109,7 @@ async def test_invalid_json_is_retried_then_falls_back(rig: Rig) -> None:
     out = await rig.gateway.run(rig.request(sid))
     assert not out.ok and out.status == c.INVALID and out.attempts == 2
     assert statuses(rig) == [(1, "invalid"), (2, "invalid")]
-    assert rig.store.rows[0].validation_errors == ("non_json",)
+    assert rig.store.rows[0].validation_errors == ("non_json", "raw:not json {")
     assert any(e.startswith("schema:") for e in rig.store.rows[1].validation_errors)
     assert out.fallback == c.FALLBACK_TAP_ONLY
 

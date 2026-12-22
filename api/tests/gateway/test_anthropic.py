@@ -110,6 +110,48 @@ async def test_invalid_output_is_retried_then_falls_back(rig: Rig, bad: httpx.Re
     assert rig.store.sessions[sid].mode == "tap_only"
 
 
+_OBJ = '{"text": "hi"}'
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        f"```json\n{_OBJ}\n```",
+        f"```\n{_OBJ}\n```\n",
+        f"  \n{_OBJ}\n  ",
+        f"Here is the JSON:\n{_OBJ}",
+        f"Here you go:\n```json\n{_OBJ}\n```",
+        _OBJ,
+    ],
+)
+async def test_wrapped_json_is_accepted(rig: Rig, raw: str) -> None:
+    sid = rig.session()
+    rig.script = [msg(raw=raw)]
+    out = await rig.gateway.run(rig.request(sid))
+    assert out.ok and out.attempts == 1 and out.output == {"text": "hi"}
+
+
+@pytest.mark.parametrize(
+    "raw", ['{"text": "hi"', f"{_OBJ} and then some prose", f"{_OBJ}\n{_OBJ}", "I cannot do that"]
+)
+async def test_partial_or_mixed_json_is_still_rejected(rig: Rig, raw: str) -> None:
+    sid = rig.session()
+    rig.script = [msg(raw=raw), msg(raw=raw)]
+    out = await rig.gateway.run(rig.request(sid))
+    assert not out.ok and out.status == c.INVALID
+    errs = rig.store.rows[0].validation_errors
+    assert errs[0] == "non_json" and errs[1].startswith("raw:")
+
+
+async def test_non_json_head_is_masked_and_capped(rig: Rig) -> None:
+    sid = rig.session()
+    raw = "mail me at kid@example.com " + "x" * 400
+    rig.script = [msg(raw=raw), msg(raw=raw)]
+    await rig.gateway.run(rig.request(sid))
+    head = rig.store.rows[0].validation_errors[1]
+    assert "kid@example.com" not in head and len(head) <= len("raw:") + 200 + 20
+
+
 async def test_non_json_http_body_is_invalid(rig: Rig) -> None:
     sid = rig.session()
     rig.script = [httpx.Response(200, text="<html>"), msg()]

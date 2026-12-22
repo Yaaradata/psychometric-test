@@ -310,11 +310,12 @@ class AiGateway:
         if raw is None:
             return _Attempt(c.INVALID, error_code="no_content", validation_errors=("no_content",),
                             **meta)  # fmt: skip
-        try:
-            parsed = json.loads(raw)
-        except ValueError:
-            return _Attempt(c.INVALID, error_code="non_json", validation_errors=("non_json",),
-                            **meta)  # fmt: skip
+        parsed = extract_json(raw)
+        if parsed is _NO_JSON:
+            # A masked, short head of the reply, so a non_json row can be debugged (YAA-199).
+            head = str(mask(" ".join(raw.split())[:RAW_HEAD_CHARS]))
+            return _Attempt(c.INVALID, error_code="non_json",
+                            validation_errors=("non_json", f"raw:{head}"), **meta)  # fmt: skip
         if not isinstance(parsed, dict):
             return _Attempt(c.INVALID, error_code="non_json", validation_errors=("not_object",),
                             output={"_raw": parsed}, **meta)  # fmt: skip
@@ -447,6 +448,34 @@ def _usage(u: Any) -> tuple[int | None, int | None, float | None]:
         _int_or_none(u.get("completion_tokens")),
         float(cost) if ok_cost and cost is not None else None,
     )
+
+
+_NO_JSON: Final = object()
+RAW_HEAD_CHARS: Final = 200
+
+
+def extract_json(raw: str) -> Any:
+    """The model's JSON value, or `_NO_JSON`.
+
+    Accepts plain JSON, JSON in one surrounding code fence, and one complete JSON object after a
+    preamble (and before a closing fence / whitespace). Anything else, including a truncated
+    object or trailing prose, is rejected: partial JSON is never accepted.
+    """
+    text = raw.strip()
+    try:
+        return json.loads(text)
+    except ValueError:
+        pass
+    start = text.find("{")
+    if start < 0:
+        return _NO_JSON
+    try:
+        value, end = json.JSONDecoder().raw_decode(text, start)
+    except ValueError:
+        return _NO_JSON
+    if text[end:].strip() not in ("", "```"):
+        return _NO_JSON
+    return value
 
 
 def _content(data: Mapping[str, Any]) -> str | None:
