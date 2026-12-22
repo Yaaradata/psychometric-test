@@ -9,6 +9,7 @@ for (const s of SCREENS) {
   test.describe(s.name, () => {
     for (const w of WIDTHS) {
       test(`${w}px`, async ({ page }) => {
+        test.fixme(!!s.fixme, s.fixme);
         await applyBreakage(page);
         await page.setViewportSize({ width: w, height: w < 640 ? 800 : 900 });
         await stubApi(page, s);
