@@ -23,6 +23,8 @@ from app.ai.jobs.report import (
     ReportResult,
     Timing,
     container_ids,
+    ids_by_part,
+    model_input,
     run_report,
 )
 from app.ai.prompts import PROMPT_JOBS, Prompt, load_prompt
@@ -87,7 +89,7 @@ def test_schema_matches_model() -> None:
     assert set(schema["properties"]) == set(PARTS)
     part = schema["$defs"]["part"]
     assert part["required"] == list(Part.model_fields) and part["additionalProperties"] is False
-    assert part["properties"]["text"]["maxLength"] == 1200
+    assert part["properties"]["text"]["maxLength"] == 4000
     nullable = {k for k, v in schema["properties"].items() if "anyOf" in v}
     assert nullable == {"part3", "semester_plan"}
 
@@ -99,7 +101,7 @@ async def test_valid_fixture_is_ai_with_container_ids() -> None:
     assert used <= container_ids(DOC)
     expected = {"CA_DOCTOR", "CA_NURSE", "CA_PHYSIO", "EX_NEET_UG", "CO_MBBS", "AT_1", "AT_3"}
     assert expected <= used
-    assert gw.calls[0]["user"] == DOC and gw.calls[0]["version"] == "1.0"
+    assert gw.calls[0]["user"] == model_input(DOC) and gw.calls[0]["version"] == "1.0"
 
 
 async def test_ac46_course_not_in_container_uses_template() -> None:
@@ -255,18 +257,36 @@ async def test_ac42_honest_kind_wording_passes() -> None:
     assert res.source == SOURCE_AI and p3 is not None and "low fit" in p3.text
 
 
-async def test_part_over_budget_and_total_over_450() -> None:
-    long1 = "You are in Class 12. " + "You like biology a lot. " * 9
-    res, _, rec = await run([reply(part1=long1)] * 2)
-    assert res.source == SOURCE_TEMPLATE and any(e.startswith("part1:words:") for e in errors(rec))
-
-    doc = copy.deepcopy(DOC)
-    doc["word_budgets"] = dict.fromkeys(PARTS, 400)
+async def test_a_long_report_has_no_word_limit() -> None:
     filler = "Keep reading about health and care every week. " * 13  # 104 words per part
-    res, _, rec = await run(
-        [reply(part1=filler, part2=filler, part3=filler, part7=filler)] * 2, doc
-    )
-    assert res.source == SOURCE_TEMPLATE and any(e.startswith("words_total:") for e in errors(rec))
+    long4 = VALID["part4"]["text"] + " " + filler * 2
+    res, gw, rec = await run([reply(part1=filler, part2=filler, part4=long4, part7=filler)])
+    assert res.source == SOURCE_AI and rec.rows == [] and len(gw.calls) == 1
+
+
+def test_model_input_has_no_word_budgets_and_lists_the_ids_per_part() -> None:
+    sent = model_input(DOC)
+    assert "word_budgets" not in sent and {**sent, "word_budgets": DOC["word_budgets"]} == {
+        **DOC, "ids_by_part": ids_by_part(DOC),
+    }  # fmt: skip
+    ids = sent["ids_by_part"]
+    assert set(ids) == set(PARTS)
+    assert {i for v in ids.values() for i in v} <= container_ids(DOC)
+    assert {a["id"] for a in DOC["next_actions"]} <= set(ids["part6"])
+    assert set(ids["part2"]) == {"HLT", "PPL", "NAT"}
+
+
+async def test_field_name_in_ids_used_is_dropped_but_an_unknown_id_still_fails() -> None:
+    tagged = copy.deepcopy(VALID)
+    tagged["part2"]["ids_used"] += ["interests", "worth_exploring"]
+    tagged["part1"]["ids_used"].append("profile_codes")
+    res, _, rec = await run([tagged])
+    assert res.source == SOURCE_AI and rec.rows == []
+    assert all("interests" not in p.ids_used for p in res.parts.values() if p)
+
+    tagged["part2"]["ids_used"].append("made_up")
+    res, _, rec = await run([tagged] * 2)
+    assert res.source == SOURCE_TEMPLATE and "part2:kb_id:made_up" in errors(rec)
 
 
 async def test_structure_checks() -> None:

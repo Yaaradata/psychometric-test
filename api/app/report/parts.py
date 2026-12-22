@@ -10,10 +10,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 PARTS = ("part1", "part2", "part3", "part4", "part5", "part6", "part7", "semester_plan")
 SOURCE_AI, SOURCE_TEMPLATE = "ai", "template"  # report.source
-TOTAL_WORDS = 450  # parts 1-7 (spec 8.1)
+TOTAL_WORDS = 450  # parts 1-7 (spec 8.1), template report only
 NUDGE_MIN_UNKNOWN = 4  # FR-49
 
-# Spec 8.1 word budgets, also sent to the AI job in the input document.
+# Spec 8.1 word budgets. They shape the template report only: the AI report has no word limit.
 WORD_BUDGETS = {
     "part1": 45,
     "part2": 50,
@@ -40,5 +40,5 @@ TITLES = {
 
 class Part(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    text: str = Field(max_length=1200)
+    text: str = Field(max_length=4000)
     ids_used: list[str]
