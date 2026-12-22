@@ -81,6 +81,7 @@ C1 (DB pools), C9 (logging), C12 (purge) and C14 (`APP_ENV`/`COOKIE_SECURE`) hav
 | — | Added `POST /continue`, `POST /nudge`, `GET /admin/me`, `/admin/password`, `/admin/audit-log`, `/flagged-sessions/{id}/review`, `GET /api/health` | Needed for FR-06, FR-49, CSRF, first-login setup without a password in any file, KB-2 audit, GD-4 review, and ops |
 | `distress/resume` choices `continue \| start_fresh` | Adds `later` | "Continue later" on the distress screen must be recordable without continuing |
 | — | `SESSION_PAUSED` is 409 (v1.0 had 423); added `TEXT_TOO_LONG`, `ORIGIN_REJECTED`, `SELF_APPROVAL`, `WARNINGS_NOT_CLEARED`; flagged sessions return `created_on` (date) instead of `created_at` | Threat model C3, C5, C8, C2, C11, I6 |
+| — | `Report` gains optional `pathways` (main + alternatives, with steps) and `interest_scores` | The report screen (YAA-78) needs resolved steps and interest bars; both are optional, so nothing breaks until the report writer (BE8) fills them |
 
 ## Example: a typed answer with multi-slot fill (AC-12)
 

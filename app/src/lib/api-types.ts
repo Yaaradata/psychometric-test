@@ -787,6 +787,17 @@ export interface components {
                 part7: components["schemas"]["ReportPart"];
             };
             container?: components["schemas"]["PathwayContainer"];
+            /** @description Container IDs resolved to approved KB text for the timeline and compare view (S9). Added by YAA-78; the backend fills it from the container. */
+            pathways?: {
+                main: components["schemas"]["ResolvedPathway"];
+                alternatives: components["schemas"]["ResolvedPathway"][];
+            };
+            /** @description Interest area scores 0-100, highest first (the "What you enjoy" bars). Added by YAA-78. */
+            interest_scores?: {
+                area: string;
+                name: string;
+                score: number;
+            }[];
             /** @description Student questions (masked), QF-12 */
             questions: string[];
             ratings: {
@@ -800,6 +811,19 @@ export interface components {
             resume_code_hint?: string;
             /** Format: date-time */
             expires_at: string;
+        };
+        ResolvedPathway: {
+            career_id: string;
+            title: string;
+            area: string;
+            note?: string | null;
+            steps: {
+                title: string;
+                /** @description Plain text. Never rendered as HTML. */
+                text: string;
+                /** @description True when the step carries the "check the official website for this year's dates" marker */
+                exam_dates?: boolean;
+            }[];
         };
         ReportPart: {
             title: string;
