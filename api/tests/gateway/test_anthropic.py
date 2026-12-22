@@ -147,7 +147,7 @@ def test_default_provider_is_openrouter(env: pytest.MonkeyPatch) -> None:
 
 def test_anthropic_selected_uses_its_key_models_and_allowlist(env: pytest.MonkeyPatch) -> None:
     env.setenv("AI_PROVIDER", "anthropic")
-    env.setenv("ANTHROPIC_API_KEY", "sk-ant-secret-value")
+    env.setenv("ANTHROPIC_API_KEY", "dummy-anthropic-secret")
     env.setenv("ANTHROPIC_MODEL_CONVERSATION", "claude-a-20260101")
     env.setenv("ANTHROPIC_MODEL_REPORT", "claude-b-20260101")
     env.setenv("OPENROUTER_MODEL_CONVERSATION", "vendor/x")
@@ -157,7 +157,7 @@ def test_anthropic_selected_uses_its_key_models_and_allowlist(env: pytest.Monkey
     assert (cfg.model_conversation, cfg.model_report) == ("claude-a-20260101", "claude-b-20260101")
     assert cfg.provider_allowlist == ("anthropic",) and cfg.provider == "anthropic"
     assert type(build_transport(s)).__name__ == "AnthropicTransport"
-    assert "sk-ant-secret-value" not in repr(s)
+    assert "dummy-anthropic-secret" not in repr(s)
 
 
 def test_allowlist_falls_back_to_the_old_name(env: pytest.MonkeyPatch) -> None:
@@ -190,9 +190,9 @@ def test_startup_log_names_the_provider_and_never_the_key(
     from app.ai.wiring import log_provider
 
     env.setenv("OPENROUTER_API_KEY", "")
-    env.setenv("ANTHROPIC_API_KEY", "sk-ant-secret-value")
+    env.setenv("ANTHROPIC_API_KEY", "dummy-anthropic-secret")
     caplog.set_level("INFO", logger="app.ai")
     log_provider(Settings(_env_file=None))
     text = caplog.text
     assert "ai provider: openrouter" in text and "set AI_PROVIDER" in text
-    assert "sk-ant-secret-value" not in text
+    assert "dummy-anthropic-secret" not in text
