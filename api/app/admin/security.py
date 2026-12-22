@@ -98,9 +98,3 @@ def csrf_matches(header: str | None, cookie: str | None, stored_hash: bytes) -> 
     if not header or not cookie:
         return False
     return hmac.compare_digest(header, cookie) and hmac.compare_digest(sha256(header), stored_hash)
-
-
-def limiter_key(rate_limit_key: str, username: str, ip: str) -> bytes:
-    """Domain-separated HMAC for the admin login bucket (ADR-0010). No raw IP is stored."""
-    msg = f"rl-user-ip:{username.lower()}|{ip}".encode()
-    return hmac.new(rate_limit_key.encode(), msg, hashlib.sha256).digest()

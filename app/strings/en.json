@@ -12,5 +12,27 @@
     "lead": "Answer a few short questions and see career pathways that fit your strengths and interests.",
     "start": "Start",
     "resume": "Continue with my code"
+  },
+  "chat": {
+    "title": "Chat",
+    "progress": "Question {n} of up to {max}",
+    "progressNone": "Chat",
+    "typeInstead": "Type instead",
+    "typeLabel": "Type your own answer",
+    "typePlaceholder": "Type your answer",
+    "otherLabel": "Type here",
+    "send": "Send",
+    "skip": "Skip",
+    "done": "Done",
+    "tooLong": "Please keep it to 500 characters or fewer.",
+    "expired": "This chat has ended or timed out. Please start again.",
+    "restart": "Start again",
+    "sendFailed": "That did not go through. Please try again.",
+    "otherKept": "Thanks. I will keep it as Other, with your words, and show them in your report.",
+    "keptShort": "Okay. I will keep it as Other, with your words.",
+    "path": "Your progress",
+    "botName": "Guide",
+    "you": "You",
+    "pathStep": "Step {n} of 5"
   }
 }

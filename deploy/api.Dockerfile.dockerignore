@@ -1,0 +1,7 @@
+# Used by BuildKit for deploy/api.Dockerfile only (context = repo root). Allow-list.
+*
+!api/pyproject.toml
+!api/app/**
+!prompts/**
+**/__pycache__
+**/*.pyc

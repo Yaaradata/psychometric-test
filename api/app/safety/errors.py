@@ -26,7 +26,7 @@ _MESSAGES = {
     "SESSION_PAUSED": "This test is paused.",
     "STATE_CONFLICT": "That step is not available now.",
     "SEQ_GAP": "An earlier step is missing.",
-    "RATE_LIMITED": "Too many tries. Please wait a little and try again.",
+    "RATE_LIMITED": "Too many requests. Please wait a little and try again.",
     "SELF_APPROVAL": "A different fact checker must approve this change.",
     "WARNINGS_NOT_CLEARED": "Clear every blocking warning before approving.",
 }

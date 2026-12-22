@@ -232,7 +232,11 @@ def test_sixth_login_attempt_is_locked_and_the_lock_stores_no_ip_or_name(
     assert locked.status_code == 429
     assert locked.json()["error"]["code"] == "RATE_LIMITED"
     assert int(locked.headers["retry-after"]) > 0
-    assert audit_actions(env).count("login_failed_lockout") == 1
+    assert audit_actions(env).count("login_failed") == 5
+    assert env.sql("SELECT count(*) FROM security_event WHERE kind='admin_lockout'") == [(1,)]
+    env.clock.now += timedelta(minutes=14)  # still inside the 15-min lock, new window or not
+    assert env.login(c, "editor1").status_code == 429
+    env.clock.now -= timedelta(minutes=14)
     dump = str(env.sql("SELECT bucket, key_hash, window_start FROM rate_limit"))
     assert "127.0.0.1" not in dump and "editor1" not in dump
     env.clock.now += timedelta(minutes=16)  # a new window

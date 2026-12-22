@@ -1,0 +1,1569 @@
+{
+ "_note": "Fixture KB for the Release 2 builder tests (YAA-84). Made up; wave-2 content is not approved yet. Columns degree_ids, open_to_any_degree and when_tag are the assumed R2 shapes.",
+ "tables": {
+  "action_templates": [],
+  "careers": [
+   {
+    "degree_ids": [
+     "DG_BSC_CS"
+    ],
+    "eligible_12th_groups": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST",
+    "main_area": "COD",
+    "open_to_any_degree": false,
+    "second_area": "NUM",
+    "subjects_used": [],
+    "tie_priority": 1,
+    "title": "Data Analyst",
+    "years_until_earning": "3 years"
+   },
+   {
+    "degree_ids": [
+     "DG_BSC_CS",
+     "DG_BTECH"
+    ],
+    "eligible_12th_groups": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV",
+    "main_area": "COD",
+    "open_to_any_degree": true,
+    "second_area": "BLD",
+    "subjects_used": [],
+    "tie_priority": 2,
+    "title": "Software Dev",
+    "years_until_earning": "3 years"
+   },
+   {
+    "degree_ids": [
+     "DG_BSC_CS"
+    ],
+    "eligible_12th_groups": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN",
+    "main_area": "SCI",
+    "open_to_any_degree": true,
+    "second_area": "NUM",
+    "subjects_used": [],
+    "tie_priority": 3,
+    "title": "Statistician",
+    "years_until_earning": "3 years"
+   },
+   {
+    "degree_ids": [
+     "DG_BSC_CS"
+    ],
+    "eligible_12th_groups": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER",
+    "main_area": "CRT",
+    "open_to_any_degree": true,
+    "second_area": "SCI",
+    "subjects_used": [],
+    "tie_priority": 4,
+    "title": "Web Designer",
+    "years_until_earning": "3 years"
+   },
+   {
+    "degree_ids": [
+     "DG_BSC_CS"
+    ],
+    "eligible_12th_groups": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH",
+    "main_area": "SCI",
+    "open_to_any_degree": true,
+    "second_area": "HLT",
+    "subjects_used": [],
+    "tie_priority": 5,
+    "title": "Lab Tech",
+    "years_until_earning": "3 years"
+   },
+   {
+    "degree_ids": [
+     "DG_BCOM"
+    ],
+    "eligible_12th_groups": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC",
+    "main_area": "NUM",
+    "open_to_any_degree": false,
+    "second_area": "BIZ",
+    "subjects_used": [],
+    "tie_priority": 6,
+    "title": "Accounts Exec",
+    "years_until_earning": "3 years"
+   },
+   {
+    "degree_ids": [
+     "DG_BCOM"
+    ],
+    "eligible_12th_groups": [],
+    "exam_ids": [
+     "EX_IBPS"
+    ],
+    "id": "CA_BANK_PO",
+    "main_area": "NUM",
+    "open_to_any_degree": false,
+    "second_area": "GOV",
+    "subjects_used": [],
+    "tie_priority": 7,
+    "title": "Bank Po",
+    "years_until_earning": "3 years"
+   },
+   {
+    "degree_ids": [
+     "DG_BCOM"
+    ],
+    "eligible_12th_groups": [],
+    "exam_ids": [
+     "EX_TNPSC"
+    ],
+    "id": "CA_TNPSC_OFFICER",
+    "main_area": "GOV",
+    "open_to_any_degree": false,
+    "second_area": "BIZ",
+    "subjects_used": [],
+    "tie_priority": 8,
+    "title": "Tnpsc Officer",
+    "years_until_earning": "3 years"
+   },
+   {
+    "degree_ids": [
+     "DG_BCOM"
+    ],
+    "eligible_12th_groups": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING",
+    "main_area": "BIZ",
+    "open_to_any_degree": true,
+    "second_area": "NAT",
+    "subjects_used": [],
+    "tie_priority": 9,
+    "title": "Marketing",
+    "years_until_earning": "3 years"
+   },
+   {
+    "degree_ids": [
+     "DG_BCOM"
+    ],
+    "eligible_12th_groups": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC",
+    "main_area": "PPL",
+    "open_to_any_degree": false,
+    "second_area": "BIZ",
+    "subjects_used": [],
+    "tie_priority": 10,
+    "title": "Hr Exec",
+    "years_until_earning": "3 years"
+   }
+  ],
+  "courses": [
+   {
+    "id": "CO_ELECTIVE"
+   }
+  ],
+  "deep_dive_sets": [],
+  "degrees": [
+   {
+    "duration_years": "3 years",
+    "id": "DG_BSC_CS"
+   },
+   {
+    "duration_years": "3 years",
+    "id": "DG_BCOM"
+   },
+   {
+    "duration_years": "4 years",
+    "id": "DG_BTECH"
+   },
+   {
+    "duration_years": "3 years",
+    "id": "DG_RARE"
+   }
+  ],
+  "entrance_exams": [
+   {
+    "high_competition": "",
+    "id": "EX_CAT",
+    "subjects_tested": "Aptitude"
+   },
+   {
+    "high_competition": "",
+    "id": "EX_GATE",
+    "subjects_tested": "Aptitude"
+   },
+   {
+    "high_competition": "",
+    "id": "EX_TANCET",
+    "subjects_tested": "Aptitude"
+   },
+   {
+    "high_competition": "",
+    "id": "EX_TNPSC",
+    "subjects_tested": "Aptitude"
+   },
+   {
+    "high_competition": "",
+    "id": "EX_UPSC",
+    "subjects_tested": "Aptitude"
+   },
+   {
+    "high_competition": "",
+    "id": "EX_IBPS",
+    "subjects_tested": "Aptitude"
+   }
+  ],
+  "internship_types": [
+   {
+    "career_ids": [
+     "CA_DATA_ANALYST"
+    ],
+    "degree_ids": [],
+    "id": "IT_DATA_PROJECT"
+   },
+   {
+    "career_ids": [
+     "CA_ACCOUNTS_EXEC"
+    ],
+    "degree_ids": [
+     "DG_BCOM"
+    ],
+    "id": "IT_FINANCE_FIRM"
+   },
+   {
+    "career_ids": [],
+    "degree_ids": [
+     "DG_BSC_CS"
+    ],
+    "id": "IT_SOFTWARE_HOUSE"
+   },
+   {
+    "career_ids": [],
+    "degree_ids": [
+     "DG_BSC_CS"
+    ],
+    "id": "IT_LAB"
+   }
+  ],
+  "pathway_steps": [
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_S1",
+    "step_no": 1,
+    "step_type": "course",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [
+     "SK_CORE"
+    ],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_S2",
+    "step_no": 2,
+    "step_type": "skills",
+    "when_tag": "sem_any"
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [
+     "CO_ELECTIVE"
+    ],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_S3",
+    "step_no": 3,
+    "step_type": "during_study",
+    "when_tag": "sem_mid"
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_S4",
+    "step_no": 4,
+    "step_type": "during_study",
+    "when_tag": "summer"
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_S5",
+    "step_no": 5,
+    "step_type": "during_study",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_S6",
+    "step_no": 6,
+    "step_type": "final_year",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_S7",
+    "step_no": 7,
+    "step_type": "first_job",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_S8",
+    "step_no": 8,
+    "step_type": "growth",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_N31",
+    "step_no": 11,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_N32",
+    "step_no": 12,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_N33",
+    "step_no": 13,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_N41",
+    "step_no": 11,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_N42",
+    "step_no": 12,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_DATA_ANALYST",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_DATA_ANALYST_N43",
+    "step_no": 13,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_S1",
+    "step_no": 1,
+    "step_type": "course",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [
+     "SK_CORE"
+    ],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_S2",
+    "step_no": 2,
+    "step_type": "skills",
+    "when_tag": "sem_any"
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [
+     "CO_ELECTIVE"
+    ],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_S3",
+    "step_no": 3,
+    "step_type": "during_study",
+    "when_tag": "sem_mid"
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_S4",
+    "step_no": 4,
+    "step_type": "during_study",
+    "when_tag": "summer"
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_S5",
+    "step_no": 5,
+    "step_type": "during_study",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_S6",
+    "step_no": 6,
+    "step_type": "final_year",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_S7",
+    "step_no": 7,
+    "step_type": "first_job",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_S8",
+    "step_no": 8,
+    "step_type": "growth",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_N31",
+    "step_no": 11,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_N32",
+    "step_no": 12,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_N33",
+    "step_no": 13,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_N41",
+    "step_no": 11,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_N42",
+    "step_no": 12,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_SOFTWARE_DEV",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_SOFTWARE_DEV_N43",
+    "step_no": 13,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_S1",
+    "step_no": 1,
+    "step_type": "course",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [
+     "SK_CORE"
+    ],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_S2",
+    "step_no": 2,
+    "step_type": "skills",
+    "when_tag": "sem_any"
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [
+     "CO_ELECTIVE"
+    ],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_S3",
+    "step_no": 3,
+    "step_type": "during_study",
+    "when_tag": "sem_mid"
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_S4",
+    "step_no": 4,
+    "step_type": "during_study",
+    "when_tag": "summer"
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_S5",
+    "step_no": 5,
+    "step_type": "during_study",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_S6",
+    "step_no": 6,
+    "step_type": "final_year",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_S7",
+    "step_no": 7,
+    "step_type": "first_job",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_S8",
+    "step_no": 8,
+    "step_type": "growth",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_N31",
+    "step_no": 11,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_N32",
+    "step_no": 12,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_N33",
+    "step_no": 13,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_N41",
+    "step_no": 11,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_N42",
+    "step_no": 12,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_STATISTICIAN",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_STATISTICIAN_N43",
+    "step_no": 13,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_S1",
+    "step_no": 1,
+    "step_type": "course",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [
+     "SK_CORE"
+    ],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_S2",
+    "step_no": 2,
+    "step_type": "skills",
+    "when_tag": "sem_any"
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [
+     "CO_ELECTIVE"
+    ],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_S3",
+    "step_no": 3,
+    "step_type": "during_study",
+    "when_tag": "sem_mid"
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_S4",
+    "step_no": 4,
+    "step_type": "during_study",
+    "when_tag": "summer"
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_S5",
+    "step_no": 5,
+    "step_type": "during_study",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_S6",
+    "step_no": 6,
+    "step_type": "final_year",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_S7",
+    "step_no": 7,
+    "step_type": "first_job",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_S8",
+    "step_no": 8,
+    "step_type": "growth",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_N31",
+    "step_no": 11,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_N32",
+    "step_no": 12,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_N33",
+    "step_no": 13,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_N41",
+    "step_no": 11,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_N42",
+    "step_no": 12,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_WEB_DESIGNER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_WEB_DESIGNER_N43",
+    "step_no": 13,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_S1",
+    "step_no": 1,
+    "step_type": "course",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [
+     "SK_CORE"
+    ],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_S2",
+    "step_no": 2,
+    "step_type": "skills",
+    "when_tag": "sem_any"
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [
+     "CO_ELECTIVE"
+    ],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_S3",
+    "step_no": 3,
+    "step_type": "during_study",
+    "when_tag": "sem_mid"
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_S4",
+    "step_no": 4,
+    "step_type": "during_study",
+    "when_tag": "summer"
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_S5",
+    "step_no": 5,
+    "step_type": "during_study",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_S6",
+    "step_no": 6,
+    "step_type": "final_year",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_S7",
+    "step_no": 7,
+    "step_type": "first_job",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_S8",
+    "step_no": 8,
+    "step_type": "growth",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_N31",
+    "step_no": 11,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_N32",
+    "step_no": 12,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_N33",
+    "step_no": 13,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_N41",
+    "step_no": 11,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_N42",
+    "step_no": 12,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_LAB_TECH",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_LAB_TECH_N43",
+    "step_no": 13,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_S1",
+    "step_no": 1,
+    "step_type": "course",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [
+     "SK_CORE"
+    ],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_S2",
+    "step_no": 2,
+    "step_type": "skills",
+    "when_tag": "sem_any"
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [
+     "CO_ELECTIVE"
+    ],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_S3",
+    "step_no": 3,
+    "step_type": "during_study",
+    "when_tag": "sem_mid"
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_S4",
+    "step_no": 4,
+    "step_type": "during_study",
+    "when_tag": "summer"
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_S5",
+    "step_no": 5,
+    "step_type": "during_study",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [
+     "EX_IBPS"
+    ],
+    "exam_ids": [
+     "EX_IBPS"
+    ],
+    "id": "CA_ACCOUNTS_EXEC_S6",
+    "step_no": 6,
+    "step_type": "final_year",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_S7",
+    "step_no": 7,
+    "step_type": "first_job",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_S8",
+    "step_no": 8,
+    "step_type": "growth",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_N31",
+    "step_no": 11,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_N32",
+    "step_no": 12,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_N33",
+    "step_no": 13,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_N41",
+    "step_no": 11,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_N42",
+    "step_no": 12,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_ACCOUNTS_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_ACCOUNTS_EXEC_N43",
+    "step_no": 13,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_S1",
+    "step_no": 1,
+    "step_type": "course",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [
+     "SK_CORE"
+    ],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_S2",
+    "step_no": 2,
+    "step_type": "skills",
+    "when_tag": "sem_any"
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [
+     "CO_ELECTIVE"
+    ],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_S3",
+    "step_no": 3,
+    "step_type": "during_study",
+    "when_tag": "sem_mid"
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_S4",
+    "step_no": 4,
+    "step_type": "during_study",
+    "when_tag": "summer"
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_S5",
+    "step_no": 5,
+    "step_type": "during_study",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_S6",
+    "step_no": 6,
+    "step_type": "final_year",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_S7",
+    "step_no": 7,
+    "step_type": "first_job",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_S8",
+    "step_no": 8,
+    "step_type": "growth",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_N31",
+    "step_no": 11,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_N32",
+    "step_no": 12,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_N33",
+    "step_no": 13,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_N41",
+    "step_no": 11,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_N42",
+    "step_no": 12,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_BANK_PO",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_BANK_PO_N43",
+    "step_no": 13,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_S1",
+    "step_no": 1,
+    "step_type": "course",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [
+     "SK_CORE"
+    ],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_S2",
+    "step_no": 2,
+    "step_type": "skills",
+    "when_tag": "sem_any"
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [
+     "CO_ELECTIVE"
+    ],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_S3",
+    "step_no": 3,
+    "step_type": "during_study",
+    "when_tag": "sem_mid"
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_S4",
+    "step_no": 4,
+    "step_type": "during_study",
+    "when_tag": "summer"
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_S5",
+    "step_no": 5,
+    "step_type": "during_study",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_S6",
+    "step_no": 6,
+    "step_type": "final_year",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_S7",
+    "step_no": 7,
+    "step_type": "first_job",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_S8",
+    "step_no": 8,
+    "step_type": "growth",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_N31",
+    "step_no": 11,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_N32",
+    "step_no": 12,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_N33",
+    "step_no": 13,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_N41",
+    "step_no": 11,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_N42",
+    "step_no": 12,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_TNPSC_OFFICER",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_TNPSC_OFFICER_N43",
+    "step_no": 13,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_S1",
+    "step_no": 1,
+    "step_type": "course",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [
+     "SK_CORE"
+    ],
+    "exam_ids": [],
+    "id": "CA_MARKETING_S2",
+    "step_no": 2,
+    "step_type": "skills",
+    "when_tag": "sem_any"
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [
+     "CO_ELECTIVE"
+    ],
+    "exam_ids": [],
+    "id": "CA_MARKETING_S3",
+    "step_no": 3,
+    "step_type": "during_study",
+    "when_tag": "sem_mid"
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_S4",
+    "step_no": 4,
+    "step_type": "during_study",
+    "when_tag": "summer"
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_S5",
+    "step_no": 5,
+    "step_type": "during_study",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_S6",
+    "step_no": 6,
+    "step_type": "final_year",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_S7",
+    "step_no": 7,
+    "step_type": "first_job",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_S8",
+    "step_no": 8,
+    "step_type": "growth",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_N31",
+    "step_no": 11,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_N32",
+    "step_no": 12,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_N33",
+    "step_no": 13,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_N41",
+    "step_no": 11,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_N42",
+    "step_no": 12,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_MARKETING",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_MARKETING_N43",
+    "step_no": 13,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_S1",
+    "step_no": 1,
+    "step_type": "course",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [
+     "SK_CORE"
+    ],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_S2",
+    "step_no": 2,
+    "step_type": "skills",
+    "when_tag": "sem_any"
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [
+     "CO_ELECTIVE"
+    ],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_S3",
+    "step_no": 3,
+    "step_type": "during_study",
+    "when_tag": "sem_mid"
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_S4",
+    "step_no": 4,
+    "step_type": "during_study",
+    "when_tag": "summer"
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_S5",
+    "step_no": 5,
+    "step_type": "during_study",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_S6",
+    "step_no": 6,
+    "step_type": "final_year",
+    "when_tag": "final_sem"
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_S7",
+    "step_no": 7,
+    "step_type": "first_job",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_S8",
+    "step_no": 8,
+    "step_type": "growth",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_N31",
+    "step_no": 11,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_N32",
+    "step_no": 12,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_N33",
+    "step_no": 13,
+    "step_type": "next_3_months_stage3",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_N41",
+    "step_no": 11,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_N42",
+    "step_no": 12,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   },
+   {
+    "career_id": "CA_HR_EXEC",
+    "course_or_skill_ids": [],
+    "exam_ids": [],
+    "id": "CA_HR_EXEC_N43",
+    "step_no": 13,
+    "step_type": "next_3_months_stage4",
+    "when_tag": ""
+   }
+  ],
+  "skills": [
+   {
+    "id": "SK_CORE"
+   }
+  ],
+  "talk_it_over_questions": [
+   {
+    "id": "TQ_ALWAYS",
+    "topic": "always"
+   }
+  ]
+ },
+ "version": 7
+}

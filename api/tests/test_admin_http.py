@@ -124,17 +124,6 @@ def test_csrf_needs_header_cookie_and_stored_hash_to_agree() -> None:
     assert not security.csrf_matches(other, other, h)
 
 
-def test_limiter_key_is_domain_separated_and_hides_ip_and_name() -> None:
-    k = security.limiter_key("rl-secret", "Alice", "10.0.0.1")
-    assert len(k) == 32 and k == security.limiter_key("rl-secret", "alice", "10.0.0.1")
-    assert k != security.limiter_key("rl-secret", "alice", "10.0.0.2")
-    assert k != security.limiter_key("other", "alice", "10.0.0.1")
-    assert b"10.0.0.1" not in k and b"alice" not in k
-
-
-# ---- text scan -----------------------------------------------------------------------------
-
-
 def test_scan_row_separates_hard_errors_from_blocking_warnings() -> None:
     row = {
         "a": "Fees are Rs 500 in 2026",

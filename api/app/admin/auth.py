@@ -1,8 +1,9 @@
 """Admin login, server-side sessions and the request guards (cookie session + CSRF, ADR-0010).
 
 Tables: `admin_user`, `admin_session` (30-min idle, 12-h absolute), `rate_limit` (bucket
-`admin_login`, 5 failures per account+IP per 15 minutes) and `audit_log` (failures). All through
-the admin pool. Nothing here ever logs or returns a password, token or hash.
+`admin_login` via the shared RateLimiter: 5 failures per account+IP, then a 15-min lock)
+and `audit_log` (failures). All through the admin pool.
+Nothing here ever logs or returns a password, token or hash.
 """
 
 from __future__ import annotations
@@ -21,6 +22,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from app.admin import security
 from app.config import Settings
 from app.db.admin import admin_engine
+from app.ratelimit.limiter import RateLimiter
+from app.ratelimit.store import PgRateLimitStore
 from app.safety.errors import ApiError
 from app.safety.http import TrustedProxies, client_ip
 from app.session.clock import Clock, utcnow
@@ -32,8 +35,6 @@ CSRF_COOKIE = "cg_csrf"
 COOKIE_PATH = "/api/admin"
 IDLE = timedelta(minutes=30)
 ABSOLUTE = timedelta(hours=12)
-LOGIN_LIMIT = 5
-LOGIN_WINDOW = timedelta(minutes=15)
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 ROLES = ("editor", "fact_checker", "safety_reviewer", "admin")
 
@@ -49,11 +50,6 @@ class Admin:
 
     def has(self, *roles: str) -> bool:
         return any(r in self.roles for r in roles)
-
-
-def window_start(now: datetime) -> datetime:
-    step = int(LOGIN_WINDOW.total_seconds())
-    return datetime.fromtimestamp(int(now.timestamp()) // step * step, tz=now.tzinfo)
 
 
 async def audit(
@@ -91,7 +87,7 @@ class AuthService:
         self.settings = settings
         self.clock = clock
         self._secret = settings.admin_session_secret.get_secret_value()
-        self._rl_key = settings.rate_limit_key.get_secret_value()
+        self.limiter = RateLimiter(PgRateLimitStore(engine), settings, clock)
 
     # ---- login -------------------------------------------------------------------------
 
@@ -100,24 +96,11 @@ class AuthService:
         with tracer.start_as_current_span("admin.login"):
             now = self.clock()
             name = username.strip().lower()
-            key = security.limiter_key(self._rl_key, name, ip)
-            window = window_start(now)
-            async with self.engine.begin() as conn:
-                count = (
-                    await conn.execute(
-                        text(
-                            "INSERT INTO rate_limit (bucket, key_hash, window_start, count) "
-                            "VALUES ('admin_login', :k, :w, 1) "
-                            "ON CONFLICT (bucket, key_hash, window_start) DO UPDATE "
-                            "SET count = rate_limit.count + 1 WHERE rate_limit.count < :lim "
-                            "RETURNING count"
-                        ),
-                        {"k": key, "w": window, "lim": LOGIN_LIMIT},
-                    )
-                ).scalar_one_or_none()
-            if count is None:
-                retry = max(1, int((window + LOGIN_WINDOW - now).total_seconds()))
-                raise ApiError(429, "RATE_LIMITED", headers={"Retry-After": str(retry)})
+            attempt = await self.limiter.admin_login_attempt(name, ip)
+            if not attempt.allowed:
+                raise ApiError(
+                    429, "RATE_LIMITED", headers={"Retry-After": str(attempt.retry_after)}
+                )
 
             user = await self._user(name)
             ok = False
@@ -126,21 +109,19 @@ class AuthService:
             else:
                 security.verify_dummy(password)
             if not ok:
+                await self.limiter.admin_login_failed(name, ip, attempt)
                 async with self.engine.begin() as conn:
                     await audit(
                         conn,
                         actor_id=user["id"] if user else None,
                         actor=user["username"] if user else "unknown",
-                        action="login_failed_lockout" if count >= LOGIN_LIMIT else "login_failed",
+                        action="login_failed",
                     )
                 raise ApiError(401, "UNAUTHENTICATED")
             assert user is not None
             token, csrf = security.new_token(), security.new_token()
+            await self.limiter.admin_login_ok(name, ip)
             async with self.engine.begin() as conn:
-                await conn.execute(
-                    text("DELETE FROM rate_limit WHERE bucket = 'admin_login' AND key_hash = :k"),
-                    {"k": key},
-                )
                 if security.needs_rehash(user["password_hash"]):
                     await conn.execute(
                         text("UPDATE admin_user SET password_hash = :h WHERE id = :i"),
