@@ -6,7 +6,7 @@ import { HowItWorks } from "./HowItWorks";
 import { ReportPreview } from "./ReportPreview";
 import { NewStudent } from "./NewStudent";
 
-type Props = { onHaveCode: () => void; onStarted: () => void };
+type Props = { onHaveCode: () => void; onStarted: (resumeCode: string) => void };
 
 /** S1. Rendering this opens no session (C4); only tapping Start does. */
 export function Landing({ onHaveCode, onStarted }: Props) {
@@ -18,8 +18,8 @@ export function Landing({ onHaveCode, onStarted }: Props) {
     setBusy(true);
     setError(false);
     try {
-      await (await getApi()).createSession();
-      onStarted();
+      const created = await (await getApi()).createSession();
+      onStarted(created.resume_code);
     } catch {
       setError(true);
     } finally {
