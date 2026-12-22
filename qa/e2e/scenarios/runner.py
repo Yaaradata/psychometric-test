@@ -28,6 +28,7 @@ class Step:
     status: int = 200
     schema: str | None = None  # response schema name in components.schemas
     reply: Any = None  # canned reply used when no real route exists
+    fake: bool = False  # serve from the canned reply even if the route exists (behaviour not merged)
     expect: dict[str, Any] = field(default_factory=dict)  # dotted path -> value, real steps only
 
 
@@ -55,7 +56,7 @@ def _is_real(harness: Harness, method: str, path: str) -> bool:
 def run(harness: Harness, steps: list[Step]) -> Result:
     result, fakes, token = Result(), FakeEndpoints(), ""
     for s in steps:
-        if _is_real(harness, s.method, s.path):
+        if not s.fake and _is_real(harness, s.method, s.path):
             headers = {**ORIGIN, **({"X-Session": token} if token else {})}
             r = harness.client.request(s.method, s.path, headers=headers, json=s.body)
             status, body = r.status_code, (r.json() if r.content else None)

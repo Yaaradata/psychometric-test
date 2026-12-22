@@ -89,3 +89,39 @@ async def test_round_trip_replay_guard_and_distress_flag(
         )
     assert ("self_harm", "word_list", "studying_12th") in [tuple(f) for f in flags]
     assert "distress_pause" in kinds and "mode_switch" in kinds
+
+
+async def test_confirmation_round_row_feeds_the_quiz_idea_career(
+    engine: AsyncEngine,  # noqa: F811
+    admin: AsyncEngine,  # noqa: F811
+) -> None:
+    from app.quiz.store import PgQuizStore
+
+    _, _, row = await _new(PgSessionStore(engine), 41)
+    store = PgConversationStore(engine)
+    stored = await store.load(row.id)
+    assert stored is not None
+    st = stored.state
+    st.stage, st.state = "studying_12th", "CONFIRMATION"
+    st.slot("education.group").status = "filled"
+    st.slot("education.group").value = "commerce"
+    st.idea_choices = [("c_doctor", "Doctor")]
+    await store.save(row.id, stored, seq=None, response=None, now=NOW)
+    assert await PgQuizStore(engine).idea_career(row.id) is None
+
+    st.idea_choice, st.profile_confirmed, st.state = "c_doctor", True, "QUIZ"
+    st.corrections = [{"slot": "education.group", "value": "arts"}]
+    stored.last_seq = 1
+    await store.save(row.id, stored, seq=1, response={"state": "QUIZ"}, kind="confirm", now=NOW)
+    assert await PgQuizStore(engine).idea_career(row.id) == "c_doctor"
+    async with admin.connect() as conn:
+        got = (
+            await conn.execute(
+                text(
+                    "SELECT idea_choices, confirmed_at IS NOT NULL FROM confirmation_round "
+                    "WHERE session_id = :id"
+                ),
+                {"id": row.id},
+            )
+        ).one()
+    assert list(got[0]) == ["c_doctor"] and got[1] is True

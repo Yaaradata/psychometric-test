@@ -7,6 +7,19 @@ export type KbTableName = Schemas["KbTableName"];
 export type AdminMe = Schemas["AdminMe"];
 export type KbDraftInput = Schemas["KbDraftInput"];
 export type ApprovalInput = Schemas["ApprovalInput"];
+export type AdminUser = Schemas["AdminUser"];
+export type AdminRole = Schemas["AdminRole"];
+export type AuditEntry = Schemas["AuditEntry"];
+export type AppConfig = Schemas["AppConfig"];
+export type Metrics = Schemas["Metrics"];
+export type FlaggedItem = {
+  flag_id: string; level: "stress" | "self_harm"; source: "word_list" | "ai" | "both";
+  masked_excerpt: string; stage?: Schemas["Stage"]; outcome?: "continued" | "later" | "start_fresh" | "none";
+  reviewed?: boolean; created_on: string;
+};
+export type Page<T> = { items: T[]; next_cursor: string | null };
+export type NewUser = { username: string; display_name: string; roles: AdminRole[] };
+export type CreatedUser = { user: AdminUser; setup_token: string; setup_expires_at: string };
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string) {
@@ -24,6 +37,15 @@ export interface AdminApi {
   editRow(table: KbTableName, id: string, input: KbDraftInput): Promise<KbRow>;
   approve(table: KbTableName, id: string, version: number, input: ApprovalInput): Promise<KbRow>;
   reject(table: KbTableName, id: string, version: number, reason: string): Promise<KbRow>;
+  listFlagged(cursor?: string): Promise<Page<FlaggedItem>>;
+  markReviewed(flagId: string, note?: string): Promise<void>;
+  listUsers(): Promise<AdminUser[]>;
+  createUser(input: NewUser): Promise<CreatedUser>;
+  updateUser(username: string, input: { roles?: AdminRole[]; disabled?: boolean; current_password?: string }): Promise<AdminUser>;
+  listAudit(cursor?: string): Promise<Page<AuditEntry>>;
+  getConfig(): Promise<AppConfig>;
+  updateConfig(input: AppConfig): Promise<AppConfig>;
+  getMetrics(q?: { from?: string; to?: string }): Promise<Metrics>;
 }
 
 export function createRealApi(base = ""): AdminApi {
@@ -67,5 +89,19 @@ export function createRealApi(base = ""): AdminApi {
     editRow: (t, id, input) => call("PUT", row(t, id), input),
     approve: async (t, id, v, input) => (await call<{ row: KbRow }>("POST", `${row(t, id)}/versions/${v}/approve`, input)).row,
     reject: (t, id, v, reason) => call("POST", `${row(t, id)}/versions/${v}/reject`, { reason }),
+    listFlagged: (cursor) => call("GET", `/api/admin/flagged-sessions?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`),
+    markReviewed: (id, note) => call("POST", `/api/admin/flagged-sessions/${encodeURIComponent(id)}/review`, note ? { note } : {}),
+    listUsers: () => call("GET", "/api/admin/users"),
+    createUser: (input) => call("POST", "/api/admin/users", input),
+    updateUser: (u, input) => call("PUT", `/api/admin/users/${encodeURIComponent(u)}`, input),
+    listAudit: (cursor) => call("GET", `/api/admin/audit-log?limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`),
+    getConfig: () => call("GET", "/api/admin/config"),
+    updateConfig: (input) => call("PUT", "/api/admin/config", input),
+    getMetrics: (q) => {
+      const p = new URLSearchParams();
+      if (q?.from) p.set("from", q.from);
+      if (q?.to) p.set("to", q.to);
+      return call("GET", `/api/admin/metrics${p.size ? `?${p}` : ""}`);
+    },
   };
 }

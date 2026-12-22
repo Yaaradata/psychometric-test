@@ -43,6 +43,7 @@ from app.conversation.ai import (
 )
 from app.conversation.slots import Catalogue, Slot
 from app.conversation.state import ConversationState, DistressFlag
+from app.report.parts import NUDGE_MIN_UNKNOWN
 from app.safety import distress
 from app.safety.errors import ApiError
 from app.safety.guardrails import (
@@ -104,6 +105,8 @@ class Controller:
     call_cap: int = 20
     distress_copy: Mapping[str, tuple[str | None, str | None]] = field(default_factory=dict)
     """level → (message, helpline_block), both from approved KB rows."""
+    career_titles: Mapping[str, str] = field(default_factory=dict)
+    """Approved career id → title, for the "is this the career you meant" choices."""
 
     # ------------------------------------------------------------------ the turn
 
@@ -381,6 +384,8 @@ class Controller:
             return
         ss = st.slot(slot.code)
         ss.status, ss.value, ss.off_topic_streak = "filled", value, 0
+        if slot.code in st.unknown_slots:
+            st.unknown_slots.remove(slot.code)
 
     def _save_unknown(self, st: ConversationState, code: str) -> None:
         ss = st.slot(code)
@@ -426,8 +431,13 @@ class Controller:
         for s in self.catalogue.applicable(st.stage):
             if st.slot(s.code).status == "open" and not (s.needs_idea and not _has_idea(st)):
                 self._save_unknown(st, s.code)
+        if st.nudging:  # FR-49: the report is rebuilt from the answers (no confirmation round)
+            st.nudging, st.state = False, "BUILDING"
+            st.current_slot, st.current_text, st.current_source = None, None, None
+            return
         st.state = "CONFIRMATION"
         st.current_slot, st.current_text, st.current_source = None, None, None
+        st.idea_choices = self._idea_choices(st)
 
     async def _word(self, sid: UUID, st: ConversationState, slot: Slot) -> None:
         assert st.stage is not None
@@ -524,6 +534,94 @@ class Controller:
             at=now,
         )
 
+    # ------------------------------------------------------------------ nudge (FR-49)
+
+    def nudge(self, current: ConversationState) -> ConversationState:
+        """From the report: reopens the unknown stage slots as tap-only steps (no AI, not
+        counted again). Answers come through `answer`; after the last one the state is
+        `BUILDING` and the report is rebuilt. Asking again while nudging returns the same step."""
+        if current.state == "PAUSED_DISTRESS":
+            raise ApiError(409, "SESSION_PAUSED")
+        if current.state == "CONVERSATION" and current.nudging:
+            return current
+        if current.state not in ("REPORT", "DONE") or current.stage is None:
+            raise ApiError(409, "STATE_CONFLICT")
+        st = current.copy()
+        st.messages = []
+        reopen = [
+            s
+            for s in self.catalogue.applicable(st.stage or "")
+            if s.code in st.unknown_slots
+            and s.input != "text"  # a free-text slot has no tap options
+            and not (s.needs_idea and not _has_idea(st))
+        ]
+        if len(st.unknown_slots) < NUDGE_MIN_UNKNOWN or not reopen:
+            raise ApiError(409, "STATE_CONFLICT")
+        for s in reopen:
+            ss = st.slot(s.code)
+            ss.status, ss.value, ss.asked, ss.tap_only = "open", None, True, True
+            ss.attempts = ss.off_topic_streak = 0
+            st.unknown_slots.remove(s.code)
+        st.nudging, st.state = True, "CONVERSATION"
+        with _tracer.start_as_current_span("conversation.nudge") as span:
+            span.set_attribute("cg.nudge.slots", len(reopen))
+        first = self._next_slot(st)
+        assert first is not None
+        st.current_slot = first.code
+        st.current_text, st.current_source = first.text(st.stage or ""), "standard"
+        return st
+
+    # ------------------------------------------------------------------ confirmation round
+
+    def _idea_choices(self, st: ConversationState) -> list[tuple[str, str]]:
+        value = st.slot(sl.IDEA_SLOT).value
+        ids = value.get("matched_career_ids") if isinstance(value, dict) else None
+        out: list[tuple[str, str]] = []
+        for cid in ids or []:
+            if cid in self.career_titles and all(cid != o[0] for o in out):
+                out.append((str(cid), self.career_titles[cid]))
+        return out[:3]
+
+    def confirm(
+        self,
+        current: ConversationState,
+        *,
+        edits: Sequence[tuple[str, Any]],
+        idea_career_id: str | None,
+        done: bool,
+    ) -> ConversationState:
+        """One round of tap edits, the idea choice and the final "done" (FR-19, FR-20). Nothing
+        is saved unless the whole request is valid. Edits never count toward the 12 questions."""
+        if current.state != "CONFIRMATION":
+            raise ApiError(409, "STATE_CONFLICT")
+        st = current.copy()
+        st.messages = []
+        with _tracer.start_as_current_span("conversation.confirm") as span:
+            editable = {
+                s.code for s in self.catalogue.applicable(st.stage or "studying_12th")
+                if s.input != "text" and st.slot(s.code).status == "filled"
+            }  # fmt: skip
+            for i, (code, value) in enumerate(edits):
+                if code not in editable:
+                    raise _invalid(f"edits.{i}.slot")
+                slot = self.catalogue_slot(code)
+                try:
+                    clean = self._validate_tap(st, slot, value)
+                except ApiError:
+                    raise _invalid(f"edits.{i}.value") from None
+                self._save(st, slot, clean)
+                st.corrections.append({"slot": code, "value": clean})
+            if idea_career_id is not None:
+                if idea_career_id != "none" and idea_career_id not in dict(st.idea_choices):
+                    raise _invalid("idea_career_id")
+                st.idea_choice = idea_career_id
+            if done:
+                st.profile_confirmed, st.state = True, "QUIZ"
+                st.current_slot, st.current_text, st.current_source = None, None, None
+            span.set_attribute("cg.edits", len(edits))
+            span.set_attribute("cg.done", done)
+        return st
+
     # ------------------------------------------------------------------ distress pause
 
     def on_get(self, current: ConversationState) -> ConversationState:
@@ -602,7 +700,13 @@ class Controller:
                 attempt=ss.attempts,
             )
         if st.state == "CONFIRMATION":
-            return Step(kind="confirmation", summary=self._summary(st))
+            return Step(
+                kind="confirmation",
+                summary=self._summary(st),
+                idea_choices=[Option(value=c, label=t) for c, t in st.idea_choices],
+            )
+        if st.state == "BUILDING":
+            return Step(kind="building")
         return Step(kind="question")
 
     def messages(self, st: ConversationState) -> list[BotMessage]:
@@ -637,7 +741,7 @@ class Controller:
             labels = {o.value: o.label for o in self._options(st, s)}
             items.append(
                 SummaryItem(slot=s.code, label=s.label, value_label=_label(ss.value, labels),
-                            editable=True)
+                            editable=s.input != "text")
             )  # fmt: skip
         return items
 
