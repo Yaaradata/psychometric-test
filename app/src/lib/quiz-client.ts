@@ -30,10 +30,19 @@ async function json<T>(res: Response): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** A paused session answers 409 SESSION_PAUSED with the S10 view; hand that view on instead of failing, so the quiz shows S10. */
+async function viewOrPaused(res: Response): Promise<SessionView> {
+  if (res.status === 409) {
+    const body = (await res.clone().json().catch(() => null)) as { error?: { code?: string; details?: { view?: SessionView } } } | null;
+    if (body?.error?.code === "SESSION_PAUSED" && body.error.details?.view) return body.error.details.view;
+  }
+  return json<SessionView>(res);
+}
+
 export const realQuizApi: QuizApi = {
   getQuiz: async () => json<Quiz>(await fetch("/api/quiz", { credentials: "same-origin" })),
   submit: async (answers) =>
-    json<SessionView>(
+    viewOrPaused(
       await fetch("/api/sessions/me/quiz", {
         method: "POST",
         credentials: "same-origin",

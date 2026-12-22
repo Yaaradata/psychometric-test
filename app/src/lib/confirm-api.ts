@@ -28,6 +28,10 @@ export function createConfirmApi(lastSeq: number, onView?: (v: SessionView) => v
       onView?.(view);
       return view.step;
     } catch (e) {
+      if (e instanceof ApiError && e.status === 409 && e.body.error.code === "SESSION_PAUSED") {
+        const v = e.body.error.details?.view as SessionView | undefined;
+        if (v) onView?.(v);
+      }
       if (e instanceof ApiError && e.status === 409 && e.body.error.code === "SEQ_GAP") {
         const expected = e.body.error.details?.expected_seq;
         if (typeof expected === "number") seq = expected - 1;
