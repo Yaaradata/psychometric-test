@@ -73,6 +73,17 @@ Both are checked **before** the per-session reservation, so a refused call does 
 - Timeouts: 8 s (`AI_TIMEOUT_CONVERSATION_S`) and 30 s (`AI_TIMEOUT_REPORT_S`) per attempt.
 - **Retry** once after 3 s on: timeout, network error, HTTP 429 or 5xx, non-JSON, schema failure, or a job validation failure. **No retry** on 400, 401, 402 or 403 (config or credit problem). Log those at error level and fall back immediately.
 
+### 3.1 Direct Claude API (`AI_PROVIDER=anthropic`, ADR-0014)
+
+The gateway builds the same body above and hands it to `AnthropicTransport` (`api/app/ai/anthropic.py`), which turns it into a Messages API call and the reply back into the shape the gateway reads. Everything else (input check, kill switch, hourly breaker, per-session budget, 8 s / 30 s deadlines, one retry after 3 s, schema and job checks, `tap_only` and template fallbacks, `ai_call` rows) is the same code.
+
+- `POST https://api.anthropic.com/v1/messages`; headers `x-api-key`, `anthropic-version: 2023-06-01`, `content-type`. No `metadata.user_id`, session ID or any other identifier.
+- Body: `model` (`ANTHROPIC_MODEL_CONVERSATION` / `_REPORT`, exact versioned names), `max_tokens`, `temperature`, `system` (the prompt plus the job's JSON Schema and a "one JSON object only" line) and one `user` message (the same JSON document). The `provider` block is OpenRouter-only and is not sent.
+- Reply: the text blocks are the model's JSON; `usage.input_tokens/output_tokens` fill `tokens_in/out`; `cost_usd` stays null (the API returns no cost). `provider_used` is always `anthropic`, `model_used` is the `model` the API returned.
+- The provider check still runs on every reply: `anthropic` must be in `AI_PROVIDER_ALLOWLIST` (falls back to `OPENROUTER_PROVIDER_ALLOWLIST`), else `rejected_provider` (normal retry/fallback). Empty allow-list = config error, no call.
+- Errors: 400/401/402/403 no retry; 429, 5xx (incl. 529 overloaded), timeout, `stop_reason: refusal`/empty content or invalid JSON follow the normal retry/fallback rules.
+- The key is never logged. The startup log line names the provider, whether a key is set, the models and the allow-list.
+
 ## 4. Validation pipeline (code, after every response)
 
 0. **Provider check (threat model I8, C6):** read the provider that served the response (OpenRouter's `provider` field) and store it in `ai_call.provider_used`. If it is missing or not in `OPENROUTER_PROVIDER_ALLOWLIST`, the response is discarded unread, the row gets `status = rejected_provider`, and the attempt is treated as a failure (normal retry/fallback rules).

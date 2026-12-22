@@ -65,6 +65,11 @@ services:
       DATABASE_URL_STUDENT: ${DATABASE_URL_STUDENT:?}
       DATABASE_URL_ADMIN: ${DATABASE_URL_ADMIN:?}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-openrouter}
+      ANTHROPIC_MODEL_CONVERSATION: ${ANTHROPIC_MODEL_CONVERSATION:-}
+      ANTHROPIC_MODEL_REPORT: ${ANTHROPIC_MODEL_REPORT:-}
+      AI_PROVIDER_ALLOWLIST: ${AI_PROVIDER_ALLOWLIST:-}
       RESUME_CODE_PEPPER: ${RESUME_CODE_PEPPER:?}
       RATE_LIMIT_KEY: ${RATE_LIMIT_KEY:?}
       ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:?}
@@ -99,7 +104,7 @@ services:
       timeout: 5s
       retries: 10
     logging: *logging
-    networks: [internal, edge]   # edge: the only outbound call is OpenRouter (section 4.4)
+    networks: [internal, edge]   # edge: the only outbound call is OpenRouter or, with AI_PROVIDER=anthropic, api.anthropic.com (section 4.4)
 
   web:
     profiles: ["app"]

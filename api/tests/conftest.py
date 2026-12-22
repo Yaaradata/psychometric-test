@@ -16,6 +16,16 @@ REQUIRED = [
     "ADMIN_SESSION_SECRET",
 ]
 
+AI_OPTIONAL = [
+    "ANTHROPIC_API_KEY",
+    "AI_PROVIDER",
+    "AI_PROVIDER_ALLOWLIST",
+    "ANTHROPIC_MODEL_CONVERSATION",
+    "ANTHROPIC_MODEL_REPORT",
+    "OPENROUTER_MODEL_CONVERSATION",
+    "OPENROUTER_MODEL_REPORT",
+    "OPENROUTER_PROVIDER_ALLOWLIST",
+]
 
 REPO_PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
 
@@ -28,6 +38,9 @@ def _prompts_dir(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def env(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
+    # Hermetic: a developer's real AI settings must not leak into tests.
+    for name in AI_OPTIONAL:
+        monkeypatch.delenv(name, raising=False)
     for name in REQUIRED:
         monkeypatch.setenv(name, "test-placeholder")
     return monkeypatch

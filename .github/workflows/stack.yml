@@ -20,7 +20,7 @@ jobs:
       - name: No .env or real-looking secret committed
         run: |
           if git ls-files | grep -E '(^|/)\.env$'; then echo "a .env file is tracked"; exit 1; fi
-          if git grep -nE 'sk-or-[A-Za-z0-9_-]{10,}' -- . ':!.github'; then echo "OpenRouter key pattern found"; exit 1; fi
+          if git grep -nE 'sk-(or|ant)-[A-Za-z0-9_-]{10,}' -- . ':!.github'; then echo "API key pattern found"; exit 1; fi
 
   compose:
     runs-on: ubuntu-latest

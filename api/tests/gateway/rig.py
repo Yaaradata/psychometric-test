@@ -19,6 +19,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict
 
 from app.ai import contracts as c
+from app.ai.anthropic import AnthropicTransport
 from app.ai.breaker import Breaker
 from app.ai.contracts import AiRequest
 from app.ai.gateway import AiGateway, GatewayConfig
@@ -108,7 +109,7 @@ Handler = Callable[[httpx.Request], Any]
 
 
 class Rig:
-    def __init__(self, settings: Settings, **cfg: Any) -> None:
+    def __init__(self, settings: Settings, *, direct: bool = False, **cfg: Any) -> None:
         self.clock = FrozenClock()
         self.t = 0.0  # fake monotonic seconds; advanced by the fake sleep
         self.sleeps: list[float] = []
@@ -134,7 +135,9 @@ class Rig:
         client = httpx.AsyncClient(transport=httpx.MockTransport(self._serve))
         self.gateway = AiGateway(
             config=self.config,
-            transport=HttpxTransport(api_key="sk-test-not-real", client=client),
+            transport=(AnthropicTransport if direct else HttpxTransport)(
+                api_key="sk-test-not-real", client=client
+            ),
             store=self.store,
             breaker=self.breaker,
             sleep=self._sleep,

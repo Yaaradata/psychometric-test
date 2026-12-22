@@ -77,21 +77,25 @@ class GatewayConfig:
     model_conversation: str = ""
     model_report: str = ""
     provider_allowlist: tuple[str, ...] = ()
+    provider: str = "openrouter"  # transport name, for log lines only
     retry_delay_s: float = 3.0
     report_bound_s: float = 35.0
     min_report_retry_s: float = 5.0  # a report retry with less time than this left is skipped
 
     @classmethod
     def from_settings(cls, s: Settings) -> GatewayConfig:
-        allow = tuple(p.strip() for p in s.openrouter_provider_allowlist.split(",") if p.strip())
+        anth = s.ai_provider == "anthropic"
         return cls(
             ai_enabled=s.ai_enabled,
             call_cap=min(max(s.ai_call_cap, 0), MAX_CALL_CAP),
             timeout_conversation_s=s.ai_timeout_conversation_s,
             timeout_report_s=s.ai_timeout_report_s,
-            model_conversation=s.openrouter_model_conversation.strip(),
-            model_report=s.openrouter_model_report.strip(),
-            provider_allowlist=allow,
+            model_conversation=(
+                s.anthropic_model_conversation if anth else s.openrouter_model_conversation
+            ).strip(),
+            model_report=(s.anthropic_model_report if anth else s.openrouter_model_report).strip(),
+            provider_allowlist=s.provider_allowlist(),
+            provider=s.ai_provider,
         )
 
 
@@ -265,13 +269,14 @@ class AiGateway:
         code = reply.status
         if code in NO_RETRY_STATUS:
             log.error(
-                "openrouter refused the call: http %s (job=%s); check key/credit", code, req.job
-            )
+                "%s refused the call: http %s (job=%s); check key/credit",
+                self.config.provider, code, req.job,
+            )  # fmt: skip
             return _Attempt(c.ERROR, retryable=False, http_status=code, error_code=f"http_{code}")
         if code == 429 or code >= 500:
             return _Attempt(c.ERROR, http_status=code, error_code=f"http_{code}")
         if not 200 <= code < 300:
-            log.error("openrouter: unexpected http %s (job=%s)", code, req.job)
+            log.error("%s: unexpected http %s (job=%s)", self.config.provider, code, req.job)
             return _Attempt(c.ERROR, retryable=False, http_status=code, error_code=f"http_{code}")
         try:
             data = json.loads(reply.text)
