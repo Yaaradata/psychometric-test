@@ -50,3 +50,5 @@ button{cursor:pointer;border-radius:0}
 .editor{margin:var(--s1) 0 var(--s2);border-top:1px solid var(--hair);padding-top:var(--s2);display:grid;gap:var(--s2)}
 .btn.block{width:100%}
 @media (min-width:640px){.btn.block{width:auto}}
+
+.looks-right{margin-top:var(--s4)}

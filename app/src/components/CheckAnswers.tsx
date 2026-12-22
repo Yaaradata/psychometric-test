@@ -12,7 +12,7 @@ const SEP = String.fromCharCode(44, 32);
 export interface ConfirmApi {
   edit: (slot: string, value: string | string[]) => Promise<Step>;
   pickIdea: (id: string) => Promise<Step>;
-  done: () => Promise<void>;
+  done: () => Promise<Step>;
 }
 
 const GROUPS = ["about_you", "your_idea", "your_plans"] as const;
@@ -37,11 +37,17 @@ export function CheckAnswers({ step: first, api }: { step: Step; api: ConfirmApi
       setBusy(false);
     }
   }
-  const pickedIn = (slot?: string) => rows.find((r) => r.slot === slot)?.chips ?? [];
+  async function finish() {
+    setBusy(true);
+    try {
+      await api.done();
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function editor(r: Row) {
-    const hidden = pickedIn(r.hide_picked_in);
-    const opts = (r.options ?? []).filter((o) => !hidden.includes(o.label));
+    const opts = r.options ?? [];
     const max = r.max_select ?? 1;
     return (
       <div className="editor" role="group" aria-label={[t.changePrefix, r.label].join(SP)}>
@@ -87,7 +93,7 @@ export function CheckAnswers({ step: first, api }: { step: Step; api: ConfirmApi
                     {(r.chips?.length ? r.chips : [r.value_label || t.notSure]).map((c) => (
                       <button type="button" key={c} className="chipx" disabled={!r.editable}
                         aria-label={[r.label, c, t.tapToChange].join(SEP)} aria-expanded={editing === r.slot}
-                        onClick={() => { setPicked([]); setEditing(editing === r.slot ? null : r.slot); }}>
+                        onClick={() => { setPicked(r.values ?? []); setEditing(editing === r.slot || !r.options?.length ? null : r.slot); }}>
                         {c}
                       </button>
                     ))}
@@ -114,8 +120,8 @@ export function CheckAnswers({ step: first, api }: { step: Step; api: ConfirmApi
           </section>
         );
       })}
-      <div className="actions" style={{ marginTop: "var(--s4)" }}>
-        <button type="button" className="btn block" disabled={busy} onClick={() => api.done()}>
+      <div className="actions looks-right">
+        <button type="button" className="btn block" disabled={busy} onClick={finish}>
           {t.looksRight}
         </button>
       </div>

@@ -712,12 +712,13 @@ export interface components {
                 chips?: string[];
                 /** @description Editor allows several picks (max_select applies) */
                 multi?: boolean;
+                /** @description Option codes of the current picks, same order as chips; a multi editor starts with these selected */
+                values?: string[];
                 max_select?: number;
-                /** @description Slot whose current picks the editor must hide (a subject cannot be both liked and hardest) */
-                hide_picked_in?: string;
+                /** @description The API already leaves out options the student cannot pick (a subject liked cannot also be hardest) */
                 options?: components["schemas"]["Option"][];
             }[];
-            /** @description confirmation only; ≤ 3 career matches (+ none) */
+            /** @description confirmation only; ≤ 3 career matches. The client adds its own none choice, which sends idea_career_id "none" */
             idea_choices?: components["schemas"]["Option"][];
             /** @description quiz_item / tie_breaker / reality_check id */
             item_id?: string;

@@ -29,7 +29,7 @@ describe("S4 check your answers", () => {
   });
   it("hardest list hides what was picked as liked", async () => {
     setup();
-    await click(screen.getByRole("button", { name: /Hardest subject/ }));
+    await click(screen.getByRole("button", { name: /Hardest subject, Biology/ }));
     const ed = screen.getByRole("group", { name: /Hardest subject/ });
     expect(within(ed).queryByRole("button", { name: "Maths" })).toBeNull();
     expect(within(ed).getByRole("button", { name: "Physics" })).toBeInTheDocument();
@@ -45,5 +45,33 @@ describe("S4 check your answers", () => {
     expect(api.calls).toEqual(["edit:plans.earn", "edit:education.group", "done"]);
     expect(isDone()).toBe(true);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+  it("Other words are shown as chips", () => {
+    setup();
+    expect(screen.getByRole("button", { name: /Hardest subject, Astronomy/ })).toBeInTheDocument();
+  });
+  it("multi editor starts with current picks, so adding keeps them", async () => {
+    const { api } = setup();
+    await click(screen.getByRole("button", { name: /Subjects you like/ }));
+    const ed = screen.getByRole("group", { name: /Subjects you like/ });
+    expect(within(ed).getByRole("button", { name: "Maths" })).toHaveAttribute("aria-pressed", "true");
+    await click(within(ed).getByRole("button", { name: "Physics" }));
+    await click(within(ed).getByRole("button", { name: "Save" }));
+    expect(api.calls).toEqual(["edit:subjects.liked"]);
+    expect(screen.getByRole("button", { name: /Subjects you like, Maths/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Subjects you like, Physics/ })).toBeInTheDocument();
+  });
+  it("no editor opens for a row with no options", async () => {
+    setup();
+    await click(screen.getByRole("button", { name: /career idea/i }));
+    expect(screen.queryByRole("group", { name: /career idea/i })).toBeNull();
+  });
+  it("Looks right is sent once on a double tap", async () => {
+    const { api } = setup();
+    const b = screen.getByRole("button", { name: "Looks right" });
+    fireEvent.click(b);
+    fireEvent.click(b);
+    await waitFor(() => {});
+    expect(api.calls.filter((c) => c === "done")).toHaveLength(1);
   });
 });

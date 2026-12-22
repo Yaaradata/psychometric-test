@@ -11,8 +11,8 @@ export const mockStep = (): Step => ({
   idea_choices: [{ value: "CAR-YT", label: "Video creator" }, { value: "CAR-MKT", label: "Digital marketer" }],
   summary: [
     { slot: "education.group", label: "Your 12th group", value_label: "Maths, Physics, Chemistry", chips: ["Maths, Physics, Chemistry"], editable: true, group: "about_you", options: o("Maths, Physics, Chemistry", "Commerce", "Other") },
-    { slot: "subjects.liked", label: "Subjects you like", value_label: "Maths", chips: ["Maths"], editable: true, group: "about_you", multi: true, max_select: 3, options: SUBJ },
-    { slot: "subjects.hardest", label: "Hardest subject", value_label: "Biology", chips: ["Biology"], editable: true, group: "about_you", multi: true, max_select: 3, hide_picked_in: "subjects.liked", options: SUBJ },
+    { slot: "subjects.liked", label: "Subjects you like", value_label: "Maths", chips: ["Maths"], values: ["maths"], editable: true, group: "about_you", multi: true, max_select: 3, options: SUBJ },
+    { slot: "subjects.hardest", label: "Hardest subject", value_label: "Biology", chips: ["Biology", "Astronomy"], values: ["biology"], editable: true, group: "about_you", multi: true, max_select: 3, options: SUBJ.filter((x) => x.value !== "maths") },
     { slot: "idea.career", label: "Your career idea", value_label: "YouTuber", chips: ["YouTuber"], editable: true, group: "your_idea", options: [] },
     { slot: "plans.earn", label: "Earning soon", value_label: "Yes", chips: ["Yes"], editable: true, group: "your_plans", options: o("Yes", "No", "Not sure") },
   ],
@@ -27,7 +27,7 @@ export function mockApi(onDone: () => void, state: { step: Step } = { step: mock
     calls,
     async edit(slot, value) {
       calls.push(`edit:${slot}`);
-      state.step = { ...state.step, summary: state.step.summary!.map((r) => (r.slot === slot ? { ...r, chips: label(r, value), value_label: label(r, value).join(", ") } : r)) };
+      state.step = { ...state.step, summary: state.step.summary!.map((r) => (r.slot === slot ? { ...r, values: Array.isArray(value) ? value : [value], chips: label(r, value), value_label: label(r, value).join(", ") } : r)) };
       return state.step;
     },
     async pickIdea(id) {
@@ -36,6 +36,6 @@ export function mockApi(onDone: () => void, state: { step: Step } = { step: mock
       state.step = { ...state.step, idea_choices: [], summary: state.step.summary!.map((r) => (r.slot === "idea.career" ? { ...r, chips: [c?.label ?? "Not sure"] } : r)) };
       return state.step;
     },
-    async done() { calls.push("done"); onDone(); },
+    async done() { calls.push("done"); onDone(); return { kind: "quiz_item" } as Step; },
   };
 }

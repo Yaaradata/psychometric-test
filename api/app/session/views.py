@@ -47,6 +47,14 @@ class SummaryItem(BaseModel):
     value_label: str
     editable: bool
     highlighted: OptBool = None
+    group: Annotated[
+        Literal["about_you", "your_idea", "your_plans"] | None,
+        WithJsonSchema({"enum": ["about_you", "your_idea", "your_plans"]}),
+    ] = None
+    chips: Annotated[list[str] | None, WithJsonSchema({"type": "array"})] = None
+    values: Annotated[list[str] | None, WithJsonSchema({"type": "array"})] = None
+    multi: OptBool = None
+    max_select: OptInt = None
     options: Annotated[list[Option] | None, WithJsonSchema({"type": "array"})] = None
 
 
