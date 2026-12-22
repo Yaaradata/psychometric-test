@@ -73,17 +73,20 @@ async def test_not_sure_on_a_multi_subjects_question_moves_on_as_unknown(stage: 
     r = _rig(True)
     await r.to_conversation(stage)
     r.fake.script(c.UNDERSTAND, understand("unclear"), understand("unclear"))
+    assert r.view is not None
+    view = r.view
     for _ in range(12):
-        if r.view.step.slot in ("subjects.liked",):  # type: ignore[union-attr]
+        if view.step.slot == "subjects.liked":
             break
-        first = r.view.step.options[0].value  # type: ignore[union-attr]
-        await r.tap([first] if r.view.step.multi else first)  # type: ignore[union-attr]
-    step = r.view.step  # type: ignore[union-attr]
-    assert step.slot == "subjects.liked"
-    assert step.multi
+        assert view.step.options
+        first = view.step.options[0].value
+        view = await r.tap([first] if view.step.multi else first)
+    assert view.step.slot == "subjects.liked"
+    assert view.step.multi
     await r.type("hmm")
     step = (await r.type("what")).step
-    assert step.allow_text is False and sl.NOT_SURE in [o.value for o in step.options]
+    assert step.allow_text is False
+    assert step.options and sl.NOT_SURE in [o.value for o in step.options]
     await r.tap([sl.NOT_SURE])
     assert (await r.state()).slots["subjects.liked"].status == "unknown"
 
