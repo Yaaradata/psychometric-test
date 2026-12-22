@@ -46,7 +46,7 @@ test("editor drafts a change, a different fact checker approves it in the browse
   const stamp = ` (e2e ${Date.now()})`;
   const edit = await editor.request.put(`/api/admin/kb/careers/${encodeURIComponent(live.id)}`, {
     headers: { Origin: ORIGIN, "X-CSRF-Token": me.csrf_token },
-    data: { data: { ...live.data, [field!]: live.data[field!] + stamp }, base_version: live.version },
+    data: { source_name: live.source_name ?? "Dev sample", source_url: live.source_url ?? "https://example.org/dev", data: { ...live.data, [field!]: live.data[field!] + stamp }, base_version: live.version },
   });
   expect(edit.status(), await edit.text()).toBe(201);
   const draft = await edit.json();
@@ -56,18 +56,22 @@ test("editor drafts a change, a different fact checker approves it in the browse
   const checkerCtx = await browser.newContext();
   const checker = await checkerCtx.newPage();
   await login(checker, "e2e_checker");
-  await checker.getByRole("button", { name: "Approve queue" }).click();
-  await checker.getByRole("button", { name: `${draft.id} · v${draft.version}` }).click();
-  const source = checker.getByRole("link", { name: /source/i });
-  if (await source.count()) {
-    await source.evaluate((a) => a.addEventListener("click", (e) => e.preventDefault())); // do not leave the page
-    await source.click();
-  } else {
-    await checker.getByLabel("There is no web source. I checked this row directly.").check();
+  try {
+    await checker.getByRole("button", { name: "Approve queue" }).click();
+    await checker.getByRole("button", { name: `${draft.id} · v${draft.version}` }).click({ timeout: 15_000 });
+    const source = checker.getByRole("link", { name: "Open the source" });
+    if (await source.count()) {
+      await source.evaluate((a) => a.addEventListener("click", (e) => e.preventDefault())); // stay on the page
+      await source.click({ timeout: 10_000 });
+    } else {
+      await checker.getByRole("checkbox", { name: /no web source/ }).check({ timeout: 10_000 });
+    }
+    for (const box of await checker.getByRole("group").getByRole("checkbox").all()) await box.check({ timeout: 10_000 });
+    await checker.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 10_000 });
+    await expect(checker.getByText(/Approved\. The row is live/)).toBeVisible();
+  } catch (e) {
+    throw new Error(`approve in the browser failed. PAGE: ${(await checker.locator("main").innerText()).replace(/\n+/g, " | ").slice(0, 900)}\n${String(e).slice(0, 400)}`);
   }
-  for (const box of await checker.getByRole("group").getByRole("checkbox").all()) await box.check();
-  await checker.getByRole("button", { name: "Approve", exact: true }).click();
-  await expect(checker.getByText(/Approved\. The row is live/)).toBeVisible();
 
   // The server agrees: the new version is the live one.
   const after = await (await checker.request.get(`/api/admin/kb/careers/${encodeURIComponent(draft.id)}`)).json();
