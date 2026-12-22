@@ -558,6 +558,8 @@ class KbAdmin:
                 row = await self._fetch(conn, table, rid, version, lock=True)
                 if row["status"] != "draft":
                     raise ApiError(409, "STATE_CONFLICT")
+                if str(admin.id) in row["_authors"]:
+                    raise ApiError(403, "SELF_APPROVAL")
                 await conn.execute(
                     text(
                         f"UPDATE {table} SET status = 'rejected', rejected_reason = :r "  # noqa: S608

@@ -457,6 +457,23 @@ def test_approving_your_own_draft_is_403_self_approval(api: tuple[Env, TestClien
     assert "kb_approve" not in audit_actions(env)
 
 
+def test_rejecting_your_own_draft_is_403_self_approval(api: tuple[Env, TestClient]) -> None:
+    env, c = api
+    env.login(c, "checker1")
+    created = env.call(
+        c, "checker1", "POST", "/kb/entrance_exams",
+        json={"data": {"id": "EX_OWN", "name": "Own exam"}},
+    )  # fmt: skip
+    assert created.status_code == 201, created.text
+    r = env.call(
+        c, "checker1", "POST", "/kb/entrance_exams/EX_OWN/versions/1/reject",
+        json={"reason": "Changed my mind"},
+    )  # fmt: skip
+    assert r.status_code == 403 and r.json()["error"]["code"] == "SELF_APPROVAL"
+    assert env.sql("SELECT status FROM entrance_exams") == [("draft",)]
+    assert "kb_reject" not in audit_actions(env)
+
+
 def test_the_last_editor_cannot_approve_either(api: tuple[Env, TestClient]) -> None:
     env, c = api
     users = sign_in(env, c, "editor1", "checker1", "checker2")

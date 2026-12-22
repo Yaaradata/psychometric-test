@@ -631,6 +631,9 @@ paths:
     post:
       tags: [admin-kb]
       summary: Reject a draft with a reason (fact checker only)
+      description: |
+        Four-eyes (C2) as for approve: the rejecter must not be the draft's `created_by` or an
+        editor of it; otherwise 403 SELF_APPROVAL.
       operationId: rejectKbRow
       security: [{ adminCookie: [] }]
       x-roles: [fact_checker]
@@ -651,7 +654,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/KbRow' }
-        '403': { $ref: '#/components/responses/Forbidden' }
+        '403':
+          description: FORBIDDEN (no fact_checker role), SELF_APPROVAL (rejecter is the author or an editor) or ORIGIN_REJECTED
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
         '409': { $ref: '#/components/responses/Conflict' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
