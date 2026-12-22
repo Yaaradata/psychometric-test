@@ -55,6 +55,7 @@
     "approved": "Approved. The row is live and the old version is superseded.",
     "rejected": "Rejected.",
     "needSource": "Open the source first.",
+    "noWebSource": "There is no web source. I checked this row directly.",
     "warn": {
       "INSTRUCTION_LIKE_TEXT": "Text that reads like an instruction",
       "OFF_SOURCE_URL": "A web address other than the source"

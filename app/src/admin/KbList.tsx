@@ -16,6 +16,7 @@ export function KbList({ api, onEdit }: { api: AdminApi; onEdit: (row: KbRow) =>
   useEffect(() => {
     let live = true;
     setRows(null);
+    setError("");
     api.listKb(table, status ? { status } : undefined).then(
       (r) => live && setRows(r),
       (e) => live && setError(errorText(e)),

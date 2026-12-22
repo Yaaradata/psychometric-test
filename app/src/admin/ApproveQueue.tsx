@@ -12,8 +12,9 @@ export function ApproveQueue({ api, me }: { api: AdminApi; me: AdminMe }) {
   const [drafts, setDrafts] = useState<KbRow[] | null>(null);
   const [sel, setSel] = useState<{ draft: KbRow; live: KbRow | undefined } | null>(null);
   const [opened, setOpened] = useState(false);
+  const [noSource, setNoSource] = useState(false);
   const [cleared, setCleared] = useState<string[]>([]);
-  const [checkedOn, setCheckedOn] = useState(new Date().toISOString().slice(0, 10));
+  const [checkedOn, setCheckedOn] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
   const [reason, setReason] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
@@ -23,13 +24,15 @@ export function ApproveQueue({ api, me }: { api: AdminApi; me: AdminMe }) {
   useEffect(() => { setSel(null); setDrafts(null); reload(); }, [api, table]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function open(d: KbRow) {
-    const versions = await api.getRow(d.table, d.id);
+    let versions: KbRow[];
+    try { versions = await api.getRow(d.table, d.id); } catch (e) { setMsg(""); setError(errorText(e)); return; }
     setSel({ draft: d, live: versions.find((v) => v.status === "approved") });
-    setOpened(false); setCleared([]); setReason(null); setMsg(""); setError("");
+    setOpened(false); setNoSource(false); setCleared([]); setReason(null); setMsg(""); setError("");
   }
   const warnings = sel?.draft.validation?.blocking_warnings ?? [];
   const codes = [...new Set(warnings.map((w) => w.code))];
-  const ready = opened && codes.every((c) => cleared.includes(c));
+  const hasErrors = (sel?.draft.validation?.errors.length ?? 0) > 0;
+  const ready = (opened || (!sel?.draft.source_url && noSource)) && !hasErrors && codes.every((c) => cleared.includes(c));
 
   async function decide(fn: () => Promise<unknown>, done: string) {
     try { await fn(); setMsg(done); setError(""); setSel(null); reload(); } catch (e) { setMsg(""); setError(errorText(e)); }
@@ -87,7 +90,8 @@ export function ApproveQueue({ api, me }: { api: AdminApi; me: AdminMe }) {
               <button type="button" className="btn ghost" onClick={() => setReason("")}>{a.queue.reject}</button>
             </div>
           )}
-          {canDecide && !opened && <p className="note">{a.queue.needSource}</p>}
+          {sel.draft.source_url ? null : <p><label><input type="checkbox" checked={noSource} onChange={(e) => setNoSource(e.target.checked)} /> {a.queue.noWebSource}</label></p>}
+          {canDecide && !opened && sel.draft.source_url && <p className="note">{a.queue.needSource}</p>}
           {reason !== null && (
             <div className="row">
               <label>{a.queue.reason}<input value={reason} onChange={(e) => setReason(e.target.value)} /></label>

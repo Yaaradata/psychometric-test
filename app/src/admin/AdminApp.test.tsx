@@ -80,4 +80,50 @@ describe("admin screens (mock API)", () => {
     await u.click(await screen.findByRole("button", { name: /CA_NURSE/ }));
     expect(screen.queryByRole("button", { name: admin.queue.approve })).not.toBeInTheDocument();
   });
+
+  it("a row with no web source is approved once the checker ticks the no-source box", async () => {
+    const rows = seedRows();
+    const n = rows.find((r) => r.id === "CA_NURSE")!;
+    n.source_url = null;
+    render(<AdminApp api={createMockApi(rows)} />);
+    await login("checker");
+    await u.click(await screen.findByRole("button", { name: admin.nav.queue }));
+    await u.click(await screen.findByRole("button", { name: /CA_NURSE/ }));
+    const approve = await screen.findByRole("button", { name: admin.queue.approve });
+    expect(approve).toBeDisabled();
+    await u.click(screen.getByLabelText(admin.queue.noWebSource));
+    expect(approve).toBeEnabled();
+  });
+
+  it("Approve stays disabled while the row has validation errors", async () => {
+    const rows = seedRows();
+    const n = rows.find((r) => r.id === "CA_NURSE")!;
+    n.validation = { ok: false, errors: ["exam is required"], warnings: [] };
+    render(<AdminApp api={createMockApi(rows)} />);
+    await login("checker");
+    await u.click(await screen.findByRole("button", { name: admin.nav.queue }));
+    await u.click(await screen.findByRole("button", { name: /CA_NURSE/ }));
+    await u.click(await screen.findByRole("link", { name: admin.queue.openSource }));
+    expect(screen.getByRole("button", { name: admin.queue.approve })).toBeDisabled();
+  });
+
+  it("a 401 mid-session returns to login with the session message", async () => {
+    const api = createMockApi();
+    render(<AdminApp api={api} />);
+    await login("editor");
+    await screen.findByText("CA_NURSE");
+    await api.logout();
+    await u.selectOptions(screen.getByLabelText(admin.list.status), "draft");
+    expect(await screen.findByRole("alert")).toHaveTextContent(admin.errors.session);
+    expect(screen.getByLabelText(admin.login.username)).toBeInTheDocument();
+  });
+
+  it("shows an error when a draft cannot be loaded in the queue", async () => {
+    const api = createMockApi();
+    render(<AdminApp api={{ ...api, getRow: () => Promise.reject(new Error("boom")) }} />);
+    await login("checker");
+    await u.click(await screen.findByRole("button", { name: admin.nav.queue }));
+    await u.click(await screen.findByRole("button", { name: /CA_NURSE/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(admin.errors.generic);
+  });
 });

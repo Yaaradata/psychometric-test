@@ -68,4 +68,12 @@ describe("production build", () => {
     const all = walk(join(NEXT, "static/chunks")).filter((f) => f.endsWith(".js")).map((f) => readFileSync(f, "utf8"));
     expect(all.some((t) => t.includes("Team login"))).toBe(true);
   });
+  it("the production build carries no mock admin API or test password (YAA-87)", () => {
+    const all = walk(NEXT).filter((f) => /\.(js|html|rsc)$/.test(f) && !/[\\/](cache|trace|diagnostics)[\\/]/.test(f));
+    for (const f of all) {
+      const text = readFileSync(f, "utf8");
+      expect(text, f).not.toContain("correct-horse-battery");
+      expect(text, f).not.toContain("admin-mock");
+    }
+  });
 });
