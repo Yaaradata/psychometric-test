@@ -27,6 +27,7 @@ router = APIRouter()
 COOKIE = "cg_session"
 _MAX_AGE = int(SESSION_TTL.total_seconds())
 _NO_STORE = {"Cache-Control": "no-store"}
+_CONVERSATION_STATES = frozenset({"NEW", "STAGE", "CLARITY_BEFORE", "CONVERSATION", "CONFIRMATION"})
 
 
 def _err(*codes: int) -> dict[int | str, dict[str, Any]]:
@@ -225,4 +226,14 @@ async def forget_my_session(request: Request) -> Response:
 )
 async def continue_session(request: Request) -> SessionView:
     body: ContinueBody = await _body(request, ContinueBody)
-    return await service(request).continue_(token_from(request), body.client_seq)
+    token = token_from(request)
+    view = await service(request).continue_(token, body.client_seq)
+    if view.state not in _CONVERSATION_STATES:
+        return view
+    # The conversation owns the step (options, wording, progress): Continue on a NEW session
+    # hands back the stage question, so the first /me/answers is reachable (YAA-189).
+    from app.routers.chat import conversation  # noqa: PLC0415 - chat imports this module
+
+    row = await service(request).authenticate(token)
+    own = await (await conversation(request)).me(row.id, expires_at=expires_at(row))
+    return own.model_copy(update={"replayed": view.replayed, "last_seq": view.last_seq})

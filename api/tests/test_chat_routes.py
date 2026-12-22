@@ -199,3 +199,15 @@ def test_start_fresh_makes_a_new_session_and_revokes_the_old_token(env: Env) -> 
 def test_resume_outside_a_pause_is_a_conflict(env: Env) -> None:
     r = env.post("distress/resume", {"choice": "continue", "client_seq": 1})
     assert r.status_code == 409 and r.json()["error"]["code"] == "STATE_CONFLICT"
+
+
+def test_continue_on_a_new_session_hands_back_the_stage_question(env: Env) -> None:
+    """YAA-189: POST /continue starts the conversation, so /answers is reachable."""
+    r = env.post("continue", {"client_seq": 1})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["state"] == "NEW" and body["last_seq"] == 1
+    step = body["step"]
+    assert step["kind"] == "question" and step["slot"] == "stage" and step["options"]
+    again = env.post("continue", {"client_seq": 1}).json()
+    assert again["replayed"] is True and again["step"]["slot"] == "stage"
