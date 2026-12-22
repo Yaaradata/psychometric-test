@@ -31,7 +31,7 @@ PREFIX = f"kbl_{uuid.uuid4().hex[:8]}"
 KB_TABLES = (
     "careers career_aliases courses entrance_exams pathway_steps skills deep_dive_sets "
     "action_templates talk_it_over_questions banned_phrases distress_terms distress_screen_text "
-    "worry_lines glossary"
+    "worry_lines glossary group_subjects"
 ).split()
 
 
