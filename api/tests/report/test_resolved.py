@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from app.builder import build
 from app.report.resolved import interest_scores, plain_text, resolve_pathways
 from app.safety.guardrails import EXAM_DATES_LINE, GuardrailRules, exam_line_violations
@@ -12,7 +14,7 @@ from tests.builder.conftest import golden
 
 def _divya(snapshot: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     profile = golden("divya")["input"]["profile"]
-    return build(profile, snapshot).container, profile
+    return dict(build(profile, snapshot).container), dict(profile)
 
 
 def test_divya_pathways_titled_steps_and_exam_flag(snapshot: Any, rules: GuardrailRules) -> None:
@@ -62,6 +64,10 @@ def test_interest_scores_sorted_hlt_first(snapshot: Any) -> None:
 
 
 def test_plain_text_strips_html() -> None:
-    assert plain_text("a <b>bold</b> &lt;script&gt; move") == "a bold <script> move".replace(
-        "<", ""
-    ).replace(">", "")
+    assert plain_text("a <b>bold</b> &lt;script&gt; move") == "a bold script move"
+
+
+def test_unknown_main_career_raises(snapshot: Any, rules: GuardrailRules) -> None:
+    container, _ = _divya(snapshot)
+    with pytest.raises(ValueError):
+        resolve_pathways({**container, "main_career_id": "CA_NOPE"}, snapshot, rules)

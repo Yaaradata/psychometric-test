@@ -54,6 +54,8 @@ def resolve_pathways(
         }
 
     main = one(str(container["main_career_id"]), container.get("steps", ()))
+    if main is None:  # the contract requires `main`; an unknown main career is a server bug
+        raise ValueError(f"main career {container['main_career_id']!r} is not in the KB snapshot")
     alts = [
         p
         for cid, sids in zip(

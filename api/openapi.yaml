@@ -1280,23 +1280,6 @@ components:
             part6: { $ref: '#/components/schemas/ReportPart' }
             part7: { $ref: '#/components/schemas/ReportPart' }
         container: { $ref: '#/components/schemas/PathwayContainer' }
-        pathways:
-          description: 'Container IDs resolved to approved KB text for the timeline and compare view (S9). Added by YAA-78; the backend fills it from the container.'
-          type: object
-          required: [main, alternatives]
-          properties:
-            main: { $ref: '#/components/schemas/ResolvedPathway' }
-            alternatives: { type: array, items: { $ref: '#/components/schemas/ResolvedPathway' } }
-        interest_scores:
-          description: 'Interest area scores 0-100, sorted highest first (the "What you enjoy" bars). Added by YAA-78.'
-          type: array
-          items:
-            type: object
-            required: [area, name, score]
-            properties:
-              area: { type: string }
-              name: { type: string }
-              score: { type: integer, minimum: 0, maximum: 100 }
         questions: { type: array, items: { type: string }, description: 'Student questions (masked), QF-12' }
         ratings:
           type: object
@@ -1307,24 +1290,6 @@ components:
         nudge: { type: boolean, description: '≥ 4 unknown stage slots (FR-49)' }
         resume_code_hint: { type: string, description: 'Last 2 chars only, as a reminder' }
         expires_at: { type: string, format: date-time }
-
-    ResolvedPathway:
-      type: object
-      required: [career_id, title, area, steps]
-      properties:
-        career_id: { type: string }
-        title: { type: string }
-        area: { type: string }
-        note: { type: [string, 'null'] }
-        steps:
-          type: array
-          items:
-            type: object
-            required: [title, text]
-            properties:
-              title: { type: string }
-              text: { type: string, description: 'Plain text. Never rendered as HTML.' }
-              exam_dates: { type: boolean, description: 'True when the step carries the "check the official website for this year''s dates" marker' }
 
     ReportPart:
       type: object
