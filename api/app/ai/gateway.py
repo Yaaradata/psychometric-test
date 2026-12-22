@@ -278,8 +278,14 @@ class AiGateway:
         model_used = _str_or_none(data.get("model"))
         provider = _str_or_none(data.get("provider"))
         tokens_in, tokens_out, cost = _usage(data.get("usage"))
-        meta: dict[str, Any] = {"http_status": code, "model_used": model_used, "provider_used": provider,
-                "tokens_in": tokens_in, "tokens_out": tokens_out, "cost_usd": cost}  # fmt: skip
+        meta: dict[str, Any] = {
+            "http_status": code,
+            "model_used": model_used,
+            "provider_used": provider,
+            "tokens_in": tokens_in,
+            "tokens_out": tokens_out,
+            "cost_usd": cost,
+        }
 
         # 0. Provider check, before reading the content (threat model I8).
         if provider is None or provider not in self.config.provider_allowlist:
