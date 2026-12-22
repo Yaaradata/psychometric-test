@@ -135,9 +135,9 @@ describe("AnswerQueue", () => {
     expect((await q.pending()).length).toBe(1);
   });
 
-  it("STATE_CONFLICT drops the stale entry and passes the current view up", async () => {
+  it("STATE_CONFLICT counts as an ack: drops the stale entry and passes the current view up", async () => {
     const views: unknown[] = [];
-    const q = new AnswerQueue(async () => ({ status: "conflict", view: { y: 1 } as never }), { onConflict: (_e, v) => views.push(v) }, `q${++n}`);
+    const q = new AnswerQueue(async () => ({ status: "conflict", view: { y: 1 } as never }), { onAck: (_e, v) => views.push(v) }, `q${++n}`);
     await q.enqueue("quiz", quiz(1));
     await q.flush();
     expect(views).toEqual([{ y: 1 }]);

@@ -33,7 +33,6 @@ export type SaveState = "saved" | "pending";
 export interface QueueHooks {
   onAck?: (e: QueueEntry, view?: SessionView) => void;
   onReject?: (e: QueueEntry, code: number, error?: string) => void;
-  onConflict?: (e: QueueEntry, view?: SessionView) => void;
   onPaused?: (view?: SessionView) => void;
   onBlocked?: (code: number) => void;
 }
@@ -201,8 +200,7 @@ export class AnswerQueue {
       this.gapRetried = false;
       this.attempts = 0;
       await this.remove(first.client_seq);
-      if (r.status === "ack") this.hooks.onAck?.(first, r.view);
-      else if (r.status === "conflict") this.hooks.onConflict?.(first, r.view);
+      if (r.status === "ack" || r.status === "conflict") this.hooks.onAck?.(first, r.view); // conflict = stale tap ignored, current view returned
       else this.hooks.onReject?.(first, r.code, r.error);
       await this.notify();
     }
