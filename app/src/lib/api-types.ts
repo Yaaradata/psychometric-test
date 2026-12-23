@@ -808,6 +808,11 @@ export interface components {
             pathways?: {
                 main: components["schemas"]["ResolvedPathway"];
                 alternatives: components["schemas"]["ResolvedPathway"][];
+                /** @description Official website of each exam named in the shown steps, from the approved KB (entrance_exams.source_url). Shown at the foot of the report. */
+                exam_sites?: {
+                    name: string;
+                    url: string;
+                }[];
             };
             /** @description Interest area scores 0-100, highest first (the "What you enjoy" bars). Added by YAA-78. */
             interest_scores?: {

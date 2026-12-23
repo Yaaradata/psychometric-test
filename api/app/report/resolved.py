@@ -33,12 +33,15 @@ def resolve_pathways(
 ) -> dict[str, Any]:
     careers = _index(snapshot, "careers")
     steps = _index(snapshot, "pathway_steps")
+    exams = _index(snapshot, "entrance_exams")
+    exam_order: list[str] = []
 
     def one(cid: str, ids: Any) -> dict[str, Any] | None:
         if cid not in careers:
             return None
         area = str(careers[cid].get("main_area") or "")
         rows = [steps[i] for i in ids if i in steps]
+        exam_order.extend(e for r in rows for e in _ids(r.get("exam_ids")) if e not in exam_order)
         return {
             "career_id": cid,
             "title": str(careers[cid]["title"]),
@@ -63,7 +66,18 @@ def resolve_pathways(
         )
         if (p := one(str(cid), sids)) is not None
     ]
-    return {"main": main, "alternatives": alts}
+    return {"main": main, "alternatives": alts, "exam_sites": _exam_sites(exam_order, exams)}
+
+
+def _exam_sites(ids: list[str], exams: Mapping[str, Mapping[str, Any]]) -> list[dict[str, str]]:
+    """The approved official website of each exam the shown steps name; https links only."""
+    out: list[dict[str, str]] = []
+    for i in ids:
+        row = exams.get(i)
+        url = str((row or {}).get("source_url") or "").strip()
+        if row and url.startswith("https://"):
+            out.append({"name": plain_text(str(row["name"])), "url": url})
+    return out
 
 
 def _ids(v: Any) -> list[str]:

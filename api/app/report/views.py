@@ -73,9 +73,15 @@ class ResolvedPathway(BaseModel):
     steps: list[ResolvedStep]
 
 
+class ExamSite(BaseModel):
+    name: str
+    url: str
+
+
 class Pathways(BaseModel):
     main: ResolvedPathway
     alternatives: list[ResolvedPathway]
+    exam_sites: list[ExamSite] = None  # type: ignore[assignment]
 
 
 class InterestScore(BaseModel):

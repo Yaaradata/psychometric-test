@@ -71,3 +71,26 @@ def test_unknown_main_career_raises(snapshot: Any, rules: GuardrailRules) -> Non
     container, _ = _divya(snapshot)
     with pytest.raises(ValueError):
         resolve_pathways({**container, "main_career_id": "CA_NOPE"}, snapshot, rules)
+
+
+def test_exam_sites_are_the_approved_https_sources_of_named_exams(
+    snapshot: Any, rules: GuardrailRules
+) -> None:
+    container, _ = _divya(snapshot)
+    out = resolve_pathways(container, snapshot, rules)
+    exams = {str(r["id"]): r for r in snapshot.table("entrance_exams")}
+    named = {
+        e
+        for sid in [*container["steps"], *(i for s in container["alt_steps"] for i in s)]
+        for r in snapshot.table("pathway_steps")
+        if str(r["id"]) == sid
+        for e in (r.get("exam_ids") or [])
+    }
+    sites = out["exam_sites"]
+    assert sites, "Divya's pathways name at least one exam"
+    assert len({s["url"] for s in sites}) == len(sites)
+    for s in sites:
+        assert s["url"].startswith("https://")
+        assert any(
+            str(exams[e]["name"]) == s["name"] and exams[e]["source_url"] == s["url"] for e in named
+        )

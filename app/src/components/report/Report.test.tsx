@@ -135,4 +135,21 @@ describe("S9 report", () => {
     expect(printCss).toMatch(/\.noprint[^}]*display:none/);
     expect(printCss).toMatch(/\.detail\[hidden\]\{display:block/);
   });
+
+  it("What you enjoy lists only areas with points, and the foot links each exam's official website", () => {
+    const r = {
+      ...divyaReport,
+      interest_scores: [
+        { area: "HLT", name: "Heal and care", score: 100 },
+        { area: "ART", name: "Create and design", score: 0 },
+      ],
+      pathways: { ...divyaReport.pathways!, exam_sites: [{ name: "NEET (UG)", url: "https://neet.nta.nic.in" }] },
+    };
+    render(<ReportView report={r} api={createMockReportApi()} />);
+    expect(screen.getByText("Heal and care")).toBeInTheDocument();
+    expect(screen.queryByText("Create and design")).not.toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "neet.nta.nic.in" });
+    expect(link).toHaveAttribute("href", "https://neet.nta.nic.in");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
 });

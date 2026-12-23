@@ -90,7 +90,7 @@ export function ReportView({ report, api, onNudge }: { report: Report; api: Repo
         <section id="enjoy" aria-labelledby="enjoy-h">
           <h2 id="enjoy-h">{t.enjoyTitle}</h2>
           <div className="partbody">
-            {(report.interest_scores ?? []).map((x, i) => (
+            {(report.interest_scores ?? []).filter((x) => x.score > 0).map((x, i) => (
               <div key={x.area} className={"sc" + (i === 0 ? " top" : "")}>
                 <b>{x.name}{i === 0 ? <span className="tag">{t.topArea}</span> : null}</b>
                 <div className="bar" aria-hidden="true"><i style={{ width: `${x.score}%` }} /></div>
@@ -113,6 +113,18 @@ export function ReportView({ report, api, onNudge }: { report: Report; api: Repo
 
         <div className="foots">
           {anyExam ? <p id="fn"><span className="dag" aria-hidden="true">† </span>{t.examFootnote}</p> : null}
+          {pathways?.exam_sites?.length ? (
+            <div className="sites">
+              <p className="label">{t.examSites}</p>
+              <ul className="plist">
+                {pathways.exam_sites.map((s) => (
+                  <li key={s.url}>
+                    {s.name}: <a href={s.url} target="_blank" rel="noopener noreferrer">{s.url.replace(/^https:\/\//, "").replace(/\/$/, "")}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <p className="caption">{t.factsNote}</p>
         </div>
       </div>

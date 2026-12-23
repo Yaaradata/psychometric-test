@@ -1316,6 +1316,15 @@ components:
           properties:
             main: { $ref: '#/components/schemas/ResolvedPathway' }
             alternatives: { type: array, items: { $ref: '#/components/schemas/ResolvedPathway' } }
+            exam_sites:
+              description: 'Official website of each exam named in the shown steps, from the approved KB (entrance_exams.source_url). Shown at the foot of the report.'
+              type: array
+              items:
+                type: object
+                required: [name, url]
+                properties:
+                  name: { type: string }
+                  url: { type: string }
         interest_scores:
           description: 'Interest area scores 0-100, highest first (the "What you enjoy" bars). Added by YAA-78.'
           type: array

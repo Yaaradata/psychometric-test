@@ -44,7 +44,8 @@
 .stbtn[aria-expanded=true] .nd,.stbtn:hover .nd{background:var(--purple)}
 .stp.last .nd{background:var(--purple)}
 .detail{color:var(--body)}
-.detail p{max-width:640px}
+.detail p{max-width:760px;font-size:1.25rem;line-height:1.6;color:var(--ink,inherit)}
+.track.h .detail{padding:var(--s3) var(--s3) var(--s3)!important;border-radius:8px}
 /* phone and tablet: top to bottom */
 .track.v .stp{padding-left:var(--s6);padding-bottom:var(--s1)}
 .track.v .stp::before{content:"";position:absolute;left:7px;top:24px;bottom:-8px;width:3px;background:var(--purple);border-radius:0}
