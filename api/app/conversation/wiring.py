@@ -121,8 +121,9 @@ def kb_options(snap: KbSnapshot) -> OptionSource:
     """Degree list and subject lists from one snapshot (spec C2, S1-2/S2-2/S3-2).
 
     Subjects: the 12th group's `group_subjects` (stages 1-2) or the degree's `degree_subjects`
-    (stage 3); every list ends with "None". Without KB rows the list is "None" only (and the
-    degree list "Other" only), so a student is never stuck.
+    (stage 3); every list ends with "None". A 12th group of "Other" (or not given) gets every
+    12th subject, so a student who typed their own group can still pick or type a subject.
+    Without KB rows the list is "None" only (and the degree list "Other" only).
     """
     degrees = tuple(Option(value=str(r["id"]), label=str(r["name"])) for r in snap.table("degrees"))
     group_subjects: dict[str, list[str]] = {}
@@ -131,6 +132,7 @@ def kb_options(snap: KbSnapshot) -> OptionSource:
     degree_subjects: dict[str, list[str]] = {}
     for r in snap.table("degree_subjects"):
         degree_subjects.setdefault(str(r["degree_id"]), []).append(str(r["subject"]))
+    all_12th = [s for subs in group_subjects.values() for s in subs]
     tail = (Option(value="none", label="None"),)
 
     def source(slot: str, stage: str, profile: Mapping[str, object]) -> Sequence[Option]:
@@ -141,7 +143,7 @@ def kb_options(snap: KbSnapshot) -> OptionSource:
         if stage in ("college_1_3", "final_year"):
             names = degree_subjects.get(str(profile.get("education.degree")), [])
         else:
-            names = group_subjects.get(str(profile.get("education.group")), [])
+            names = group_subjects.get(str(profile.get("education.group")), all_12th)
         seen: dict[str, Option] = {}
         for n in names:
             v = _subject_value(n)

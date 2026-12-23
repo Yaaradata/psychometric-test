@@ -99,5 +99,15 @@ def test_kb_options_lists_real_subjects_and_degrees() -> None:
     assert [o.value for o in degrees] == ["DG_BSC_CS", "other"]
     sub = src("subjects.hard", "college_1_3", {"education.degree": "DG_BSC_CS"})
     assert [o.label for o in sub] == ["Algorithms", "Databases", "None"]
-    # No rows for the group: still not stuck.
-    assert [o.value for o in src("subjects.liked", "studying_12th", {})] == ["none"]
+    # Group "Other" or not given: every 12th subject, so a typed subject can still match.
+    for prof in ({"education.group": "other"}, {}):
+        assert [o.value for o in src("subjects.liked", "finished_12th", prof)] == [
+            "maths", "physics", "computer science", "none"
+        ]  # fmt: skip
+    # No KB rows at all: still not stuck.
+    empty = KbSnapshot(
+        version=1,
+        release="R2",
+        tables={n: () for n in ("degrees", "group_subjects", "degree_subjects")},
+    )
+    assert [o.value for o in kb_options(empty)("subjects.liked", "studying_12th", {})] == ["none"]
