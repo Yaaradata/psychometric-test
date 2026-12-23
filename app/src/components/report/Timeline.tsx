@@ -2,7 +2,8 @@
 import { useId, useState } from "react";
 import { strings } from "@/lib/strings";
 
-export type TimelineStep = { title: string; text: string; exam_dates?: boolean };
+export type TimelineStep = { title: string; text: string; exam_dates?: boolean; exam_links?: ExamLink[] };
+export type ExamLink = { name: string; url: string };
 
 /** Dagger shown on every exam step; the one note sits at the foot of the report. Text nodes only, never HTML. */
 export function ExamMark() {
@@ -11,6 +12,25 @@ export function ExamMark() {
       <span className="dag" aria-hidden="true"> †</span>
       <span className="vh"> {strings.report.footnoteSee}</span>
     </>
+  );
+}
+
+/** Official websites, from approved KB rows. Only https addresses become links. The address is shown, so it also works on paper. */
+export function ExamSites({ links }: { links: ExamLink[] }) {
+  const ok = links.filter((l) => l.url.startsWith("https://"));
+  if (!ok.length) return null;
+  return (
+    <ul className="sites">
+      {ok.map((l) => (
+        <li key={l.name}>
+          <b>{l.name}</b>{" "}
+          <a href={l.url} target="_blank" rel="noopener noreferrer">
+            {l.url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")}
+            <span className="vh"> {strings.report.newTab}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -34,10 +54,12 @@ export function Timeline({ steps, label, dir = "v" }: { steps: TimelineStep[]; l
               </span>
             </button>
             <div id={id} className="detail" hidden={!on}>
-              <p>
+              <p className="dt" aria-hidden="true">{s.title}</p>
+              <p className="dx">
                 {s.text}
                 {s.exam_dates ? <ExamMark /> : null}
               </p>
+              <ExamSites links={s.exam_links ?? []} />
             </div>
           </li>
         );

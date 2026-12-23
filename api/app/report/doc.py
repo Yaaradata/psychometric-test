@@ -25,6 +25,27 @@ def _index(snap: SnapshotLike, table: str, key: str = "id") -> dict[str, Row]:
     return {str(r[key]): r for r in snap.table(table) if r.get(key)}
 
 
+_LINKED_SKILLS = re.compile(r"see the linked skills\.?", re.I)
+
+
+def linked_ids(v: Any) -> list[str]:
+    if isinstance(v, str):
+        return [x.strip() for x in v.split("|") if x.strip()]
+    return [str(x) for x in v or () if str(x).strip()]
+
+
+def shown_step_text(row: Row, skills: Mapping[str, Row]) -> str:
+    """The step's approved text. "See the linked skills." tells a student nothing on its own, so it
+    is replaced by the names of those skills."""
+    text = str(row["text"])
+    if not _LINKED_SKILLS.fullmatch(text.strip()):
+        return text
+    names = [
+        str(skills[i]["name"]) for i in linked_ids(row.get("course_or_skill_ids")) if i in skills
+    ]
+    return f"Practise these: {', '.join(names)}." if names else text
+
+
 def build_report_doc(
     container: Mapping[str, Any],
     profile: Mapping[str, Any],
@@ -40,15 +61,25 @@ def build_report_doc(
     exams = _index(snapshot, "entrance_exams")
     courses = _index(snapshot, "courses")
     steps = _index(snapshot, "pathway_steps")
+    skills = _index(snapshot, "skills")
     actions = _index(snapshot, "action_templates")
     talk = _index(snapshot, "talk_it_over_questions")
     worry_by_code = {str(r["worry_code"]): r for r in snapshot.table("worry_lines")}
 
     def step_list(ids: Iterable[str]) -> list[dict[str, str]]:
-        return [{"id": i, "text": str(steps[i]["text"])} for i in ids if i in steps]
+        return [{"id": i, "text": shown_step_text(steps[i], skills)} for i in ids if i in steps]
 
     def course_list(ids: Iterable[str]) -> list[dict[str, str]]:
         return [{"id": i, "name": str(courses[i]["name"])} for i in ids if i in courses]
+
+    def skill_list(ids: Iterable[str]) -> list[dict[str, str]]:
+        """The skills the shown steps link to: their names are in the step text."""
+        linked = [
+            x for i in ids if i in steps for x in linked_ids(steps[i].get("course_or_skill_ids"))
+        ]
+        return [
+            {"id": i, "name": str(skills[i]["name"])} for i in dict.fromkeys(linked) if i in skills
+        ]
 
     def named_in(rows: Sequence[Mapping[str, str]]) -> list[str]:
         """Courses an approved step text names. They join the container: the text is approved, so
@@ -92,6 +123,7 @@ def build_report_doc(
         "courses": course_list(
             dict.fromkeys([*container.get("courses", ()), *named_in(main_steps)])
         ),
+        "skills": skill_list(container.get("steps", ())),
     }
 
     alternatives: list[dict[str, Any]] = []
@@ -109,6 +141,7 @@ def build_report_doc(
                 "courses": course_list(
                     dict.fromkeys([*(x for x in linked if x in courses), *named_in(alt_steps)])
                 ),
+                "skills": skill_list(sids),
             }
         )
 

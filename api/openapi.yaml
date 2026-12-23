@@ -1354,6 +1354,15 @@ components:
               title: { type: string }
               text: { type: string, description: 'Plain text. Never rendered as HTML.' }
               exam_dates: { type: boolean, description: 'True when the step carries the "check the official website for this year''s dates" marker' }
+              exam_links:
+                description: 'Official websites of the exams or admissions this step names, from approved KB rows. https only.'
+                type: array
+                items:
+                  type: object
+                  required: [name, url]
+                  properties:
+                    name: { type: string }
+                    url: { type: string }
 
     ReportPart:
       type: object

@@ -21,16 +21,16 @@ export const divyaReport: Report = {
       career_id: "CA_DOCTOR", title: "Doctor (MBBS)", area: "Health and care",
       steps: [
         { title: "Now in 12th", text: "Focus on Biology and Chemistry. Keep Physics too, as the entrance exam tests all three." },
-        { title: "Entrance exam", text: "Prepare for NEET (UG).", exam_dates: true },
-        { title: "Join the course", text: "NEET UG, then MBBS.", exam_dates: true },
+        { title: "Entrance exam", text: "Prepare for NEET (UG).", exam_dates: true, exam_links: [{ name: "NEET (UG)", url: "https://neet.nta.nic.in" }] },
+        { title: "Join the course", text: "NEET UG, then MBBS.", exam_dates: true, exam_links: [{ name: "NEET (UG)", url: "https://neet.nta.nic.in" }] },
         { title: "During your course", text: "Learn patient communication. Shadow doctors where possible. Complete the internship year." },
         { title: "First job", text: "Junior doctor or house surgeon in a hospital or clinic." },
       ],
     },
     alternatives: [
       { career_id: "CA_DENTIST", title: "Dentist (BDS)", area: "Health and care", steps: [
-        { title: "Entrance exam", text: "Prepare for NEET (UG).", exam_dates: true },
-        { title: "Join the course", text: "NEET UG, then BDS.", exam_dates: true },
+        { title: "Entrance exam", text: "Prepare for NEET (UG).", exam_dates: true, exam_links: [{ name: "NEET (UG)", url: "https://neet.nta.nic.in" }] },
+        { title: "Join the course", text: "NEET UG, then BDS.", exam_dates: true, exam_links: [{ name: "NEET (UG)", url: "https://neet.nta.nic.in" }] },
         { title: "First job", text: "Dental surgeon in a clinic or hospital." } ] },
       { career_id: "CA_COUNSELLOR", title: "Counsellor / psychologist", area: "People and society", steps: [
         { title: "Join the course", text: "B.A./B.Sc Psychology, then M.A./M.Sc." },

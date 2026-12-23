@@ -91,6 +91,27 @@ describe("S9 report", () => {
     expect(container.querySelector("#compare")).toHaveTextContent(part5.text);
   });
 
+  it("links the official exam websites, https only, in the step and in the footnote", () => {
+    const r = structuredClone(divyaReport);
+    [r.pathways!.main, ...r.pathways!.alternatives].flatMap((p) => p.steps).forEach((x) => delete x.exam_links);
+    const step = r.pathways!.main.steps.find((s) => s.exam_dates)!;
+    step.exam_links = [{ name: "NEET (UG)", url: "https://neet.nta.nic.in" }, { name: "Bad", url: "javascript:alert(1)" }];
+    const { container } = render(<ReportView report={r} api={createMockReportApi()} />);
+    for (const where of ["#main-path .detail", ".foots"]) {
+      const links = [...container.querySelectorAll<HTMLAnchorElement>(`${where} .sites a`)];
+      expect(links.map((a) => a.getAttribute("href"))).toEqual(["https://neet.nta.nic.in"]);
+      expect(links[0]).toHaveAttribute("rel", "noopener noreferrer");
+      expect(links[0]).toHaveTextContent("neet.nta.nic.in");
+    }
+  });
+
+  it("shows only the interest areas that have points", () => {
+    const r = { ...divyaReport, interest_scores: [{ area: "HLT", name: "Heal and care", score: 100 }, { area: "COD", name: "Code and data", score: 0 }] };
+    render(<ReportView report={r} api={createMockReportApi()} />);
+    expect(screen.getByText("Heal and care")).toBeInTheDocument();
+    expect(screen.queryByText("Code and data")).toBeNull();
+  });
+
   it("steps open on tap", () => {
     render(<ReportView report={divyaReport} api={createMockReportApi()} />);
     const btn = screen.getAllByRole("button", { name: /Entrance exam/ })[0];

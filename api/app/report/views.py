@@ -59,10 +59,16 @@ class PathwayContainer(BaseModel):
     notes: OptList = None
 
 
+class ExamLink(BaseModel):
+    name: str
+    url: str
+
+
 class ResolvedStep(BaseModel):
     title: str
     text: str
     exam_dates: OptBool = None
+    exam_links: list[ExamLink] = None  # type: ignore[assignment]  # unset = absent
 
 
 class ResolvedPathway(BaseModel):

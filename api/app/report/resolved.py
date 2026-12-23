@@ -11,8 +11,9 @@ import html
 import re
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import urlsplit
 
-from app.report.doc import SnapshotLike, _index
+from app.report.doc import SnapshotLike, _index, linked_ids, shown_step_text
 from app.report.words import AREA_LABELS
 from app.safety.guardrails import GuardrailRules, insert_exam_dates_line
 
@@ -24,6 +25,21 @@ def plain_text(text: str) -> str:
     return html.unescape(_TAG.sub("", text)).replace("<", "").replace(">", "").strip()
 
 
+def official_site(url: Any) -> str | None:
+    """The website to send a student to, from a KB row's approved source URL. A source that is one
+    PDF gives the site it sits on. File storage hosts are not an official website."""
+    try:
+        u = urlsplit(str(url or "").strip())
+        host = u.hostname or ""
+    except ValueError:
+        return None
+    if u.scheme != "https" or "." not in host or host.endswith(".amazonaws.com"):
+        return None
+    if u.path.lower().endswith(".pdf"):
+        return f"https://{host}"
+    return u.geturl()
+
+
 def resolve_pathways(
     container: Mapping[str, Any],
     snapshot: SnapshotLike,
@@ -33,6 +49,15 @@ def resolve_pathways(
 ) -> dict[str, Any]:
     careers = _index(snapshot, "careers")
     steps = _index(snapshot, "pathway_steps")
+    exams = _index(snapshot, "entrance_exams")
+    skills = _index(snapshot, "skills")
+
+    def exam_links(r: Mapping[str, Any]) -> list[dict[str, str]]:
+        return [
+            {"name": plain_text(str(exams[i]["name"])), "url": url}
+            for i in linked_ids(r.get("exam_ids"))
+            if i in exams and (url := official_site(exams[i].get("source_url")))
+        ]
 
     def one(cid: str, ids: Any) -> dict[str, Any] | None:
         if cid not in careers:
@@ -46,8 +71,11 @@ def resolve_pathways(
             "steps": [
                 {
                     "title": plain_text(str(r["title"])),
-                    "text": insert_exam_dates_line(plain_text(str(r["text"])), rules.exam_names),
-                    "exam_dates": bool(_ids(r.get("exam_ids"))),
+                    "text": insert_exam_dates_line(
+                        plain_text(shown_step_text(r, skills)), rules.exam_names
+                    ),
+                    "exam_dates": bool(linked_ids(r.get("exam_ids"))),
+                    "exam_links": exam_links(r),
                 }
                 for r in rows
             ],
@@ -64,14 +92,6 @@ def resolve_pathways(
         if (p := one(str(cid), sids)) is not None
     ]
     return {"main": main, "alternatives": alts}
-
-
-def _ids(v: Any) -> list[str]:
-    if not v:
-        return []
-    if isinstance(v, str):
-        return [x for x in v.split("|") if x.strip()]
-    return [str(x) for x in v if str(x).strip()]
 
 
 def interest_scores(
