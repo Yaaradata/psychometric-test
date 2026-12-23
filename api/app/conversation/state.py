@@ -31,6 +31,9 @@ class SlotState:
     """Changed silently by a contradiction: highlighted on the confirmation card (§4.4)."""
     other_words: str | None = None
     """The student's own words after "Other" / "Got a seat" (masked, ≤ 120 chars)."""
+    group_words: str | None = None
+    """12th group only: the words that led to a confirmed group. They add the subjects the student
+    named to the subject lists, and are never shown."""
 
 
 @dataclass
@@ -101,6 +104,9 @@ class ConversationState:
         for code, s in self.slots.items():
             if s.status == "filled":
                 out[code] = s.value
+        group = self.slots.get("education.group")
+        if group is not None and (group.group_words or group.other_words):
+            out["education.group_words"] = group.group_words or group.other_words
         return out
 
     def profile_doc(self) -> dict[str, Any]:

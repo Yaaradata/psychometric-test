@@ -18,7 +18,7 @@ or in the report.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Final
 
 GROUP_SLOT: Final = "education.group"
@@ -60,6 +60,25 @@ def _has(n: str, pattern: str) -> bool:
     return re.search(rf" ({pattern}) ", n) is not None
 
 
+_SUBJECT_WORDS: Final = (
+    "business maths|business mathematics|maths|math|mathematics|physics|phy|chemistry|chem|"
+    "biology|bio|botany|zoology|computer science|computer applications?|computer sci|comp sci|"
+    "computer|cs|accountancy|accounts|accounting|commerce|economics|eco|history|geography|"
+    "political science"
+)
+_NEGATED: Final = re.compile(
+    r"\b(?:no|not|non|without|except|minus|(?:did not|didn t|don t|do not) (?:take|study|have))"
+    rf" (?P<subjects>(?:{_SUBJECT_WORDS})(?: (?:or|nor) (?:{_SUBJECT_WORDS}))*)\b"
+)
+
+
+def split_negated(n: str) -> tuple[str, str]:
+    """`(text, left out)` for normalised words: "biology no maths" → ("biology", "maths"). A
+    subject the student says they did NOT study must never count as one they did."""
+    left_out = " ".join(m["subjects"] for m in _NEGATED.finditer(n))
+    return re.sub(r"\s+", " ", _NEGATED.sub(" ", n)).strip(), left_out
+
+
 _VOCATIONAL = (
     "vocational|voc|iti|nursing|agriculture|agri|agricultural|accounting and auditing|auditing|"
     "office management|textile|textiles|electrical|automobile|mechanical|polytechnic|diploma|"
@@ -76,8 +95,9 @@ _ARTS = (
 
 def match_group(text: str) -> str | None:
     """The written rules: one group code, or None when unsure. Port of the prototype's
-    `matchGroup` (same order, same words)."""
-    n = norm(text)
+    `matchGroup` (same order, same words), plus "no maths" / "without maths"."""
+    n, left_out = split_negated(norm(text))
+    no_maths = "maths" in _subjects_in(left_out)
     n = re.sub(r"\bp\s?c\s?m\s?b\b", " physics chemistry maths biology ", n)
     n = re.sub(r"\bp\s?c\s?m\s?c\b", " physics chemistry maths computer science ", n)
     n = re.sub(r"\bp\s?c\s?b\b", " physics chemistry biology ", n)
@@ -95,6 +115,10 @@ def match_group(text: str) -> str | None:
         return "vocational"
     if _has(n, _COMMERCE):
         return "commerce"
+    if no_maths and bio:
+        return "pure_sci_bio"  # "biology with computer science, no maths"
+    if no_maths and cs:
+        return None  # the only Computer Science group has Maths
     if cs and not bio:
         return "maths_cs"
     if cs and bio:
@@ -127,7 +151,7 @@ _NEAR_RX: Final[Mapping[str, str]] = {
     "biology": "biology|bio",
     "botany": "botany",
     "zoology": "zoology",
-    "computer science": "computer science|computer sci|comp sci|cs",
+    "computer science": "computer science|computer sci|comp sci|computer(?! applications?)|cs",
     "accountancy": "accountancy|accounts|accounting",
     "commerce": "commerce",
     "economics": "economics|eco",
@@ -139,12 +163,45 @@ _NEAR_RX: Final[Mapping[str, str]] = {
 }
 
 
+def _subjects_in(n: str) -> set[str]:
+    """Plain subject names (keys of `_NEAR_RX`) found in normalised words."""
+    n = f" {n} "
+    found = {s for s, rx in _NEAR_RX.items() if _has(n, rx)}
+    if "business maths" in found and not _has(
+        re.sub(_NEAR_RX["business maths"], " ", n), _NEAR_RX["maths"]
+    ):
+        found.discard("maths")
+    return found
+
+
+def pick_subjects(text: str, known: Sequence[str]) -> tuple[list[str], list[str]]:
+    """`(studied, left out)`: the `known` subject names the student's own words name, and those
+    they say they did not study. "No maths" also leaves out Business Maths and Basic Maths."""
+    n, out = split_negated(norm(text))
+    yes, no = _subjects_in(n), _subjects_in(out)
+    studied, left_out = [], []
+    for name in known:
+        key = norm(name)
+        if key in no or ("maths" in no and key.endswith(" maths")):
+            left_out.append(name)
+        elif key in yes or (key not in _NEAR_RX and key and _has(f" {n} ", re.escape(key))):
+            studied.append(name)
+    return studied, left_out
+
+
 def nearest_groups(text: str) -> list[str]:
     """When no rule fires: the group(s) sharing the most named subjects (at least 2). One clear
-    winner, or a tie of 2; a wider tie offers nothing. Never picks by itself: the student taps."""
-    n = " " + re.sub(r"\bp\s?c\s?m\b", " physics chemistry maths ", norm(text)) + " "
-    scores = [(g, sum(1 for s in subs if _has(n, _NEAR_RX[s]))) for g, subs in _NEAR_SUBJECTS]
-    best = max(s for _, s in scores)
+    winner, or a tie of 2; a wider tie offers nothing. Never picks by itself: the student taps.
+    A group with a subject the student says they did not study is never offered."""
+    n, out = split_negated(norm(text))
+    n = " " + re.sub(r"\bp\s?c\s?m\b", " physics chemistry maths ", n) + " "
+    left_out = _subjects_in(out)
+    scores = [
+        (g, sum(1 for s in subs if _has(n, _NEAR_RX[s])))
+        for g, subs in _NEAR_SUBJECTS
+        if not left_out & set(subs)
+    ]
+    best = max((s for _, s in scores), default=0)
     if best < 2:
         return []
     top = [g for g, s in scores if s == best]

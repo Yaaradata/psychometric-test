@@ -684,6 +684,7 @@ class Controller:
                 st.messages.append(_msg("reply", ot.KEEP_OTHER, "standard"))
             else:
                 ss.value, ss.other_words = value, None
+                ss.group_words = str(p["words"])
                 self._revalidate(st)
         elif kind == "clarifier":
             code = str(p["slot"])
@@ -843,6 +844,8 @@ class Controller:
             self._save_unknown(st, slot.code)
             return
         ss = st.slot(slot.code)
+        if value != ss.value:
+            ss.group_words = None  # they belong to the group confirmed before
         ss.status, ss.value, ss.off_topic_streak = "filled", value, 0
         if slot.code in st.unknown_slots:
             st.unknown_slots.remove(slot.code)

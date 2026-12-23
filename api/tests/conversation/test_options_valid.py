@@ -4,6 +4,8 @@ with and without KB-provided lists. Options and validation come from one list.""
 from __future__ import annotations
 
 import copy
+import csv
+from pathlib import Path
 
 import pytest
 
@@ -99,5 +101,52 @@ def test_kb_options_lists_real_subjects_and_degrees() -> None:
     assert [o.value for o in degrees] == ["DG_BSC_CS", "other"]
     sub = src("subjects.hard", "college_1_3", {"education.degree": "DG_BSC_CS"})
     assert [o.label for o in sub] == ["Algorithms", "Databases", "None"]
-    # No rows for the group: still not stuck.
-    assert [o.value for o in src("subjects.liked", "studying_12th", {})] == ["none"]
+    # "Other" or no group: every 12th subject, so the student is never left with only "None".
+    for profile in ({}, {"education.group": "other"}):
+        got = src("subjects.liked", "studying_12th", profile)
+        assert [o.value for o in got] == ["maths", "physics", "computer science", "none"]
+    # No rows at all: still not stuck.
+    empty = kb_options(
+        KbSnapshot(
+            version=1,
+            release="R2",
+            tables={n: () for n in ("degrees", "group_subjects", "degree_subjects")},
+        )
+    )
+    assert [o.value for o in empty("subjects.liked", "studying_12th", {})] == ["none"]
+
+
+def _real_groups() -> KbSnapshot:
+    """The subject lists the app ships with."""
+    path = Path(__file__).parents[3] / "content" / "wave1" / "group_subjects.csv"
+    rows = tuple(
+        freeze({"group_code": r["group_code"].lower(), "subjects": r["subjects"].split("|")})
+        for r in csv.DictReader(path.open(encoding="utf-8"))
+    )
+    return KbSnapshot(
+        version=1,
+        release="R2",
+        tables={"degrees": (), "group_subjects": rows, "degree_subjects": ()},
+    )
+
+
+@pytest.mark.parametrize("answer", ["pure_sci_bio", "other"])
+async def test_biology_with_computer_science_no_maths(answer: str) -> None:
+    """Reported on 23 Dec: two Maths groups were offered, then no subjects at all."""
+    r = make()
+    r.ctl.catalogue = Catalogue(kb_options=kb_options(_real_groups()))
+    await r.to_conversation("finished_12th")
+    await r.tap("other")
+    view = await r.type("biology with computer science no maths")
+    assert [o.value for o in view.step.options or []] == ["pure_sci_bio", "other"]
+    view = await r.tap(answer)
+    for _ in range(12):
+        if view.step.slot == "subjects.liked":
+            break
+        first = (view.step.options or [])[0].value
+        view = await r.tap([first] if view.step.multi else first)
+    offered = [o.value for o in view.step.options or []]
+    assert {"biology", "computer science", "physics", "chemistry", "none"} <= set(offered)
+    assert not [o for o in offered if "maths" in o]
+    await r.tap(["computer science"])
+    assert (await r.state()).slots["subjects.liked"].value == ["computer science"]

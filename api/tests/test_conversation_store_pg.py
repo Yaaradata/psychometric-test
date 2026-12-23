@@ -108,6 +108,7 @@ async def test_confirmation_round_row_feeds_the_quiz_idea_career(
     st.idea_choices = [("c_doctor", "Doctor")]
     g = st.slot("education.group")
     g.clarified, g.highlighted, g.other_words = True, True, "home science"
+    g.group_words = "biology, no maths"
     st.pending = {"kind": "other_text", "slot": "education.group"}
     await store.save(row.id, stored, seq=None, response=None, now=NOW)
     assert await PgQuizStore(engine).idea_career(row.id) is None
@@ -115,6 +116,7 @@ async def test_confirmation_round_row_feeds_the_quiz_idea_career(
     assert back is not None
     bg = back.state.slots["education.group"]
     assert (bg.clarified, bg.highlighted, bg.other_words) == (True, True, "home science")
+    assert bg.group_words == "biology, no maths"
     assert back.state.pending == {"kind": "other_text", "slot": "education.group"}
     st.pending = None
 
