@@ -840,6 +840,11 @@ export interface components {
                 text: string;
                 /** @description True when the step carries the "check the official website for this year's dates" marker */
                 exam_dates?: boolean;
+                /** @description Official websites of the exams or admissions this step names, from approved KB rows. https only. */
+                exam_links?: {
+                    name: string;
+                    url: string;
+                }[];
             }[];
         };
         ReportPart: {

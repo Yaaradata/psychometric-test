@@ -7,7 +7,8 @@ from typing import Any
 import pytest
 
 from app.builder import build
-from app.report.resolved import interest_scores, plain_text, resolve_pathways
+from app.report.doc import build_report_doc
+from app.report.resolved import interest_scores, official_site, plain_text, resolve_pathways
 from app.safety.guardrails import EXAM_DATES_LINE, GuardrailRules, exam_line_violations
 from tests.builder.conftest import golden
 
@@ -71,3 +72,41 @@ def test_unknown_main_career_raises(snapshot: Any, rules: GuardrailRules) -> Non
     container, _ = _divya(snapshot)
     with pytest.raises(ValueError):
         resolve_pathways({**container, "main_career_id": "CA_NOPE"}, snapshot, rules)
+
+
+def test_exam_steps_carry_the_official_website(snapshot: Any, rules: GuardrailRules) -> None:
+    container, _ = _divya(snapshot)
+    out = resolve_pathways(container, snapshot, rules)
+    links = [x for s in out["main"]["steps"] for x in s["exam_links"]]
+    exams = {str(r["name"]): str(r["source_url"]) for r in snapshot.table("entrance_exams")}
+    assert links
+    for x in links:
+        assert x["url"] == official_site(exams[x["name"]])
+
+
+@pytest.mark.parametrize(
+    "url, want",
+    [
+        ("https://neet.nta.nic.in", "https://neet.nta.nic.in"),
+        ("https://www.upsc.gov.in/uploads/x/Notif.pdf", "https://www.upsc.gov.in"),
+        ("https://bucket.s3.ap-south-1.amazonaws.com/brochure.pdf", None),
+        ("http://example.org", None),
+        ("javascript:alert(1)", None),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_official_site(url: str | None, want: str | None) -> None:
+    assert official_site(url) == want
+
+
+def test_linked_skills_are_named(snapshot: Any, rules: GuardrailRules) -> None:
+    container, profile = _divya(snapshot)
+    texts = [s["text"] for s in resolve_pathways(container, snapshot, rules)["main"]["steps"]]
+    assert not any("linked skills" in t for t in texts)
+    doc = build_report_doc(container, profile, snapshot)
+    skill_steps = [
+        s["text"] for s in doc["main"]["steps"] if s["text"].startswith("Practise these")
+    ]
+    assert skill_steps == [t for t in texts if t.startswith("Practise these")]
+    assert all(x["name"] in " ".join(skill_steps) for x in doc["main"]["skills"] if skill_steps)

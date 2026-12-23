@@ -4,7 +4,7 @@ import type { Report, ReportApi, SessionView } from "@/lib/report-api";
 import { strings } from "@/lib/strings";
 import { CodeDialog } from "./CodeDialog";
 import { RatingTaps } from "./RatingTaps";
-import { ExamMark, Timeline } from "./Timeline";
+import { ExamMark, ExamSites, Timeline } from "./Timeline";
 
 const P = ({ text }: { text: string }) => <p>{text}</p>;
 
@@ -17,6 +17,9 @@ export function ReportView({ report, api, onNudge }: { report: Report; api: Repo
   const main = pathways?.main;
   const alts = pathways?.alternatives ?? [];
   const anyExam = [main, ...alts].some((p) => p?.steps.some((s) => s.exam_dates));
+  const sites = [...new Map([main, ...alts].flatMap((p) => p?.steps ?? []).flatMap((s) => s.exam_links ?? []).map((l) => [l.name, l])).values()];
+  // Only the areas the student showed an interest in: a list of zeros reads like a bad mark.
+  const scores = (report.interest_scores ?? []).filter((x) => x.score > 0);
   const startNudge = async () => {
     setNudgeError(false);
     try {
@@ -90,7 +93,7 @@ export function ReportView({ report, api, onNudge }: { report: Report; api: Repo
         <section id="enjoy" aria-labelledby="enjoy-h">
           <h2 id="enjoy-h">{t.enjoyTitle}</h2>
           <div className="partbody">
-            {(report.interest_scores ?? []).map((x, i) => (
+            {scores.map((x, i) => (
               <div key={x.area} className={"sc" + (i === 0 ? " top" : "")}>
                 <b>{x.name}{i === 0 ? <span className="tag">{t.topArea}</span> : null}</b>
                 <div className="bar" aria-hidden="true"><i style={{ width: `${x.score}%` }} /></div>
@@ -113,6 +116,7 @@ export function ReportView({ report, api, onNudge }: { report: Report; api: Repo
 
         <div className="foots">
           {anyExam ? <p id="fn"><span className="dag" aria-hidden="true">† </span>{t.examFootnote}</p> : null}
+          <ExamSites links={sites} />
           <p className="caption">{t.factsNote}</p>
         </div>
       </div>
