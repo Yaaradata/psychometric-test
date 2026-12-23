@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.conversation.other import match_group, nearest_groups, opens_text
+from app.conversation.other import match_group, nearest_groups, opens_text, pick_subjects
 
 MB, MC, PS = "maths_bio", "maths_cs", "pure_sci_bio"
 
@@ -24,6 +24,10 @@ CASES: list[tuple[str, str | None]] = [
     ("history, geography", "arts"), ("humanities", "arts"),
     ("home science", None), ("", None), ("science", None), ("biology", None),
     ("physics, chemistry, biology, computer science", None), ("music", None),
+    # Not in the prototype: a subject the student did NOT study never counts.
+    ("biology with computer science no maths", PS), ("Biology without Maths", PS),
+    ("bio, cs (not maths)", PS), ("computer science without maths", None),
+    ("I didn't take maths, only biology", PS), ("commerce no maths", "commerce"),
 ]  # fmt: skip
 
 
@@ -55,6 +59,20 @@ def test_nearest_three_way_tie_offers_nothing() -> None:
 
 def test_nearest_only_offers_real_groups() -> None:
     assert all(g == "arts" for g in nearest_groups("history economics"))
+
+
+def test_nearest_never_offers_a_group_with_a_left_out_subject() -> None:
+    assert nearest_groups("physics chemistry computer science no maths") == [PS]
+    assert nearest_groups("maths physics chemistry no biology") == [MC]
+
+
+def test_pick_subjects_splits_studied_and_left_out() -> None:
+    known = ["Maths", "Biology", "Computer Science", "Business Maths", "Tamil", "Basic Maths"]
+    assert pick_subjects("biology with computer science no maths", known) == (
+        ["Biology", "Computer Science"], ["Maths", "Business Maths", "Basic Maths"],
+    )  # fmt: skip
+    assert pick_subjects("business maths and tamil", known) == (["Business Maths", "Tamil"], [])
+    assert pick_subjects("", known) == ([], [])
 
 
 def test_which_answers_open_the_text_box() -> None:

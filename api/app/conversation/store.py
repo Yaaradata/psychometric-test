@@ -60,6 +60,7 @@ def _extra(st: ConversationState) -> dict[str, Any]:
                 "clarified": s.clarified,
                 "highlighted": s.highlighted,
                 "other_words": s.other_words,
+                "group_words": s.group_words,
             }
             for code, s in st.slots.items()
         },
@@ -101,6 +102,7 @@ def _from_rows(
             clarified=bool(f.get("clarified", False)),
             highlighted=bool(f.get("highlighted", False)),
             other_words=f.get("other_words"),
+            group_words=f.get("group_words"),
         )
     return st
 

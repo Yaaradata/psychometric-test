@@ -17,6 +17,7 @@ from fastapi import Request
 from app.ai import wiring as ai_wiring
 from app.conversation.ai import ConversationAi, Snippet
 from app.conversation.controller import Controller
+from app.conversation.other import pick_subjects
 from app.conversation.service import ConversationService, ConversationStore
 from app.conversation.slots import Catalogue, OptionSource
 from app.db.student import student_engine
@@ -121,13 +122,15 @@ def kb_options(snap: KbSnapshot) -> OptionSource:
     """Degree list and subject lists from one snapshot (spec C2, S1-2/S2-2/S3-2).
 
     Subjects: the 12th group's `group_subjects` (stages 1-2) or the degree's `degree_subjects`
-    (stage 3); every list ends with "None". Without KB rows the list is "None" only (and the
-    degree list "Other" only), so a student is never stuck.
+    (stage 3); every list ends with "None". A student who typed their own 12th subjects also gets
+    the subjects they named; with "Other" they get every 12th subject. Without KB rows the
+    list is "None" only (and the degree list "Other" only), so a student is never stuck.
     """
     degrees = tuple(Option(value=str(r["id"]), label=str(r["name"])) for r in snap.table("degrees"))
     group_subjects: dict[str, list[str]] = {}
     for r in snap.table("group_subjects"):
         group_subjects.setdefault(str(r["group_code"]), []).extend(r.get("subjects") or ())
+    every_subject = list(dict.fromkeys(n for names in group_subjects.values() for n in names))
     degree_subjects: dict[str, list[str]] = {}
     for r in snap.table("degree_subjects"):
         degree_subjects.setdefault(str(r["degree_id"]), []).append(str(r["subject"]))
@@ -142,6 +145,11 @@ def kb_options(snap: KbSnapshot) -> OptionSource:
             names = degree_subjects.get(str(profile.get("education.degree")), [])
         else:
             names = group_subjects.get(str(profile.get("education.group")), [])
+            words = str(profile.get("education.group_words") or "")
+            studied, left_out = pick_subjects(words, every_subject)
+            # "Other", or a group with no rows: every subject, the ones the student named first.
+            names = [*names, *studied] if names else [*studied, *every_subject]
+            names = [n for n in names if n not in left_out]
         seen: dict[str, Option] = {}
         for n in names:
             v = _subject_value(n)
