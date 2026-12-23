@@ -93,6 +93,7 @@ describe("S9 report", () => {
 
   it("links the official exam websites, https only, in the step and in the footnote", () => {
     const r = structuredClone(divyaReport);
+    [r.pathways!.main, ...r.pathways!.alternatives].flatMap((p) => p.steps).forEach((x) => delete x.exam_links);
     const step = r.pathways!.main.steps.find((s) => s.exam_dates)!;
     step.exam_links = [{ name: "NEET (UG)", url: "https://neet.nta.nic.in" }, { name: "Bad", url: "javascript:alert(1)" }];
     const { container } = render(<ReportView report={r} api={createMockReportApi()} />);
